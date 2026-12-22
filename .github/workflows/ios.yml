@@ -1,0 +1,49 @@
+# So a mao: o Mac custa ~10x mais que Linux. Compila sem assinatura; nao envia para a App Store.
+name: iOS
+on:
+  workflow_dispatch:
+    inputs:
+      jogo:
+        default: base3d
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash  # liga pipefail: sem isto, 'xcodebuild | tail' esconde falhas
+    env:
+      JOGO: ${{ inputs.jogo }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/godot48
+          key: godot-4.8-macos-ios-1
+      - name: Godot 4.8 e templates, com SHA-512
+        run: |
+          D=~/godot48; mkdir -p $D
+          if [ ! -f $D/pronto ]; then
+            cd "$RUNNER_TEMP"
+            gh release download 4.8-stable -R godotengine/godot -p 'Godot_v4.8-stable_macos.universal.zip' -p 'Godot_v4.8-stable_export_templates.tpz' -p SHA512-SUMS.txt
+            grep -E ' Godot_v4.8-stable_(macos.universal.zip|export_templates.tpz)$' SHA512-SUMS.txt | shasum -a 512 -c
+            unzip -q Godot_v4.8-stable_macos.universal.zip -d $D
+            unzip -qj Godot_v4.8-stable_export_templates.tpz templates/ios.zip templates/version.txt -d $D/templates
+            touch $D/pronto
+          fi
+          T="$HOME/Library/Application Support/Godot/export_templates"; mkdir -p "$T"
+          ln -s $D/templates "$T/4.8.stable"
+          echo "GODOT=$D/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Testes e projeto Xcode
+        run: |
+          cd "jogos/$JOGO" && mkdir -p build/ios
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --script res://testes/correr.gd
+          "$GODOT" --headless --path . --export-release iOS "build/ios/$JOGO.xcodeproj"
+      - name: Compilar para iPhone sem assinatura
+        run: |
+          cd "jogos/$JOGO/build/ios"
+          xcodebuild -project "$JOGO.xcodeproj" -scheme "$JOGO" -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build | tail -30
