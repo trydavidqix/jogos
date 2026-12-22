@@ -37,7 +37,16 @@ Copiar `jogos/base3d` para `jogos/<nome>` sem as pastas `.godot`, `android` e `b
 
 ## Publicar
 - **Android:** comando AAB em `AGENTS.md`. Falta criares a keystore de lançamento; guarda cópia fora do PC. Passa-a pelas variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_*`.
-- **iOS:** `.github/workflows/ios.yml` compila num Mac do GitHub, sem assinatura. Ainda não foi executado.
+- **iOS:** workflow "iOS" no GitHub Actions: compila num Mac do GitHub, sem assinatura. Para instalar num iPhone ou enviar ao TestFlight falta a conta Apple Developer e a assinatura.
+
+## GitHub Actions (repositório privado)
+| Workflow | Quando corre | Máquina |
+|---|---|---|
+| Android | Testes em cada push a `main` que mexa em `jogos/`; APK só a pedido | Linux, 0,006 USD/min |
+| iOS | Só a pedido | macOS, 0,062 USD/min |
+
+Lançar à mão: `gh workflow run ios.yml -f jogo=base3d` ou `gh workflow run android.yml -f jogo=base3d`.
+Quota mensal incluída, partilhada por todos os repositórios privados: 12 USD no plano Free, 18 USD no Pro. Sem cartão associado, ao acabar a quota os builds param; não há cobrança.
 
 ## Noutro PC
 1. Pelo winget: Godot 4.8, Blender 5.3, JDK 17 (com `JAVA_HOME`), Python e `uv`.
