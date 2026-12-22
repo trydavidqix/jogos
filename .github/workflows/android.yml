@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   testar:
