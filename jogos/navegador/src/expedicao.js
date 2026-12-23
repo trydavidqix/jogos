@@ -51,6 +51,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     document.body.classList.toggle('em-rota',!!jogo)
     hud.hidden=!jogo
     id('comando-luz').hidden=!!jogo?.soPisada
+    id('comando-forte').hidden=!jogo?.forte
     id('conquista').hidden=true
     id('diario').hidden=id('pulso').hidden=true
     final=false
@@ -101,6 +102,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     }
     if(!e.repeat&&(e.code==='KeyB'||jogo&&e.code==='KeyM'))abrir=true
     if(!jogo)return
+    if(jogo.forte&&e.code==='KeyQ'&&!e.repeat)teclas.add('arrancada')
     if(e.code==='KeyJ')teclas.add(e.code)
     if(e.code==='KeyK'&&!e.repeat)defesa=true
     if(['KeyG','KeyM','KeyT','KeyC','KeyQ','KeyR'].includes(e.code))e.stopImmediatePropagation()
@@ -108,11 +110,13 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   addEventListener('keyup',e=>teclas.delete(e.code))
   addEventListener('blur',()=>{teclas.clear();defesa=false})
   function controle(dt,e,podeAbrir){
+    const arrancada=teclas.delete('arrancada')
     if(abrir){
       if((podeAbrir||jogo)&&!troca)apresentar()
       abrir=false
     }
     if(!menu.hidden)return true
+    if(jogo?.forte&&!troca)e.arrancada=arrancada
     if(troca){
       troca.tempo+=dt
       const t=troca.tempo/.51

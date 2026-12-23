@@ -25,6 +25,10 @@ export class Travessia extends Movimento {
     return this.galeria ? this.galeria.piso(x,z) : this.solo(x,z,this.tabuleiros)
   }
   passo(dt,e,az){
+    if(this.galeria?.forte){
+      this.galeria.forte.correndo=!!e.correr
+      if(e.arrancada&&!this.emRecuo)this.galeria.forte.arrancada=true
+    }
     this.descer=!!e.mergulhar
     this.subir=!!e.segurarSalto
     if(e.saltar&&!this.noChao&&this.vy<=0&&!this.nadando)this.repique=true
@@ -170,6 +174,7 @@ export class Travessia extends Movimento {
     this.voltar()
   }
   voltar(){
+    this.galeria?.forte?.reiniciar()
     this.emRecuo=false
     this.quique=null
     this.repique=false
@@ -187,13 +192,18 @@ export class Travessia extends Movimento {
     this.apice=0
     this.fracaoSalto=1
   }
-  iniciarSalto(){
+  iniciarSalto(duplo=false){
     super.iniciarSalto()
     this.repique=false
     const altura=this.galeria?.alturaSalto?.(this.fisica)
-    if(altura)this.vy=Math.sqrt(32*altura*this.galeria.gravidade)
+    const forte=this.galeria?.forte
+    if(forte){
+      forte.duplo=!duplo
+      forte.saltar(this,duplo?1.32:altura)
+    }else if(altura)this.vy=Math.sqrt(32*altura*this.galeria.gravidade)
   }
   repelir(dx,dz){
+    this.galeria?.forte?.reiniciar()
     this.emRecuo=true
     this.vx=dx*3.6;this.vz=dz*3.6
     this.velocidade=3.6
@@ -213,6 +223,12 @@ export class Travessia extends Movimento {
     this.plataforma=null
     this.cortado=this.cortePendente=false
     this.vy=Math.sqrt(32*altura*(this.galeria?.gravidade??1))
+    const forte=this.galeria?.forte
+    if(forte){
+      forte.impulso=0
+      forte.duplo=true
+      forte.saltar(this,altura)
+    }
     // O quique curto deve funcionar mesmo sem manter o botão pressionado.
     this.tempoMinimo=.12
     this.limiteCorte=2.7
@@ -221,19 +237,23 @@ export class Travessia extends Movimento {
   atualizarSalto(dt){
     if(this.nadando)return
     if(this.noChao) this.coyote=.12
+    const forte=this.galeria?.forte
     if(this.coyote>0 && this.saltoPendente>0) this.iniciarSalto()
+    else if(!this.noChao&&forte?.podeSaltar(this))this.iniciarSalto(true)
     if(this.noChao) return
     if(this.cortado && this.tempoMinimo<=0) this.vy=Math.min(this.vy,this.limiteCorte)
     this.tempoMinimo-=dt
-    const g=(Math.abs(this.vy)<.6?8:this.vy>0?16:24)*(this.galeria?.gravidade??1)
-    const v=Math.max(-9,this.vy-g*dt)
+    const agil=forte&&!this.emRecuo
+    const subida=agil?24:16,topo=agil?13:8
+    const g=(Math.abs(this.vy)<.6?topo:this.vy>0?subida:agil?35:24)*(this.galeria?.gravidade??1)
+    const v=Math.max(agil?-13:-9,this.vy-g*dt)
     this.yAntes=this.fisica.y
     this.fisica.y+=(this.vy+v)*dt/2
     this.vy=v
     // Distribui o movimento restante até o ápice, mesmo ao soltar o salto cedo.
     if(v>0){
       const inicial=v+g*dt
-      const falta=(Math.max(0,inicial-.6)/16+Math.min(inicial,.6)/8)/(this.galeria?.gravidade??1)
+      const falta=(Math.max(0,inicial-.6)/subida+Math.min(inicial,.6)/topo)/(this.galeria?.gravidade??1)
       this.fracaoSalto+=(.5-this.fracaoSalto)*Math.min(1,dt/falta)
     }else{
       const {x,y,z}=this.fisica
@@ -257,8 +277,11 @@ export class Travessia extends Movimento {
     this.carga=0
     // O gelo prolonga a frenagem sobre o tabuleiro, sem mudar os saltos.
     const desliza=this.galeria?.gelo&&this.noChao&&z< -15&&z> -25&&!alvo&&this.velocidade>.04
-    if(desliza)super.mover(dt,this.velocidade*Math.exp(-dt*2.85),Math.atan2(this.vx,this.vz))
-    else super.mover(dt,this.galeria?.lentidao>0?alvo*.51:alvo,direcao)
+    const forte=this.galeria?.forte
+    const passos=this.galeria?.lentidao>0?alvo*.51:alvo
+    if(forte&&!this.emRecuo)forte.mover(this,dt,passos,direcao)
+    else if(desliza)super.mover(dt,this.velocidade*Math.exp(-dt*2.85),Math.atan2(this.vx,this.vz))
+    else super.mover(dt,passos,direcao)
     // Projetar a passada na encosta mantém o comprimento do passo em três dimensões.
     if(this.noChao && !this.plataforma && alvo>0){
       const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz)

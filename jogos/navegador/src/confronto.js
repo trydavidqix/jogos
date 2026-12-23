@@ -1,5 +1,6 @@
 import {regioes} from './lugares.js'
-import {alturaRota,travessas} from './relevo.js'
+import {alturaRota,travessas,suave} from './relevo.js'
+import {MovimentoForte} from './forte.js'
 
 const {abs,hypot,sin,cos,min,max}=Math
 const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -67,6 +68,7 @@ export class Confronto{
     if(!regioes[i]||i>jornada.ultima)throw new RangeError('Região bloqueada')
     this.jornada=jornada
     this.r=regioes[i]
+    if(this.soPisada)this.forte=new MovimentoForte()
     const r=this.r
     this.pontes=travessas(r)
     this.limiteQueda=alturaRota(r,r.colo,-15)-1.4
@@ -195,6 +197,11 @@ export class Confronto{
     }
   }
   alturaSalto(p){
+    if(this.forte){
+      // Mesmo arco em todo o pátio. A aproximação a Tenaz aumenta o alcance aos poucos.
+      const arena=this.estado===2?1-suave(3.5,7,dist(p,this.boss)):0
+      return 1.87+1.6*arena
+    }
     // O impulso especial só vale junto a um alvo. As lacunas mantêm o salto normal.
     if(this.naArena(p))return this.boss.voa?this.boss.escala*2.7+.66:4.15
     if(p.z> -14||p.z< -26){

@@ -328,6 +328,7 @@ function quadro(dt) {
   heroi.modelo.rotation.set(0, mov.angulo, 0, 'YXZ');
   const mole = heroi.atualizar(dt, passo && !forcado && !gesto ? THREE.MathUtils.clamp(mov.velocidade / passo, 0.55, 1.3) : 1, camera, { velocidade: mov.velocidade, giro, noChao: mov.noChao, vy: mov.vy, fracaoSalto:mov.fracaoSalto, acelera:mov.acelera, derrapa:mov.derrapa, aterrou });
   heroi.modelo.rotation.set(voo.ativo?.28:mole.inclinaX, mov.angulo, voo.ativo?-voo.banco*.68:mole.inclinaZ, 'YXZ')
+  if(mov.galeria?.forte)heroi.modelo.rotation.x+=mov.galeria.forte.inclinacao
   nado.animar(mov,dt,giro)
   asa.visible=voo.ativo
   asa.position.copy(heroi.modelo.position)

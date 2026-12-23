@@ -317,6 +317,7 @@ export function criarTerras(jogo,mapas,ambiente){
   const flocos=new T.Points(poeira,new T.PointsMaterial({color:r.i===4?0xffffff:r.luz,size:r.i===4?.082:.045,transparent:true,opacity:.73}))
   cena.add(flocos)
   const alvo=new T.Vector3()
+  const seguirForte=jogo.forte?cameraForte():null
   function pintar(m,lente){
     const {x,y,z}=m.pos,t=tempo.value=jogo.tempo
     mira?.(t,m.pos,jogo.noMercado)
@@ -360,6 +361,11 @@ export function criarTerras(jogo,mapas,ambiente){
       pulso.scale.setScalar(.32+1.23*f)
       pulso.material.opacity=1-f
     }
+    if(seguirForte){
+      seguirForte(m,jogo,h(x,z),lente)
+      campina?.atualizar(lente,x,y,z,t,false,false,.92)
+      return
+    }
     const luta=(jogo.estado===2||jogo.estado===3&&!m.noChao)&&z< -33
     const foco=luta?jogo.boss:null
     const salto=Math.max(0,y-h(x,z))
@@ -385,4 +391,36 @@ export function criarTerras(jogo,mapas,ambiente){
     campina?.vento.mapa.dispose()
     sol.shadow.dispose()
   }}
+}
+
+// O centro acompanha o piso. A câmera só sobe com a parte alta do arco,
+// para manter os pés e o ponto de aterrissagem visíveis durante a queda.
+export function cameraForte(){
+  const centro=new T.Vector3(),destino=new T.Vector3(),olhar=new T.Vector3()
+  let anterior,frente=0,lateral=0,arena=0
+  return (m,jogo,piso,lente)=>{
+    const {x,y,z}=m.pos
+    const dt=jogo.tempo-(anterior??jogo.tempo)
+    const reiniciar=anterior==null||dt<0||Math.hypot(x-centro.x,z-centro.z)>6
+    anterior=jogo.tempo
+    const k=reiniciar?1:1-Math.exp(-7*dt)
+    const luta=jogo.estado===2?suave(32,39,-z):0
+    arena+=(luta-arena)*k
+    lateral+=(T.MathUtils.clamp(m.vx*.26,-1,1)-lateral)*k
+    frente+=(T.MathUtils.clamp(-m.vz*.28,-1.25,1)-frente)*k
+    const alto=Math.max(0,y-piso-.75)
+    destino.set(x,piso+alto*.38,z)
+    centro.lerp(destino,reiniciar?1:1-Math.exp(-15*dt))
+    // O deslocamento limitado evita puxar a câmera para longe do jogador
+    // quando ele toma impulso nas bordas da arena.
+    const dx=T.MathUtils.clamp((jogo.boss.x-x)*.43,-2.4,2.4)
+    const dz=T.MathUtils.clamp((jogo.boss.z-z)*.43,-2.4,2.4)
+    olhar.set(centro.x+lateral*(1-arena)+dx*arena,
+      centro.y+1.24+.12*alto,centro.z-(1.85+frente)*(1-arena)+dz*arena)
+    lente.position.set(centro.x-lateral*.38*(1-arena)+dx*arena,
+      centro.y+2.68+3.92*arena+alto*.48,
+      centro.z+5.25+4.55*arena+dz*arena+alto*.4)
+    lente.lookAt(olhar)
+    lente.updateMatrixWorld()
+  }
 }
