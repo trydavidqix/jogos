@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mar de Âmbar • Travessia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b525d'/%3E%3Cpath fill='%23ffbd57' d='M16 3 25 15 16 26 7 15Z'/%3E%3Cpath fill='none' stroke='%2389e6da' stroke-width='3' d='M2 23Q9 18 16 23T30 23'/%3E%3C/svg%3E">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#264659;color:#fff;font:500 14px system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#aviso{position:fixed;inset:0;z-index:25;display:grid;place-content:center;background:#193747;color:white}
+[hidden]{display:none!important}
+#local,#ajuda,#dica,#guia,#velocidade{position:fixed;pointer-events:none;color:white;text-shadow:0 2px 6px #031a25,0 1px 3px #031a25;margin:0}
+#local{top:0;left:0;padding:24px 10vw 48px 30px;background:radial-gradient(ellipse at top left,#061c25ac,transparent 71%);font-size:13px;font-weight:550;letter-spacing:.03em}
+#local strong{display:block;color:#fffae7;font:italic 30px/1.2 Georgia,serif;letter-spacing:0;margin-bottom:6px}
+#placar::before{content:"";display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:#ffd07b;border:1px solid #fff3cc;margin:0 10px 1px 3px;box-shadow:0 1px 6px #643c17}
+body.limpo>:is(#local,#velocidade,#dica,#ajuda,#guia,#painel){display:none}
+#ajuda,#guia{bottom:0;padding:34px 0 18px;width:100%;background:linear-gradient(transparent,#041d2fb0);text-align:center;line-height:2}
+kbd{font:650 12px system-ui;border:1px solid #fff9;border-radius:4px;padding:2px 5px;background:#1a374887;margin:0 3px 0 12px}
+#dica{bottom:84px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:650}
+#velocidade{right:30px;bottom:86px;font-size:23px;font-variant-numeric:tabular-nums}
+#painel .painel-heroi[aria-expanded=false],#painel .painel-heroi:has([aria-expanded=false]){width:138px;background:#1527279c;color:white;border:1px solid #fff8df65;--destaque:#ffe6b4}
+#painel .painel-heroi:has([aria-expanded=false]) button.heroi-titulo{color:#fff8e9;font-size:15px;letter-spacing:0;padding:10px 15px}
+@media(max-width:800px){#local strong{font-size:20px}#local{font-size:12px;width:46%;padding:16px}#ajuda,#guia{font-size:11px}#dica{bottom:105px}#velocidade{bottom:140px;font-size:14px}}
+#nevoa{position:fixed;inset:0;pointer-events:none;z-index:20;background:#9fcbcc;overflow:hidden}
+#nevoa::after{content:"";position:absolute;inset:-65%;background:radial-gradient(ellipse at 38% 40%,#edf7ef,transparent 28%),radial-gradient(ellipse at 66% 52%,#618e9d,transparent 27%),radial-gradient(ellipse at 50% 70%,#dbfffc,transparent 32%);animation:deriva 2.8s ease-in-out infinite alternate}
+@keyframes deriva{from{transform:translate(-12%,5%) rotate(-12deg)}to{transform:translate(15%,-12%) rotate(9deg)}}
+body.templo #ajuda{display:none}
+body.templo #guia-templo{display:block}
+#guia-templo{display:none}
+body.templo:not(.limpo) #guia-templo{position:fixed;bottom:0;margin:0;padding:40px 0 20px;width:100%;text-align:center;background:linear-gradient(transparent,#041d2fb0);color:white;pointer-events:none}
+body.templo.limpo #guia-templo{display:none}
+#rumo,#conquista,#diario,#pulso{position:fixed;pointer-events:none;color:#fff9e6;z-index:2}
+#rumo{top:26px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 6px #041924,0 0 15px #082632;white-space:nowrap}
+#capitulo{display:block;color:#ffdd93;font:750 11px system-ui;letter-spacing:.18em;white-space:pre;margin-bottom:5px}
+#rota{font-size:15px;font-weight:650}
+#seta{display:inline-block;margin-right:10px;color:#ffdb87;font-size:21px}
+#seta[hidden]{display:none}
+#diario{white-space:pre;top:118px;left:25px;padding:20px 24px;line-height:1.55;border-left:2px solid #ffc96e;background:#061e29db;font-size:14px}
+#atlas{position:fixed;inset:0;pointer-events:none}
+#atlas span{position:absolute;transform:translate(-50%,18px);white-space:nowrap;color:#fff4d8;background:#102832dc;padding:4px 11px;font:italic 600 16px Georgia;border-radius:4px}
+#atlas span.submarino{color:#8dfbde;font:600 13px system-ui}
+#atlas span.submarino::before{content:'◇';margin-right:7px}
+body.limpo #atlas{display:none}
+#pulso{left:50%;bottom:132px;transform:translateX(-50%);height:9px;width:290px;background:#042234df;border-radius:8px;contain:layout style}
+#pulso::before{content:"";position:absolute;inset:0 29%;background:#ffcc6d}
+#agulha{position:absolute;background:white;width:4px;height:23px;top:-7px;margin-left:-2px;outline:1px solid #082632}
+#conquista{inset:60% 0 auto;padding:30px;text-align:center;background:linear-gradient(90deg,transparent,#062131d6,transparent);font:italic 40px Georgia}
+#conquista small{display:block;font:700 13px system-ui;letter-spacing:.23em;color:#ffda8e;margin-bottom:12px}
+body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
+@media(max-width:1150px){#rumo{top:108px}#pulso{bottom:165px}}
+</style>
+</head>
+<body>
+<section id="rotas" hidden aria-labelledby="titulo-rotas">
+  <div><small>MAPA 1 &nbsp; / &nbsp; CAMPANHA</small>
+    <h1 id="titulo-rotas">Rotas de Âmbar</h1>
+    <p id="nota-rotas"></p>
+    <div id="escolha"></div>
+    <footer><button id="voltar-rotas">Continuar no arquipélago</button><span>1 – 8 &nbsp; Escolher fase &nbsp; · &nbsp; Esc &nbsp; Fechar</span></footer>
+  </div>
+</section>
+<section id="expedicao" hidden>
+  <header><small id="numero-rota"></small><strong id="nome-expedicao"></strong><span id="vida-expedicao"></span><span id="defesa-expedicao"></span></header>
+  <div id="destino"><span id="direcao-expedicao">↑</span><span id="meta-expedicao"></span></div>
+  <div id="batalha" hidden><strong id="nome-chefe"></strong><div><div id="saude-chefe"></div></div></div>
+  <div id="acao-expedicao"></div>
+  <footer><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Pular <kbd>J</kbd> Lançar luz <kbd>K</kbd> Defender <kbd>F</kbd> Usar <kbd>B</kbd> Rotas</footer>
+</section>
+<div id="aviso" role="status">Preparando as ilhas…</div>
+<div id="rumo"><span id="capitulo"></span><span id="seta">↑</span><span id="rota"></span></div>
+<div id="pulso" hidden><span id="agulha"></span></div>
+<div id="diario" hidden></div>
+<div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
+<div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
+<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Acelerar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>C</kbd> Clima <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>
+<p id="guia" hidden><kbd>A D</kbd> Virar <kbd>W S</kbd> Subir e descer <kbd>Espaço</kbd> Impulso <kbd>Shift</kbd> Frear e pousar <kbd>M</kbd> Mapa</p>
+<div id="painel"></div>
+<p id="guia-templo"><kbd>WASD</kbd> Andar <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Saltar <kbd>F</kbd> Interagir <kbd>H</kbd> Ocultar</p>
+<script type="module" src="/src/mundo.js"></script>
+</body></html>

@@ -1,0 +1,385 @@
+import {criarOptica} from './optica.js'
+import {carregarMateriais} from './materiais.js'
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { carregarHeroi, VISUAL } from './heroi.js';
+import { criarCana } from './cana.js';
+import { Evolucao, IDADES } from './evolucao.js';
+import { ligarEntradas } from './controlo.js';
+import { criarMundo } from './arquipelago.js';
+import {piso} from './relevo.js'
+import {partidas,galeria,arcoBosque,eixo,pontoMergulho} from './lugares.js'
+import { criarPainel } from './painel.js';
+import './painel.css'
+import {Travessia} from './travessia.js'
+import {Voo,criarAsa,criarEsteira} from './asa.js'
+import {Pesca} from './pesca.js'
+import {criarSeguimento,Rumo} from './camera.js'
+import {criarTextos} from './textos.js'
+import {criarLuz} from './luz.js'
+import {criarVista} from './vista.js'
+import {animar} from './ritmo.js'
+import {criarPassagem} from './templo.js'
+import {criarAmbiente} from './ambiente.js'
+import {criarFauna} from './fauna.js'
+import {criarNado} from './nado.js'
+import {criarMarcos} from './marcos.js'
+import {criarExpedicao} from './expedicao.js'
+import {criarAbismo} from './abismo.js'
+import {portas} from './lugares.js'
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.04;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.prepend(renderer.domElement);
+
+const cena = new THREE.Scene();
+const FUNDO = new THREE.Color('#d2dcd4');
+cena.background = FUNDO;
+cena.fog = new THREE.FogExp2(FUNDO, .0152);
+const pm = new THREE.PMREMGenerator(renderer);
+cena.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
+cena.environmentIntensity = 0.17;
+
+const camera = new THREE.PerspectiveCamera(51, 1, 0.06, 220);
+camera.layers.enable(1)
+camera.position.set(0, 2.45, 4.22);
+const orbita = new OrbitControls(camera, renderer.domElement);
+orbita.target.set(0, .87, 0);
+Object.assign(orbita, { enableDamping: true, enablePan: false, minDistance: 2, maxDistance: 36, maxPolarAngle: 1.49 });
+
+const luz=criarLuz(cena)
+
+const materiais=await carregarMateriais(renderer)
+const mundo=criarMundo(cena,materiais)
+mundo.campina.ligar(renderer.domElement)
+const textos=criarTextos()
+function margem(){
+  return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
+}
+
+const evo = new Evolucao();
+let heroi, cana, painel, nado, trocando = false;
+const mov=new Travessia(mundo.obstaculo,mundo.solo)
+const parametros=new URLSearchParams(location.search)
+const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
+const fauna=criarFauna(cena,materiais)
+const abismo=criarAbismo(cena,materiais)
+// Quatro pontos na superfície e quatro no mergulho. Reutiliza os programas
+// do herói e do terreno ao trocar a camada visível da câmera.
+cena.traverse(o=>{if(o.isLight&&!o.isPointLight)o.layers.enable(2)})
+ambiente.passo(0,mov,false)
+renderer.info.autoReset=false
+const leve=parametros.has('leve')
+const fotografar=criarOptica(renderer,!leve,luz.sol)
+const irGaleria=parametros.get('regiao')==='galeria'
+const irRecife=parametros.get('regiao')==='mergulho'
+const grutaMar=portas[['catedral','fenda','cripta'].indexOf(parametros.get('regiao'))]
+const partida=irGaleria?{x:eixo(-1,arcoBosque.z),z:arcoBosque.z}:partidas.get(irRecife||grutaMar?'recife':parametros.get('regiao'))
+if(partida){
+  mov.seguro={x:partida.x,z:partida.z}
+  mov.voltar()
+  if(partida.camera) camera.position.set(...partida.camera)
+  if(partida.alvo) orbita.target.y=partida.alvo
+}
+mov.angulo=Math.PI+Math.atan2(camera.position.x,camera.position.z)
+const voo=new Voo(mundo.copa), asa=criarAsa()
+cena.add(asa)
+const esteira=criarEsteira(cena,asa)
+const seguimento=criarSeguimento(camera,orbita,mundo,mov)
+const dizer=texto=>textos.dizer(texto,mov.tempo)
+const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer)
+addEventListener('keydown',e=>{
+  if(e.code==='KeyG'&&!e.repeat && !voo.ativo && !trocando && !mov.galeria && !passagem.ocupada){
+    largarPesca();gesto=forcado=null;seguimento.focar(null)
+    if(!voo.ligar(mov)) dizer(mov.nadando?'Saia da água para abrir a asa':'Saia da gruta para abrir a asa')
+  }
+})
+const entradas = ligarEntradas(window),rumo=new Rumo()
+let mergulhar=false
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
+  if(e.code==='KeyT')ambiente.calendario.avancar()
+  if(e.code==='KeyC'){
+    if(e.shiftKey)ambiente.calendario.tempo='auto'
+    else ambiente.calendario.alternar()
+    dizer(e.shiftKey?'Clima automático':'Clima manual  ·  Shift + C para voltar ao automático')
+  }
+  if(e.code==='KeyQ')mergulhar=true
+  if(e.code==='KeyR' && !passagem.ocupada && !voo.ativo && mov.nadando){
+    mov.voltar();heroi.cana(true);cana.mostrar(true)
+  }
+})
+addEventListener('keyup',e=>{if(e.code==='KeyQ')mergulhar=false})
+addEventListener('blur',()=>{mergulhar=false})
+
+let forcado = null; // animacao pedida pelos botoes, ate o jogador mexer
+const ACOES = [
+  { id: 'pescar', nome: 'Pescar' }, { id: 'parado', nome: 'Parado' }, { id: 'andar', nome: 'Andar' }, { id: 'correr', nome: 'Correr' }, { id: 'saltar', nome: 'Saltar' }, { id: 'acenar', nome: 'Acenar' }, { id: 'festejar', nome: 'Festejar' }, { id: 'mostrar', nome: 'Mostrar' }, { id: 'olhar', nome: 'Olhar em volta' }, { id: 'espreguicar', nome: 'Espreguiçar' },
+  { id: 'feliz', nome: 'Feliz' }, { id: 'surpreso', nome: 'Surpreso' }, { id: 'rosto', nome: 'Ver o rosto' }, { id: 'corpo', nome: 'Ver o corpo' }];
+// gesto que toca uma vez e devolve o comando ao movimento
+let derrapava=false
+let gesto = null, resta = 0, quieto = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: 0, estado: 'parado' };
+function fazer(nome) { gesto = nome; resta = heroi.duracao(nome); quieto = 0; }
+function agir(id) {
+  if (id === 'feliz' || id === 'surpreso') { heroi.expressao(id); return; }
+  if (id === 'rosto' || id === 'corpo') { seguimento.focar(id); return; }
+  if (id === 'pescar') { pescar(); return; }
+  largarPesca();
+  heroi.expressao(null);
+  gesto = null; resta = 0;
+  if (['acenar', 'saltar', 'festejar', 'mostrar', 'olhar', 'espreguicar'].includes(id)) { forcado = null; heroi.estado('parado'); fazer(id); return; }
+  forcado = id === 'parado' ? null : id;
+}
+
+const pesca = new Pesca();
+function largarPesca() {
+  if (!pesca.fase) return;
+  pesca.largar(cana);
+  if (['lancar', 'esperar', 'puxar'].includes(forcado)) forcado = null;
+}
+function pescar() {
+  if (trocando || !mov.noChao) return;
+  if (pesca.fase) { pesca.puxar(cana); if (!pesca.fase) forcado = null; return; }
+  if (!margem()) return;
+  heroi.expressao(null); heroi.estado('parado');
+  pesca.lancar(cana); forcado = 'lancar';
+}
+function passoPesca(dt) {
+  if (!pesca.fase) return 0;
+  const { forca, xp } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  forcado = pesca.fase;
+  if(xp>20 && Math.hypot(mov.pos.x,mov.pos.z)<15 && marcos.fase.marcar('prova0'))dizer('Medalha  ·  Pesca de precisão')
+  if (xp) { fazer('mostrar'); if (evo.ganhar(xp).subiu) trocar(evo.idade); }
+  return forca;
+}
+
+function montarPainel() {
+  const cores = VISUAL[heroi.idade].cores, recolhido = painel?.recolhido;
+  painel?.desligar();
+  for (const c of cores) heroi.cor(c.chave, c.valor);
+  painel = criarPainel(document.querySelector('#painel'), { cores, acoes: ACOES, idades: IDADES, chaveCores: `heroi-cores-v3-idade${heroi.idade}`, ...(recolhido === undefined ? {recolhido:true} : { recolhido }),
+    aoMudarCor: (c, h) => heroi.cor(c, h), aoAgir: agir, aoIdade: (id) => { if (!trocando) { evo.escolher(id); trocar(id); } } });
+  painel.definirProgresso(evo.progresso());
+}
+let xpSeguro = evo.xp; // ultimo XP com o modelo certo no ecra
+evo.aoMudar(() => { if (evo.idade === heroi?.idade) xpSeguro = evo.xp; painel?.definirProgresso(evo.progresso()); });
+
+let cresce = 1; // 0..1: o heroi novo incha ate ao tamanho certo
+async function trocar(id) {
+  if (trocando || heroi?.idade === id) return;
+  trocando = true;
+  if (heroi) largarPesca(); // o peixe da idade anterior nao conta para a nova
+  try {
+    const novo = await carregarHeroi(renderer, id);
+    if (heroi) { cana.desligar(); heroi.desligar(); cresce = 0; }
+    heroi = novo; Object.assign(mov, VISUAL[id].anda); cena.add(heroi.modelo); cana = criarCana(cena, heroi);
+    nado=criarNado(heroi)
+    heroi.modelo.traverse(o=>o.layers.enable(2))
+    if(expedicao.ativo){expedicao.moverHeroi();cana.mostrar(false)}
+    else if(mov.galeria)colocarHeroi()
+    if(mov.nadando){heroi.cana(false);cana.mostrar(false)}
+    montarPainel();
+    xpSeguro = evo.xp; gesto = null; if (cresce === 0) fazer('festejar');
+  } catch (erro) {
+    if (!heroi) throw erro;
+    console.error('A idade nova nao carregou; fica a anterior.', erro);
+    evo.repor(xpSeguro);
+  } finally { trocando = false; }
+  if (evo.idade !== heroi.idade) trocar(evo.idade);
+}
+const passagem=criarPassagem({mov,mapas:materiais,cena,seguimento,atravessou:()=>marcos.fase.marcar('templo'),preparar(){
+  largarPesca();gesto=forcado=null;seguimento.focar(null)
+}})
+function colocarHeroi(){
+  const dentro=!!mov.galeria
+  const destino=dentro?passagem.interior.cena:cena
+  destino.add(heroi.modelo)
+  heroi.cana(!dentro&&!mov.nadando);cana.mostrar(!dentro&&!mov.nadando)
+  document.body.classList.toggle('templo',dentro)
+}
+const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,heroi:()=>heroi,preparar(entrar){
+  largarPesca();gesto=forcado=null;seguimento.focar(null)
+  cana.mostrar(!entrar);rumo.ativo=false
+}})
+await trocar(evo.idade);
+if(irRecife||grutaMar){
+  mov.mergulharEm(grutaMar??pontoMergulho,partida)
+  heroi.cana(false);cana.mostrar(false)
+  seguimento.chegar(false)
+}
+
+function medir() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  // deixa livre o lado do painel
+  const largo = 0;
+  camera.setViewOffset(innerWidth, innerHeight, largo / 2, 0, innerWidth, innerHeight);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', medir);
+medir();
+
+const v = new THREE.Vector3();
+const vista=criarVista(cena,parametros.has('mapa'))
+if(irGaleria)passagem.iniciar()
+function quadro(dt) {
+  const entrada=entradas.ler(), anterior=mov.galeria
+  if(expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase))return
+  const campanha=expedicao.ativo
+  const nadava=mov.nadando
+  if(!campanha){
+    if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&marcos.usar())entrada.pescar=false
+    passagem.passo(dt,entrada,voo.ativo)
+    if(mov.galeria!==anterior)colocarHeroi()
+  }
+  const e=passagem.ocupada?{x:0,z:0}:entrada
+  if (e.pescar && !voo.ativo && !mov.galeria) pescar();
+  if (e.x || e.z || e.saltar || e.acenar) { largarPesca(); forcado = null; if(gesto!=='travar' || !mov.derrapa) gesto=null; heroi.expressao(null); }
+  const forca = passoPesca(dt);
+  e.mergulhar=mergulhar
+  const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
+  const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
+  if(voo.ativo) voo.passo(mov,e,dt)
+  else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
+  if(campanha)expedicao.passo(dt,e)
+  if(mov.saltos!==antes.saltos) gesto=null
+  const {x,y,z}=mov.pos
+  if(nadava!==mov.nadando){
+    largarPesca();gesto=forcado=null
+    heroi.cana(!mov.nadando);cana.mostrar(!mov.nadando)
+    if(mov.nadando)mundo.campina.agua.set(x,z,mov.tempo,2)
+  }
+  materiais.pes.value.set(x,y,z)
+  if(!campanha){
+  textos.lugar(mov.galeria?'Templo das Marés  ·  '+(z<galeria.outra?'Mirante das Marés':'Galeria dos Cristais'):
+    mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.calendario.descricao)
+  if(mov.quedas>perdas){largarPesca();dizer('De volta à trilha')}
+  if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
+  const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
+  vista.marcar(x,y,z)
+  // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
+  // acompanhar a rotação que aparece na tela durante a curva.
+  const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
+  const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel)
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:passagem.dica()??(pesca.fase?undefined:guia??(mov.nadando?mergulho:undefined))})
+  orbita.enabled=!voo.ativo && !passagem.ocupada
+  }else orbita.enabled=false
+  // aterrar, travar e, depois de um tempo quieto, um gesto de quem espera
+  const aterrou = mov.noChao && !antes.chao ? Math.max(0, -antes.vy) : 0, mexe = e.x || e.z;
+  if (!mexe && aterrou) fazer('aterrar');
+  else if (mov.derrapa && !derrapava && !forcado && !voo.ativo) fazer('travar');
+  derrapava=mov.derrapa
+  if (mov.estado !== 'parado' || forcado || gesto || pesca.fase) quieto = 0;
+  else if ((quieto += dt) > 7) fazer(Math.random() < 0.6 ? 'olhar' : 'espreguicar');
+  if (gesto && (resta -= dt) <= 0) gesto = null;
+  nado.restaurar()
+  const nome = mov.nadando?'parado':voo.ativo?'saltar':forcado ?? gesto ?? mov.estado;
+  heroi.estado(nome, nome === 'saltar' && mov.saltos !== antes.saltos);
+  const passo = VISUAL[heroi.idade].passo[nome];
+  let giro = mov.angulo - antes.angulo; giro = dt > 0 ? Math.atan2(Math.sin(giro), Math.cos(giro)) / dt : 0;
+  heroi.modelo.position.set(x,y,z);
+  heroi.modelo.rotation.set(0, mov.angulo, 0, 'YXZ');
+  const mole = heroi.atualizar(dt, passo && !forcado && !gesto ? THREE.MathUtils.clamp(mov.velocidade / passo, 0.55, 1.3) : 1, camera, { velocidade: mov.velocidade, giro, noChao: mov.noChao, vy: mov.vy, fracaoSalto:mov.fracaoSalto, acelera:mov.acelera, derrapa:mov.derrapa, aterrou });
+  heroi.modelo.rotation.set(voo.ativo?.28:mole.inclinaX, mov.angulo, voo.ativo?-voo.banco*.68:mole.inclinaZ, 'YXZ')
+  nado.animar(mov,dt,giro)
+  asa.visible=voo.ativo
+  asa.position.copy(heroi.modelo.position)
+  asa.rotation.set(-voo.subida*.033,mov.angulo,-voo.banco,'YXZ')
+  esteira(mov.tempo,voo.velocidade)
+  antes = { chao: mov.noChao, vy: mov.vy, saltos: mov.saltos, angulo: mov.angulo, estado: mov.estado };
+  const tam = VISUAL[heroi.idade].escala;
+  if (cresce < 1) { cresce = Math.min(1, cresce + dt / 0.7); const c = cresce - 1; heroi.modelo.scale.setScalar(tam * (0.55 + 0.45 * (1 + 2.7 * c * c * c + 1.7 * c * c))); }
+  else heroi.modelo.scale.setScalar(tam);
+  const alarga = 1 - mole.achata * 0.5; heroi.modelo.scale.multiply(v.set(alarga, 1 + mole.achata, alarga));
+  cana.atualizar(dt, forca);
+  if(campanha){expedicao.renderizar();return}
+  mundo.campina.rastro.set(mov.vx,mov.vz,mov.nadando?1:0)
+  if(mov.nadando){
+    mundo.campina.agua.set(x,z,mov.tempo,(1-THREE.MathUtils.smoothstep(mov.imersao,.08,.54))*.79)
+  }else if(cana.fase==='pousada'){
+    const b=cana.boia.position
+    mundo.campina.agua.set(b.x,b.z,mov.tempo,.8+forca*1.35)
+  }else if(mov.quedas>perdas){
+    mundo.campina.agua.set(mov.salpico.x,mov.salpico.z,mov.tempo,2)
+  }else mundo.campina.agua.w*=Math.exp(-dt*2)
+  seguimento.atualizar(dt,voo,heroi,tam)
+  const {lente}=seguimento
+  marcos.enquadrar(lente)
+  const abaixo=!vista.aberta && mov.nadando && lente.position.y<0
+  ambiente.passo(dt,mov,abaixo)
+  if(mov.galeria){
+    const sala=passagem.interior
+    sala.atualizar(mov.tempo,mov.galeria)
+    renderer.info.reset()
+    renderer.render(sala.cena,lente)
+    return
+  }
+  luz.seguir(x,seguimento.altura,z)
+  // A camada 2 reúne só o que pode ser visto debaixo da superfície.
+  if(abaixo)lente.layers.set(2)
+  fauna(mov.tempo,mov,heroi,abaixo)
+  abismo(mov,marcos.fase,abaixo)
+  if(!abaixo)mundo.campina.atualizar(lente,x,y,z,mov.tempo,vista.aberta,leve,renderer.getPixelRatio())
+  mundo.campina.atlas.value=vista.aberta
+  renderer.info.reset()
+  mundo.campina.refletir(renderer,cena,lente,luz.sol,!vista.aberta&&!leve&&!abaixo)
+  if(vista.aberta) vista.fotografar(fotografar,camera.aspect)
+  else fotografar(cena,lente,lente.position.distanceTo(orbita.target),voo.ativo,mov.tempo)
+}
+if(parametros.has('foto')) quadro(.016)
+else {
+  await prepararRota()
+  animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
+}
+document.querySelector('#aviso').hidden = true;
+if (import.meta.env.DEV) window.jogo = { get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+
+// O driver finaliza os programas no primeiro desenho. Preparar a galeria
+// e os materiais marinhos por trás do aviso, sem avançar a simulação.
+async function prepararRota(){
+  const aviso=document.querySelector('#aviso')
+  const pintar=()=>new Promise(requestAnimationFrame)
+  const lente=camera.clone()
+  lente.position.set(0,2.4,4.2)
+  lente.lookAt(0,1.3,-4)
+  aviso.textContent='Preparando o Templo das Marés…'
+  await Promise.race([passagem.carregar(),new Promise(resolve=>setTimeout(resolve,3000))])
+  const sala=passagem.interior
+  if(sala){
+    sala.cena.add(heroi.modelo)
+    try{
+      await renderer.compileAsync(sala.cena,lente)
+      renderer.render(sala.cena,lente)
+    }finally{cena.add(heroi.modelo)}
+  }
+  aviso.textContent='Preparando as cavernas e o recife…'
+  await pintar()
+  lente.layers.set(2)
+  // Todo o conjunto marinho ainda está visível antes do primeiro corte por
+  // distância. Usar o mesmo alvo HDR da partida, inclusive para as ruínas.
+  lente.position.set(0,5,64)
+  lente.lookAt(0,-6,-25)
+  lente.fov=95
+  lente.updateProjectionMatrix()
+  fotografar(cena,lente,0,true)
+  aviso.textContent='Preparando o arquipélago…'
+  await pintar()
+  // Submeter o tecido e a esteira na mesma configuração de cor do voo.
+  lente.layers.set(0)
+  lente.layers.enable(1)
+  lente.position.set(0,2.4,4.2)
+  lente.lookAt(0,1.3,0)
+  lente.fov=51
+  lente.updateProjectionMatrix()
+  asa.visible=true
+  esteira(0,0)
+  fotografar(cena,lente,0,true)
+  quadro(0)
+  await pintar()
+  await pintar()
+}

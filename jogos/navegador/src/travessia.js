@@ -1,0 +1,235 @@
+import { Movimento } from './controlo.js'
+import { piso, apoio, centro, Tabuleiros, terreno, ponteEm, bloqueioMar,rochaMarinha } from './relevo.js'
+import { paredeGruta, mar } from './lugares.js'
+
+// O eixo Y da física é absoluto. O controlador da bancada continua no plano original.
+export class Travessia extends Movimento {
+  constructor(obstaculo=()=>false,solo=piso){
+    super({raio:90,altura:.95})
+    this.obstaculo=obstaculo
+    this.solo=solo
+    this.nadando=false
+    this.imersao=0
+    this.faseNado=0
+    this.tabuleiros=new Tabuleiros()
+    this.carga=0
+    this.tempo=0
+    this.seguro={x:0,z:0}
+    this.quedas=0
+    this.voltar()
+  }
+  piso(x,z){
+    return this.galeria ? this.galeria.piso(x,z) : this.solo(x,z,this.tabuleiros)
+  }
+  passo(dt,e,az){
+    this.descer=!!e.mergulhar
+    this.subir=!!e.segurarSalto
+    super.passo(dt,e,az)
+    // O controlador compartilhado projeta o movimento da bancada acima de zero.
+    if(this.nadando)this.pos.y=this.fisica.y
+  }
+  get submerso(){return this.nadando && this.imersao>.57}
+  nadar(dt,alvo,direcao){
+    const p=this.fisica
+    // O impulso de cada braçada alterna com o deslize. O arrasto é maior
+    // na superfície e freia o movimento mesmo sem nova direção.
+    const profundo=Math.min(1,this.imersao/.8)
+    const esforco=Math.min(1,alvo/this.andar)
+    const rapido=alvo>this.andar
+    const frequencia=2.35+Math.min(3.9,Math.hypot(this.velocidade,this.vy))*1.36
+    this.faseNado=(this.faseNado+dt*frequencia)%(2*Math.PI)
+    const impulso=1+.14*Math.sin(this.faseNado*2)
+    const v=esforco*(rapido?3.76:2.16)*impulso*(1+.05*profundo)
+    const arrasto=v?4.7:2.35+.73*this.velocidade-.45*profundo
+    const k=1-Math.exp(-dt*arrasto)
+    if(v){
+      const a=direcao-this.angulo
+      const curva=Math.atan2(Math.sin(a),Math.cos(a))
+      this.angulo+=Math.max(-5.3*dt,Math.min(5.3*dt,curva*(1-Math.exp(-dt*8))))
+    }
+    this.vx+=(v*Math.sin(direcao)-this.vx)*k
+    this.vz+=(v*Math.cos(direcao)-this.vz)*k
+    this.velocidade=Math.hypot(this.vx,this.vz)
+    const x=Math.max(mar.esquerda,Math.min(mar.direita,p.x+dt*this.vx))
+    const z=Math.max(mar.norte,Math.min(mar.sul,p.z+dt*this.vz))
+    const h=terreno(x,z),ponte=ponteEm(x,z)
+    // O centro ainda pode estar sobre a água quando o rosto já atingiu o
+    // barranco. A ponte tem piso próprio acima do nadador, nunca é uma saída.
+    const alcance=.6/Math.max(.04,this.velocidade)
+    const encosta=terreno(x+this.vx*alcance,z+this.vz*alcance)
+    const parede=encosta>Math.max(ponte?.96:1.14,p.y+1.23)
+    // Deslizar pela lateral em vez de travar os dois eixos na rocha.
+    if(bloqueioMar(x,p.y,z,.58)){
+      if(!bloqueioMar(p.x,p.y,z,.58))p.z=z
+      else if(!bloqueioMar(x,p.y,p.z,.58))p.x=x
+    }else if(!parede && h<=.1 && (ponte||this.piso(x,z)==null) && (this.imersao<.45 || h<p.y+.24)){
+      p.x=x;p.z=z
+    }else if(!ponte && this.imersao<.45 && this.velocidade>.04){
+      // Procurar um apoio plano para a saída, sem prender o nadador na face do barranco.
+      for(let d=0;d<=.7;d+=.09){
+        const a=x+d*this.vx/this.velocidade,b=z+d*this.vz/this.velocidade
+        if(ponteEm(a,b))break
+        const apoio=this.piso(a,b)
+        if(apoio==null||apoio<.12)continue
+        if(apoio>1.14 || this.obstaculo(a,b)||paredeGruta(a,b))break
+        if(terreno(a,b)<.1 || terreno(a+.05*this.vx/this.velocidade,b+.05*this.vz/this.velocidade)>apoio+.066 ||
+          terreno(a-.08*this.vx/this.velocidade,b-.08*this.vz/this.velocidade)<apoio-.11)continue
+        p.x=a;p.z=b;p.y=apoio
+        this.nadando=false;this.imersao=0;this.noChao=true
+        this.vy=this.saltoPendente=0
+        this.coyote=.12
+        return
+      }
+    }
+    const fundo=terreno(p.x,p.z)
+    const tunel=rochaMarinha(p.x,p.z)
+    const dentro=tunel && p.y< -2
+    const minimo=dentro?-tunel.teto+.48:0
+    const limite=tunel&&!dentro?.23:Math.max(0,mar.superficie-fundo-1.08)
+    // Empuxo raso, flutuação neutra em profundidade e amortecimento antes
+    // do fundo. A velocidade vertical também controla a inclinação do corpo.
+    const empuxo=this.imersao<.65?1.12*(1-this.imersao/.65):0
+    const vertical=this.descer?-Math.min(2.7,(limite-this.imersao)*4.8):
+      this.subir?Math.min(3.45,this.imersao*7+.32):empuxo
+    this.vy+=(vertical-this.vy)*(1-Math.exp(-dt*(this.descer||this.subir?5.8:4.7)))
+    const nova=Math.max(minimo,Math.min(limite,this.imersao-dt*this.vy))
+    if(bloqueioMar(p.x,mar.superficie-.45-nova,p.z,.49))this.vy=0
+    else this.imersao=nova
+    if((this.imersao===minimo&&this.vy>0)||(this.imersao===limite&&this.vy<0))this.vy=0
+    p.y=Math.max(fundo+.04,mar.superficie-.45-this.imersao+.038*Math.sin(this.tempo*3.1))
+    this.fracaoSalto=.51
+    this.coyote=this.saltoPendente=0
+    this.derrapa=false
+  }
+  mergulharEm(ponto,seguro){
+    this.mudarArea(null,seguro,Math.PI)
+    const {x,z,profundidade}=ponto
+    this.nadando=true;this.noChao=false;this.imersao=profundidade
+    Object.assign(this.pos,{x,z,y:-.45-profundidade})
+    Object.assign(this.fisica,this.pos);Object.assign(this.publicada,this.pos)
+  }
+  mudarArea(galeria,partida,angulo){
+    this.galeria=galeria
+    this.seguro={...partida}
+    this.angulo=angulo
+    this.carga=this.acumulador=0
+    this.voltar()
+  }
+  voltar(){
+    this.nadando=false
+    this.imersao=0
+    const {x,z}=this.seguro
+    Object.assign(this.pos,{x,z,y:this.piso(x,z)})
+    Object.assign(this.fisica,this.pos)
+    Object.assign(this.publicada,this.pos)
+    this.vx=this.vy=this.vz=this.velocidade=this.saltoPendente=0
+    this.noChao=true
+    this.plataforma=null
+    this.coyote=.12
+    this.apice=0
+    this.fracaoSalto=1
+  }
+  atualizarSalto(dt){
+    if(this.nadando)return
+    if(this.noChao) this.coyote=.12
+    if(this.coyote>0 && this.saltoPendente>0) this.iniciarSalto()
+    if(this.noChao) return
+    if(this.cortado && this.tempoMinimo<=0) this.vy=Math.min(this.vy,this.limiteCorte)
+    this.tempoMinimo-=dt
+    const g=(Math.abs(this.vy)<.6?8:this.vy>0?16:24)*(this.galeria?.gravidade??1)
+    const v=Math.max(-9,this.vy-g*dt)
+    this.fisica.y+=(this.vy+v)*dt/2
+    this.vy=v
+    // Distribui o movimento restante até o ápice, mesmo ao soltar o salto cedo.
+    if(v>0){
+      const inicial=v+g*dt
+      const falta=Math.max(0,inicial-.6)/16+Math.min(inicial,.6)/8
+      this.fracaoSalto+=(.5-this.fracaoSalto)*Math.min(1,dt/falta)
+    }else{
+      const {x,y,z}=this.fisica
+      const plataforma=!this.galeria && apoio(x,z,this.tempo)
+      const base=plataforma && plataforma.y<=y+.06 ? plataforma.y : this.piso(x,z)??0
+      this.apice=Math.max(this.apice,y)
+      const progresso=Math.sqrt(Math.min(1,(this.apice-y)/Math.max(.05,this.apice-base)))
+      this.fracaoSalto=Math.max(.5,Math.min(this.fracaoSalto+dt*3,.5+.5*progresso))
+    }
+    this.coyote=Math.max(0,this.coyote-dt)
+    this.saltoPendente=Math.max(0,this.saltoPendente-dt)
+  }
+  mover(dt,alvo,direcao){
+    const p=this.fisica, {x,y,z}=p
+    const antes=this.tempo
+    this.tempo+=dt
+    if(this.nadando){this.nadar(dt,alvo,direcao);return}
+    if(this.plataforma && this.noChao)
+      p.x+=centro(this.plataforma,this.tempo)-centro(this.plataforma,antes)
+    if(!this.galeria)this.tabuleiros.passo(x,z,dt,this.noChao,this.carga,this.velocidade,this.tempo)
+    this.carga=0
+    // O gelo prolonga a frenagem sobre o tabuleiro, sem mudar os saltos.
+    const desliza=this.galeria?.gelo&&this.noChao&&z< -15&&z> -25&&!alvo&&this.velocidade>.04
+    if(desliza)super.mover(dt,this.velocidade*Math.exp(-dt*2.85),Math.atan2(this.vx,this.vz))
+    else super.mover(dt,this.galeria?.lentidao>0?alvo*.51:alvo,direcao)
+    // Projetar a passada na encosta mantém o comprimento do passo em três dimensões.
+    if(this.noChao && !this.plataforma && alvo>0){
+      const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz)
+      if(l>1e-6){
+        const frente=this.piso(x+dx*.12/l,z+dz*.12/l)
+        if(frente!==null){
+          const inclinacao=Math.max(-1,Math.min(1,(frente-y)/.12))
+          const fator=1/Math.sqrt(1+inclinacao*inclinacao)*Math.min(1.09,1-inclinacao*.14)
+          p.x=x+dx*fator;p.z=z+dz*fator
+        }
+      }
+    }
+    const bloqueado=(a,b)=>{
+      if(this.galeria ? this.galeria.bloqueado(a,b) : this.obstaculo(a,b)||paredeGruta(a,b))return true
+      const h=this.piso(a,b)
+      // Sem degrau gratuito por subpasso: uma parede vertical nunca vira uma escada.
+      const limite=this.noChao?Math.hypot(a-x,b-z)*1.4+.0001:.055
+      return h!=null && h-y>limite
+    }
+    if(bloqueado(p.x,p.z)){
+      if(Math.abs(p.z-z)>1e-8 && !bloqueado(x,p.z)){p.x=x;this.vx=0}
+      else if(Math.abs(p.x-x)>1e-8 && !bloqueado(p.x,z)){p.z=z;this.vz=0}
+      else {p.x=x;p.z=z;this.vx=this.vz=0}
+      this.velocidade=Math.hypot(this.vx,this.vz)
+    }
+    const candidata=this.galeria?null:apoio(p.x,p.z,this.tempo)
+    const pedra=candidata && candidata.y<=y+.06?candidata:null
+    const solo=pedra?.y??this.piso(p.x,p.z)
+    // Pedras são plataformas de mão única. Saltar por baixo não ergue o jogador.
+    const delta=solo==null?Infinity:y-solo
+    if((this.noChao && delta<.11 && delta>=-.06) ||
+       (!this.noChao && this.vy<=0 && delta<=.004 && delta>=-.06)){
+      if(!this.noChao) this.carga=this.impacto=-this.vy
+      this.noChao=true
+      p.y=solo
+      this.vy=0
+      this.fracaoSalto=1
+      this.apice=0
+      this.plataforma=pedra
+      if(this.galeria){
+        const retorno=this.galeria.retorno(p.z)
+        if(retorno)this.seguro=retorno
+      }else if(!pedra && solo>.25 && (Math.abs(p.x)<2 || p.z>-8.35 || p.z<-23 || Math.abs(p.x)>8))
+        this.seguro={x:p.x,z:p.z}
+    }else{
+      this.noChao=false
+      this.plataforma=null
+    }
+    if(this.galeria?.expedicao && solo==null && p.y<this.galeria.limiteQueda){
+      this.quedas++
+      this.voltar()
+    }else if(!this.galeria && solo==null && p.y<mar.superficie+.11 && this.vy<=0){
+      this.salpico={x:p.x,z:p.z}
+      this.nadando=true
+      this.vy=Math.max(-3.2,this.vy*.44)
+      this.coyote=this.saltoPendente=0
+      this.nadar(dt,alvo,direcao)
+    }else if(p.y<.015 || (this.galeria && p.y<.2 && solo==null && this.vy<0)){
+      this.salpico={x:p.x,z:p.z}
+      this.quedas++
+      this.voltar()
+    }
+  }
+}
