@@ -21,7 +21,7 @@ Three.js + Vite, JavaScript em módulos ES. Um personagem de cada vez: agora só
 Modelos: `sh ferramentas/gerar.sh [idades]` cria `public/arte/heroi1..4.glb` e as texturas `_cor`/`_parte`. Caminho: desenho do personagem (frente, costas, lado) -> forma 3D com TripoSG -> `malha.py` (limpa, põe a mesma cabeça nas 4 idades, UV) -> `pinta.py` (projeta os desenhos) -> `monta.py` (mãos, cana, chapéu, esqueleto, animações). Marcas de cada desenho em `dados.py`. A cara (globos, pálpebras, boca, sobrancelhas) é malha feita em `cara.py`; `src/rosto.js` comanda-a e só pinta a íris. Desenhos e formas estão em `_downloads` (fora do Git). As fotos de referência nunca entram no projeto.
 
 ## Divisão atual (2026-12-23)
-- **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi.js`, `src/rosto.js`, `src/molas.js`, `src/controlo.js`, `src/roupas/`, `ferramentas/heroi/`, `public/arte/heroi*` e `public/arte/{circo,explorador,treinador,palhaco}.*`.
+- **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi.js`, `src/rosto.js`, `src/molas.js`, `src/controlo.js`, `src/roupas/`, `ferramentas/heroi/`, `src/raposa.js`, `src/companheiro.js`, `ferramentas/raposa.py`, `public/arte/raposa.glb`, `testes/companheiro.test.js`, `public/arte/heroi*` e `public/arte/{circo,explorador,treinador,palhaco}.*`.
 - **Antigravity (veículos):** `veiculos.html`, `src/veiculos/`, `ferramentas/veiculos/`, `public/arte/kart*` e outros veículos, `testes/kart.test.js`.
 - **Copilot (som):** `src/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` são dele, com o mínimo de linhas.
 - **Codex dos mapas:** `mundo.html`, `src/mundo.js`, `src/lugares.js`, `src/camera.js`, `src/vista.js`, `src/pesca.js`, `src/textos.js`, `src/luz.js`, `src/ritmo.js`, `src/arquipelago.js`, `src/relevo.js`, `src/geologia.js`, `src/paisagem.js`, `src/campina.js`, `src/vegetacao.js`, `src/arvores.js`, `src/cascatas.js`, `src/reflexo.js`, `src/brisa.js`, `src/materiais.js`, `src/optica.js`, `src/asa.js`, `src/travessia.js`, `public/bioma/` e os testes deles, e qualquer ficheiro de `src/` que não esteja noutra linha desta lista. O que faz cada um: skill `mapa-mundo`.
@@ -33,6 +33,10 @@ Modelos: `sh ferramentas/gerar.sh [idades]` cria `public/arte/heroi1..4.glb` e a
 ### Pedidos em aberto
 Apagar cada linha quando estiver feita.
 - Nenhum.
+
+### Raposa companheira
+- `mundo.js` tem quatro linhas do Claude: carregar, esperar, `raposa?.atualizar(dt, mov, heroi, oculto)` logo a seguir a `cana.atualizar`, e `window.jogo.raposa`. Ela entra sozinha na cena onde estiver o herói (templo e fases). Os inimigos não a veem.
+- Usa `mov.piso`, `mov.galeria.bloqueado`, `mov.obstaculo` e `mov.plataforma`: manter estes nomes.
 
 ### API do herói que o mapa pode usar
 - `heroi.vestir('circo' | 'explorador' | 'treinador' | 'palhaco' | 'original')`: troca a roupa (só idade 2) e guarda a escolha em `heroi-roupa-v1-idade2`; `heroi.roupa` diz qual está vestida e `ROUPAS` (`heroi.js`) lista as que há. `carregarHeroi` já veste a guardada, por isso o mapa não precisa de fazer nada. A roupa é filha de `heroi.modelo`.

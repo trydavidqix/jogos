@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { carregarHeroi, VISUAL } from './heroi.js';
 import { criarCana } from './cana.js';
+import { carregarRaposa } from './raposa.js';
 import { Evolucao, IDADES } from './evolucao.js';
 import { ligarEntradas } from './controlo.js';
 import { criarMundo } from './arquipelago.js';
@@ -218,7 +219,9 @@ const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,rende
   largarPesca();gesto=forcado=null;seguimento.focar(null)
   cana.mostrar(!entrar);rumo.ativo=false
 }})
+const chegaRaposa=carregarRaposa().catch(erro=>{console.error('A raposa não carregou.',erro);return null})
 await trocar(evo.idade);
+const raposa=await chegaRaposa
 if(irRecife||grutaMar){
   mov.mergulharEm(grutaMar??pontoMergulho,partida)
   heroi.cana(false);cana.mostrar(false)
@@ -347,6 +350,7 @@ function quadro(dt) {
   else heroi.modelo.scale.setScalar(tam);
   const alarga = 1 - mole.achata * 0.5; heroi.modelo.scale.multiply(v.set(alarga, 1 + mole.achata, alarga));
   cana.atualizar(dt, forca);
+  raposa?.atualizar(dt,mov,heroi,voo.ativo)
   if(campanha){expedicao.renderizar();return}
   mundo.campina.rastro.set(mov.vx,mov.vz,mov.nadando?1:0)
   if(mov.nadando){
@@ -387,7 +391,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.
