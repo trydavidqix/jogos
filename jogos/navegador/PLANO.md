@@ -8,8 +8,8 @@ Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só in
 - [ ] Medir quadros por segundo nas regiões.
 - [ ] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
 
-## 2. Baixar os 67 modelos aprovados (615 MB)
-- [ ] Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
+## 2. Baixar os 103 modelos de uma vez (cerca de 906 MB)
+- [ ] Só depois da live, tudo junto: números 1 a 67 e armas 68 a 103. Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
 - [ ] Reduzir com `ferramentas/reduz-modelo.mjs` e pôr no jogo por região, dentro dos tetos do `AGENTS.md`. Registar em `CREDITOS.md`.
 
 ## 3. Movimento no estilo Fortnite
@@ -48,7 +48,7 @@ Provas em `_downloads/estilo` (texturas e simulação de cor).
 - [ ] Uma ilha primeiro, aprovação do David, depois o resto. Medir antes e depois: mínimo de 60 quadros por segundo.
 
 ## 5. Armas de pescador
-Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), por aprovar e baixar.
+Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), a baixar com os outros.
 Hoje só existe a cana, e o ataque da campanha acerta sozinho no inimigo mais perto.
 
 | Arma | Como se usa | Nível 1 → 2 → 3 |
