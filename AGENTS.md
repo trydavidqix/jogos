@@ -31,6 +31,8 @@ Comandos em `jogos/navegador`:
 
 **Ler `CONTRATO.md` antes de mexer:** diz que agente é dono de cada ficheiro. Para mudar um ficheiro alheio, escrever lá o pedido.
 
+Pastas de `src/` e `public/`: tabela no `CONTRATO.md`. Ficheiro novo entra na pasta do seu assunto.
+
 Como as peças encaixam:
 - **Duas páginas, um herói.** `main.js` (bancada) e `mundo.js` (mapa) têm cada um o seu ciclo `quadro(dt)`, mas usam o mesmo `heroi.js`, `controlo.js`, `cana.js`, `evolucao.js` e `painel.js`. Mudar a API destes afeta as duas: testar ambas.
 - **Física → corpo.** `Movimento` (`controlo.js`) não conhece o Three.js: passo fixo de 240 Hz e estado exposto (`velocidade`, `fracaoSalto`, `acelera`, `derrapa`...). `Travessia` estende-a com o relevo do mapa e redefine `mover` e `atualizarSalto`; não mudar esses nomes. O ciclo da página passa o estado a `heroi.atualizar`.
@@ -55,7 +57,7 @@ Medido em 2026-12-23. São tetos para não piorar; subir só com acordo do David
 | Herói, ossos / influências por ponto | 78 / 4 | 80 / 4 |
 | Mapa, triângulos por quadro (tudo somado: sombra, reflexo e imagem) | 4,6 a 7,8 milhões | 8,5 milhões |
 | Mapa, chamadas de desenho por quadro | 292 a 649 | 700 |
-| Mapa, texturas em `public/bioma` | 23 MB | 25 MB |
+| Mapa, texturas em `public/mapa/materiais` | 23 MB | 25 MB |
 
 Mapa medido nas 8 regiões a 1920×905: 108 a 164 quadros por segundo no PC do David. Meta mínima: 60. Em mudanças pesadas, medir antes e depois com o separador visível.
 

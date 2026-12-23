@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { criarAudio, criarPassadas, eventosDeTransicao } from '../src/audio.js'
+import { criarAudio, criarPassadas, eventosDeTransicao } from '../src/sistemas/audio.js'
 
 describe('audio do jogo', () => {
   it('prepara e reproduz um player para cada efeito', () => {

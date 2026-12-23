@@ -2,12 +2,12 @@ import {test,expect,vi} from 'vitest'
 import {readFileSync} from 'node:fs'
 import {Scene,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {criarBrasa} from '../src/brasa.js'
-import {criatura} from '../src/guardioes.js'
-import {Confronto,Jornada} from '../src/confronto.js'
+import {criarBrasa} from '../src/campanha/brasa.js'
+import {criatura} from '../src/campanha/guardioes.js'
+import {Confronto,Jornada} from '../src/campanha/confronto.js'
 
 async function carregar(){
-  const dados=readFileSync(new URL('../public/vulcao/brasa.glb',import.meta.url))
+  const dados=readFileSync(new URL('../public/bichos/brasa.glb',import.meta.url))
   // No Node só a decodificação das imagens é simulada.
   vi.stubGlobal('self',globalThis)
   vi.stubGlobal('createImageBitmap',async()=>({width:1,height:1,close:vi.fn()}))

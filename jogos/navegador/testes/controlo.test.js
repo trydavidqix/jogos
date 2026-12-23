@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ligarEntradas, Movimento } from '../src/controlo.js'
+import { ligarEntradas, Movimento } from '../src/heroi/controlo.js'
 
 const neutra = { x: 0, z: 0, correr: false, saltar: false, segurarSalto: false, acenar: false, pescar: false }
 

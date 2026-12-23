@@ -1,9 +1,9 @@
 import {test,expect} from 'vitest'
 import {PerspectiveCamera,Vector3} from 'three'
-import {Confronto,Jornada} from '../src/confronto.js'
-import {Travessia} from '../src/travessia.js'
-import {cameraForte} from '../src/terras.js'
-import {VISUAL} from '../src/heroi.js'
+import {Confronto,Jornada} from '../src/campanha/confronto.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {cameraForte} from '../src/campanha/terras.js'
+import {VISUAL} from '../src/heroi/heroi.js'
 
 function partida(idade=2){
   const c=new Confronto(new Jornada({getItem(){},setItem(){}}))

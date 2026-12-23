@@ -15,7 +15,7 @@ const NUM_TIROS = 18
 const NUM_PINGOS = 38
 
 export async function carregarBarco(cena) {
-  const gltf = await new GLTFLoader().loadAsync('./arte/barco1.glb')
+  const gltf = await new GLTFLoader().loadAsync('./veiculos/barco1.glb')
   const raiz = gltf.scene
   raiz.traverse(o => {
     if (!o.isMesh) return

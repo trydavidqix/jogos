@@ -1,10 +1,10 @@
 """Cavas do colete (idade 3): redesenha na pintura a linha entre colete e manga, com bainha e costura.
 O desenho de origem nao mostra a axila, e a pintura deixava ali uma borda aos dentes que se via com o braco levantado.
-uso, em jogos/navegador, depois de monta.py: python ferramentas/heroi/cava.py pasta_com_heroi3_cor_e_parte.webp   (le de la, grava em public/arte)"""
+uso, em jogos/navegador, depois de monta.py: python ferramentas/heroi/cava.py pasta_com_heroi3_cor_e_parte.webp   (le de la, grava em public/heroi)"""
 import json, os, struct, sys, cv2, numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
-ARTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/arte")); DE = sys.argv[1]; MANGA, COLETE = 3, 7
+ARTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/heroi")); DE = sys.argv[1]; MANGA, COLETE = 3, 7
 # linha da cava: peso do braco em cada direcao a volta do ombro (0 cima, 90 frente, 180 baixo, 270 costas). Costas e cimo seguem a costura que o desenho ja tinha.
 GRAUS = [0, 30, 60, 90, 120, 150, 180, 210, 235, 250, 270, 290, 310, 330]
 LINHA = {"E": [.17, .27, .47, .60, .60, .53, .44, .34, .26, .235, .25, .215, .19, .165], "D": [.21, .26, .43, .58, .60, .53, .44, .37, .31, .29, .345, .32, .335, .28]}

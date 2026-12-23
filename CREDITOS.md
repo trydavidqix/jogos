@@ -9,13 +9,13 @@
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
-Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/bioma` (cor, normal e ARM em 2K).
+Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
 
-Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/bioma`.
+Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
 
 Cenário e texturas da bancada feitos por código em `jogos/navegador/ferramentas`. Motor Three.js (licença MIT).
 
-No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Leafy Grass](https://polyhaven.com/a/leafy_grass) e [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) são da Poly Haven, [CC0](https://polyhaven.com/license). Os mapas de cor, normal OpenGL, oclusão, rugosidade e metalicidade estão em `jogos/navegador/public/bioma`.
+No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Leafy Grass](https://polyhaven.com/a/leafy_grass) e [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) são da Poly Haven, [CC0](https://polyhaven.com/license). Os mapas de cor, normal OpenGL, oclusão, rugosidade e metalicidade estão em `jogos/navegador/public/mapa/materiais`.
 
 - Raposa companheira: [Stylized Fox | Rigged & Animated](https://sketchfab.com/3d-models/stylized-fox-rigged-animated-7a60da544da841cdbd1e83b790946aed), de Talariand31, licença Sketchfab Free Standard, marcada NoAI (não usar em IA generativa nem treino, nem redistribuir solta). Cenário retirado e cores reforçadas por `jogos/navegador/ferramentas/raposa.py`.
 - Herói: desenhos originais gerados com IA (Codex) a partir de descrições nossas; forma 3D feita no PC com [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (código e pesos MIT); pintura, esqueleto, cana, chapéu e animações por código nosso.

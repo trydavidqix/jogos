@@ -1,8 +1,8 @@
 import {test,expect} from 'vitest'
 import * as T from 'three'
-import {curso,criarQueda} from '../src/cascatas.js'
-import {macico,abobada,cordilheira} from '../src/geologia.js'
-import {eixo,terreno} from '../src/relevo.js'
+import {curso,criarQueda} from '../src/mapa/cascatas.js'
+import {macico,abobada,cordilheira} from '../src/mapa/geologia.js'
+import {eixo,terreno} from '../src/mapa/relevo.js'
 
 function malhaValida(g){
   const n=g.attributes.position.count

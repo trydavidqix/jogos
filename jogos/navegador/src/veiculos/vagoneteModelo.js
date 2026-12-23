@@ -14,7 +14,7 @@ const NUM_FAISCAS = 72
 const NUM_TIROS = 16
 
 export async function carregarVagonete(cena) {
-  const gltf = await new GLTFLoader().loadAsync('./arte/vagonete1.glb')
+  const gltf = await new GLTFLoader().loadAsync('./veiculos/vagonete1.glb')
   const raiz = gltf.scene
   raiz.traverse(o => {
     if (!o.isMesh) return

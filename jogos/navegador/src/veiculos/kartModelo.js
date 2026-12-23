@@ -1,4 +1,4 @@
-// Kart 1 no jogo: carrega public/arte/kart1.glb (gerado por ferramentas/veiculos/kart.py) e liga-o à física de `Kart`.
+// Kart 1 no jogo: carrega public/veiculos/kart1.glb (gerado por ferramentas/veiculos/kart.py) e liga-o à física de `Kart`.
 // Frente = +Z. Dois lugares lado a lado: piloto à esquerda (+X) no volante, copiloto à direita (-X) na alça/turbo.
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -10,7 +10,7 @@ export const NOS = [
 ]
 export const RAIOS = { T: .365, F: .255 }
 
-export async function criarKart(url = 'arte/kart1.glb') {
+export async function criarKart(url = 'veiculos/kart1.glb') {
   const gltf = await new GLTFLoader().loadAsync(url)
   const raiz = new T.Group()
   raiz.rotation.order = 'YXZ'

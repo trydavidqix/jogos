@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest'
 import {existsSync,readFileSync,statSync} from 'node:fs'
-import {elenco,papeis,papel} from '../src/criaturas.js'
+import {elenco,papeis,papel} from '../src/campanha/criaturas.js'
 
 const caminho=n=>new URL('../public/bichos/'+n+'.glb',import.meta.url)
 // Lê só o cabeçalho JSON do GLB: não descodifica malha nem imagens.

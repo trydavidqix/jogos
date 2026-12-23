@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Bone, MathUtils, Object3D, Quaternion, Vector3 } from 'three'
-import { criarMolas } from '../src/molas.js'
+import { criarMolas } from '../src/heroi/molas.js'
 
 const passo = 1 / 120
 const neutro = { inclinaX: 0, inclinaZ: 0, achata: 0 }

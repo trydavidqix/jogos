@@ -1,36 +1,36 @@
-import {criarOptica} from './optica.js'
-import {carregarMateriais} from './materiais.js'
+import {criarOptica} from './visual/optica.js'
+import {carregarMateriais} from './visual/materiais.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { carregarHeroi, VISUAL } from './heroi.js';
-import { criarCana } from './cana.js';
-import { carregarRaposa } from './raposa.js';
-import { Evolucao, IDADES } from './evolucao.js';
-import { ligarEntradas } from './controlo.js';
-import { criarMundo } from './arquipelago.js';
-import {piso} from './relevo.js'
-import {partidas,galeria,arcoBosque,eixo,pontoMergulho} from './lugares.js'
-import { criarPainel } from './painel.js';
-import './painel.css'
-import {Travessia} from './travessia.js'
-import {Voo,criarAsa,criarEsteira} from './asa.js'
-import {Pesca} from './pesca.js'
-import {criarAudio,criarPassadas,eventosDeTransicao} from './audio.js'
-import {criarSeguimento,Rumo} from './camera.js'
-import {criarTextos} from './textos.js'
-import {criarLuz} from './luz.js'
-import {criarVista} from './vista.js'
-import {animar} from './ritmo.js'
-import {criarPassagem} from './templo.js'
-import {criarAmbiente} from './ambiente.js'
-import {criarFauna} from './fauna.js'
-import {criarNado} from './nado.js'
-import {criarPoseForte} from './pose-forte.js'
-import {criarMarcos} from './marcos.js'
-import {criarExpedicao} from './expedicao.js'
-import {criarAbismo} from './abismo.js'
-import {portas} from './lugares.js'
+import { carregarHeroi, VISUAL } from './heroi/heroi.js';
+import { criarCana } from './heroi/cana.js';
+import { carregarRaposa } from './companheiro/raposa.js';
+import { Evolucao, IDADES } from './heroi/evolucao.js';
+import { ligarEntradas } from './heroi/controlo.js';
+import { criarMundo } from './mapa/arquipelago.js';
+import {piso} from './mapa/relevo.js'
+import {partidas,galeria,arcoBosque,eixo,pontoMergulho} from './mapa/lugares.js'
+import { criarPainel } from './sistemas/painel.js';
+import './sistemas/painel.css'
+import {Travessia} from './sistemas/travessia.js'
+import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
+import {Pesca} from './sistemas/pesca.js'
+import {criarAudio,criarPassadas,eventosDeTransicao} from './sistemas/audio.js'
+import {criarSeguimento,Rumo} from './sistemas/camera.js'
+import {criarTextos} from './sistemas/textos.js'
+import {criarLuz} from './visual/luz.js'
+import {criarVista} from './sistemas/vista.js'
+import {animar} from './sistemas/ritmo.js'
+import {criarPassagem} from './mapa/templo.js'
+import {criarAmbiente} from './mapa/ambiente.js'
+import {criarFauna} from './fauna/fauna.js'
+import {criarNado} from './heroi/nado.js'
+import {criarPoseForte} from './heroi/pose-forte.js'
+import {criarMarcos} from './mapa/marcos.js'
+import {criarExpedicao} from './campanha/expedicao.js'
+import {criarAbismo} from './mapa/abismo.js'
+import {portas} from './mapa/lugares.js'
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));

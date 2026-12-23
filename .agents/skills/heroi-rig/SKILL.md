@@ -23,8 +23,8 @@ Os GLB são gerados: não editar à mão. Desenhos → TripoSG → `malha.py` �
 - O exportador acrescenta sufixos a materiais repetidos (`mao.001`); `heroi.js` retira-os ao procurar o material.
 
 ## Roupas (idade 2)
-- `ferramentas/heroi/circo.py` modela as peças sobre o `h2.blend` e escreve `public/arte/circo.glb` e `circo.json`; `src/roupas/circo.js` veste, esconde o que fica tapado e simula o casaco. Correr de novo depois de cada `monta.py` da idade 2.
-- `explorador.py` e `src/roupas/explorador.js` seguem o mesmo esquema, sem simulação. O comum está em `roupa_base.py` (malha, pesos, calça, bota, exportação) e `src/roupas/base.js` (tecidos, vestir, esconder, despir). Cada módulo de roupa exporta `carregar()` e `vestir(M, pecas, mats)`; `heroi.js` despe a antiga antes de vestir a nova, porque cada roupa esconde partes do corpo.
+- `ferramentas/heroi/circo.py` modela as peças sobre o `h2.blend` e escreve `public/heroi/roupas/circo.glb` e `circo.json`; `src/heroi/roupas/circo.js` veste, esconde o que fica tapado e simula o casaco. Correr de novo depois de cada `monta.py` da idade 2.
+- `explorador.py` e `src/heroi/roupas/explorador.js` seguem o mesmo esquema, sem simulação. O comum está em `roupa_base.py` (malha, pesos, calça, bota, exportação) e `src/heroi/roupas/base.js` (tecidos, vestir, esconder, despir). Cada módulo de roupa exporta `carregar()` e `vestir(M, pecas, mats)`; `heroi.js` despe a antiga antes de vestir a nova, porque cada roupa esconde partes do corpo.
 - Pespontos e botões têm de se mover inteiros (`segue`): com pesos ponto a ponto esticam em fios na axila. Braço à mostra: perto do pulso copia os pesos da malha da mão, senão abre uma aba quando a mão dobra.
 - `camisa.py` tem a camisa de manga curta, a gola, os braços e os pespontos, usados por `explorador.py` e `treinador.py`. Ao mexer nele ou em `roupa_base.py`, gerar as roupas já aprovadas e confirmar com `cmp` que os GLB saem iguais.
 - Barra comprida: não prender à coxa por pesos, fica torta até parado. `barraNaCoxa` (`base.js`) empurra-a para cima da coxa no shader, só quando a perna sobe. Em `esconder`, `cs` positivo é para trás.

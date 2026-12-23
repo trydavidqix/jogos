@@ -1,12 +1,12 @@
 import {expect,test} from 'vitest'
 import {Scene,Raycaster,Vector3} from 'three'
-import {Travessia} from '../src/travessia.js'
-import {VISUAL} from '../src/heroi.js'
-import {galeria as g,arcoBosque,eixo,juntoAoArco,partidas} from '../src/lugares.js'
-import {Mecanismo} from '../src/templo.js'
-import {criarMundo} from '../src/arquipelago.js'
-import {criarGaleria} from '../src/galeria.js'
-import {piso} from '../src/relevo.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {VISUAL} from '../src/heroi/heroi.js'
+import {galeria as g,arcoBosque,eixo,juntoAoArco,partidas} from '../src/mapa/lugares.js'
+import {Mecanismo} from '../src/mapa/templo.js'
+import {criarMundo} from '../src/mapa/arquipelago.js'
+import {criarGaleria} from '../src/mapa/galeria.js'
+import {piso} from '../src/mapa/relevo.js'
 
 const exterior=new Scene()
 const mundo=criarMundo(exterior)

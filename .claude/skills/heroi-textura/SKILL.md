@@ -8,8 +8,8 @@ description: Cor, texturas, materiais e luz do herói do jogo de navegador (jogo
 Dono dos ficheiros: ver `jogos/navegador/CONTRATO.md`. Para gerar os GLB, ver a skill `heroi-rig`.
 
 ## Como está montado
-- `ferramentas/heroi/pinta.py` projeta os desenhos e grava `public/arte/heroiN_cor.webp` (cor) e `heroiN_parte.webp` (que zona é cada pixel: pele, cabelo, roupa...).
-- `src/heroi.js` multiplica a cor pela tinta do painel e junta o relevo de tricô, ganga e couro no shader. A cara é malha própria, comandada por `rosto.js`.
+- `ferramentas/heroi/pinta.py` projeta os desenhos e grava `public/heroi/heroiN_cor.webp` (cor) e `heroiN_parte.webp` (que zona é cada pixel: pele, cabelo, roupa...).
+- `src/heroi/heroi.js` multiplica a cor pela tinta do painel e junta o relevo de tricô, ganga e couro no shader. A cara é malha própria, comandada por `rosto.js`.
 - `_parte` é lida com filtro `Nearest`: comprimir com perdas ou criar mipmaps troca as zonas.
 
 ## Ordem de trabalho

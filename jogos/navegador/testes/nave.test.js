@@ -64,7 +64,7 @@ describe('Nave-estrela — física de voo para dois jogadores', () => {
 })
 
 describe('Nave-estrela — modelo 3D nave1.glb', () => {
-  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'arte', 'nave1.glb')
+  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'veiculos', 'nave1.glb')
 
   it('existe, tem tamanho enxuto (< 2 MB) e todos os nós esperados', () => {
     const st = fs.statSync(arquivo)

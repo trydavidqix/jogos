@@ -1,8 +1,8 @@
 import {test,expect} from 'vitest'
 import {Scene,PerspectiveCamera,Vector3} from 'three'
-import {criarMundo} from '../src/arquipelago.js'
-import {Travessia} from '../src/travessia.js'
-import {criarSeguimento} from '../src/camera.js'
+import {criarMundo} from '../src/mapa/arquipelago.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {criarSeguimento} from '../src/sistemas/camera.js'
 
 const mundo=criarMundo(new Scene())
 const casos=[[-13,-1.5,270],[-11.5,-12,300],[-10,6,300],[9.5,-4.5,210],[26,-4.5,270],[12.5,-31.5,150]]

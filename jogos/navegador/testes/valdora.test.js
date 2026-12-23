@@ -3,13 +3,13 @@ import {readFileSync} from 'node:fs'
 import {Texture,Vector3,Vector4,PerspectiveCamera} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
-import {criarTerras} from '../src/terras.js'
-import {criarVila} from '../src/valdora.js'
-import {Confronto,Jornada} from '../src/confronto.js'
-import {Travessia} from '../src/travessia.js'
+import {criarTerras} from '../src/campanha/terras.js'
+import {criarVila} from '../src/campanha/valdora.js'
+import {Confronto,Jornada} from '../src/campanha/confronto.js'
+import {Travessia} from '../src/sistemas/travessia.js'
 
 test('Valdora monta o kit reduzido e preserva o caminho, os guardas e as colisões',async()=>{
-  const dados=readFileSync(new URL('../public/valdora/feira.glb',import.meta.url))
+  const dados=readFileSync(new URL('../public/mapa/valdora/feira.glb',import.meta.url))
   const pacote=JSON.parse(dados.subarray(20,20+dados.readUInt32LE(12)))
   expect(pacote.images).toHaveLength(6)
   expect(pacote.materials).toHaveLength(2)

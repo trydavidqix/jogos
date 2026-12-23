@@ -70,8 +70,8 @@ Ele tem quatro idades: 3, 7, 12 e 17 anos. O jogo começa aos 7, com cinco roupa
 ```text
 jogos/
   navegador/        o jogo
-    src/            código
-    public/         modelos, texturas e sons
+    src/            código: heroi, companheiro, mapa, campanha, fauna, sistemas, visual, veiculos
+    public/         assets: heroi, bichos, mapa, veiculos, audio
     testes/         testes automáticos
     ferramentas/    scripts que geram o herói e os veículos
   base3d/           modelo Godot, em pausa

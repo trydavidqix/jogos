@@ -1,6 +1,6 @@
 """Tira do GLB do Sketchfab só a raposa (sem a clareira) e junta corpo e olhos numa malha.
 Reforça a paleta: à luz do mapa, as patas e orelhas castanhas confundiam-se com o laranja.
-Uso: python -I raposa.py origem.glb public/arte/raposa.glb"""
+Uso: python -I raposa.py origem.glb public/bichos/raposa.glb"""
 import colorsys, io, json, struct, sys
 
 from PIL import Image

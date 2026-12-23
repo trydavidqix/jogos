@@ -68,7 +68,7 @@ describe('Vagonete-foguete — física no trilho para dois jogadores', () => {
 })
 
 describe('Vagonete-foguete — modelo 3D vagonete1.glb', () => {
-  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'arte', 'vagonete1.glb')
+  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'veiculos', 'vagonete1.glb')
 
   it('existe, tem tamanho razoável (< 2 MB) e contém todos os nós', () => {
     const st = fs.statSync(arquivo)

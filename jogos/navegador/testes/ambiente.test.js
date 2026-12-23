@@ -1,9 +1,9 @@
 import {test, expect} from 'vitest'
-import {VentoLocal} from '../src/campina.js'
-import {Flâmula} from '../src/brisa.js'
-import {Tabuleiros,pontes,piso} from '../src/relevo.js'
-import {Travessia} from '../src/travessia.js'
-import {Voo} from '../src/asa.js'
+import {VentoLocal} from '../src/mapa/campina.js'
+import {Flâmula} from '../src/mapa/brisa.js'
+import {Tabuleiros,pontes,piso} from '../src/mapa/relevo.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Voo} from '../src/sistemas/asa.js'
 
 test('a relva cede ao toque e recupera a posição de repouso sem deixar marcas na textura',()=>{
   const vento=new VentoLocal()

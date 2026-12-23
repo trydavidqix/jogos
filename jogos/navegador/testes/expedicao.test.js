@@ -1,9 +1,9 @@
 import {test,expect} from 'vitest'
-import {Confronto,Jornada} from '../src/confronto.js'
-import {regioes} from '../src/lugares.js'
-import {Travessia} from '../src/travessia.js'
+import {Confronto,Jornada} from '../src/campanha/confronto.js'
+import {regioes} from '../src/mapa/lugares.js'
+import {Travessia} from '../src/sistemas/travessia.js'
 import {PerspectiveCamera,Texture,Vector3,Vector4} from 'three'
-import {criarTerras} from '../src/terras.js'
+import {criarTerras} from '../src/campanha/terras.js'
 
 function memoria(){
   let valor

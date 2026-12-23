@@ -1,9 +1,9 @@
 import { test, expect } from 'vitest'
 import { Scene } from 'three'
-import { criarMundo } from '../src/arquipelago.js'
-import { Travessia } from '../src/travessia.js'
-import { Companheiro } from '../src/companheiro.js'
-import { saltos } from '../src/relevo.js'
+import { criarMundo } from '../src/mapa/arquipelago.js'
+import { Travessia } from '../src/sistemas/travessia.js'
+import { Companheiro } from '../src/companheiro/companheiro.js'
+import { saltos } from '../src/mapa/relevo.js'
 
 const mundo = criarMundo(new Scene())
 const dt = 1 / 60

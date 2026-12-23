@@ -13,7 +13,7 @@ const NUM_TIROS = 20
 const NUM_FAISCAS = 36
 
 export async function carregarNave(cena) {
-  const gltf = await new GLTFLoader().loadAsync('./arte/nave1.glb')
+  const gltf = await new GLTFLoader().loadAsync('./veiculos/nave1.glb')
   const raiz = gltf.scene
   raiz.traverse(o => {
     if (!o.isMesh) return

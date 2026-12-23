@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Evolucao, IDADES } from '../src/evolucao.js'
+import { Evolucao, IDADES } from '../src/heroi/evolucao.js'
 
 function armazenamento() {
   const dados = new Map()
