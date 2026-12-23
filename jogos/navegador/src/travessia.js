@@ -2,12 +2,15 @@ import { Movimento } from './controlo.js'
 import { piso, apoio, centro, Tabuleiros, terreno, ponteEm, bloqueioMar,rochaMarinha } from './relevo.js'
 import { paredeGruta, mar } from './lugares.js'
 
+const contorno=[[0,0],[.44,0],[-.44,0],[0,.44],[0,-.44],[.32,.32],[.32,-.32],[-.32,.32],[-.32,-.32]]
+
 // O eixo Y da física é absoluto. O controlador da bancada continua no plano original.
 export class Travessia extends Movimento {
-  constructor(obstaculo=()=>false,solo=piso){
+  constructor(obstaculo=()=>false,solo=piso,rocha=null){
     super({raio:90,altura:.95})
     this.obstaculo=obstaculo
     this.solo=solo
+    this.rocha=rocha
     this.nadando=false
     this.imersao=0
     this.faseNado=0
@@ -29,6 +32,36 @@ export class Travessia extends Movimento {
     if(this.nadando)this.pos.y=this.fisica.y
   }
   get submerso(){return this.nadando && this.imersao>.57}
+  tocaRocha(x,y,z){
+    if(!this.rocha)return false
+    for(const [a,b] of contorno)
+      if(this.rocha(x+a,z+b,y-.25,y+.89))return true
+    return false
+  }
+  entrarNaAgua(){
+    const p=this.fisica,y=mar.superficie-.45
+    // Na passagem dos pés para a postura de nado, o centro já está na água
+    // mas o ombro ainda pode tocar a beirada. Separar na direção de saída.
+    if(this.tocaRocha(p.x,y,p.z)){
+      const rumo=Math.atan2(this.vx,this.vz)
+      const angulos=[0,.39,-.39,.79,-.79,1.18,-1.18,1.57,-1.57]
+      const ocupado=new Set()
+      saida:for(let d=.06;d<=.79;d+=.06){
+        for(const a of angulos){
+          if(ocupado.has(a))continue
+          const x=p.x+d*Math.sin(rumo+a),z=p.z+d*Math.cos(rumo+a)
+          if(this.piso(x,z)!=null||bloqueioMar(x,y,z,.58)){ocupado.add(a);continue}
+          if(this.tocaRocha(x,y,z))continue
+          p.x=x;p.z=z
+          break saida
+        }
+      }
+    }
+    this.salpico={x:p.x,z:p.z}
+    this.nadando=true
+    this.vy=Math.max(-3.2,this.vy*.44)
+    this.coyote=this.saltoPendente=0
+  }
   nadar(dt,alvo,direcao){
     const p=this.fisica
     // O impulso de cada braçada alterna com o deslize. O arrasto é maior
@@ -58,11 +91,11 @@ export class Travessia extends Movimento {
     const alcance=.6/Math.max(.04,this.velocidade)
     const encosta=terreno(x+this.vx*alcance,z+this.vz*alcance)
     const parede=encosta>Math.max(ponte?.96:1.14,p.y+1.23)
-    // Deslizar pela lateral em vez de travar os dois eixos na rocha.
-    if(bloqueioMar(x,p.y,z,.58)){
-      if(!bloqueioMar(p.x,p.y,z,.58))p.z=z
-      else if(!bloqueioMar(x,p.y,p.z,.58))p.x=x
-    }else if(!parede && h<=.1 && (ponte||this.piso(x,z)==null) && (this.imersao<.45 || h<p.y+.24)){
+    const barreira=(a,b)=>bloqueioMar(a,p.y,b,.58)||this.tocaRocha(a,p.y,b)
+    const obstruido=barreira(x,z)
+    const submerso=this.imersao>=.45
+    const livreNaAgua=submerso?h<p.y+.24:ponte||this.piso(x,z)==null
+    if(!obstruido && !parede && h<=.1 && livreNaAgua){
       p.x=x;p.z=z
     }else if(!ponte && this.imersao<.45 && this.velocidade>.04){
       // Procurar um apoio plano para a saída, sem prender o nadador na face do barranco.
@@ -70,16 +103,27 @@ export class Travessia extends Movimento {
         const a=x+d*this.vx/this.velocidade,b=z+d*this.vz/this.velocidade
         if(ponteEm(a,b))break
         const apoio=this.piso(a,b)
-        if(apoio==null||apoio<.12)continue
+        if(apoio==null||apoio<.12){
+          if(this.rocha?.(a,b,p.y-.25,p.y+.89))break
+          continue
+        }
         if(apoio>1.14 || this.obstaculo(a,b)||paredeGruta(a,b))break
-        if(terreno(a,b)<.1 || terreno(a+.05*this.vx/this.velocidade,b+.05*this.vz/this.velocidade)>apoio+.066 ||
+        if(terreno(a,b)<.1 || this.rocha?.(a,b,apoio+.08,apoio+1.35) || terreno(a+.05*this.vx/this.velocidade,b+.05*this.vz/this.velocidade)>apoio+.066 ||
           terreno(a-.08*this.vx/this.velocidade,b-.08*this.vz/this.velocidade)<apoio-.11)continue
         p.x=a;p.z=b;p.y=apoio
-        this.nadando=false;this.imersao=0;this.noChao=true
+        this.nadando=false;this.pertoRocha=false;this.imersao=0;this.noChao=true
         this.vy=this.saltoPendente=0
         this.coyote=.12
         return
       }
+    }
+    if(obstruido){
+      // Só deslizar em água livre, sem contornar uma pedra por dentro da praia.
+      const livre=(a,b)=>!barreira(a,b)&&terreno(a,b)<=Math.min(.1,p.y+(this.imersao<.45?.7:.24))
+      if(z!==p.z&&livre(p.x,z)){p.z=z;this.vx=0}
+      else if(x!==p.x&&livre(x,p.z)){p.x=x;this.vz=0}
+      else this.vx=this.vz=0
+      this.velocidade=Math.hypot(this.vx,this.vz)
     }
     const fundo=terreno(p.x,p.z)
     const tunel=rochaMarinha(p.x,p.z)
@@ -93,10 +137,17 @@ export class Travessia extends Movimento {
       this.subir?Math.min(3.45,this.imersao*7+.32):empuxo
     this.vy+=(vertical-this.vy)*(1-Math.exp(-dt*(this.descer||this.subir?5.8:4.7)))
     const nova=Math.max(minimo,Math.min(limite,this.imersao-dt*this.vy))
-    if(bloqueioMar(p.x,mar.superficie-.45-nova,p.z,.49))this.vy=0
+    const altura=mar.superficie-.45-nova
+    if(bloqueioMar(p.x,altura,p.z,.49)||this.tocaRocha(p.x,altura,p.z))this.vy=0
     else this.imersao=nova
     if((this.imersao===minimo&&this.vy>0)||(this.imersao===limite&&this.vy<0))this.vy=0
-    p.y=Math.max(fundo+.04,mar.superficie-.45-this.imersao+.038*Math.sin(this.tempo*3.1))
+    const centroY=mar.superficie-.45-this.imersao
+    const onda=Math.max(fundo+.04,centroY+.038*Math.sin(this.tempo*3.1))
+    p.y=this.tocaRocha(p.x,onda,p.z)?centroY:onda
+    // Recolher a braçada antes que a cabeça ultrapasse o limite do corpo.
+    const dx=Math.sin(this.angulo),dz=Math.cos(this.angulo)
+    this.pertoRocha=!!this.rocha && [.62,.95,1.28,1.6].some(d=>
+      this.rocha(p.x+dx*d,p.z+dz*d,p.y-.36,p.y+1))
     this.fracaoSalto=.51
     this.coyote=this.saltoPendente=0
     this.derrapa=false
@@ -116,6 +167,7 @@ export class Travessia extends Movimento {
     this.voltar()
   }
   voltar(){
+    this.pertoRocha=false
     this.nadando=false
     this.imersao=0
     const {x,z}=this.seguro
@@ -221,10 +273,7 @@ export class Travessia extends Movimento {
       this.quedas++
       this.voltar()
     }else if(!this.galeria && solo==null && p.y<mar.superficie+.11 && this.vy<=0){
-      this.salpico={x:p.x,z:p.z}
-      this.nadando=true
-      this.vy=Math.max(-3.2,this.vy*.44)
-      this.coyote=this.saltoPendente=0
+      this.entrarNaAgua()
       this.nadar(dt,alvo,direcao)
     }else if(p.y<.015 || (this.galeria && p.y<.2 && solo==null && this.vy<0)){
       this.salpico={x:p.x,z:p.z}

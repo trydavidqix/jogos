@@ -72,7 +72,7 @@ function margem(){
 
 const evo = new Evolucao();
 let heroi, cana, painel, nado, trocando = false;
-const mov=new Travessia(mundo.obstaculo,mundo.solo)
+const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
 const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
 const fauna=criarFauna(cena,materiais)

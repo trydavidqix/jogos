@@ -13,7 +13,7 @@ export function criarColisao(){
     if(!geo.boundingBox)geo.computeBoundingBox()
     limites.copy(geo.boundingBox).applyMatrix4(matriz)
     const {min,max}=limites
-    if(max.y<-.3 || max.y-min.y<.34)return
+    if(max.y-min.y<.34)return
     const malha=new T.Mesh(geo,material)
     malha.matrixWorld.copy(matriz)
     const item={malha,caixa:limites.clone()}
@@ -27,23 +27,39 @@ export function criarColisao(){
   }
   // Amostras locais reaproveitadas nos subpassos de 240 Hz.
   const alturas=new Map()
-  function topo(i,j){
+  const vazio={topo:0,faixas:[]}
+  function coluna(i,j){
     const chave=i*4096+j
     if(alturas.has(chave))return alturas.get(chave)
     const x=i/12,z=j/12
-    let h=0
     const lista=setores.get(Math.floor(x/2)*256+Math.floor(z/2))
-    if(!lista)return h
+    if(!lista)return vazio
+    const amostra={topo:0,faixas:[]}
     raio.ray.origin.set(x,48,z)
     for(const {malha,caixa:{min,max}} of lista){
-      if(max.y<=h||x<min.x||x>max.x||z<min.z||z>max.z)continue
+      if(x<min.x||x>max.x||z<min.z||z>max.z)continue
       hits.length=0
       malha.raycast(raio,hits)
-      for(const toque of hits)h=Math.max(h,toque.point.y)
+      if(!hits.length)continue
+      let fundo=Infinity,topo=-Infinity
+      for(const {point} of hits){
+        fundo=Math.min(fundo,point.y)
+        topo=Math.max(topo,point.y)
+      }
+      amostra.topo=Math.max(amostra.topo,topo)
+      // Manter a face inferior permite mergulhar sob uma saliência.
+      if(fundo<2)amostra.faixas.push(fundo,topo)
     }
     if(alturas.size>90000)alturas.clear()
-    alturas.set(chave,h)
-    return h
+    alturas.set(chave,amostra)
+    return amostra
+  }
+  function topo(i,j){return coluna(i,j).topo}
+  function rocha(x,z,baixo,alto){
+    const faixas=coluna(Math.round(x*12),Math.round(z*12)).faixas
+    for(let i=0;i<faixas.length;i+=2)
+      if(baixo<=faixas[i+1]&&alto>=faixas[i])return true
+    return false
   }
   function solo(x,z,tabuleiros){
     const base=piso(x,z,tabuleiros)
@@ -55,5 +71,5 @@ export function criarColisao(){
     const h=(topo(i,j)*(1-u)+topo(i+1,j)*u)*(1-v)+(topo(i,j+1)*(1-u)+topo(i+1,j+1)*u)*v
     return h>Math.max(base??0,.08)?h:base
   }
-  return {adicionar,solo}
+  return {adicionar,solo,rocha}
 }

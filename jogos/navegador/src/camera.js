@@ -56,7 +56,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     for(let d=.42;d<comprimento;d+=.15){
       destino.copy(orbita.target).addScaledVector(olho,d/comprimento)
       const {x:a,y:b,z:c}=destino
-      if(mov.nadando ? b<terreno(a,c)+(mov.submerso?.79:.28)||bloqueioMar(a,b,c,.23) :
+      if(mov.nadando ? b<terreno(a,c)+(mov.submerso?.79:.28)||bloqueioMar(a,b,c,.23)||mundo.rocha?.(a,c,b-.22,b+.22) :
          mov.galeria ? mov.galeria.camera(a,b,c) :
          b<(voando?max(teto(a,c),mundo.copa(a,c)):mov.piso(a,c)??0)+.31 ||
          (!voando && ((gruta(x,z)&&(d>1.82||paredeGruta(a,c))) || (mundo.obstaculo(a,c)&&b<(mov.piso(a,c)??0)+3)))){
