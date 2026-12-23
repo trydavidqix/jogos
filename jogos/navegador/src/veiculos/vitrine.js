@@ -72,16 +72,15 @@ function texturaPista(){
     const z=(py/N-.5)*LADO
     for(let px=0;px<N;px++){
       const x=(px/N-.5)*LADO
-      const grao=sin(x*3.7+z*2.1)*sin(x*1.9-z*4.3)
-      let R=96+14*grao, G=164+16*grao, B=82+10*grao
+      const grao=sin(x*.18+z*.13)*.5+sin(x*.43-z*.37)*.3+((Math.imul(px*374761393+py*668265263,1274126177)>>>24)/255-.5)*.8
+      let R=88+14*grao, G=158+16*grao, B=76+10*grao
       const dp=pistaDist(x,z)
       if(dp<4.6){
-        // Pista de asfalto cinza-grafite com borda zebra vermelha e branca!
         if(dp>3.9){
           const seg=Math.floor((x+z)*1.2)&1
           R=seg?232:245; G=seg?42:246; B=seg?34:250
         }else{
-          const asf=48+8*sin(x*9)*sin(z*9)
+          const asf=48+10*((Math.imul(px*668265263+py*374761393,1274126177)>>>24)/255-.5)
           R=asf; G=asf+2; B=asf+7
           // Faixa central tracejada + quadriculado da largada em z ~ -13.5
           if(abs(x)<.14&&sin(z*1.4)>0){R=242;G=236;B=210}
@@ -138,11 +137,22 @@ const carro=new Kart({altura,raio:90,x:0,z:-12,angulo:0})
 let modelo=null
 
 const teclas=new Set()
+let camModo=0,camYaw=0,camPitch=.32,arrasto=null
 addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()
-  if(e.code==='KeyR')carro.repor(0,-12,0)
+  if(e.code==='KeyR'){carro.repor(0,-12,0);camModo=0;camYaw=0;camPitch=.32}
+  if(e.code==='KeyC'){camModo=(camModo+1)%2;camYaw=camModo?2.6:0;camPitch=camModo?.26:.32}
   teclas.add(e.code);buzina.verificar()
 })
+tela.addEventListener('pointerdown',e=>{arrasto={x:e.clientX,y:e.clientY};tela.setPointerCapture?.(e.pointerId)})
+tela.addEventListener('pointermove',e=>{
+  if(!arrasto)return
+  camModo=1
+  camYaw-=(e.clientX-arrasto.x)*.008
+  camPitch=max(.08,min(1.2,camPitch+(e.clientY-arrasto.y)*.006))
+  arrasto={x:e.clientX,y:e.clientY}
+})
+addEventListener('pointerup',()=>{arrasto=null})
 addEventListener('keyup',e=>{teclas.delete(e.code);buzina.verificar()})
 addEventListener('blur',()=>{teclas.clear();buzina.verificar()})
 
@@ -196,11 +206,12 @@ function quadro(dt){
   modelo?.atualizar(carro,dt)
   const dif=atan2(sin(carro.angulo-camA),cos(carro.angulo-camA))
   camA+=dif*(1-exp(-3*dt))
-  const fx=sin(camA),fz=cos(camA)
-  const cx=carro.x-fx*4.8,cz=carro.z-fz*4.8
-  const cy=max(carro.y+2.3,altura(cx,cz)+1.4)
+  const ang=camA+camYaw, dist=camModo?3.6:4.8
+  const fx=sin(ang),fz=cos(ang)
+  const cx=carro.x-fx*dist*cos(camPitch),cz=carro.z-fz*dist*cos(camPitch)
+  const cy=max(carro.y+(camModo?1.1+dist*sin(camPitch):2.3),altura(cx,cz)+1.1)
   camera.position.lerp(new T.Vector3(cx,cy,cz),1-exp(-8*dt))
-  camera.lookAt(carro.x+fx*3,carro.y+1.1,carro.z+fz*3)
+  camera.lookAt(carro.x+(camModo?0:sin(camA)*3),carro.y+(camModo?.55:1.1),carro.z+(camModo?0:cos(camA)*3))
   fov+=(65+min(1,carro.rapidez/20)*14+(carro.turbo?6:0)-fov)*(1-exp(-4*dt))
   camera.fov=fov;camera.updateProjectionMatrix()
   sol.position.set(carro.x+20,carro.y+35,carro.z+12);sol.target.position.set(carro.x,carro.y,carro.z)
