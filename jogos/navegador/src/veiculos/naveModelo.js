@@ -8,9 +8,9 @@ export const NOS_NAVE = [
   'torre_base', 'torre_cano', 'giro_estrela', 'ancora_piloto', 'ancora_copiloto',
 ]
 
-const NUM_RASTRO = 56
+const NUM_RASTRO = 72
 const NUM_TIROS = 20
-const NUM_FAISCAS = 32
+const NUM_FAISCAS = 36
 
 export async function carregarNave(cena) {
   const gltf = await new GLTFLoader().loadAsync('./arte/nave1.glb')
@@ -35,16 +35,23 @@ export async function carregarNave(cena) {
   const baseCanoZ = torreCano ? torreCano.position.z : 0
   const baseCanoRotX = torreCano ? torreCano.rotation.x : -0.10
 
-  // Chamas dinâmicas saindo das 2 turbinas traseiras (escalam com aceleração e turbo)
-  const gChama = new T.ConeGeometry(.14, .85, 10)
+  // Chamas em 2 camadas (núcleo branco-quente + pluma externa ciano/âmbar)
+  const gChama = new T.ConeGeometry(.15, .95, 12)
   gChama.rotateX(-Math.PI / 2)
-  gChama.translate(0, 0, -.42)
+  gChama.translate(0, 0, -.45)
   const mChama = new T.MeshStandardMaterial({
-    color: 0x7ef2ff, emissive: 0x26d4ff, emissiveIntensity: 2.2, roughness: .15,
+    color: 0x7ef2ff, emissive: 0x26d4ff, emissiveIntensity: 2.3, roughness: .15, transparent: true, opacity: .82,
+  })
+  const mMiolo = new T.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0xfff0a0, emissiveIntensity: 3.0, roughness: .10,
   })
   const chamaE = new T.Mesh(gChama, mChama)
   const chamaD = new T.Mesh(gChama, mChama)
-  chamaE.position.set(0, 0, -.32); chamaD.position.set(0, 0, -.32)
+  const mioloE = new T.Mesh(gChama, mMiolo)
+  const mioloD = new T.Mesh(gChama, mMiolo)
+  mioloE.scale.set(.55, .55, .65); mioloD.scale.set(.55, .55, .65)
+  chamaE.add(mioloE); chamaD.add(mioloD)
+  chamaE.position.set(0, 0, -.30); chamaD.position.set(0, 0, -.30)
   if (turbE) turbE.add(chamaE)
   if (turbD) turbD.add(chamaD)
 
@@ -244,7 +251,7 @@ export async function carregarNave(cena) {
       for (const m of mats) { m?.map?.dispose?.(); m?.dispose?.() }
     })
     for (const g of [gChama, gRastro, gTiro, gFaisca]) g.dispose()
-    for (const m of [mChama, mRastro, mTiro, mFaisca]) m.dispose()
+    for (const m of [mChama, mMiolo, mRastro, mTiro, mFaisca]) m.dispose()
   }
 
   return { raiz, atualizar, desmontar }

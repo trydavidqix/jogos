@@ -10,7 +10,7 @@ export const NOS_VAGONETE = [
   'ancora_piloto', 'ancora_copiloto',
 ]
 
-const NUM_FAISCAS = 48
+const NUM_FAISCAS = 72
 const NUM_TIROS = 16
 
 export async function carregarVagonete(cena) {
@@ -35,15 +35,22 @@ export async function carregarVagonete(cena) {
   const baseCanoZ = canhaoCano ? canhaoCano.position.z : 0
   const baseCanoRotX = canhaoCano ? canhaoCano.rotation.x : -0.10
 
-  // Chamas dos barris-foguete (crescem com turbo!)
-  const gChama = new T.ConeGeometry(.16, .95, 10)
+  // Chamas em 2 camadas dos barris-foguete (núcleo claro dentro da labareda!)
+  const gChama = new T.ConeGeometry(.16, 1.0, 12)
   gChama.rotateX(-Math.PI / 2)
-  gChama.translate(0, 0, -.45)
+  gChama.translate(0, 0, -.48)
   const mChama = new T.MeshStandardMaterial({
-    color: 0xffb830, emissive: 0xff5a12, emissiveIntensity: 2.5, roughness: .18,
+    color: 0xffa624, emissive: 0xff5210, emissiveIntensity: 2.5, roughness: .18, transparent: true, opacity: .88,
+  })
+  const mMiolo = new T.MeshStandardMaterial({
+    color: 0xfff6c0, emissive: 0xffd242, emissiveIntensity: 3.0, roughness: .10,
   })
   const chamaE = new T.Mesh(gChama, mChama)
   const chamaD = new T.Mesh(gChama, mChama)
+  const mioloE = new T.Mesh(gChama, mMiolo)
+  const mioloD = new T.Mesh(gChama, mMiolo)
+  mioloE.scale.set(.52, .52, .62); mioloD.scale.set(.52, .52, .62)
+  chamaE.add(mioloE); chamaD.add(mioloD)
   chamaE.position.set(0, 0, -.44); chamaD.position.set(0, 0, -.44)
   if (fogE) fogE.add(chamaE)
   if (fogD) fogD.add(chamaD)
@@ -210,7 +217,7 @@ export async function carregarVagonete(cena) {
       for (const m of mats) { m?.map?.dispose?.(); m?.normalMap?.dispose?.(); m?.dispose?.() }
     })
     for (const g of [gChama, gFaisca, gTiro]) g.dispose()
-    for (const m of [mChama, mFaisca, mTiro]) m.dispose()
+    for (const m of [mChama, mMiolo, mFaisca, mTiro]) m.dispose()
   }
 
   return { raiz, atualizar, desmontar }
