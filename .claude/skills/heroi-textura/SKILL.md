@@ -25,3 +25,4 @@ Dono dos ficheiros: ver `jogos/navegador/CONTRATO.md`. Para gerar os GLB, ver a 
 - Tamanho dos ficheiros e quadros por segundo antes e depois.
 - Fontes novas registadas em `CREDITOS.md`.
 - Pontinhos claros no contorno da pele: a luz suave (`luzPele` em `heroi.js`) entrava também no reflexo, que no contorno chegava a 700, e a lente espalhava-o. Ela só pode mexer na cor difusa.
+- Colete dos 12 anos: o desenho não mostra a axila e a borda ficava aos dentes com o braço levantado. `ferramentas/heroi/cava.py` redesenha a cava; correr sempre a partir da pintura sem cava (`_downloads/cava`), nunca duas vezes por cima.
