@@ -1,5 +1,7 @@
 # Créditos
 
+- Brasa, o devorador, no Coração Vulcânico — [Infernal Magma Hound](https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46), de [Yury Misiyuk](https://sketchfab.com/Tim0), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Esqueleto reduzido, texturas recomprimidas, iluminação e animações de combate sobre os clipes Idle e Walk.
+
 - Reino de Valdora no Mar de Âmbar — [Medieval village scene](https://sketchfab.com/3d-models/medieval-village-scene-5203eda39dcc4eb9a9395efe4c9a4351), de [Speed](https://sketchfab.com/Speeedd), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Seleção de peças, redução de geometria e texturas, ajustes de materiais, escala e composição da vila.
 
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`: gerados com ElevenLabs CLI no plano Free para uso pessoal, local e não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. Atribuir “elevenlabs.io” se houver publicação. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).

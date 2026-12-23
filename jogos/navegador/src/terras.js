@@ -140,8 +140,9 @@ function horizonte(cena,r,tempo){
   mar.rotation.x=-PI/2;mar.position.set(0,r.i===5?-14:.3,-19);cena.add(mar)
 }
 
-export function criarTerras(jogo,mapas,ambiente,vila){
+export function criarTerras(jogo,mapas,ambiente,modelo){
   const r=jogo.r,tempo={value:0},rand=sementes(177+r.i)
+  const vila=r.i===1?modelo:null,brasa=r.i===3?modelo:null
   const cena=new T.Scene()
   cena.environment=ambiente;cena.environmentIntensity=.34
   cena.background=new T.Color(r.ceu)
@@ -325,7 +326,7 @@ export function criarTerras(jogo,mapas,ambiente,vila){
     Object.assign(anel.material,{transparent:true,depthWrite:false,side:T.DoubleSide})
   }
   const eixo=new T.Vector3(0,1,0),origem=new T.Vector3(),vetor=new T.Vector3()
-  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas))
+  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas,o.chefe?brasa:null))
   const poeira=new T.BufferGeometry(),pts=[]
   for(let i=0;i<1250;i++)pts.push(rand()*33-16,rand()*16,-rand()*64+10)
   poeira.setAttribute('position',new T.Float32BufferAttribute(pts,3))
@@ -403,7 +404,7 @@ export function criarTerras(jogo,mapas,ambiente,vila){
       if(o.customDepthMaterial)materiais.add(o.customDepthMaterial)
     })
     geometrias.forEach(g=>g.dispose());materiais.forEach(m=>m.dispose())
-    vila?.liberar()
+    modelo?.liberar()
     campina?.vento.mapa.dispose()
     sol.shadow.dispose()
   }}

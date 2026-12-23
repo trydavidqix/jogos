@@ -27,12 +27,13 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const camada=id('nevoa')
     camada.hidden=false;camada.style.opacity='0'
     troca={i,tempo:0,carregou:false}
-    if(i===1){
+    if(i===1||i===3){
       const destino=troca
       destino.espera=true
-      import('./valdora.js').then(v=>v.carregarVila())
-        .then(vila=>{destino.vila=vila})
-        .catch(erro=>console.warn('Valdora usará as casas simples',erro))
+      const carregar=i===1?import('./valdora.js').then(v=>v.carregarVila()):
+        import('./brasa.js').then(b=>b.carregarBrasa())
+      carregar.then(modelo=>{destino.modelo=modelo})
+        .catch(erro=>console.warn(regioes[i].nome+' usará o visual simples',erro))
         .finally(()=>{destino.espera=false})
     }
   }
@@ -46,7 +47,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const anterior=mundo
     if(i!=null){
       const proximo=new Confronto(progresso,i)
-      mundo=criarTerras(proximo,mapas,cena.environment,troca.vila)
+      mundo=criarTerras(proximo,mapas,cena.environment,troca.modelo)
       jogo=proximo
       mov.mudarArea(jogo,{...jogo.partida},Math.PI)
     }else{
