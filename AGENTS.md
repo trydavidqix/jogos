@@ -82,11 +82,13 @@ Quatro agentes no jogo de navegador, cada um na sua área (lista de ficheiros no
 - `_downloads/` (fontes do herói e intermédios) existe só em `E:/Jogos/_downloads` e não vai para o Git.
 - Máximos: 1 ligação ao MCP do Blender, 2 gerações do herói ao mesmo tempo, 4 agentes em paralelo.
 
-### Claude chama o Codex
-O David autoriza-o só dentro de `E:/Jogos`. Não abrange outros serviços de IA, publicar, comprar, credenciais nem apagar coisas.
-- `codex exec -m gpt-6.3-astra -c model_reasoning_effort="high"`, com `-s read-only` para investigar e `-s workspace-write` para implementar. Nunca desligar as proteções.
+### Claude fala com o Codex e o Antigravity
+O David autoriza os dois só dentro de `E:/Jogos`. Não abrange outros serviços de IA, publicar, comprar, credenciais nem apagar coisas.
+- `bash ferramentas/falar.sh codex|agy "mensagem"`: só lê e responde. Continua a última conversa; `--nova` começa outra.
+- Com `--editar` muda ficheiros na pasta dele, sem commit nem push: o Claude confere, testa e guarda no ramo desse agente. Nunca desligar as proteções.
+- O Codex usa `gpt-6.3-astra` em esforço `high` (`ESFORCO=` muda). Não o chamar enquanto o David o tiver aberto na mesma pasta.
 - O pedido diz: objetivo, ficheiros que pode mudar, o que não tocar, testes a correr e o que entregar. Sem credenciais, dados pessoais nem fotos da criança.
-- O Codex não volta a chamar o Claude. O Claude confere o resultado antes de o dar por feito.
+- Eles não voltam a chamar o Claude nem outros agentes. O Claude confere o resultado antes de o dar por feito.
 
 ### Especialistas
 Criar só quando o mesmo tipo de trabalho se repete e nenhuma skill ou agente existente serve. Usar as skills globais `agent-creation` e `agent-orchestration`, e testar com uma tarefa real antes de contar com ele.
