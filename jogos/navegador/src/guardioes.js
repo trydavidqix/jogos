@@ -159,12 +159,11 @@ export function feirante(cena,r){
     sinal.rotation.y=t*2
   }
 }
-export function criatura(cena,o,r,mapas){
+export function criatura(cena,o,r,mapas,brasa){
   const g=new T.Group()
-  const mat=new T.MeshStandardMaterial({roughness:.45,metalness:.31,vertexColors:true})
+  const mat=brasa?.material??new T.MeshStandardMaterial({roughness:.45,metalness:.31,vertexColors:true})
   if(o.chefe)liberarVisao(mat,mapas,false,22)
-  const olhos=new T.MeshBasicMaterial({color:0xffe479,vertexColors:true})
-  const mover=corpo(o,r,g,mat,olhos)
+  const mover=brasa?brasa.montar(g,o,cena):corpo(o,r,g,mat,new T.MeshBasicMaterial({color:0xffe479,vertexColors:true}))
   const escala=o.escala
   g.scale.setScalar(escala)
   cena.add(g)
@@ -195,6 +194,11 @@ export function criatura(cena,o,r,mapas){
       sinal.material.color.set(golpe?cor:0xffba57)
     }
     g.visible=o.vida>0||o.brilho>0
+    if(brasa){
+      g.position.set(o.x,alturaRota(r,o.x,o.z),o.z)
+      mover(t)
+      return
+    }
     if(!g.visible)return
     g.position.set(o.x,centroCorpo(o,r,t),o.z)
     g.rotation.set(aviso?-.27:golpe?.27:0,o.angulo,o.fase==='atordoado'?.49:0,'YXZ')

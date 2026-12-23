@@ -11,7 +11,7 @@ const {sin,cos,abs,PI}=Math
 const pedra=0xc3b9a2,cobre=0xe0a44c,madeira=0x875432
 const solo=[0xd9bf86,0xcac0a4,0x93bd73,0x756165,0xeaf9ff,0xa9d59c,0xf4bc7d,0x87849e]
 const rochas=[0x747573,0xc7b99d,0x768966,0x554449,0xa6c8d9,0x858eb6,0xc78b56,0x433456]
-function terreno(cena,r,mapas,trecho,z0,z1,x0,x1,tempo){
+function terreno(cena,r,mapas,trecho,z0,z1,x0,x1,tempo,vila){
   const n=Math.ceil((x1-x0)*3),k=Math.ceil((z1-z0)*3)
   const g=new T.PlaneGeometry(x1-x0,z1-z0,n,k)
   g.rotateX(-PI/2);g.translate((x0+x1)/2,0,(z1+z0)/2)
@@ -23,6 +23,14 @@ function terreno(cena,r,mapas,trecho,z0,z1,x0,x1,tempo){
     const f=suave(.69,1.58,d+.17*sin(5*x+sin(z*3)))
     const c=new T.Color(trecho?0xccb28e:[0xe2c194,0xe6cfb2,0xdaad75,0x99827b,0xb7d2da,0xe4cc94,0xffdb94,0xada7bb][r.i])
     c.lerp(new T.Color(solo[r.i]),f).multiplyScalar(.89+.07*sin(x*2+z)+.048*cos(x*3-z*7))
+    if(vila){
+      const d=vila.distancia(r,x,z)
+      const orla=suave(.4,1.43,d+.17*cos(3*x+z*2))
+      const jardim=suave(1.05,2.4,d)*suave(-45,-35,z)
+      c.set(0x776451).lerp(new T.Color(0xbd995e),orla).lerp(new T.Color(0x7d8c45),jardim)
+      if(Math.hypot(x-r.arena.x,z-r.arena.z)<6.9)c.set(0xbc9d74)
+      c.multiplyScalar(.84+.12*sin(x*.93-z)+.07*cos(x*4.1-z*2.7))
+    }
     cores.push(c.r,c.g,c.b)
     pos.setY(i,h)
     g.attributes.uv.setXY(i,x/3,z/3)
@@ -132,8 +140,9 @@ function horizonte(cena,r,tempo){
   mar.rotation.x=-PI/2;mar.position.set(0,r.i===5?-14:.3,-19);cena.add(mar)
 }
 
-export function criarTerras(jogo,mapas,ambiente){
+export function criarTerras(jogo,mapas,ambiente,modelo){
   const r=jogo.r,tempo={value:0},rand=sementes(177+r.i)
+  const vila=r.i===1?modelo:null,brasa=r.i===3?modelo:null
   const cena=new T.Scene()
   cena.environment=ambiente;cena.environmentIntensity=.34
   cena.background=new T.Color(r.ceu)
@@ -158,11 +167,11 @@ export function criarTerras(jogo,mapas,ambiente){
   }
   const campina=verde?criarCampina(cena,tempo,mapas.clima,(x,z,caminho)=>{
     if(abs(x)>15||z>11||z< -52||z< -15&&z> -25||Math.hypot(x-r.arena.x,z-r.arena.z)<6.6)return 0
-    if(caminho)return distanciaRota(r,x,z)*.79
+    if(caminho)return vila?vila.distancia(r,x,z):distanciaRota(r,x,z)*.79
     return h(x,z)
   }):null
-  terreno(cena,r,mapas,false,-15,13,-16,16,tempo)
-  terreno(cena,r,mapas,false,-57,-25,-16,16,tempo)
+  terreno(cena,r,mapas,false,-15,13,-16,16,tempo,vila)
+  terreno(cena,r,mapas,false,-57,-25,-16,16,tempo,vila)
   const travessia=new T.Group()
   cena.add(travessia)
   const tab=oficina(travessia,mapas,tempo)
@@ -210,8 +219,9 @@ export function criarTerras(jogo,mapas,ambiente){
       const z=11-j*3
       if(z< -15&&z> -25)continue
       const x=s*(17.3+rand()*1.9),y=h(x,z)
-      p('penha',rochas[r.i],x,y-3,z,6,6+rand()*7,5,j)
-      if(r.i===1&&j%2===0)casa(p,x,y,z,r,rand)
+      p('penha',rochas[r.i],x,y-3,z,6,6+rand()*(vila?1.2:7),5,j)
+      if(vila&&j%2===0)vila.bairro(x,z,j)
+      else if(r.i===1&&j%2===0)casa(p,x,y,z,r,rand)
       else if(verde&&j%3===0)plantarLocal(s*15,z,r.i===2?3.5:1.55)
       else if(!verde&&j%2===0)natureza(p,x,y,z,r,rand,j)
     }
@@ -219,7 +229,8 @@ export function criarTerras(jogo,mapas,ambiente){
       const x=s*(r.i===1?10:12.7),y=h(x,z)
       if(distanciaRota(r,x,z)<3.9||Math.hypot(x-r.desvio.x,z-r.desvio.z)<4)continue
       const casaNaVila=r.i===1||r.i===0&&z> -15
-      if(casaNaVila)casa(p,x,y,z,r,rand)
+      if(vila)vila.casa(x,z)
+      else if(casaNaVila)casa(p,x,y,z,r,rand)
       else if(verde)plantarLocal(x,z,r.i===2?2.45:1.46)
       else natureza(p,x,y,z,r,rand,z)
       jogo.obstaculos.push({x,z,w:casaNaVila?2.7:.69,d:casaNaVila?2.22:.73})
@@ -244,6 +255,7 @@ export function criarTerras(jogo,mapas,ambiente){
     for(const [x,z,cor] of [[-7,1,0x297583],[6,1,0xb64d34],[-9,-34,0x26746a]]){
       const y=h(x,z)
       jogo.obstaculos.push({x,z,w:2.08,d:1.04})
+      if(vila){vila.banca(x,z,cor);continue}
       p('madeira',madeira,x,y+.52,z,3.8,1.05,1.51)
       for(const s of [-1,1])p('madeira',madeira,x+1.79*s,y+1.47,z,.13,3.13,.14)
       for(let j=0;j<11;j++){
@@ -261,10 +273,11 @@ export function criarTerras(jogo,mapas,ambiente){
     p('penha',0x958388,x,y,z,6,4.7,6,i);p('penha',0x82aa63,x,y+1.54,z,5,1.37,5)
   }
   if(r.i===7)for(let i=0;i<90;i++)p('cristal',0x8762d5,rand()*42-21,23+rand()*7,-rand()*65,2,rand()*9+4,2,i,PI)
+  if(vila)for(const [x,z,k] of [[-15,-9,2.1],[15,-12,1.87],[-6,-24.94,1.45],[9,-52.6,1.8]])plantarLocal(x,z,k)
   if(arvores.length)plantar(cena,arvores,tempo,mapas,h)
   for(let j=0;j<1150;j++){
     const x=rand()*30-15,z=rand()*61-51,y=h(x,z)
-    if(z< -15&&z> -25||distanciaRota(r,x,z)<1.12||Math.hypot(x-a.x,z-a.z)<7)continue
+    if(z< -15&&z> -25||distanciaRota(r,x,z)<1.12||Math.hypot(x-a.x,z-a.z)<7||vila&&vila.distancia(r,x,z)<.85)continue
     const k=rand()*.25+.06
     if(j%6===0||[3,4,6,7].includes(r.i)){
       p('penha',rochas[r.i],x,y,z,k*1.7,k,k,j)
@@ -283,8 +296,11 @@ export function criarTerras(jogo,mapas,ambiente){
     p('anel',cobre,v.x,y+.081,v.z,.97,.97,.97,0,PI/2)
   }
   portal(p,r.marco.x,ym,r.marco.z,2.48,3.25)
+  vila?.montar(cena,r,h,p,sol)
   construir()
-  for(const m of cena.children)if(m.isInstancedMesh&&m.material.isMeshStandardMaterial)liberarVisao(m.material,mapas)
+  const visao=new Set()
+  for(const m of cena.children)if(m.isInstancedMesh&&m.material.isMeshStandardMaterial)visao.add(m.material)
+  for(const mat of visao)liberarVisao(mat,mapas)
   const saida=cortina(tempo)
   saida.position.set(r.marco.x,ym+2.4,r.marco.z);saida.scale.set(2.56,1.72,1);cena.add(saida)
   const criar=(geo,cor)=>{
@@ -310,7 +326,7 @@ export function criarTerras(jogo,mapas,ambiente){
     Object.assign(anel.material,{transparent:true,depthWrite:false,side:T.DoubleSide})
   }
   const eixo=new T.Vector3(0,1,0),origem=new T.Vector3(),vetor=new T.Vector3()
-  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas))
+  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas,o.chefe?brasa:null))
   const poeira=new T.BufferGeometry(),pts=[]
   for(let i=0;i<1250;i++)pts.push(rand()*33-16,rand()*16,-rand()*64+10)
   poeira.setAttribute('position',new T.Float32BufferAttribute(pts,3))
@@ -321,7 +337,7 @@ export function criarTerras(jogo,mapas,ambiente){
   function pintar(m,lente){
     const {x,y,z}=m.pos,t=tempo.value=jogo.tempo
     mira?.(t,m.pos,jogo.noMercado)
-    sol.position.set(x-14,y+23,z+9);sol.target.position.set(x,y,z)
+    sol.position.set(x-14,y+(vila?17:23),z+9);sol.target.position.set(x,y,z)
     for(const animar of atores)animar(t)
     flocos.position.y=(r.i===4?-1:1)*((t*.8)%4)
     flocos.position.x=sin(t*.7)
@@ -388,6 +404,7 @@ export function criarTerras(jogo,mapas,ambiente){
       if(o.customDepthMaterial)materiais.add(o.customDepthMaterial)
     })
     geometrias.forEach(g=>g.dispose());materiais.forEach(m=>m.dispose())
+    modelo?.liberar()
     campina?.vento.mapa.dispose()
     sol.shadow.dispose()
   }}

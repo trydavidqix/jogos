@@ -27,6 +27,15 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const camada=id('nevoa')
     camada.hidden=false;camada.style.opacity='0'
     troca={i,tempo:0,carregou:false}
+    if(i===1||i===3){
+      const destino=troca
+      destino.espera=true
+      const carregar=i===1?import('./valdora.js').then(v=>v.carregarVila()):
+        import('./brasa.js').then(b=>b.carregarBrasa())
+      carregar.then(modelo=>{destino.modelo=modelo})
+        .catch(erro=>console.warn(regioes[i].nome+' usará o visual simples',erro))
+        .finally(()=>{destino.espera=false})
+    }
   }
   function mudar(i){
     preparar(i!=null)
@@ -38,7 +47,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const anterior=mundo
     if(i!=null){
       const proximo=new Confronto(progresso,i)
-      mundo=criarTerras(proximo,mapas,cena.environment)
+      mundo=criarTerras(proximo,mapas,cena.environment,troca.modelo)
       jogo=proximo
       mov.mudarArea(jogo,{...jogo.partida},Math.PI)
     }else{
@@ -119,8 +128,9 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     if(jogo?.forte&&!troca)e.arrancada=arrancada
     if(troca){
       troca.tempo+=dt
+      if(troca.espera)troca.tempo=Math.min(troca.tempo,.51)
       const t=troca.tempo/.51
-      if(!troca.carregou&&t>=1){
+      if(!troca.carregou&&t>=1&&!troca.espera){
         try{mudar(troca.i)}
         catch(erro){
           console.error('Não foi possível abrir a região',erro)

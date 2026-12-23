@@ -22,6 +22,20 @@ export function oficina(pai,mapas,tempo){
     for(const [tipo,itens] of lotes){
       let geo,mat=new T.MeshStandardMaterial({roughness:.72})
       switch(tipo){
+        case 'tecido':geo=new T.BoxGeometry();mat.roughness=1;break
+        case 'fruta':geo=new T.IcosahedronGeometry(.5,1);mat.roughness=.54;break
+        case 'calcada':
+          geo=new RoundedBoxGeometry(1,1,1,1,.095)
+          mat.map=mapas.fenda0.value
+          mat.normalMap=mapas.fenda1.value
+          mat.normalScale.set(.27,.27)
+          mat.onBeforeCompile=s=>{
+            s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+              vec3 texel=texture2D(map,vMapUv).rgb;
+              diffuseColor.rgb*=clamp(.42+2.6*dot(texel,vec3(.22,.7,.08)),.4,1.3);
+            `)
+          }
+          break
         case 'laje': geo=new RoundedBoxGeometry(1,1,1,2,.045);revestir(mat,'gruta',mapas,tempo);break
         case 'penha': geo=new T.DodecahedronGeometry(.63,1);mat.flatShading=true;revestir(mat,'rocha',mapas,tempo);break
         case 'madeira': geo=new RoundedBoxGeometry(1,1,1,1,.045);revestir(mat,'bloco',mapas,tempo);break
@@ -59,7 +73,7 @@ export function oficina(pai,mapas,tempo){
       if(['anel','disco','bronze'].includes(tipo)){mat.metalness=.61;mat.roughness=.32}
       const m=new T.InstancedMesh(geo,mat,itens.length)
       itens.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
-      m.castShadow=tipo!=='luz' && tipo!=='folha';m.receiveShadow=true
+      m.castShadow=tipo!=='luz' && tipo!=='folha' && tipo!=='calcada';m.receiveShadow=true
       pai.add(m)
     }
   }
