@@ -69,8 +69,16 @@ const PELE_GLSL = `
         c *= 1.0 + 0.016 * gr;
         return min(c, vec3(0.98));
       }`;
-const luzPele = (cond) => THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.indirectDiffuse += ', `reflectedLight.indirectDiffuse += ((${cond}) ? vec3(1.16, 0.98, 0.98) : vec3(1.0)) * `).replace('vec3 irradiance = dotNL * directLight.color;', `vec3 irradiance = dotNL * directLight.color;
-	if (${cond}) { float nl = dot( geometryNormal, directLight.direction ); irradiance = directLight.color * vec3( saturate( ( nl + 0.34 ) / 1.34 ), saturate( ( nl + 0.12 ) / 1.12 ), saturate( ( nl + 0.06 ) / 1.06 ) ); }`);
+// Luz suave da pele: passa um pouco para o lado da sombra, sobretudo no vermelho. So na cor difusa:
+// no reflexo, onde a luz ja e zero, dava brilhos enormes no contorno e a lente espalhava-os em pontinhos.
+const REFLEXO = 'reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;';
+const luzPele = (cond) => THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.indirectDiffuse += ', `reflectedLight.indirectDiffuse += ((${cond}) ? vec3(1.16, 0.98, 0.98) : vec3(1.0)) * `).replace(REFLEXO, `${REFLEXO}
+	if (${cond}) {
+		float nl = dot( geometryNormal, directLight.direction ); irradiance = directLight.color * vec3( saturate( ( nl + 0.34 ) / 1.34 ), saturate( ( nl + 0.12 ) / 1.12 ), saturate( ( nl + 0.06 ) / 1.06 ) );
+		#ifdef USE_SHEEN
+			irradiance *= sheenEnergyComp;
+		#endif
+	}`);
 const PARTE = { pele: 1, cabelo: 2, casaco: 3, calcas: 4, tenis: 5, detalhe: 6, colete: 7 };
 
 const DIREITO = /^(ombroD|bracoD|antebracoD|maoD|dedos\d[abc]D|polegar[abc]D)\./;
