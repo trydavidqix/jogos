@@ -54,18 +54,50 @@ export function vestir(M, { gltf, dados: { casaco: grelha, chapeu } }) {
   // corpo por baixo: capsulas presas aos ossos (pontos na pose de repouso)
   const caps = [], bi = {}; const cab = (n) => { bi[n] ??= invDe(n) ?? new THREE.Matrix4(); return new THREE.Vector3().setFromMatrixPosition(bi[n].clone().invert()); };
   M.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.bones.forEach((b, i) => { bi[b.name] ??= o.skeleton.boneInverses[i]; }); });
-  const cap = (n, a, b, ra, rb) => caps.push({ o: osso[n], a: a.clone().applyMatrix4(bi[n]), b: b.clone().applyMatrix4(bi[n]), ra, rb, p: new THREE.Vector3(), q: new THREE.Vector3() });
-  for (const l of 'ED') { const s = l === 'E' ? 1 : -1; cap('mao' + l, cab('mao' + l), cab('mao' + l).lerp(cab('antebraco' + l), -.36), .034, .030); cap('antebraco' + l, cab('mao' + l).lerp(cab('antebraco' + l), .42), cab('mao' + l).lerp(cab('antebraco' + l), .10), .046, .054); }
+  const cap = (n, a, b, ra, rb, braco = false) => caps.push({ braco, n: new THREE.Vector3(), o: osso[n], a: a.clone().applyMatrix4(bi[n]), b: b.clone().applyMatrix4(bi[n]), ra, rb, p: new THREE.Vector3(), q: new THREE.Vector3() });
+  for (const l of 'ED') { const s = l === 'E' ? 1 : -1; cap('mao' + l, cab('mao' + l), cab('mao' + l).lerp(cab('antebraco' + l), -.36), .034, .030, true); cap('antebraco' + l, cab('mao' + l).lerp(cab('antebraco' + l), .42), cab('mao' + l).lerp(cab('antebraco' + l), .10), .046, .054, true); }
   for (const l of 'ED') { cap('coxa' + l, cab('coxa' + l), cab('perna' + l), .069, .060); cap('perna' + l, cab('perna' + l), cab('pe' + l), .060, .056); }
   { const a = cab('anca'); cap('anca', a.clone().add(new THREE.Vector3(-.018, -.015, 0)), a.clone().add(new THREE.Vector3(.018, -.015, 0)), .096, .096); cap('tronco', cab('tronco').add(new THREE.Vector3(-.016, -.03, 0)), cab('tronco').add(new THREE.Vector3(.016, .05, 0)), .090, .086); }
+  // `n` aponta do eixo do corpo para o braco. Pano que passe para la do braco volta para o lado do corpo; antes a mao ficava presa por tras dele.
+  function paraFora(k) {
+    const x = (k.p.x + k.q.x) / 2, y = (k.p.y + k.q.y) / 2, z = (k.p.z + k.q.z) / 2, i = eixo.length - 1; let a = 0; while (a < i - 1 && eixo[a + 1].y > y) a++;
+    const e = eixo[a], f = eixo[a + 1], u = Math.max(0, Math.min(1, (e.y - y) / Math.max(e.y - f.y, 1e-6))); k.n.set(x - e.x - (f.x - e.x) * u, 0, z - e.z - (f.z - e.z) * u); if (k.n.lengthSq() < 1e-8) k.n.set(1, 0, 0); k.n.normalize();
+  }
+  const eixo = Array.from({ length: R }, () => new THREE.Vector3());
+  function centros() { for (let r = 0; r < R; r++) { let x = 0, y = 0, z = 0; for (let c = 0; c < C; c++) { const a = (r * C + c) * 3; x += alvo[a]; y += alvo[a + 1]; z += alvo[a + 2]; } eixo[r].set(x / C, y / C, z / C); } }
+  /** Afasta do casaco o braco que cairia dentro dele (o casaco e mais largo do que o corpo para que os gestos foram feitos). Corre antes de o heroi corrigir os ombros. */
+  const LADOS = ['E', 'D'].map((l) => ({ b: osso['braco' + l], a: osso['antebraco' + l], m: osso['mao' + l], ang: 0, eixo: new THREE.Vector3(1, 0, 0), limpa: osso['braco' + l].quaternion.clone() })), pO = new THREE.Vector3(), pC = new THREE.Vector3(), pM = new THREE.Vector3(), pS = new THREE.Vector3(), nS = new THREE.Vector3(), eS = new THREE.Vector3(), qp = new THREE.Quaternion(), qr = new THREE.Quaternion();
+  const PONTOS = [[.62, .044], [1, .038], [1.3, .032], [1.55, .022]], FOLGA = .012; // ao longo do antebraco e da mao, com a grossura; FOLGA: quanto o pano cede
+  function afastarBracos(dt) {
+    for (const L_ of LADOS) L_.limpa.copy(L_.b.quaternion);
+    M.updateWorldMatrix(true, false); for (const b of bones) b.updateWorldMatrix(true, false); pele();
+    const k = 1 - Math.exp(-22 * dt);
+    for (const L_ of LADOS) {
+      L_.m.updateWorldMatrix(true, false); const emM = (v, o) => v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(MI); emM(pO, L_.b); emM(pC, L_.a); emM(pM, L_.m); let quer = 0;
+      for (const [u, grosso] of PONTOS) {
+        pS.lerpVectors(pC, pM, u); let d = 1e9, i = 0; for (let j = 0; j < N; j++) { const a = j * 3, x = alvo[a] - pS.x, y = alvo[a + 1] - pS.y, z = alvo[a + 2] - pS.z, e = x * x + y * y + z * z; if (e < d) { d = e; i = j; } }
+        const r = Math.max(1, Math.min(R - 2, (i / C) | 0)), c = i % C, borda = Math.min(1, Math.min(c, C - 1 - c) / 6) * Math.min(1, (R - 1 - ((i / C) | 0)) / 3); if (!borda) continue;
+        const e = (r * C + Math.max(0, c - 1)) * 3, f = (r * C + Math.min(C - 1, c + 1)) * 3, g = ((r - 1) * C + c) * 3, h = ((r + 1) * C + c) * 3, a = i * 3;
+        nS.set(alvo[f] - alvo[e], alvo[f + 1] - alvo[e + 1], alvo[f + 2] - alvo[e + 2]).cross(eS.set(alvo[h] - alvo[g], alvo[h + 1] - alvo[g + 1], alvo[h + 2] - alvo[g + 2])).normalize().multiplyScalar(SENTIDO);
+        const falta = (grosso - FOLGA - ((pS.x - alvo[a]) * nS.x + (pS.y - alvo[a + 1]) * nS.y + (pS.z - alvo[a + 2]) * nS.z)) * borda; if (falta <= 0) continue;
+        eS.subVectors(pS, pO); const ang = Math.min(.6, falta / Math.max(eS.length(), .05)); if (ang > quer) { quer = ang; nS.addScaledVector(eS, -nS.dot(eS) / eS.lengthSq()); L_.eixo.crossVectors(eS, nS).normalize(); }
+      }
+      L_.ang += (quer - L_.ang) * k; if (L_.ang < 1e-4) continue;
+      // eixo no modelo -> espaco do pai do braco
+      L_.b.parent.getWorldQuaternion(qp); M.getWorldQuaternion(qr); eS.copy(L_.eixo).applyQuaternion(qr).applyQuaternion(qp.invert()); L_.b.quaternion.premultiply(qr.setFromAxisAngle(eS, L_.ang));
+    }
+  }
+  /** Antes do mixer: ele so escreve o que muda, e sem repor a pose limpa o afastamento acumulava-se. */
+  function reporBracos() { for (const L_ of LADOS) L_.b.quaternion.copy(L_.limpa); }
+  const SENTIDO = (() => { const i = (10 * C + (C >> 2)) * 3, j = i + 3, k = i + C * 3; const ux = rp[j] - rp[i], uy = rp[j + 1] - rp[i + 1], uz = rp[j + 2] - rp[i + 2], vx = rp[k] - rp[i], vy = rp[k + 1] - rp[i + 1], vz = rp[k + 2] - rp[i + 2]; return Math.sign((uy * vz - uz * vy) * rp[i] + (ux * vy - uy * vx) * rp[i + 2]) || 1; })();
   const HZ = 240, DT = 1 / HZ, vel = new THREE.Vector3(), pAnt = M.position.clone(), vAnt = new THREE.Vector3(), acS = new THREE.Vector3(), ve = new THREE.Vector3(), ac = new THREE.Vector3(), fo = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), qi = new THREE.Quaternion(), ta = new THREE.Vector3(), t0 = new THREE.Vector3(); let sobra = 0, yAnt = M.rotation.y, gira = 0, tempo = 0, pronto = false;
   const alvoA = new Float64Array(N * 3), est = { ms: 0, passos: 0, L, N };
   function simular(dt) {
-    pele(); if (!pronto) { X.set(alvo); XA.set(alvo); alvoA.set(alvo); pronto = true; }
+    pele(); centros(); if (!pronto) { X.set(alvo); XA.set(alvo); alvoA.set(alvo); pronto = true; }
     vel.subVectors(M.position, pAnt).divideScalar(Math.max(dt, 1e-3)); const passou = pAnt.distanceTo(M.position), salto = passou > .6 && passou / Math.max(dt, 1e-3) > 45; // mudou de sitio (a voar tambem anda muito por quadro) pAnt.copy(M.position); if (salto) vel.set(0, 0, 0);
     ac.subVectors(vel, vAnt).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 14); vAnt.copy(vel); acS.lerp(ac, 1 - Math.exp(-18 * dt)); ve.lerp(vel, 1 - Math.exp(-10 * dt)); let dy = M.rotation.y - yAnt; dy = Math.atan2(Math.sin(dy), Math.cos(dy)) / Math.max(dt, 1e-3); yAnt = M.rotation.y; gira += (Math.max(-10, Math.min(10, dy)) - gira) * (1 - Math.exp(-10 * dt));
     fo.set(-.55 * acS.x - 2.1 * ve.x, -.22 * acS.y - .8 * ve.y, -.55 * acS.z - 2.1 * ve.z).clampLength(0, 8.5); fo.y -= 5.5; fo.applyQuaternion(qi.copy(M.quaternion).invert()); // peso sempre para o chao, tambem a nadar deitado
-    for (const k of caps) { mt.multiplyMatrices(MI, k.o.matrixWorld); k.p.copy(k.a).applyMatrix4(mt); k.q.copy(k.b).applyMatrix4(mt); }
+    for (const k of caps) { mt.multiplyMatrices(MI, k.o.matrixWorld); k.p.copy(k.a).applyMatrix4(mt); k.q.copy(k.b).applyMatrix4(mt); if (k.braco) paraFora(k); }
     sobra = Math.min(sobra + dt, .05); const n = Math.floor(sobra * HZ + 1e-6); sobra -= n * DT; est.passos = n; const i0 = PRESO * C;
     for (let p = 1; p <= n; p++) { tempo += DT; const f = p / n;
       for (let i = i0; i < N; i++) { const a = i * 3, q = lin[i], am = .982, tx = alvoA[a] + (alvo[a] - alvoA[a]) * f, ty = alvoA[a + 1] + (alvo[a + 1] - alvoA[a + 1]) * f, tz = alvoA[a + 2] + (alvo[a + 2] - alvoA[a + 2]) * f; const on = Math.sin(tempo * 2.1 + X[a] * 9 + X[a + 2] * 7) * .35 * q;
@@ -74,7 +106,9 @@ export function vestir(M, { gltf, dados: { casaco: grelha, chapeu } }) {
         X[a] = x + (tx - x) * k; X[a + 1] = y + (ty - y) * k; X[a + 2] = z + (tz - z) * k; }
       for (let v = 0; v < 2; v++) for (let k = 0; k < L; k++) { const i = li[2 * k], j = li[2 * k + 1], a = i * 3, b = j * 3, wi = i < i0 + C ? 0 : 1, dx = X[b] - X[a], dy_ = X[b + 1] - X[a + 1], dz = X[b + 2] - X[a + 2], d = Math.sqrt(dx * dx + dy_ * dy_ + dz * dz) || 1e-9, e = (d - l0[k]) / d * lk[k] / (wi + 1); if (wi) { X[a] += dx * e; X[a + 1] += dy_ * e; X[a + 2] += dz * e; } X[b] -= dx * e; X[b + 1] -= dy_ * e; X[b + 2] -= dz * e; }
       for (const c of caps) { const ax = c.p.x, ay = c.p.y, az = c.p.z, bx = c.q.x - ax, by = c.q.y - ay, bz = c.q.z - az, bb = bx * bx + by * by + bz * bz || 1e-9;
-        for (let i = i0 + C; i < N; i++) { const a = i * 3, px = X[a] - ax, py = X[a + 1] - ay, pz = X[a + 2] - az; let t = (px * bx + py * by + pz * bz) / bb; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = px - bx * t, dy_ = py - by * t, dz = pz - bz * t, r = c.ra + (c.rb - c.ra) * t + .0055, d2 = dx * dx + dy_ * dy_ + dz * dz; if (d2 < r * r) { const d = Math.sqrt(d2) || 1e-6, e = (r - d) / d; X[a] += dx * e; X[a + 1] += dy_ * e; X[a + 2] += dz * e; XA[a] += (X[a] - XA[a]) * .25; XA[a + 1] += (X[a + 1] - XA[a + 1]) * .25; XA[a + 2] += (X[a + 2] - XA[a + 2]) * .25; } } }
+        for (let i = i0 + C; i < N; i++) { const a = i * 3, px = X[a] - ax, py = X[a + 1] - ay, pz = X[a + 2] - az; let t = (px * bx + py * by + pz * bz) / bb; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = px - bx * t, dy_ = py - by * t, dz = pz - bz * t, r = c.ra + (c.rb - c.ra) * t + .0055, d2 = dx * dx + dy_ * dy_ + dz * dz;
+          if (c.braco) { const m = dx * c.n.x + dz * c.n.z, l2 = d2 - m * m; if (m > 0 && m < .11 && l2 < r * r) { const e = -Math.sqrt(r * r - l2) - m; X[a] += c.n.x * e; X[a + 2] += c.n.z * e; XA[a] += (X[a] - XA[a]) * .5; XA[a + 2] += (X[a + 2] - XA[a + 2]) * .5; continue; } }
+          if (d2 < r * r) { const d = Math.sqrt(d2) || 1e-6, e = (r - d) / d; X[a] += dx * e; X[a + 1] += dy_ * e; X[a + 2] += dz * e; XA[a] += (X[a] - XA[a]) * .25; XA[a + 1] += (X[a + 1] - XA[a + 1]) * .25; XA[a + 2] += (X[a + 2] - XA[a + 2]) * .25; } } }
     }
     for (let i = 0; i < i0 + C; i++) { const a = i * 3; X[a] = alvo[a]; X[a + 1] = alvo[a + 1]; X[a + 2] = alvo[a + 2]; if (i >= i0) { XA[a] = X[a]; XA[a + 1] = X[a + 1]; XA[a + 2] = X[a + 2]; } }
     if (salto) { X.set(alvo); XA.set(alvo); } alvoA.set(alvo);
@@ -111,5 +145,6 @@ export function vestir(M, { gltf, dados: { casaco: grelha, chapeu } }) {
   }
   let espera = 0; const matrizes = grupo.updateMatrixWorld.bind(grupo);
   grupo.updateMatrixWorld = (forca) => { if (espera > 0) { const dt = espera, a = performance.now(); espera = 0; simular(dt); desenhar(); est.ms += (performance.now() - a - est.ms) * .04; } matrizes(forca); };
-  return { ...base.pronta([mC, mF, mz], ['renda']), est, atualizar(dt) { espera = Math.min(espera + dt, .05); } };
+  const pronta = base.pronta([mC, mF, mz], ['renda']);
+  return { ...pronta, est, afastarBracos, reporBracos, despir() { reporBracos(); pronta.despir(); }, atualizar(dt) { espera = Math.min(espera + dt, .05); } };
 }

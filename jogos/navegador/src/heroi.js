@@ -300,6 +300,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       // O mixer so escreve quando o valor muda: repor a pose limpa, senao o olhar acumula-se.
       cabeca.quaternion.copy(limpa);
       for (const c of coluna) c.osso.quaternion.copy(c.limpa);
+      roupa?.reporBracos?.();
       mixer.update(dt);
       limpa.copy(cabeca.quaternion);
       // peso: o tronco entra na curva antes das pernas, atrasa no arranque e cai para tras a travar
@@ -332,7 +333,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       qu.setFromEuler(eu.set(-giroY, giroX, 0, 'YXZ')).premultiply(repInv).multiply(repouso);
       cabeca.quaternion.multiply(qu);
       expr.olhar.set(lim(olhar.x * 0.5 + (alvoX - giroX) * 1.1, -0.75, 0.75), lim(olhar.y * 0.5 + (alvoY - giroY) * 0.9, -0.5, 0.5));
-      rosto.desenhar(expr); corrigirOmbros(); roupa?.atualizar(dt);
+      rosto.desenhar(expr); roupa?.afastarBracos?.(dt); corrigirOmbros(); roupa?.atualizar(dt);
       return molas.atualizar(dt, fisica);
     },
   };
