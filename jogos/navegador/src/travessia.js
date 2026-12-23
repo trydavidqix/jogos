@@ -226,6 +226,7 @@ export class Travessia extends Movimento {
     const forte=this.galeria?.forte
     if(forte){
       forte.impulso=0
+      forte.inicioArrancada=-Infinity
       forte.duplo=true
       forte.saltar(this,altura)
     }

@@ -6,8 +6,8 @@ const duracao=.18
 // Uma instância por visita ao Forte. Todas as durações são em segundos.
 export class MovimentoForte{
   constructor(){this.reiniciar()}
-  get inclinacao(){return .26*sin(Math.PI*this.impulso/duracao)}
   reiniciar(){
+    this.inicioArrancada=-Infinity
     this.duplo=false
     this.arrancada=false
     this.impulso=this.recarga=0
@@ -29,6 +29,7 @@ export class MovimentoForte{
     if(noChao)this.usouNoAr=false
     this.recarga=max(0,this.recarga-dt)
     if(this.arrancada&&!this.recarga&&(noChao||!this.usouNoAr)){
+      this.inicioArrancada=m.tempo
       this.direcao=alvo?rumo:m.angulo
       this.impulso=duracao
       this.recarga=.62
