@@ -44,24 +44,58 @@ export class Travessia extends Movimento {
       if(this.rocha(x+a,z+b,y-.25,y+.89))return true
     return false
   }
+  // Busca radial em passos menores que meia coluna da malha (1/12 m).
+  // Pode sair do contato inicial, mas não entrar de novo na rocha, cortar
+  // a praia ou atravessar outra pedra. O vão sob uma ponte continua livre.
+  aguaLivre(y){
+    const {x,z}=this.fisica,rumo=Math.atan2(this.vx,this.vz)
+    const dentro=this.rocha(x,z,y-.25,y+.89)
+    const raios=Array.from({length:64},(_,i)=>{
+      const a=rumo+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/32
+      return {dx:Math.sin(a),dz:Math.cos(a),dentro}
+    })
+    for(let d=.04;d<=2.4;d+=.04){
+      let abertos=0
+      for(const r of raios){
+        if(r.fechado)continue
+        const a=x+r.dx*d,b=z+r.dz*d
+        const contato=this.rocha(a,b,y-.25,y+.89)
+        if((contato&&!r.dentro)||bloqueioMar(a,y,b,.58)||
+           terreno(a,b)>.08||(!ponteEm(a,b)&&this.piso(a,b)!=null)){
+          r.fechado=true
+          continue
+        }
+        abertos++
+        r.dentro=contato
+        if(!contato&&!this.tocaRocha(a,y,b))return {x:a,z:b}
+      }
+      if(!abertos)break
+    }
+    return null
+  }
+  afastarDaRocha(dt){
+    const p=this.fisica,{x,z}=this.saidaRocha
+    const d=Math.hypot(x-p.x,z-p.z),k=Math.min(1,3.2*dt/d)
+    p.x+=(x-p.x)*k
+    p.z+=(z-p.z)*k
+    if(k===1){
+      this.saidaRocha=null
+      if(!this.nadando)this.entrarNaAgua()
+    }
+  }
   entrarNaAgua(){
     const p=this.fisica,y=mar.superficie-.45
-    // Na passagem dos pés para a postura de nado, o centro já está na água
-    // mas o ombro ainda pode tocar a beirada. Separar na direção de saída.
+    // Antes de deitar o corpo, deslizar pela beirada até caberem os ombros.
     if(this.tocaRocha(p.x,y,p.z)){
-      const rumo=Math.atan2(this.vx,this.vz)
-      const angulos=[0,.39,-.39,.79,-.79,1.18,-1.18,1.57,-1.57]
-      const ocupado=new Set()
-      saida:for(let d=.06;d<=.79;d+=.06){
-        for(const a of angulos){
-          if(ocupado.has(a))continue
-          const x=p.x+d*Math.sin(rumo+a),z=p.z+d*Math.cos(rumo+a)
-          if(this.piso(x,z)!=null||bloqueioMar(x,y,z,.58)){ocupado.add(a);continue}
-          if(this.tocaRocha(x,y,z))continue
-          p.x=x;p.z=z
-          break saida
-        }
+      this.saidaRocha=this.aguaLivre(y)
+      // Uma fresta cercada por pedra não é uma entrada no mar. Manter
+      // apoio para poder voltar a pé ou saltar, sem afundar na malha.
+      if(!this.saidaRocha){
+        this.noChao=true
+        this.vy=0
+        p.y=mar.superficie+.08
       }
+      return
     }
     this.salpico={x:p.x,z:p.z}
     this.nadando=true
@@ -100,6 +134,11 @@ export class Travessia extends Movimento {
     const parede=encosta>Math.max(ponte?.96:1.14,p.y+1.23)
     const barreira=(a,b)=>bloqueioMar(a,p.y,b,.58)||this.tocaRocha(a,p.y,b)
     const obstruido=barreira(x,z)
+    // Uma posição de nado já em contato também precisa de uma saída.
+    if(obstruido&&this.tocaRocha(p.x,p.y,p.z)){
+      this.saidaRocha=this.aguaLivre(p.y)
+      if(this.saidaRocha)return
+    }
     const submerso=this.imersao>=.45
     const livreNaAgua=submerso?h<p.y+.24:ponte||this.piso(x,z)==null
     if(!obstruido && !parede && h<=.1 && livreNaAgua){
@@ -178,6 +217,7 @@ export class Travessia extends Movimento {
     this.emRecuo=false
     this.quique=null
     this.repique=false
+    this.saidaRocha=null
     this.pertoRocha=false
     this.nadando=false
     this.imersao=0
@@ -236,7 +276,7 @@ export class Travessia extends Movimento {
     this.quique={...this.fisica,elemento,t:this.tempo}
   }
   atualizarSalto(dt){
-    if(this.nadando)return
+    if(this.nadando||this.saidaRocha)return
     if(this.noChao) this.coyote=.12
     const forte=this.galeria?.forte
     if(this.coyote>0 && this.saltoPendente>0) this.iniciarSalto()
@@ -271,6 +311,7 @@ export class Travessia extends Movimento {
     const p=this.fisica, {x,y,z}=p
     const antes=this.tempo
     this.tempo+=dt
+    if(this.saidaRocha){this.afastarDaRocha(dt);return}
     if(this.nadando){this.nadar(dt,alvo,direcao);return}
     if(this.plataforma && this.noChao)
       p.x+=centro(this.plataforma,this.tempo)-centro(this.plataforma,antes)
@@ -350,7 +391,7 @@ export class Travessia extends Movimento {
       this.voltar()
     }else if(!this.galeria && solo==null && p.y<mar.superficie+.11 && this.vy<=0){
       this.entrarNaAgua()
-      this.nadar(dt,alvo,direcao)
+      if(this.nadando)this.nadar(dt,alvo,direcao)
     }else if(p.y<.015 || (this.galeria && p.y<.2 && solo==null && this.vy<0)){
       this.salpico={x:p.x,z:p.z}
       this.quedas++

@@ -54,7 +54,14 @@ export function criarColisao(){
     alturas.set(chave,amostra)
     return amostra
   }
-  function topo(i,j){return coluna(i,j).topo}
+  function topo(i,j){
+    const h=coluna(i,j).topo
+    if(h)return h
+    // Um vão isolado de 8 cm entre malhas não comporta o pé. Use a
+    // borda mais baixa, sem fechar o recorte de uma margem aberta.
+    const esquerda=coluna(i-1,j).topo
+    return esquerda?Math.min(esquerda,coluna(i+1,j).topo,coluna(i,j-1).topo,coluna(i,j+1).topo):0
+  }
   function rocha(x,z,baixo,alto){
     const faixas=coluna(Math.round(x*12),Math.round(z*12)).faixas
     for(let i=0;i<faixas.length;i+=2)
@@ -64,7 +71,7 @@ export function criarColisao(){
   function solo(x,z,tabuleiros){
     const base=piso(x,z,tabuleiros)
     // O teto da gruta e o tabuleiro têm caminhos próprios por baixo e por cima.
-    if(ponteEm(x,z)||trilha(x,z).dist<1.17||(z< -46&&x>0&&rampaLua(x,z).dist<1.05)||
+    if(ponteEm(x,z)||(base!=null&&trilha(x,z).dist<1.17)||(z< -46&&x>0&&rampaLua(x,z).dist<1.05)||
        (z>=-17&&z< -4&&x>19&&acessoJardim(x,z)<1.07)||
        (z< -17 && z> -33 && Math.abs(Math.abs(x)-eixo(1,z))<(z> -21?3:2.1)))return base
     const i=Math.floor(x*12),j=Math.floor(z*12),u=x*12-i,v=z*12-j
