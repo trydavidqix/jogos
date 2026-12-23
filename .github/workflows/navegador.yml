@@ -1,6 +1,9 @@
-# Testes e compilacao do jogo de navegador em cada PR (Linux, barato).
+# Testes e compilacao do jogo de navegador em cada PR e no main (Linux, barato).
 name: Navegador
 on:
+  push:
+    branches: [main]
+    paths: ['jogos/navegador/**', '.github/workflows/navegador.yml']
   pull_request:
     paths: ['jogos/navegador/**', '.github/workflows/navegador.yml']
   workflow_dispatch:
