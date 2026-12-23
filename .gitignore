@@ -1,14 +1,12 @@
 _downloads/
+_agentes/
 .segredos/
 .godot/
 build/
-**/android/build/
-**/android/.build_version
 *.keystore
 *.jks
 *.p12
 *.p8
-*.mobileprovision
 .env
 *.blend1
 capturas/
