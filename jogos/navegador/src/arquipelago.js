@@ -258,7 +258,7 @@ export function criarMundo(cena,mapas){
    return h
  }
  const livre=(x,z)=>piso(x,z)!=null && !obstaculo(x,z)
- return {campina,livre,copa,obstaculo,solo:colisao.solo,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
+ return {campina,livre,copa,obstaculo,solo:colisao.solo,rocha:colisao.rocha,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
    if(tab)for(const atualizar of deformar)atualizar(tab)
    brisa(x,z,t);animar(t);rotor.rotation.z=t*.65
    for(const [p,g] of flutuantes){

@@ -112,16 +112,17 @@ test('defesa perfeita atordoa e evita dano, derrota mantém a passagem liberada'
   const [j,m]=partida()
   j.avancar(m);j.avancar(m)
   const b=j.boss
-  Object.assign(m.pos,b.base)
+  m.mudarArea(j,{x:b.x,z:b.z+3},Math.PI)
+  m.seguro=j.r.alta
   j.passo(m,.01,{})
   expect(b.fase).toBe('aviso')
   j.passo(m,.84,{})
   j.passo(m,.27,{defender:true})
-  j.passo(m,.03,{})
+  for(let n=0;n<28;n++)j.passo(m,1/60,{})
   expect(b.fase).toBe('atordoado')
   expect(j.vida).toBe(6)
   j.passo(m,.01,{atacar:true})
-  expect(b.vida).toBe(b.max-2)
+  expect(b.vida).toBe(b.max)
   j.escudo=0
   for(let i=0;i<6;i++){j.imunidade=0;j.dano(m)}
   expect(j.vida).toBe(6)
@@ -139,7 +140,7 @@ test('cair no abismo devolve ao lado correto, sem entrar em nado',()=>{
   expect(m.pos.z).toBeGreaterThan(-15)
 })
 for(const vel of [1.95,3.2]){
-  for(const r of regioes)test(r.nome+' do início ao portal a '+vel+' m/s',()=>{
+  for(const r of regioes.slice(1))test(r.nome+' do início ao portal a '+vel+' m/s',()=>{
     const [j,m]=partida(r.i)
     m.correr=vel
     const dt=1/60
@@ -175,6 +176,49 @@ for(const vel of [1.95,3.2]){
     expect(j.estado).toBe(3)
     andar({x:r.marco.x,z:Math.max(-51,r.marco.z+.98)})
     expect(passo({...parado,pescar:true})).toBe(r.i===7?'final':'seguir')
+    expect(m.quedas).toBe(0)
+  })
+}
+for(const vel of [1.95,3.2]){
+  test('Forte da Ressaca só com pisadas a '+vel+' m/s',()=>{
+    const r=regioes[0]
+    const [j,m]=partida(r.i)
+    m.correr=vel
+    const dt=1/60
+    function passo(e){
+      m.passo(dt,e)
+      return j.passo(m,dt,e)
+    }
+    function andar(v){
+      const inimigo=j.todos.includes(v)
+      for(let n=0;n<1200;n++){
+        const dx=v.x-m.pos.x,dz=m.pos.z-v.z,d=Math.hypot(dx,dz)
+        if(inimigo?!v.vida:d<.31&&m.noChao)break
+        const saltar=m.noChao&&inimigo&&d<(v.chefe?2.45:1.55)
+        const escala=Math.max(inimigo?.85:.41,d)
+        passo({x:dx/escala,z:dz/escala,correr:true,saltar,segurarSalto:saltar||!m.noChao&&m.vy>0})
+      }
+      if(inimigo)expect(v.vida,v.tipo).toBe(0)
+      else expect(Math.hypot(v.x-m.pos.x,v.z-m.pos.z)).toBeLessThan(.36)
+      for(let n=0;n<12;n++)passo({...parado,segurarSalto:false})
+    }
+    andar(j.guardas[0]);andar(j.guardas[1])
+    andar(r.desvio)
+    expect(j.reliquia).toBe(true)
+    passo({defender:true})
+    expect(j.recarga).toBe(1.25)
+    andar(r.baixa)
+    passo({...parado,pescar:true})
+    expect(j.estado).toBe(1)
+    andar({x:r.colo,z:-13.65});andar(r.posto)
+    andar(j.guardas[2])
+    andar(r.alta)
+    passo({...parado,pescar:true})
+    expect(j.estado).toBe(2)
+    andar(j.boss)
+    expect(j.estado).toBe(3)
+    andar({x:r.marco.x,z:Math.max(-51,r.marco.z+.98)})
+    expect(passo({...parado,pescar:true})).toBe('seguir')
     expect(m.quedas).toBe(0)
   })
 }
