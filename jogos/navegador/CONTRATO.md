@@ -23,7 +23,7 @@ Modelos: `sh ferramentas/gerar.sh [idades]` cria `public/arte/heroi1..4.glb` e a
 ## Divisão atual (2026-12-23)
 - **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi.js`, `src/rosto.js`, `src/molas.js`, `src/controlo.js`, `src/roupas/`, `ferramentas/heroi/`, `public/arte/heroi*` e `public/arte/{circo,explorador,treinador,palhaco}.*`.
 - **Antigravity (veículos):** `veiculos.html`, `src/veiculos/`, `ferramentas/veiculos/`, `public/arte/kart*` e outros veículos, `testes/kart.test.js`.
-- **Copilot (som):** `src/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` vão no PR dele, com o mínimo de linhas.
+- **Copilot (som):** `src/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` são dele, com o mínimo de linhas.
 - **Codex dos mapas:** `mundo.html`, `src/mundo.js`, `src/lugares.js`, `src/camera.js`, `src/vista.js`, `src/pesca.js`, `src/textos.js`, `src/luz.js`, `src/ritmo.js`, `src/arquipelago.js`, `src/relevo.js`, `src/geologia.js`, `src/paisagem.js`, `src/campina.js`, `src/vegetacao.js`, `src/arvores.js`, `src/cascatas.js`, `src/reflexo.js`, `src/brisa.js`, `src/materiais.js`, `src/optica.js`, `src/asa.js`, `src/travessia.js`, `public/bioma/` e os testes deles, e qualquer ficheiro de `src/` que não esteja noutra linha desta lista. O que faz cada um: skill `mapa-mundo`.
 - **Partilhados** (avisar aqui antes de mudar a API): `src/cana.js`, `src/evolucao.js`, `src/painel.js`, `src/painel.css`, `vite.config.js`, `package.json`.
 - Quem precisar de mudar um ficheiro do outro deixa o pedido escrito aqui.

@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "navegador", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "jogos/navegador", "run", "dev"], "port": 5180 }
+    { "name": "navegador", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "jogos/navegador", "run", "dev"], "port": 5180 },
+    { "name": "navegador-claude", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "jogos/navegador", "run", "dev"], "port": 5181 }
   ]
 }

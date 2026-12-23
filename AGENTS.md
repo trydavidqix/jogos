@@ -1,6 +1,6 @@
-# Estúdio de jogos 3D (navegador, iOS e Android)
+# Estúdio de jogos 3D para navegador
 
-Regras comuns a Claude e Codex. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
+Só navegador de PC, por agora: não criar nada para iOS nem Android. Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
 
 ## Como trabalhar
 1. **Fazer só o que foi pedido.** Uma ideia ou defeito fora do pedido vira uma sugestão de uma linha no fim, não trabalho feito.
@@ -10,20 +10,22 @@ Regras comuns a Claude e Codex. Responder em português do Brasil. Skills iguais
 
 ## Projetos
 - `jogos/navegador`: **o jogo em curso**, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
-- `jogos/base3d`: modelo Godot para jogos novos (como copiar: `WORKFLOW.md`).
+- `jogos/base3d`: modelo Godot, em pausa. Guardar.
 - `jogos/ilhas-do-sopro`: jogo Godot em pausa (`DESIGN.md`). Guardar.
 
-As secções de Godot, realismo em mobile e orçamentos por cena valem só para os dois últimos.
+A secção de Godot vale só para os dois últimos.
 
 ## Stack
-- Godot 4.8, GDScript com tipos, renderer Mobile. Sem C#.
+- Three.js + Vite, JavaScript em módulos ES.
+- Godot 4.8 com GDScript só nos dois projetos em pausa.
 - Blender 5.3 para tudo o que é orgânico, texturado, com rig ou animação. MCP `blender`: abrir o Blender primeiro; só um agente ligado de cada vez.
 - Sculta (`ferramentas/bin/sculta.exe`) para peças geométricas simples: pilares, tubos, engrenagens, blockout. Não faz rig, animação nem bake.
 - Poly Haven (CC0) para céu, materiais e modelos, via `ferramentas/assets.json`.
 
 ## Jogo de navegador
 Comandos em `jogos/navegador`:
-- `npm run dev` (porta fixa 5180): `/` é a bancada do herói, `/mundo.html` é o mapa.
+- `npm ci` uma vez em cada pasta nova.
+- `npm run dev`: `/` é a bancada do herói, `/mundo.html` é o mapa, `/veiculos.html` são os veículos. A porta depende da pasta: `E:/Jogos` 5180, claude 5181, codex 5182, copilot 5183, antigravity 5184.
 - `npm test`; um ficheiro: `npx vitest run testes/controlo.test.js`; um teste: acrescentar `-t "parte do nome"`.
 - `npm run build`: compila as duas páginas para `dist`.
 
@@ -57,46 +59,25 @@ Medido em 2026-12-23. São tetos para não piorar; subir só com acordo do David
 
 Mapa medido nas 8 regiões a 1920×905: 108 a 164 quadros por segundo no PC do David. Meta mínima: 60. Em mudanças pesadas, medir antes e depois com o separador visível.
 
-## Comandos Godot (Git Bash, na raiz)
-- Mudança visual: olhar para `capturas/` antes de dizer que está pronto.
+## Godot (projetos em pausa; Git Bash, na raiz)
 - Verificar tudo: `sh ferramentas/verificar.sh jogos/base3d` (importação, testes, capturas e orçamentos; registos em `_downloads/verificar/`)
-- Só os testes: `sh ferramentas/godot.sh --headless --path jogos/base3d --script res://testes/correr.gd` (não há filtro para um teste isolado)
-- Godot: `sh ferramentas/godot.sh --headless --path jogos/base3d ...`
-- Novos assets: editar `assets.json`, depois `sh ferramentas/assets.sh jogos/base3d`
-- APK: `sh ferramentas/godot.sh --headless --path jogos/base3d --export-debug "Android APK" build/android/base3d.apk`
-- AAB da Play Store (a 1.ª opção instala o template Gradle, necessária em clones e jogos novos): `sh ferramentas/godot.sh --headless --path jogos/base3d --install-android-build-template --export-release "Android AAB" build/android/base3d.aab`
-
-## Realismo em mobile
-- O renderer Mobile não tem SSAO, SSR, SSIL, SDFGI, VoxelGI, névoa volumétrica nem TAA. Não desenhar o visual a contar com eles.
-- Usar: céu HDRI alinhado com o sol, materiais ORM, tonemap AgX, ReflectionProbe, LightmapGI para cenários fixos (bake no editor), decals para sujidade.
-- Escala real: 1 unidade = 1 metro. Aplicar escala no Blender antes de exportar.
-- Uma luz direcional com sombra; luzes pontuais sem sombra, no máximo 8 por malha.
-
-## Orçamentos iniciais por cena (confirmar em telemóvel real)
-| Item | Limite |
-|---|---|
-| Triângulos visíveis | 300 mil |
-| Draw calls | 150 |
-| VRAM medida no PC | 300 MB |
-| Texturas | 2K para superfícies grandes, 1K para objetos, sempre comprimidas |
-| Personagem principal | 15 a 30 mil triângulos |
-| Objeto | 500 a 9 mil triângulos |
+- Só os testes: `sh ferramentas/godot.sh --headless --path jogos/base3d --script res://testes/correr.gd`
 
 ## Trabalho em equipa
 Quatro agentes no jogo de navegador, cada um na sua área (lista de ficheiros no `CONTRATO.md`):
-| Agente | Área | Onde trabalha |
-|---|---|---|
-| Claude | Personagem, integração e verificação final | `E:/Jogos` |
-| Codex | Cenário, mapa, sistemas e testes | `E:/Jogos` |
-| Antigravity (agy) | Veículos | `E:/Jogos` |
-| Copilot (app do GitHub) | Efeitos sonoros | cópia própria (worktree) e PR para `main` |
+| Agente | Área | Ramo | Pasta | Prefixo do commit |
+|---|---|---|---|---|
+| Claude | Personagem, integração e verificação final | `claude` | `E:/Jogos/_agentes/claude` | `personagem` |
+| Codex | Cenário, mapa, sistemas e testes | `codex` | `E:/Jogos/_agentes/codex` | `mapa` |
+| Copilot (app do GitHub) | Efeitos sonoros | `copilot` | `E:/Jogos/_agentes/copilot` | `som` |
+| Antigravity (agy) | Veículos | `antigravity` | `E:/Jogos/_agentes/antigravity` | `veiculos` |
 
-- Quem é dono de cada ficheiro está no `CONTRATO.md` do jogo. Um só agente a escrever em cada ficheiro partilhado, `.tscn` ou binário.
-- **`E:/Jogos` fica sempre no ramo `desenvolvimento`** e é partilhada ao vivo por três agentes. Nela é proibido trocar de ramo, `stash`, `reset`, `checkout`/`restore` de ficheiros alheios e `git add .` ou `-A`: mexem no trabalho dos outros.
-- Gravar só o que é seu, pelo caminho: `git add -- <ficheiros>` e `git commit -m "personagem: ..." -- <ficheiros>`. Prefixos: `personagem`, `mapa`, `veiculos`, `som`, `base`. Commits pequenos, sempre que algo fica pronto.
-- `desenvolvimento` chega a `main` por PR. Quem trabalha em cópia própria parte de `origin/main`, usa um ramo `<agente>/<tema>` e põe no PR só os seus ficheiros.
-- Só o Claude ou o David juntam PR em `main`. Nunca `push --force`.
-- PR só entra em `main` com `verificar.sh` (Godot) ou `npm test` e `npm run build` (navegador) a passar, e revisão do outro agente. Abrir também a página que mudou: os testes não veem erros de shader nem de imagem.
+- **Só existem cinco ramos: `main` e um por agente.** Não criar outros. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.
+- Cada agente trabalha só na sua pasta, no seu ramo e nos seus ficheiros (`CONTRATO.md`). Não trocar de ramo, não entrar na pasta de outro e não usar `git stash` (é partilhado por todas as pastas).
+- Antes de começar: `git fetch` e `git merge origin/main`. Commits pequenos, sempre que algo fica pronto, e `git push origin <ramo>`.
+- Entregar: PR do ramo para `main` com `npm test` e `npm run build` a passar. Abrir também a página que mudou: os testes não veem erros de shader nem de imagem.
+- Só o Claude ou o David juntam PR em `main`, com "Create a merge commit", sem apagar o ramo. Nunca `push --force`.
+- `_downloads/` (fontes do herói e intermédios) existe só em `E:/Jogos/_downloads` e não vai para o Git.
 - Máximos: 1 ligação ao MCP do Blender, 2 gerações do herói ao mesmo tempo, 4 agentes em paralelo.
 
 ### Claude chama o Codex
