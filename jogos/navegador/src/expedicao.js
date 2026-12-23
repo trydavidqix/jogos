@@ -27,11 +27,12 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const camada=id('nevoa')
     camada.hidden=false;camada.style.opacity='0'
     troca={i,tempo:0,carregou:false}
-    if(i===1||i===3){
+    if(i){
       const destino=troca
       destino.espera=true
       const carregar=i===1?import('./valdora.js').then(v=>v.carregarVila()):
-        import('./brasa.js').then(b=>b.carregarBrasa())
+        i===3?import('./brasa.js').then(b=>b.carregarBrasa()):
+        import('./criaturas.js').then(c=>c.carregarCriaturas(i))
       carregar.then(modelo=>{destino.modelo=modelo})
         .catch(erro=>console.warn(regioes[i].nome+' usará o visual simples',erro))
         .finally(()=>{destino.espera=false})

@@ -40,7 +40,7 @@ export const regioes=[
   ['Coração Vulcânico','Brasa, o devorador','fera','Abra a válvula de basalto','Resfrie a forja','Obsidiana viva',[4,-11],-3,[-8,-29],[0,-43],[-10,-4],5,0x783c39,0xffc258,0x85352a],
   ['Cordilheira de Cristal','Lobo da geada','lobo','Repique o sino de gelo','Ative o braseiro','Flor das neves',[-6,-10],1,[7,-31],[3,-46],[10,-8],7,0x99badd,0x74f4ff,0x4863a2],
   ['Arquipélago Celestial','Serpe da tempestade','serpe','Inverta a gravidade','Trave o astrolábio','Pena do vendaval',[6,-7],5,[-2,-31],[-8,-43],[-9,-10],6,0x8aacfa,0xffef99,0x625eab],
-  ['Deserto dos Ecos','Escorpião de vidro','escorpiao','Alinhe o sol poente','Gire o espelho do nascente','Olho de âmbar',[-7,-8],-4,[5,-30],[6,-46],[10,-6],3,0xffbc7c,0x9dffff,0xc2833b],
+  ['Deserto dos Ecos','Mandíbula, o crocodilo das dunas','crocodilo','Alinhe o sol poente','Gire o espelho do nascente','Olho de âmbar',[-7,-8],-4,[5,-30],[6,-46],[10,-6],3,0xffbc7c,0x9dffff,0xc2833b],
   ['Abismo Esquecido','Ínfera, a última dragonesa','dragao','Quebre a corrente da noite','Liberte a luz do farol','Coração da aurora',[7,-10],0,[-6,-29],[0,-46],[-11,-9],4,0x302849,0xffb77e,0x753782]
 ].map(([nome,chefe,tipo,primeira,segunda,reliquia,a,colo,b,fim,desvio,subida,ceu,luz,cor],i)=>{
   const ponto=([x,z])=>({x,z})

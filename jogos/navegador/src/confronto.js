@@ -74,7 +74,7 @@ export class Confronto{
     this.limiteQueda=alturaRota(r,r.colo,-15)-1.4
     this.feita=i<jornada.vitorias
     this.estado=this.feita?0:jornada.check
-    this.guardas=r.guardas.map((p,j)=>inimigo(p,2+(i>=4?1:0),j===1?'vigia':i%2?'besouro':'vespa'))
+    this.guardas=r.guardas.map((p,j)=>inimigo(p,2+(i>=4?1:0),j===1?'vigia':{2:'cogumelo',4:'lobo',5:'vespa',7:'sombra'}[i]??(i%2?'besouro':'vespa')))
     this.boss=inimigo(r.arena,7+i,r.tipo,true)
     this.todos=[...this.guardas,this.boss]
     if(this.estado>0)this.guardas[0].vida=this.guardas[1].vida=0

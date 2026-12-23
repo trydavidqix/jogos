@@ -23,3 +23,13 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
 
 - Raposa companheira: [Stylized Fox | Rigged & Animated](https://sketchfab.com/3d-models/stylized-fox-rigged-animated-7a60da544da841cdbd1e83b790946aed), de Talariand31, licença Sketchfab Free Standard, marcada NoAI (não usar em IA generativa nem treino, nem redistribuir solta). Cenário retirado e cores reforçadas por `jogos/navegador/ferramentas/raposa.py`.
 - Herói: desenhos originais gerados com IA (Codex) a partir de descrições nossas; forma 3D feita no PC com [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (código e pesos MIT); pintura, esqueleto, cana, chapéu e animações por código nosso.
+- Inimigos em `jogos/navegador/public/bichos`, do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com malha, texturas e animações reduzidas por nós:
+  - alce/cervo da Floresta: [Realistic Animated Elk 3D Model](https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7), de WildMesh 3D.
+  - lobisomem azul e lobos: [Werewolf Stylized Animated](https://sketchfab.com/3d-models/werewolf-stylized-animated-16cefdf83e5e457eb6e53f1fbd97edb5), de imitate.
+  - lobisomem escuro (`pesadelo`): [Stylized Nightmarish Werewolf](https://sketchfab.com/3d-models/stylized-nightmarish-werewolf-53e21af08b8c495cb67a9fbd95750071), de Stylized Builder.
+  - crocodilo: [Crockie VGDC](https://sketchfab.com/3d-models/crockie-vgdc-6796169a50144a598991b81bca162378), de MooKorea; a página diz "free for personal use".
+  - dragão: [Animated Dragon Three Motion Loops](https://sketchfab.com/3d-models/animated-dragon-three-motion-loops-eca98cf6cd084c1596cecf716e110c29), de LasquetiSpice.
+  - leviatã: [Emerald Leviathan](https://sketchfab.com/3d-models/emerald-leviathan-stylized-animated-model-1edc6281744846eca9924ce3dd2d19b5), de Meleagors.
+  - cogumelo: [Mushroom Creature](https://sketchfab.com/3d-models/mushroom-creature-e8bf595e106242e9b2e094f6f84402f0), de len.rocketdan.
+  - espírito: [Servant of Spirits](https://sketchfab.com/3d-models/servant-of-spirits-07810783d2a644c1b09df1ed9c2fdff6), de gabriel.dutrafraga.
+  - vespa: [Flying Hornet](https://sketchfab.com/3d-models/flying-hornet-7f095f24fa284cf1bb6be19c3ee800f4), de Ashley Aslett.

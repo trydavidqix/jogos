@@ -326,7 +326,7 @@ export function criarTerras(jogo,mapas,ambiente,modelo){
     Object.assign(anel.material,{transparent:true,depthWrite:false,side:T.DoubleSide})
   }
   const eixo=new T.Vector3(0,1,0),origem=new T.Vector3(),vetor=new T.Vector3()
-  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas,o.chefe?brasa:null))
+  const atores=jogo.todos.map(o=>criatura(cena,o,r,mapas,o.chefe?brasa:null,modelo?.para?.(o)))
   const poeira=new T.BufferGeometry(),pts=[]
   for(let i=0;i<1250;i++)pts.push(rand()*33-16,rand()*16,-rand()*64+10)
   poeira.setAttribute('position',new T.Float32BufferAttribute(pts,3))

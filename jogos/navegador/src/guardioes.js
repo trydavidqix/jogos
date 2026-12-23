@@ -159,13 +159,13 @@ export function feirante(cena,r){
     sinal.rotation.y=t*2
   }
 }
-export function criatura(cena,o,r,mapas,brasa){
-  const g=new T.Group()
+export function criatura(cena,o,r,mapas,brasa,bicho){
+  const g=bicho?.grupo??new T.Group()
   const mat=brasa?.material??new T.MeshStandardMaterial({roughness:.45,metalness:.31,vertexColors:true})
-  if(o.chefe)liberarVisao(mat,mapas,false,22)
-  const mover=brasa?brasa.montar(g,o,cena):corpo(o,r,g,mat,new T.MeshBasicMaterial({color:0xffe479,vertexColors:true}))
+  if(o.chefe){if(bicho)bicho.vestir(mapas);else liberarVisao(mat,mapas,false,22)}
+  const mover=bicho?bicho.mover:brasa?brasa.montar(g,o,cena):corpo(o,r,g,mat,new T.MeshBasicMaterial({color:0xffe479,vertexColors:true}))
   const escala=o.escala
-  g.scale.setScalar(escala)
+  if(!bicho)g.scale.setScalar(escala)
   cena.add(g)
   const sinal=new T.Mesh(new T.RingGeometry(.93,1,72),new T.MeshBasicMaterial({color:0xff452e,side:T.DoubleSide,transparent:true,opacity:.94}))
   sinal.rotation.x=-PI/2
@@ -193,6 +193,7 @@ export function criatura(cena,o,r,mapas,brasa){
       perigo.material.color.set(cor)
       sinal.material.color.set(golpe?cor:0xffba57)
     }
+    if(bicho){mover(t,r);return}
     g.visible=o.vida>0||o.brilho>0
     if(brasa){
       g.position.set(o.x,alturaRota(r,o.x,o.z),o.z)

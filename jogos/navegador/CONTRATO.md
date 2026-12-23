@@ -34,6 +34,10 @@ Modelos: `sh ferramentas/gerar.sh [idades]` cria `public/arte/heroi1..4.glb` e a
 Apagar cada linha quando estiver feita.
 - Nenhum.
 
+### Inimigos com modelo pronto
+- `src/criaturas.js`, `public/bichos/`, `testes/criaturas.test.js` e `ferramentas/reduz-modelo.mjs` são do Claude. `papeis` diz que bicho é chefe, guarda e vigia nas regiões 2, 4, 5, 6 e 7; `elenco` tem tamanho e clipes. Valdora (1) e Vulcão (3) continuam do Codex.
+- `expedicao.js` carrega o conjunto da região, `terras.js` pede o bicho com `modelo?.para?.(o)` e `guardioes.js` usa `bicho.grupo/mover/vestir/liberar`: manter estes nomes. Sem ficheiro, fica o boneco simples.
+
 ### Raposa companheira
 - `mundo.js` tem quatro linhas do Claude: carregar, esperar, `raposa?.atualizar(dt, mov, heroi, oculto)` logo a seguir a `cana.atualizar`, e `window.jogo.raposa`. Ela entra sozinha na cena onde estiver o herói (templo e fases). Os inimigos não a veem.
 - Usa `mov.piso`, `mov.galeria.bloqueado`, `mov.obstaculo` e `mov.plataforma`: manter estes nomes.
