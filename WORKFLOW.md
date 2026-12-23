@@ -19,7 +19,7 @@ Regras, comandos e limites de peso: `AGENTS.md`. Dono de cada ficheiro: `jogos/n
 | Objeto realista já pronto | Poly Haven |
 
 ## GitHub Actions
-`navegador.yml` corre os testes e a compilação em cada PR que mexa em `jogos/navegador`, em Linux. O repositório é privado e usa a quota mensal da conta; sem cartão associado, ao acabar a quota os testes param e não há cobrança.
+`navegador.yml` corre os testes e a compilação em cada PR e em cada junção no `main` que mexa em `jogos/navegador`, em Linux. O repositório é privado e usa a quota mensal da conta; sem cartão associado, ao acabar a quota os testes param e não há cobrança.
 
 ## Noutro PC
 1. Node 26, Git, Blender 5.3, Python e `uv`.
