@@ -15,3 +15,5 @@ capturas/
 __pycache__/
 arte_origem/
 ferramentas/bin/
+*.bak-*
+debug.log
