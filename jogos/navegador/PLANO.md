@@ -47,7 +47,39 @@ Provas em `_downloads/estilo` (texturas e simulação de cor).
 - [ ] Luz: sol quente, sombra azulada, céu limpo; tirar as bordas escuras e a névoa cinzenta.
 - [ ] Uma ilha primeiro, aprovação do David, depois o resto. Medir antes e depois: mínimo de 60 quadros por segundo.
 
-## 5. Depois
+## 5. Armas de pescador
+Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), por aprovar e baixar.
+Hoje só existe a cana, e o ataque da campanha acerta sozinho no inimigo mais perto.
+
+| Arma | Como se usa | Nível 1 → 2 → 3 |
+|---|---|---|
+| Cana | Chicotada e puxão; é a principal | Bambu → carreto → a lendária, feita por nós |
+| Arpão | Atira, prende e puxa o inimigo ou o herói | De mão → de mergulho → de pressão |
+| Lança | Estocada longa, também se atira | Simples → de ferro → de cristal |
+| Tridente | Três pontas; onda de água no golpe forte | Ferro → dourado |
+| Rede | Prende inimigos pequenos por uns segundos | Pequena → grande, apanha vários |
+| Âncora | Lenta e pesada, atordoa e parte pedras | Enferrujada → com corrente, gira à volta |
+| Estilingue | Tiro rápido de longe | Madeira → reforçado, três tiros |
+| Bolhas | Prende o inimigo numa bolha que flutua | Uma → várias |
+| Lança-água | Empurra e apaga fogo | Pistola → canhão |
+| Baiacu-bomba | Atira, incha e rebenta | Pequeno → grande |
+| Remo, espada, escudo | Golpe rápido e defesa | Variações de aspeto |
+| Gancho | Sobe a sítios altos e atravessa buracos | Um só |
+
+Iscas (trocam o efeito da cana e do arpão, e o peixe que aparece):
+- Minhoca: comum. Colher: brilha e atrai inimigos. Peixinho: mais dano.
+- Articulada: nada sozinha em ziguezague e distrai o inimigo. Não há modelo livre bom: cortar uma isca em três partes e animar no Blender.
+- Fogo, gelo, raio e veneno: a mesma isca com cor e efeito próprios.
+
+Melhorias:
+- Cada arma sobe com peixes, conchas e peças dos chefes, na bancada da caixa de pesca. Muda dano, alcance ou efeito, e também o aspeto.
+- Três armas de cada vez: teclas 1, 2 e 3 ou a roda do rato; clique ataca, segurar dá o golpe forte.
+- Sem sangue: os inimigos rebentam em água e bolhas.
+- [ ] Primeiro grupo: cana, arpão, lança e quatro iscas. Mostrar ao David antes das outras.
+- [ ] Animações novas por tipo de arma nas 4 idades (skill `heroi-rig`), com a pega certa na mão.
+- [ ] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
+
+## 6. Depois
 - [ ] Noite, com os inimigos só de noite.
 - [ ] Casas, castelos, naufrágio e animais do mar já baixados.
 - [ ] Veículos no mapa.
