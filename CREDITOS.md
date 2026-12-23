@@ -1,5 +1,7 @@
 # Créditos
 
+- Reino de Valdora no Mar de Âmbar — [Medieval village scene](https://sketchfab.com/3d-models/medieval-village-scene-5203eda39dcc4eb9a9395efe4c9a4351), de [Speed](https://sketchfab.com/Speeedd), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Seleção de peças, redução de geometria e texturas, ajustes de materiais, escala e composição da vila.
+
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`: gerados com ElevenLabs CLI no plano Free para uso pessoal, local e não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. Atribuir “elevenlabs.io” se houver publicação. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
 - Céu, texturas e modelos de `jogos/base3d/arte`: [Poly Haven](https://polyhaven.com), CC0. Lista exata em `ferramentas/assets.json`.
 - Skills: [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0), [blender-skills](https://github.com/arjun988/blender-skills) (MIT; nomes com prefixo `blender-`), [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT; `character-rigging`, `asset-qa`, `texture-baking`, `stylized-npr`, `facial-shapekeys`, `hair-grooming`), [sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0). Licenças das duas primeiras em `licencas/`.

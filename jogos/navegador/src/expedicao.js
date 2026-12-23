@@ -27,6 +27,14 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const camada=id('nevoa')
     camada.hidden=false;camada.style.opacity='0'
     troca={i,tempo:0,carregou:false}
+    if(i===1){
+      const destino=troca
+      destino.espera=true
+      import('./valdora.js').then(v=>v.carregarVila())
+        .then(vila=>{destino.vila=vila})
+        .catch(erro=>console.warn('Valdora usará as casas simples',erro))
+        .finally(()=>{destino.espera=false})
+    }
   }
   function mudar(i){
     preparar(i!=null)
@@ -38,7 +46,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const anterior=mundo
     if(i!=null){
       const proximo=new Confronto(progresso,i)
-      mundo=criarTerras(proximo,mapas,cena.environment)
+      mundo=criarTerras(proximo,mapas,cena.environment,troca.vila)
       jogo=proximo
       mov.mudarArea(jogo,{...jogo.partida},Math.PI)
     }else{
@@ -119,8 +127,9 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     if(jogo?.forte&&!troca)e.arrancada=arrancada
     if(troca){
       troca.tempo+=dt
+      if(troca.espera)troca.tempo=Math.min(troca.tempo,.51)
       const t=troca.tempo/.51
-      if(!troca.carregou&&t>=1){
+      if(!troca.carregou&&t>=1&&!troca.espera){
         try{mudar(troca.i)}
         catch(erro){
           console.error('Não foi possível abrir a região',erro)
