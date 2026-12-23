@@ -3,6 +3,7 @@ const SONS = Object.freeze({
   mordida: '/audio/fishing-bite.mp3',
   fuga: '/audio/fishing-escape.mp3',
   recompensa: '/audio/fish-reward.mp3',
+  passo: '/audio/movement-footstep.mp3',
   salto: '/audio/movement-jump.mp3',
   pouso: '/audio/movement-land.mp3',
   derrapagem: '/audio/movement-skid.mp3',
@@ -26,6 +27,24 @@ const SONS = Object.freeze({
   avisoCombate: '/audio/combat-warning.mp3',
   aparo: '/audio/combat-parry.mp3',
 })
+
+export function criarPassadas(distancia = 0.88) {
+  if (!Number.isFinite(distancia) || distancia <= 0) {
+    throw new RangeError('A distância entre passadas deve ser positiva.')
+  }
+  let restante = distancia
+  return function avancarPassada(distanciaPercorrida, ativo = true) {
+    if (!ativo) {
+      restante = distancia
+      return false
+    }
+    if (!Number.isFinite(distanciaPercorrida) || distanciaPercorrida <= 0) return false
+    restante -= distanciaPercorrida
+    if (restante > Number.EPSILON * distancia * 4) return false
+    restante += distancia
+    return true
+  }
+}
 
 export function eventosDeTransicao(antes, atual) {
   const eventos = []

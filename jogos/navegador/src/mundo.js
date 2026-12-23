@@ -15,7 +15,7 @@ import './painel.css'
 import {Travessia} from './travessia.js'
 import {Voo,criarAsa,criarEsteira} from './asa.js'
 import {Pesca} from './pesca.js'
-import {criarAudio,eventosDeTransicao} from './audio.js'
+import {criarAudio,criarPassadas,eventosDeTransicao} from './audio.js'
 import {criarSeguimento,Rumo} from './camera.js'
 import {criarTextos} from './textos.js'
 import {criarLuz} from './luz.js'
@@ -60,6 +60,7 @@ const mundo=criarMundo(cena,materiais)
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos()
 const audio=criarAudio()
+const avancarPassada=criarPassadas()
 document.addEventListener('click',e=>{
   if(e.target instanceof Element&&e.target.closest('button')&&!e.target.closest('#rotas'))audio.tocar('ui')
 },true)
@@ -268,6 +269,7 @@ function quadro(dt) {
   const rotaAberta=!menuRotas.hidden
   if(rotaAberta!==menuRotasAberto){audio.tocar('ui');menuRotasAberto=rotaAberta}
   if(controle){
+    avancarPassada(0,false)
     audioAnterior=estadoAtualAudio()
     return
   }
@@ -311,6 +313,8 @@ function quadro(dt) {
   orbita.enabled=!voo.ativo && !passagem.ocupada
   }else orbita.enabled=false
   atualizarAudio()
+  const andando=mov.noChao&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!forcado&&!gesto&&!pesca.fase&&(e.x||e.z)
+  if(avancarPassada(mov.velocidade*dt,andando))audio.tocar('passo')
   // aterrar, travar e, depois de um tempo quieto, um gesto de quem espera
   const aterrou = mov.noChao && !antes.chao ? Math.max(0, -antes.vy) : 0, mexe = e.x || e.z;
   if (!mexe && aterrou) fazer('aterrar');
