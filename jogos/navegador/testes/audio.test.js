@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { criarAudio, eventosDeTransicao } from '../src/audio.js'
+import { criarAudio, criarPassadas, eventosDeTransicao } from '../src/audio.js'
 
 describe('audio do jogo', () => {
   it('prepara e reproduz um player para cada efeito', () => {
@@ -16,6 +16,7 @@ describe('audio do jogo', () => {
       '/audio/fishing-bite.mp3',
       '/audio/fishing-escape.mp3',
       '/audio/fish-reward.mp3',
+      '/audio/movement-footstep.mp3',
       '/audio/movement-jump.mp3',
       '/audio/movement-land.mp3',
       '/audio/movement-skid.mp3',
@@ -62,6 +63,30 @@ describe('audio do jogo', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(avisar).toHaveBeenCalledWith('recompensa', erro)
+  })
+})
+
+describe('passadas de áudio', () => {
+  it('toca uma passada após a distância percorrida no chão', () => {
+    const avancar = criarPassadas(0.8)
+
+    expect(avancar(0.4)).toBe(false)
+    expect(avancar(0.4)).toBe(true)
+    expect(avancar(0.2)).toBe(false)
+    expect(avancar(0.7)).toBe(true)
+  })
+
+  it('reinicia o ciclo quando o herói para ou sai do chão', () => {
+    const avancar = criarPassadas(0.8)
+
+    expect(avancar(0.6)).toBe(false)
+    expect(avancar(0.6, false)).toBe(false)
+    expect(avancar(0.6)).toBe(false)
+    expect(avancar(0.2)).toBe(true)
+  })
+
+  it('rejeita uma distância de passada inválida', () => {
+    expect(() => criarPassadas(0)).toThrow(RangeError)
   })
 })
 
