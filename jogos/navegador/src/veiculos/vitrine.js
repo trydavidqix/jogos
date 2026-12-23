@@ -1,4 +1,5 @@
-// Vitrine interativa dos veículos para 2 jogadores no navegador (1 · Kart em pista / 2 · Barco no Mar de Âmbar).
+// Vitrine interativa dos 4 veículos cooperativos para 2 jogadores:
+// 1 · Kart | 2 · Barco | 3 · Nave-estrela | 4 · Vagonete-foguete.
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Kart } from './kart.js'
@@ -7,6 +8,12 @@ import { criarCenarioKart, altura as alturaKart } from './cenarioKart.js'
 import { Barco } from './barco.js'
 import { carregarBarco } from './barcoModelo.js'
 import { criarCenarioMar, ondaMar, rampaMar } from './cenarioMar.js'
+import { Nave } from './nave.js'
+import { carregarNave } from './naveModelo.js'
+import { criarCenarioNave, soloNave } from './cenarioNave.js'
+import { Vagonete } from './vagonete.js'
+import { carregarVagonete } from './vagoneteModelo.js'
+import { criarCenarioVagonete } from './cenarioVagonete.js'
 
 const { sin, cos, abs, min, max, exp, atan2 } = Math
 
@@ -22,8 +29,8 @@ renderer.shadowMap.type = T.PCFSoftShadowMap
 
 const cena = new T.Scene()
 cena.background = new T.Color(0x8fd0e6)
-cena.fog = new T.Fog(0x8fd0e6, 65, 165)
-const camera = new T.PerspectiveCamera(65, 1, .1, 400)
+cena.fog = new T.Fog(0x8fd0e6, 65, 175)
+const camera = new T.PerspectiveCamera(65, 1, .1, 450)
 cena.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture
 cena.environmentIntensity = .55
 const luzCeu = new T.HemisphereLight(0xcfeaff, 0x2f6c78, .85)
@@ -32,13 +39,13 @@ cena.add(luzCeu)
 const sol = new T.DirectionalLight(0xfff0d6, 2.6)
 sol.castShadow = true
 sol.shadow.mapSize.set(2048, 2048)
-Object.assign(sol.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 130 })
+Object.assign(sol.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 })
 sol.shadow.bias = -.0004
 cena.add(sol, sol.target)
 
-// ---------- Áudio procedural leve (buzina do kart + tiros e acertos do barco)
+// ---------- Áudio procedural leve
 const som = {
-  ctx: null, osc: [], ganho: null, proxTiro: 0,
+  ctx: null, osc: [], ganho: null,
   assegurar() {
     this.ctx ??= new (window.AudioContext || window.webkitAudioContext)()
     this.ctx.resume?.()
@@ -67,9 +74,10 @@ const som = {
     o.connect(g)
     o.start(t0); o.stop(t0 + dur)
   },
-  tiro() { this.tom(280, 95, .11, 'triangle', .10) },
-  acerto() { this.tom(587, 880, .18, 'sine', .11) },
+  tiro() { this.tom(300, 105, .11, 'triangle', .09) },
+  acerto() { this.tom(587, 880, .18, 'sine', .10) },
   anel() { this.tom(523, 784, .24, 'triangle', .10) },
+  salto() { this.tom(220, 440, .14, 'triangle', .08) },
 }
 
 // ---------- Entradas (teclado + 2 gamepads)
@@ -85,14 +93,16 @@ const zona = (v, z = .18) => abs(v) < z ? 0 : v
 function lerEntrada() {
   const [p1, p2] = comandos()
   const k = c => teclas.has(c) ? 1 : 0
-  let acelerar = k('KeyW') - k('KeyS'), direcao = k('KeyD') - k('KeyA'), travar = !!k('Space')
+  let acelerar = k('KeyW') - k('KeyS'), direcao = k('KeyD') - k('KeyA')
+  let travar = !!k('Space'), subir = !!k('Space'), descer = !!(k('ShiftLeft') || k('ShiftRight'))
   let turbo = !!k('ArrowUp'), acao2 = !!(k('ArrowDown') || k('Enter'))
   let velaDir = k('ArrowRight') - k('ArrowLeft')
   if (p1) {
     const gas = (p1.buttons[7]?.value ?? 0) - (p1.buttons[6]?.value ?? 0)
     if (gas) acelerar = gas
     const x = zona(p1.axes[0] ?? 0); if (x) direcao = x
-    if (p1.buttons[0]?.pressed) travar = true
+    if (p1.buttons[0]?.pressed) { travar = true; subir = true }
+    if (p1.buttons[1]?.pressed) descer = true
     if (p1.buttons[2]?.pressed) acao2 = true
   }
   if (p2) {
@@ -100,10 +110,10 @@ function lerEntrada() {
     if (p2.buttons[1]?.pressed) acao2 = true
     const vx = zona(p2.axes[0] ?? 0); if (vx) velaDir = vx
   }
-  return { acelerar, direcao, travar, turbo, buzina: acao2, atirar: acao2, velaDir }
+  return { acelerar, direcao, travar, pular: travar, subir, descer, turbo, buzina: acao2, atirar: acao2, velaDir, miraDir: velaDir }
 }
 
-// ---------- HUD e seleção de veículo
+// ---------- HUD e metadados dos 4 veículos
 const hud = {
   titulo: document.getElementById('nomeVeiculo'),
   sub: document.getElementById('subtitulo'),
@@ -133,8 +143,23 @@ const META = {
     j1: '<h2>Jogador 1 · piloto</h2><kbd>W</kbd><kbd>S</kbd> leme à frente/ré <kbd>A</kbd><kbd>D</kbd> timão <kbd>Espaço</kbd> curva fechada',
     j2: '<h2>Jogador 2 · copiloto</h2><kbd>↑</kbd> abre a vela <kbd>←</kbd><kbd>→</kbd> ajusta vela e mira <kbd>↓</kbd> canhão d\'água',
   },
+  nave: {
+    titulo: 'Nave-estrela',
+    sub: 'Veículo 3 · voo livre em dupla entre ilhotas no céu',
+    rotulo: 'propulsor estelar',
+    j1: '<h2>Jogador 1 · piloto</h2><kbd>W</kbd><kbd>S</kbd> voa e paira <kbd>A</kbd><kbd>D</kbd> asas <kbd>Espaço</kbd> sobe <kbd>Shift</kbd> desce',
+    j2: '<h2>Jogador 2 · copiloto</h2><kbd>↑</kbd> turbo espacial <kbd>←</kbd><kbd>→</kbd> mira torreão <kbd>↓</kbd> raios estelares',
+  },
+  vagonete: {
+    titulo: 'Vagonete-foguete',
+    sub: 'Veículo 4 · trilhos elevados, saltos em vãos e barris-foguete',
+    rotulo: 'barril-foguete',
+    j1: '<h2>Jogador 1 · piloto</h2><kbd>W</kbd><kbd>S</kbd> velocidade no trilho <kbd>A</kbd><kbd>D</kbd> inclina <kbd>Espaço</kbd> salta vãos',
+    j2: '<h2>Jogador 2 · copiloto</h2><kbd>↑</kbd> liga barris-foguete / plana <kbd>←</kbd><kbd>→</kbd> mira <kbd>↓</kbd> atira nos barris',
+  },
 }
 
+const MODOS = ['kart', 'barco', 'nave', 'vagonete']
 let modoAtual = null
 let ativo = null
 let cenarioAtual = null
@@ -147,7 +172,7 @@ function resetarCamera() {
 }
 
 async function selecionar(modo) {
-  const m = modo === 'kart' ? 'kart' : 'barco'
+  const m = MODOS.includes(modo) ? modo : 'nave'
   if (m === modoAtual && ativo) return
   const seq = ++trocaSeq
   som.buzinar(false)
@@ -164,55 +189,84 @@ async function selecionar(modo) {
   hud.rotulo.textContent = info.rotulo
   hud.j1.innerHTML = info.j1
   hud.j2.innerHTML = info.j2
-  hud.placar.classList.toggle('visivel', m === 'barco')
+  hud.placar.classList.toggle('visivel', m !== 'kart')
   for (const b of hud.botoes) b.classList.toggle('ativo', b.dataset.v === m)
   document.title = `Veículos • ${info.titulo}`
+
+  let aneis = 0
+  hud.acertos.textContent = '0'
+  hud.aneis.textContent = '0'
 
   if (m === 'kart') {
     luzCeu.groundColor.setHex(0x6b8a4a)
     cena.background.setHex(0x8fd0e6)
     cena.fog.color.setHex(0x8fd0e6)
-    const cenario = criarCenarioKart(cena)
-    cenarioAtual = cenario
+    const cenario = criarCenarioKart(cena); cenarioAtual = cenario
     const fisica = new Kart({ altura: alturaKart, raio: 90, x: 0, z: -12, angulo: 0 })
     const modelo = await criarKart()
     if (seq !== trocaSeq) { cenario.desmontar(); if (cenarioAtual === cenario) cenarioAtual = null; return }
     cena.add(modelo.raiz)
     ativo = { tipo: 'kart', fisica, modelo, raizKart: modelo.raiz, cenario, altura: alturaKart }
-    resetarCamera()
-  } else {
+  } else if (m === 'barco') {
     luzCeu.groundColor.setHex(0x124d64)
     cena.background.setHex(0x88d3eb)
     cena.fog.color.setHex(0x88d3eb)
-    const cenario = criarCenarioMar(cena)
-    cenarioAtual = cenario
+    const cenario = criarCenarioMar(cena); cenarioAtual = cenario
     const fisica = new Barco({ onda: ondaMar, rampa: rampaMar, raio: 95, x: 0, z: -10, angulo: 0, ventoAngulo: .45 })
     const modelo = await carregarBarco(cena)
     if (seq !== trocaSeq) { modelo.desmontar(); cenario.desmontar(); if (cenarioAtual === cenario) cenarioAtual = null; return }
-    let aneis = 0
-    hud.acertos.textContent = '0'
-    hud.aneis.textContent = '0'
     ativo = {
       tipo: 'barco', fisica, modelo, cenario,
-      getAneis: () => aneis,
       addAnel: () => { aneis += 1; hud.aneis.textContent = String(aneis) },
       resetPlacar: () => { aneis = 0; cenario.reiniciaPlacar(); hud.acertos.textContent = '0'; hud.aneis.textContent = '0' },
       altura: (x, z) => max(ondaMar(x, z, fisica.tempo), rampaMar(x, z)),
     }
-    resetarCamera()
+  } else if (m === 'nave') {
+    luzCeu.groundColor.setHex(0x184f78)
+    cena.background.setHex(0x5fa8e6)
+    cena.fog.color.setHex(0x5fa8e6)
+    const cenario = criarCenarioNave(cena); cenarioAtual = cenario
+    const fisica = new Nave({ solo: soloNave, raio: 105, x: 0, y: 5.5, z: -12, angulo: 0 })
+    const modelo = await carregarNave(cena)
+    if (seq !== trocaSeq) { modelo.desmontar(); cenario.desmontar(); if (cenarioAtual === cenario) cenarioAtual = null; return }
+    ativo = {
+      tipo: 'nave', fisica, modelo, cenario,
+      addAnel: () => { aneis += 1; hud.aneis.textContent = String(aneis) },
+      resetPlacar: () => { aneis = 0; cenario.reiniciaPlacar(); hud.acertos.textContent = '0'; hud.aneis.textContent = '0' },
+      altura: soloNave,
+    }
+  } else {
+    luzCeu.groundColor.setHex(0x3a6e3e)
+    cena.background.setHex(0x8bd6e8)
+    cena.fog.color.setHex(0x8bd6e8)
+    const cenario = criarCenarioVagonete(cena); cenarioAtual = cenario
+    const fisica = new Vagonete({ s: 0 })
+    const modelo = await carregarVagonete(cena)
+    if (seq !== trocaSeq) { modelo.desmontar(); cenario.desmontar(); if (cenarioAtual === cenario) cenarioAtual = null; return }
+    ativo = {
+      tipo: 'vagonete', fisica, modelo, cenario,
+      addAnel: () => { aneis += 1; hud.aneis.textContent = String(aneis) },
+      resetPlacar: () => { aneis = 0; cenario.reiniciaPlacar(); hud.acertos.textContent = '0'; hud.aneis.textContent = '0' },
+      altura: () => -1,
+    }
   }
+  resetarCamera()
 }
 
 for (const b of hud.botoes) {
   b.addEventListener('click', () => { b.blur(); selecionar(b.dataset.v) })
 }
 
+let noTrilhoAntes = true
+
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
   if (e.code === 'Digit1') { selecionar('kart'); return }
   if (e.code === 'Digit2') { selecionar('barco'); return }
+  if (e.code === 'Digit3') { selecionar('nave'); return }
+  if (e.code === 'Digit4') { selecionar('vagonete'); return }
   if (e.code === 'KeyR' && ativo) {
-    ativo.fisica.repor(0, ativo.tipo === 'kart' ? -12 : -10, 0)
+    ativo.fisica.repor(0, -12, 0)
     ativo.resetPlacar?.()
     resetarCamera()
   }
@@ -242,6 +296,13 @@ function ajustar() {
 addEventListener('resize', ajustar)
 ajustar()
 
+const PERFIS_CAM = {
+  kart: { dist0: 4.8, dist1: 3.6, by0: 2.3, by1: 1.1, f0: 3.0, ly0: 1.1, ly1: .55 },
+  barco: { dist0: 6.6, dist1: 4.8, by0: 2.95, by1: 1.4, f0: 3.5, ly0: 1.45, ly1: .85 },
+  nave: { dist0: 6.6, dist1: 5.0, by0: 2.2, by1: 1.3, f0: 4.2, ly0: .85, ly1: .60 },
+  vagonete: { dist0: 5.8, dist1: 4.4, by0: 2.5, by1: 1.3, f0: 3.6, ly0: 1.2, ly1: .75 },
+}
+
 function quadro(dt) {
   if (!ativo) { renderer.render(cena, camera); return }
   const ent = lerEntrada()
@@ -251,37 +312,39 @@ function quadro(dt) {
   if (ativo.tipo === 'kart') {
     ativo.modelo?.atualizar(f, dt)
   } else {
-    if (f.tiros.length) som.tiro()
+    if (f.tiros?.length) som.tiro()
+    if (ativo.tipo === 'vagonete') {
+      if (noTrilhoAntes && !f.noTrilho && f.vy > 4) som.salto()
+      noTrilhoAntes = f.noTrilho
+    }
     const { passouAnel } = ativo.cenario.atualizar(dt, f)
     if (passouAnel) { ativo.addAnel(); som.anel() }
-    ativo.modelo?.atualizar(f, dt, ondaMar, tr => {
+    const aoAcertar = tr => {
       const hit = ativo.cenario.testarTiro(tr)
-      if (hit) {
-        hud.acertos.textContent = String(hit.totalAcertos)
-        som.acerto()
-        return true
-      }
+      if (hit) { hud.acertos.textContent = String(hit.totalAcertos); som.acerto(); return true }
       return false
-    })
+    }
+    if (ativo.tipo === 'barco') ativo.modelo?.atualizar(f, dt, ondaMar, aoAcertar)
+    else ativo.modelo?.atualizar(f, dt, aoAcertar)
   }
 
   const dif = atan2(sin(f.angulo - camA), cos(f.angulo - camA))
-  camA += dif * (1 - exp(-3.2 * dt))
-  const barco = ativo.tipo === 'barco'
+  camA += dif * (1 - exp(-3.6 * dt))
+  const pc = PERFIS_CAM[ativo.tipo]
   const ang = camA + camYaw
-  const dist = camModo ? (barco ? 4.8 : 3.6) : (barco ? 6.6 : 4.8)
+  const dist = camModo ? pc.dist1 : pc.dist0
   const fx = sin(ang), fz = cos(ang)
   const cx = f.x - fx * dist * cos(camPitch)
   const cz = f.z - fz * dist * cos(camPitch)
-  const baseY = camModo ? (barco ? 1.4 : 1.1) + dist * sin(camPitch) : (barco ? 2.95 : 2.3)
+  const baseY = camModo ? pc.by1 + dist * sin(camPitch) : pc.by0
   const cy = max(f.y + baseY, ativo.altura(cx, cz) + 1.15)
   camera.position.lerp(new T.Vector3(cx, cy, cz), 1 - exp(-8 * dt))
   camera.lookAt(
-    f.x + (camModo ? 0 : sin(camA) * (barco ? 3.5 : 3)),
-    f.y + (camModo ? (barco ? .85 : .55) : (barco ? 1.45 : 1.1)),
-    f.z + (camModo ? 0 : cos(camA) * (barco ? 3.5 : 3)),
+    f.x + (camModo ? 0 : sin(camA) * pc.f0),
+    f.y + (camModo ? pc.ly1 : pc.ly0),
+    f.z + (camModo ? 0 : cos(camA) * pc.f0),
   )
-  fov += (65 + min(1, f.rapidez / 20) * 14 + (f.turbo ? 6 : 0) - fov) * (1 - exp(-4 * dt))
+  fov += (65 + min(1, f.rapidez / 22) * 14 + (f.turbo ? 6 : 0) - fov) * (1 - exp(-4 * dt))
   camera.fov = fov
   camera.updateProjectionMatrix()
 
@@ -293,8 +356,8 @@ function quadro(dt) {
   renderer.render(cena, camera)
 }
 
-const inicial = new URLSearchParams(location.search).get('v') === 'kart' ? 'kart' : 'barco'
-selecionar(inicial)
+const qp = new URLSearchParams(location.search).get('v')
+selecionar(MODOS.includes(qp) ? qp : 'nave')
 
 let ultimo = performance.now()
 function laco(agora) {
