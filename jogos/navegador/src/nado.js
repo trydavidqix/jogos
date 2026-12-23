@@ -59,7 +59,7 @@ export function criarNado(heroi){
     ritmo+=(Math.max(vai,vertical)-ritmo)*k
     // O corpo gira ao redor do quadril. A cabeça fica perto da linha de água
     // mesmo quando a criança passa de flutuar na vertical a nadar deitada.
-    const angulo=lerp(.18+.82*vai,1.33+.14*vai,prof)
+    const angulo=m.pertoRocha?.06:lerp(.18+.82*vai,1.33+.14*vai,prof)
       -Math.atan2(m.vy,1.65+m.velocidade)*(.48+.48*prof)
     inclinacao+=(angulo-inclinacao)*k
     rolagem+=((.24*ritmo*(1-prof)*sin(f)+clamp(-curva*.052,-.32,.32))-rolagem)*k

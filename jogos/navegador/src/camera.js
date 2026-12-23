@@ -23,6 +23,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
   const lente=camera.clone()
   const ant=new THREE.Vector3(),agora=new THREE.Vector3(),v=new THREE.Vector3()
   const olho=new THREE.Vector3(),destino=new THREE.Vector3()
+  let elevacao=0
   let altura=mov.pos.y, curva=0, foco=null,automatico=false
   orbita.enableRotate=false
   orbita.enableZoom=false
@@ -48,22 +49,44 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     camera.rotateZ(curva)
   }
   // Encurta o braço da câmera perto de rochas sem alterar o zoom escolhido.
-  function desviar(voando){
+  function obstaculoNaAgua({x,y,z}){
+    return y<terreno(x,z)+(mov.submerso?.79:.28)||bloqueioMar(x,y,z,.23)||mundo.rocha?.(x,z,y-.22,y+.22)
+  }
+  function desviar(voando,dt){
     const {x,z}=mov.pos
+    const naAgua=mov.nadando||mov.saidaRocha
     lente.copy(camera)
     olho.subVectors(camera.position,orbita.target)
     const comprimento=olho.length()
     for(let d=.42;d<comprimento;d+=.15){
       destino.copy(orbita.target).addScaledVector(olho,d/comprimento)
       const {x:a,y:b,z:c}=destino
-      if(mov.nadando ? b<terreno(a,c)+(mov.submerso?.79:.28)||bloqueioMar(a,b,c,.23) :
+      if(naAgua ? obstaculoNaAgua(destino) :
          mov.galeria ? mov.galeria.camera(a,b,c) :
          b<(voando?max(teto(a,c),mundo.copa(a,c)):mov.piso(a,c)??0)+.31 ||
          (!voando && ((gruta(x,z)&&(d>1.82||paredeGruta(a,c))) || (mundo.obstaculo(a,c)&&b<(mov.piso(a,c)??0)+3)))){
-        lente.position.copy(orbita.target).addScaledVector(olho,max(.5,d-.14)/comprimento)
+        lente.position.copy(orbita.target).addScaledVector(olho,max(.5,d-(naAgua?.16:.14))/comprimento)
         break
       }
     }
+    // Na margem, subir a lente antes que o braço encurte até o chapéu.
+    // Conferir o novo segmento para não passar pelo teto de uma saliência.
+    if(naAgua&&!mov.submerso){
+      const d=lente.position.distanceTo(orbita.target)
+      const extra=1.95*(1-THREE.MathUtils.smoothstep(d,.6,2.4))
+      elevacao=max(extra,elevacao*exp(-dt*7))
+      if(elevacao>.005){
+        olho.subVectors(lente.position,orbita.target)
+        olho.y+=elevacao
+        const n=Math.ceil(olho.length()/.12)
+        for(let i=1;i<=n;i++){
+          destino.copy(orbita.target).addScaledVector(olho,i/n)
+          if(obstaculoNaAgua(destino))break
+          if(i===n)lente.position.copy(destino)
+        }
+        lente.lookAt(orbita.target)
+      }
+    }else elevacao=0
     // Perto da parede, passe por cima do ombro em vez de enquadrar só a nuca.
     if(!voando && !mov.galeria && !mov.nadando && gruta(x,z)){
       const curto=1-THREE.MathUtils.smoothstep(lente.position.distanceTo(orbita.target),.58,1.56)
@@ -80,7 +103,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     get altura(){return altura},
     focar(nome){foco=nome},
     chegar(interior){
-      foco=null;recuoInicial=0
+      foco=null;recuoInicial=elevacao=0
       const {x,y,z}=mov.pos
       altura=y
       ant.set(x,y,z)
@@ -125,7 +148,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       }
       camera.fov+=((voo.ativo?53+voo.velocidade*1.1:51+mov.velocidade*1.25)-camera.fov)*(1-exp(-dt*5))
       camera.updateProjectionMatrix()
-      desviar(voo.ativo)
+      desviar(voo.ativo,dt)
     }
   }
 }

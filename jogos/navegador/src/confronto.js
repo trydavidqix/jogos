@@ -1,5 +1,6 @@
 import {regioes} from './lugares.js'
-import {alturaRota,travessas} from './relevo.js'
+import {alturaRota,travessas,suave} from './relevo.js'
+import {MovimentoForte} from './forte.js'
 
 const {abs,hypot,sin,cos,min,max}=Math
 const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -33,8 +34,18 @@ const ataques=[
   ['carga','gelo','carga'],['vento','onda','vento'],['pinça','areia','carga'],['brasas','carga','onda','raízes']
 ]
 const raios={onda:9,'pinça':2.8,carga:1.28,'raízes':1.72,brasas:1.95,gelo:2.4,vento:8,areia:2.5,golpe:1.18}
+// O centro acompanha a animação de voo. O alvo é o dorso, sem chifres ou asas.
+export function centroCorpo(o,r,t){
+  return alturaRota(r,o.x,o.z)+o.escala*((o.voa?1.51:.88)+(o.voa?.18:.04)*sin(4*t)+.18*Number(o.fase==='aviso'))
+}
+export function dorso(o,r,t){
+  return centroCorpo(o,r,t)+o.escala*(o.tipo==='sentinela'||o.tipo==='vigia'?1.34:.81)
+}
 function inimigo(p,vida,tipo,chefe=false){
-  return {...p,base:p,chefe,tipo,vida,max:vida,fase:'ronda',relogio:0,ciclo:0,brilho:0,angulo:0}
+  const escala=chefe?(tipo==='dragao'?1.92:1.5):.55
+  const voa=['vespa','serpe','dragao'].includes(tipo)
+  return {...p,base:p,chefe,tipo,escala,voa,raioDorso:.24+.76*escala,raioCorpo:.22+.62*escala,
+    vida,max:vida,fase:'ronda',relogio:0,ciclo:0,brilho:0,angulo:0}
 }
 export class Confronto{
   expedicao=true
@@ -57,6 +68,7 @@ export class Confronto{
     if(!regioes[i]||i>jornada.ultima)throw new RangeError('Região bloqueada')
     this.jornada=jornada
     this.r=regioes[i]
+    if(this.soPisada)this.forte=new MovimentoForte()
     const r=this.r
     this.pontes=travessas(r)
     this.limiteQueda=alturaRota(r,r.colo,-15)-1.4
@@ -69,6 +81,7 @@ export class Confronto{
     if(this.estado>1)this.guardas[2].vida=0
     if(this.estado===3)this.boss.vida=0
   }
+  get soPisada(){return this.r.i===0}
   get gravidade(){return this.r.i===5&&this.estado>=1?.78:1}
   get reliquia(){return !!(this.jornada.tesouros&(1<<this.r.i))}
   get partida(){return this.estado===1?{x:this.r.colo,z:-14}:this.estado>=2?this.r.alta:this.r.inicio}
@@ -110,11 +123,11 @@ export class Confronto{
     if(this.estado===1&&p.z> -25)return [r.vao?'Corra e salte entre as ilhas':'Cruze a ponte',p.z> -13.1||abs(p.x-r.colo)>1.77?r.trilha[2]:r.posto]
     const alvos=this.estado?this.guardas.slice(2):this.guardas.slice(0,2)
     const alvo=alvos.find(o=>o.vida)
-    return alvo?['Derrube as sentinelas',alvo]:[this.estado?r.segunda:r.primeira,this.estado?r.alta:r.baixa]
+    return alvo?[this.soPisada?'Pule sobre as sentinelas':'Derrube as sentinelas',alvo]:[this.estado?r.segunda:r.primeira,this.estado?r.alta:r.baixa]
   }
-  dano(m){
-    if(this.imunidade>0||this.escudo>0)return
-    if(this.pulso){
+  dano(m,contato=false){
+    if(this.imunidade>0||!contato&&this.escudo>0)return
+    if(!contato&&this.pulso){
       this.pulso=0;this.imunidade=1.1
       this.avisar('O amuleto da feira absorveu o golpe')
       return
@@ -132,8 +145,31 @@ export class Confronto{
     m.voltar()
     this.avisar('Fôlego recuperado  ·  Tente outra vez')
   }
+  encostar(m){
+    if(!this.soPisada||this.imunidade>0)return false
+    const p=m.fisica
+    for(const o of this.todos){
+      if(!o.vida||o.chefe&&!this.naArena(p))continue
+      const d=dist(p,o)
+      if(d>o.raioCorpo)continue
+      // O casco afunila junto ao dorso. As asas não são paredes verticais.
+      const topo=dorso(o,this.r,this.tempo)
+      const altura=topo-alturaRota(this.r,o.x,o.z)
+      const ombro=max(0,1-(topo-p.y)/(.55*altura))
+      if(p.y>=topo||d>o.raioCorpo*(1-.55*ombro))continue
+      // Escudo e amuleto bloqueiam golpes. Contato direto sempre fere.
+      const fatal=this.vida===1
+      this.dano(m,true)
+      if(!fatal){
+        this.avisar('Contato lateral  ·  Pule por cima!',.85)
+        m.repelir(d?(p.x-o.x)/d:-sin(m.angulo),d?(p.z-o.z)/d:-cos(m.angulo))
+      }
+      return true
+    }
+    return false
+  }
   atacar(m){
-    if(this.proximo>0||this.estado===3)return
+    if(this.soPisada||this.proximo>0||this.estado===3)return
     const p=m.pos
     let alvo,menor=7.6
     for(const o of this.todos){
@@ -150,12 +186,57 @@ export class Confronto{
       this.avisar('Couraça fechada  ·  Defenda!',.44)
       return
     }
+    this.ferir(o,m,o.fase==='atordoado'?2:1)
+  }
+  ferir(o,m,dano){
     o.brilho=.18
-    o.vida=max(0,o.vida-(o.fase==='atordoado'?2:1))
+    o.vida=max(0,o.vida-dano)
     if(!o.vida){
       o.fase='morto'
       if(o.chefe)this.avancar(m)
     }
+  }
+  alturaSalto(p){
+    if(this.forte){
+      // Mesmo arco em todo o pátio. A aproximação a Tenaz aumenta o alcance aos poucos.
+      const arena=this.estado===2?1-suave(3.5,7,dist(p,this.boss)):0
+      return 1.87+1.6*arena
+    }
+    // O impulso especial só vale junto a um alvo. As lacunas mantêm o salto normal.
+    if(this.naArena(p))return this.boss.voa?this.boss.escala*2.7+.66:4.15
+    if(p.z> -14||p.z< -26){
+      for(const o of this.guardas)if(o.vida&&dist(p,o)<3.6)return 1.94
+    }
+    return 0
+  }
+  mola(p){
+    return dist(p,this.r.baixa)<.98||dist(p,this.r.alta)<.98
+  }
+  sobPes(o,p){
+    return o.vida>0&&(!o.chefe||this.naArena(p))&&dist(p,o)<=o.raioDorso
+  }
+  pisar(m,anterior){
+    if(m.noChao||m.vy>=0||m.emRecuo)return false
+    const p=m.fisica
+    for(const o of this.todos){
+      const antes=o.topoAntes
+      o.topoAntes=undefined
+      if(!this.sobPes(o,p))continue
+      const topo=dorso(o,this.r,this.tempo)
+      // Cruzamento de cima para baixo, nunca por contato lateral ou ao subir.
+      const limite=this.soPisada?(antes??topo):topo-.045
+      if(anterior<limite||p.y>topo)continue
+      p.y=topo
+      this.ferir(o,m,o.chefe?3:o.max)
+      if(o.vida){o.fase='atordoado';o.relogio=.53}
+      this.proximo=max(this.proximo,.32)
+      this.imunidade=max(this.imunidade,.32)
+      this.queimadura=0
+      this.pisada={x:p.x,y:topo,z:p.z,t:this.tempo}
+      if(this.estado!==3)this.avisar(o.vida?'Acertou!  ·  Mire o próximo salto':'Sentinela vencida',.68)
+      return true
+    }
+    return false
   }
   naArena(p){
     return this.estado===2&&dist(p,this.r.arena)<6.65
@@ -189,7 +270,7 @@ export class Confronto{
         o.x=o.origem.x+dx*escala
         o.z=o.origem.z+dz*escala
         o.impacto={x:o.origem.x+dx,z:o.origem.z+dz}
-        acerto=dist(o.impacto,p)<o.raio
+        acerto=dist(o.impacto,p)<o.raio&&salto<1.05
       }else if(o.golpe==='onda'||o.golpe==='vento'){
         o.onda=o.raio*f
         acerto=abs(d-o.onda)<.55&&salto<.42
@@ -198,7 +279,7 @@ export class Confronto{
         o.acertou=true
         if(this.escudo>0){
           o.fase='atordoado';o.relogio=1.6
-          this.avisar('Defesa perfeita  ·  Dano em dobro',1.3)
+          this.avisar(this.soPisada?'Defesa perfeita  ·  Pule sobre ele!':'Defesa perfeita  ·  Dano em dobro',1.3)
           return
         }
         if(!this.imunidade){
@@ -237,19 +318,23 @@ export class Confronto{
   }
   passo(m,dt,entrada){
     const p=m.pos,r=this.r
+    // O voo e a postura de ataque também movem a superfície entre quadros.
+    if(this.soPisada)for(const o of this.todos){
+      o.topoAntes=m.vy<0&&this.sobPes(o,m.fisica)?dorso(o,r,this.tempo):undefined
+    }
     this.tempo+=dt
     if(this.queimadura>0){
       if(!m.noChao)this.queimadura=0
       else if(this.queimadura<=dt)this.dano(m)
     }
     for(const k of ['proximo','imunidade','escudo','recarga','efeito','efeitoDano','duracao','lentidao','queimadura'])this[k]=max(0,this[k]-dt)
-    if(entrada.defender&&this.recarga===0){this.escudo=.72;this.recarga=1.7}
+    if(entrada.defender&&this.recarga===0){this.escudo=.72;this.recarga=this.soPisada&&this.reliquia?1.25:1.7}
     if(entrada.atacar)this.atacar(m)
     for(const o of this.todos)this.decidir(o,m,dt)
     if(!this.reliquia&&dist(p,r.desvio)<1.45){
       this.jornada.tesouros|=1<<r.i
       this.jornada.salvar()
-      this.avisar(r.reliquia+'  ·  Disparos mais rápidos',3)
+      this.avisar(r.reliquia+(this.soPisada?'  ·  Escudo recarrega mais rápido':'  ·  Disparos mais rápidos'),3)
     }
     if(!entrada.pescar||!m.noChao)return
     if(this.noMercado&&dist(p,r.vendedor)<2){

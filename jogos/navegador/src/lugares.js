@@ -166,7 +166,7 @@ export function nomeDoLugar(x,z){
 }
 export function dicaDoLugar(x,z){
   if(gruta(x,z)) return 'Siga os cristais até a outra saída'
-  if(abs(x)>2 && abs(x)<7 && z<-6 && z>-23) return 'Corra e segure Espaço para saltar'
+  if((abs(x)>2 && abs(x)<7 && z<-6 && z>-23)||abs(x-24)<1.9&&z>-6&&z<6) return 'Aperte Espaço de novo na descida para quicar nas pedras'
   if(abs(x)>20&&z<-15&&z>-21) return 'Uma luz brilha por trás da água'
   return ''
 }
