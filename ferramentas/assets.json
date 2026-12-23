@@ -1,6 +1,12 @@
 {
   "ceu": ["kloofendal_48d_partly_cloudy_puresky"],
   "texturas": ["cobblestone_floor_08", "brick_wall_001", "wooden_planks"],
+  "navegador": {
+    "texturas_2k": ["rock_face_04"],
+    "texturas": ["rock_face_03", "grass_path_2", "leafy_grass", "wood_table_worn", "bark_brown_02"],
+    "resolucao": "1k",
+    "mapas": ["Diffuse", "nor_gl", "arm"]
+  },
   "modelos": {
     "wooden_crate_02": 5000,
     "Barrel_01": 2700,

@@ -1,0 +1,31 @@
+body.em-rota>:is(#local,#velocidade,#dica,#ajuda,#guia,#painel,#rumo,#atlas,#conquista,#pulso,#diario),body.limpo #expedicao{display:none}
+#rotas:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;z-index:15;background:radial-gradient(ellipse at 48% 54%,#163741a8,#02101de6);backdrop-filter:blur(8px);color:#fff7dc;overflow-y:auto}
+#rotas>div{width:min(780px,90vw);padding:4vh 0}
+#rotas small,#numero-rota{font-weight:750;color:#ffdb91;letter-spacing:.2em;font-size:11px}
+#rotas h1{font:italic clamp(32px,3.8vw,56px)/1.07 Georgia;margin:12px 0 0}
+#nota-rotas{color:#cae2de;margin:10px 0 26px}
+#escolha{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#rotas button{font:inherit;background:#091d29ad;border:1px solid #d5efdc44;border-radius:6px;color:inherit;padding:15px;cursor:pointer;text-align:left}
+#escolha button{display:flex;align-items:center;gap:17px}
+#escolha button:disabled{opacity:.55;cursor:default}
+#escolha button b{font:italic 25px Georgia;color:#efc274;min-width:28px}
+#escolha button span{font:21px Georgia}
+#escolha button small{display:block;color:#a7cac5;font:500 13px system-ui;letter-spacing:.02em;margin-top:4px}
+#rotas button:is(:hover,:focus-visible):enabled{outline:1px solid #ffd687;border-color:#ffd687;background:#224347}
+#rotas footer{display:flex;justify-content:space-between;align-items:center;margin-top:23px;font-size:13px;color:#d4e4dc}
+#rotas #voltar-rotas{padding:9px 16px}
+#expedicao{position:fixed;inset:0;z-index:3;pointer-events:none;color:#fff8df;text-shadow:0 2px 6px #041422,0 1px 3px #001c29;background:linear-gradient(#04151da6,transparent 19%,transparent 80%,#031820b3)}
+#expedicao.ferido{box-shadow:inset 0 0 95px #db391a}
+#expedicao header{margin:28px 32px}
+#nome-expedicao{display:block;font:italic 31px Georgia;margin:5px 0}
+#vida-expedicao{font-size:21px;color:#ff9275}
+#defesa-expedicao{margin-left:10px;color:#acffff;font-weight:650;font-size:13px}
+#expedicao footer,#acao-expedicao,#destino,#batalha{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+#expedicao footer{bottom:24px}
+#acao-expedicao{bottom:78px;font-size:17px;font-weight:650}
+#destino{top:29px;font-size:16px;font-weight:650}
+#direcao-expedicao{display:inline-block;font-size:23px;margin-right:12px;color:#ffdd88}
+#batalha{top:74px;font:italic 23px Georgia}
+#batalha>div{width:min(32vw,460px);height:7px;background:#1a1820;border:1px solid #ffdc95;border-radius:5px;overflow:hidden;margin-top:10px}
+#saude-chefe{height:100%;background:linear-gradient(90deg,#d65137,#ff9e59);transform-origin:left;transition:transform .17s}
+@media(max-width:1150px){#destino{top:118px}#batalha{top:162px}#expedicao header{margin:18px}}

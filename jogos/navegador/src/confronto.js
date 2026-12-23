@@ -1,0 +1,264 @@
+import {regioes} from './lugares.js'
+import {alturaRota,travessas} from './relevo.js'
+
+const {abs,hypot,sin,cos,min,max}=Math
+const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
+const chave='ambar-expedicoes-v1'
+export class Jornada{
+  constructor(dados){
+    this.vitorias=0
+    this.tesouros=0
+    this.check=0
+    try{
+      this.dados=dados??globalThis.localStorage
+      const salvo=JSON.parse(this.dados.getItem(chave)??'null')
+      if(Number.isInteger(salvo?.vitorias)&&salvo.vitorias>=0&&salvo.vitorias<=regioes.length){
+        this.vitorias=salvo.vitorias
+        this.tesouros=salvo.tesouros&255
+        this.check=salvo.check===1||salvo.check===2?salvo.check:0
+      }
+    }catch{this.dados=null}
+  }
+  salvar(){
+    const {vitorias,tesouros,check}=this
+    try{this.dados?.setItem(chave,JSON.stringify({vitorias,tesouros,check}))}catch{this.dados=null}
+  }
+  get ultima(){return min(this.vitorias,regioes.length-1)}
+  get completa(){return this.vitorias===regioes.length}
+  get total(){return regioes.filter(r=>this.tesouros&(1<<r.i)).length}
+}
+
+const ataques=[
+  ['onda','pinça'],['carga','onda'],['raízes','carga','raízes'],['brasas','onda','brasas'],
+  ['carga','gelo','carga'],['vento','onda','vento'],['pinça','areia','carga'],['brasas','carga','onda','raízes']
+]
+const raios={onda:9,'pinça':2.8,carga:1.28,'raízes':1.72,brasas:1.95,gelo:2.4,vento:8,areia:2.5,golpe:1.18}
+function inimigo(p,vida,tipo,chefe=false){
+  return {...p,base:p,chefe,tipo,vida,max:vida,fase:'ronda',relogio:0,ciclo:0,brilho:0,angulo:0}
+}
+export class Confronto{
+  expedicao=true
+  tempo=0
+  escudo=0
+  recarga=0
+  imunidade=0
+  proximo=0
+  vida=6
+  efeito=0
+  efeitoDano=0
+  obstaculos=[]
+  aviso=''
+  duracao=0
+  mercador=false
+  lentidao=0
+  queimadura=0
+  pulso=0
+  constructor(jornada,i=jornada.ultima){
+    if(!regioes[i]||i>jornada.ultima)throw new RangeError('Região bloqueada')
+    this.jornada=jornada
+    this.r=regioes[i]
+    const r=this.r
+    this.pontes=travessas(r)
+    this.limiteQueda=alturaRota(r,r.colo,-15)-1.4
+    this.feita=i<jornada.vitorias
+    this.estado=this.feita?0:jornada.check
+    this.guardas=r.guardas.map((p,j)=>inimigo(p,2+(i>=4?1:0),j===1?'vigia':i%2?'besouro':'vespa'))
+    this.boss=inimigo(r.arena,7+i,r.tipo,true)
+    this.todos=[...this.guardas,this.boss]
+    if(this.estado>0)this.guardas[0].vida=this.guardas[1].vida=0
+    if(this.estado>1)this.guardas[2].vida=0
+    if(this.estado===3)this.boss.vida=0
+  }
+  get gravidade(){return this.r.i===5&&this.estado>=1?.78:1}
+  get reliquia(){return !!(this.jornada.tesouros&(1<<this.r.i))}
+  get partida(){return this.estado===1?{x:this.r.colo,z:-14}:this.estado>=2?this.r.alta:this.r.inicio}
+  get noMercado(){return this.r.i===1&&!this.mercador}
+  get gelo(){return this.r.i===4&&this.estado===1}
+  piso(x,z){
+    if(z< -15&&z> -25){
+      if(!this.estado || !this.pontes.some(p=>abs(z-p.z)<=p.comprimento/2+.001&&abs(x-this.r.colo)<=p.largura/2))return null
+    }
+    return alturaRota(this.r,x,z)
+  }
+  bloqueado(x,z){
+    if(z>10||z< -51.5||abs(x)>14.2||(!this.estado&&z< -14.85))return true
+    if(this.estado<2&&z< -36)return true
+    if(z< -15&&z> -25 && abs(x-this.r.colo)>1.95)return true
+    return this.obstaculos.some(o=>abs(o.x-x)<o.w&&abs(o.z-z)<o.d)
+  }
+  retorno(z){
+    if(this.estado>=2)return this.r.alta
+    if(z<=-25.3)return this.r.posto
+    if(z>=-14.9)return this.estado?{x:this.r.colo,z:-14}:this.r.inicio
+  }
+  avisar(texto,t=2){this.aviso=texto;this.duracao=t}
+  avancar(m){
+    this.estado++
+    if(!this.feita){
+      if(this.estado===3){this.jornada.vitorias++;this.jornada.check=0}
+      else this.jornada.check=this.estado
+      this.jornada.salvar()
+    }
+    this.vida=6
+    m.seguro=this.estado===1?{x:this.r.colo,z:-14}:this.r.alta
+    this.avisar(['','Travessia liberada','Arena aberta  ·  Vida restaurada','Guardião vencido'][this.estado])
+  }
+  objetivo(p){
+    const r=this.r
+    if(this.estado===3)return ['Passe pelo arco de luz',r.marco]
+    if(this.estado===2)return ['Vença '+r.chefe,this.boss]
+    if(this.estado===1&&p.z> -25)return [r.vao?'Corra e salte entre as ilhas':'Cruze a ponte',p.z> -13.1||abs(p.x-r.colo)>1.77?r.trilha[2]:r.posto]
+    const alvos=this.estado?this.guardas.slice(2):this.guardas.slice(0,2)
+    const alvo=alvos.find(o=>o.vida)
+    return alvo?['Derrube as sentinelas',alvo]:[this.estado?r.segunda:r.primeira,this.estado?r.alta:r.baixa]
+  }
+  dano(m){
+    if(this.imunidade>0||this.escudo>0)return
+    if(this.pulso){
+      this.pulso=0;this.imunidade=1.1
+      this.avisar('O amuleto da feira absorveu o golpe')
+      return
+    }
+    this.vida--
+    this.imunidade=1.1
+    this.efeitoDano=.36
+    if(this.vida>0)return
+    this.vida=6
+    this.imunidade=2
+    this.lentidao=this.queimadura=0
+    for(const o of this.todos)if(o.vida){
+      Object.assign(o,o.base,{vida:o.max,fase:'ronda',relogio:0})
+    }
+    m.voltar()
+    this.avisar('Fôlego recuperado  ·  Tente outra vez')
+  }
+  atacar(m){
+    if(this.proximo>0||this.estado===3)return
+    const p=m.pos
+    let alvo,menor=7.6
+    for(const o of this.todos){
+      if(!o.vida||o.chefe&&!this.naArena(p)||!o.chefe&&(o.base.z<-25)!==(p.z<=-25))continue
+      const d=dist(p,o)
+      if(d<menor){menor=d;alvo=o}
+    }
+    if(!alvo)return
+    const o=alvo
+    this.alvo=o
+    this.proximo=this.reliquia?.32:.42
+    this.efeito=.23
+    if(o.chefe && (o.fase==='aviso'||o.fase==='ataque')){
+      this.avisar('Couraça fechada  ·  Defenda!',.44)
+      return
+    }
+    o.brilho=.18
+    o.vida=max(0,o.vida-(o.fase==='atordoado'?2:1))
+    if(!o.vida){
+      o.fase='morto'
+      if(o.chefe)this.avancar(m)
+    }
+  }
+  naArena(p){
+    return this.estado===2&&dist(p,this.r.arena)<6.65
+  }
+  decidir(o,m,dt){
+    if(!o.vida){
+      o.brilho=max(0,o.brilho-dt)
+      return
+    }
+    if(o.chefe&&o.fase==='ronda'&&!this.naArena(m.pos))return
+    const p=m.pos,r=this.r
+    o.brilho=max(0,o.brilho-dt)
+    o.relogio-=dt
+    const d=dist(p,o),longe=dist(p,o.base)>(o.chefe?12:9)
+    const ritmo=o.chefe&&o.vida<=o.max/2?.76:1
+    if(o.fase==='aviso'){
+      if(o.relogio>0)return
+      o.fase='ataque'
+      o.relogio=o.duracao
+      o.acertou=false
+    }
+    if(o.fase==='ataque'){
+      const f=1-max(0,o.relogio)/o.duracao
+      const salto=p.y-alturaRota(r,p.x,p.z)
+      let acerto
+      if(o.golpe==='carga'){
+        // A ponta da arma alcança a marca. O corpo para antes do jogador.
+        const alcance=dist(o.origem,o.mira)
+        const escala=alcance>0?max(0,1-2.45/alcance):0
+        const dx=(o.mira.x-o.origem.x)*f,dz=(o.mira.z-o.origem.z)*f
+        o.x=o.origem.x+dx*escala
+        o.z=o.origem.z+dz*escala
+        o.impacto={x:o.origem.x+dx,z:o.origem.z+dz}
+        acerto=dist(o.impacto,p)<o.raio
+      }else if(o.golpe==='onda'||o.golpe==='vento'){
+        o.onda=o.raio*f
+        acerto=abs(d-o.onda)<.55&&salto<.42
+      }else acerto=dist(p,o.mira)<o.raio&&salto<.7
+      if(acerto&&!o.acertou){
+        o.acertou=true
+        if(this.escudo>0){
+          o.fase='atordoado';o.relogio=1.6
+          this.avisar('Defesa perfeita  ·  Dano em dobro',1.3)
+          return
+        }
+        if(!this.imunidade){
+          if(o.golpe==='raízes'||o.golpe==='gelo'||o.golpe==='areia')this.lentidao=1.55
+          if(o.golpe==='brasas')this.queimadura=1.25
+        }
+        this.dano(m)
+      }
+      if(o.relogio<=0){o.fase='pausa';o.relogio=1.35*ritmo}
+      return
+    }
+    if(o.fase==='pausa'||o.fase==='atordoado'){
+      if(o.relogio>0)return
+      o.fase='ronda'
+    }
+    const ativo=!longe && (o.chefe?this.naArena(p):o.fase==='persegue'||d<7.8)
+    o.fase=ativo?'persegue':'ronda'
+    const a=ativo?p:{x:o.base.x+sin(this.tempo+o.base.z)*1.25,z:o.base.z+cos(this.tempo*.71)*.73}
+    o.angulo=Math.atan2(a.x-o.x,a.z-o.z)
+    if(ativo&&d<(o.chefe?7.6:o.tipo==='vigia'?5:1.5)){
+      const tipos=ataques[r.i]
+      o.golpe=o.chefe?tipos[o.ciclo++%tipos.length]:o.tipo==='vigia'?'brasas':'golpe'
+      o.raio=raios[o.golpe]
+      o.origem={x:o.x,z:o.z}
+      o.mira={x:p.x,z:p.z}
+      o.impacto=o.origem
+      o.onda=0
+      o.fase='aviso'
+      o.relogio=(o.chefe?1.12:.9)*ritmo
+      o.duracao=o.golpe==='carga'?.52:o.raio>=8?1.22:.31
+      return
+    }
+    const passo=min(dist(o,a),dt*(ativo?2.16:.79))
+    const x=o.x+sin(o.angulo)*passo,z=o.z+cos(o.angulo)*passo
+    if(!this.bloqueado(x,z)&&this.piso(x,z)!=null){o.x=x;o.z=z}
+  }
+  passo(m,dt,entrada){
+    const p=m.pos,r=this.r
+    this.tempo+=dt
+    if(this.queimadura>0){
+      if(!m.noChao)this.queimadura=0
+      else if(this.queimadura<=dt)this.dano(m)
+    }
+    for(const k of ['proximo','imunidade','escudo','recarga','efeito','efeitoDano','duracao','lentidao','queimadura'])this[k]=max(0,this[k]-dt)
+    if(entrada.defender&&this.recarga===0){this.escudo=.72;this.recarga=1.7}
+    if(entrada.atacar)this.atacar(m)
+    for(const o of this.todos)this.decidir(o,m,dt)
+    if(!this.reliquia&&dist(p,r.desvio)<1.45){
+      this.jornada.tesouros|=1<<r.i
+      this.jornada.salvar()
+      this.avisar(r.reliquia+'  ·  Disparos mais rápidos',3)
+    }
+    if(!entrada.pescar||!m.noChao)return
+    if(this.noMercado&&dist(p,r.vendedor)<2){
+      this.pulso=1;this.mercador=true
+      this.avisar('Mira, a feirante  ·  Leve este amuleto. Ele bloqueia um golpe!',4)
+      return
+    }
+    if(this.estado===3&&dist(p,r.marco)<2.6)return r.i===7?'final':'seguir'
+    if(this.estado===0&&dist(p,r.baixa)<2.25&&!this.guardas[0].vida&&!this.guardas[1].vida)this.avancar(m)
+    else if(this.estado===1&&dist(p,r.alta)<2.25&&!this.guardas[2].vida)this.avancar(m)
+  }
+}

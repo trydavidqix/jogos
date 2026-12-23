@@ -1,0 +1,28 @@
+# Testes e compilacao do jogo de navegador em cada PR (Linux, barato).
+name: Navegador
+on:
+  pull_request:
+    paths: ['jogos/navegador/**', '.github/workflows/navegador.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: navegador-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: jogos/navegador
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: jogos/navegador/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

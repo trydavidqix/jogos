@@ -1,0 +1,31 @@
+import {dicaDoLugar} from './lugares.js'
+
+// Textos sobre a imagem: nome do lugar, contagem, dica, velocidade e teclas.
+export function criarTextos(){
+  const [local,placar,dica,ajuda,visor,guia]=['#local strong','#placar','#dica','#ajuda','#velocidade','#guia'].map(s=>document.querySelector(s))
+  let anterior='',aviso='',ate=0,voava=false
+  addEventListener('keydown',e=>{
+    if(e.code==='KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) document.body.classList.toggle('limpo')
+  })
+  const situacao={puxar:'F agora!',lancar:'Aguarde a fisgada…',esperar:'Aguarde a fisgada…'}
+  return {
+    // Mensagem curta que passa à frente das outras durante 3 segundos.
+    dizer(texto,tempo){aviso=texto;ate=tempo+3},
+    lugar(texto){
+      if(anterior===texto) return
+      anterior=texto
+      const [nome,...progresso]=texto.split('  ·  ')
+      local.textContent=nome
+      placar.textContent=progresso.join('   ·   ')
+    },
+    atualizar({x,y,z,tempo,voo,travar,pesca,margem,acao}){
+      const mensagem=acao??(tempo<ate?aviso:
+        voo.ativo?(travar?'Pouse sobre uma trilha livre':voo.corrente>.22?'Corrente ascendente':''):
+        situacao[pesca]??(margem?'F para pescar':dicaDoLugar(x,z)))
+      if(dica.textContent!==mensagem)dica.textContent=mensagem
+      const velocidade=voo.ativo?Math.round(voo.velocidade*3.6)+' km/h  ·  '+Math.round(y)+' m':''
+      if(visor.textContent!==velocidade)visor.textContent=velocidade
+      if(voava!==voo.ativo){voava=voo.ativo;ajuda.hidden=voava;guia.hidden=!voava}
+    }
+  }
+}

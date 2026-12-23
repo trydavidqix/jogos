@@ -1,0 +1,251 @@
+.painel-heroi {
+  --destaque: #1f8a83;
+  position: fixed;
+  z-index: 10;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  width: 330px;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  color: #172f32;
+  font: 500 15px/1.4 system-ui, sans-serif;
+  background: rgb(251 254 253 / 93%);
+  backdrop-filter: blur(14px);
+  border: 1px solid #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgb(22 46 50 / 14%);
+  pointer-events: auto;
+}
+
+.painel-heroi, .painel-heroi * {
+  box-sizing: border-box;
+}
+
+.painel-heroi button, .heroi-livre {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.painel-heroi :focus-visible {
+  outline: 3px solid #172f32;
+  outline-offset: 1px;
+}
+
+.painel-heroi .heroi-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  border-radius: 20px;
+}
+
+.heroi-titulo::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid var(--destaque);
+  border-width: 2px 2px 0 0;
+  transform: translateY(3px) rotate(-45deg);
+}
+
+.heroi-titulo[aria-expanded="false"]::after {
+  transform: translateY(-3px) rotate(135deg);
+}
+
+.heroi-conteudo {
+  padding: 4px 16px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.heroi-idades {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.heroi-faixas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.painel-heroi .heroi-idade {
+  min-height: 48px;
+  padding: 5px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #13534f;
+  border: 1px solid #b5ceca;
+}
+
+.heroi-idade span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.heroi-idade:hover {
+  border-color: var(--destaque);
+}
+
+.heroi-idade[aria-pressed="true"] {
+  background: #dcefeb;
+  border-color: var(--destaque);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+}
+
+.heroi-xp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #13534f;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroi-trilho {
+  flex: 1;
+  height: 8px;
+  background: #d5e2e0;
+  border-radius: 4px;
+}
+
+.heroi-progresso {
+  width: 0;
+  height: 100%;
+  background: var(--destaque);
+  border-radius: inherit;
+}
+
+.heroi-acoes, .heroi-cores, .heroi-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.heroi-acoes {
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d5e2e0;
+}
+
+.painel-heroi .heroi-acao {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: #dcefeb;
+  color: #13534f;
+  font-weight: 650;
+}
+
+.heroi-acao:hover, .heroi-repor:hover {
+  text-decoration: underline;
+}
+
+.heroi-acao:active {
+  box-shadow: inset 0 0 0 2px var(--destaque);
+}
+
+.heroi-cores {
+  justify-content: space-between;
+  margin: 4px 0;
+}
+
+.heroi-cores h2, .heroi-idades h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.painel-heroi .heroi-repor {
+  min-height: 44px;
+  color: #155f5b;
+  font-weight: 650;
+}
+
+.heroi-grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.heroi-grupo + .heroi-grupo {
+  margin-top: 12px;
+}
+
+.heroi-grupo legend {
+  padding: 0;
+  color: #425956;
+  font-size: 14px;
+}
+
+.painel-heroi .heroi-amostra, .painel-heroi .heroi-livre {
+  width: 40px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.heroi-amostra::before {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  background: var(--cor);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.heroi-amostra:hover::before {
+  transform: scale(1.08);
+}
+
+.heroi-amostra[aria-pressed="true"]::before {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.painel-heroi .heroi-livre {
+  padding: 7px;
+}
+
+.heroi-livre::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.heroi-livre::-webkit-color-swatch {
+  border-radius: 8px;
+  border: 1px solid #617573;
+}
+
+.heroi-livre::-moz-color-swatch {
+  border-radius: 8px;
+  border: 1px solid #617573;
+}
+
+@media (max-width: 720px) {
+  .painel-heroi {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    max-height: 45dvh;
+  }
+
+  .painel-heroi .heroi-titulo {
+    padding-block: 12px;
+  }
+}

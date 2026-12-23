@@ -1,0 +1,37 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veículos • Kart</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b525d'/%3E%3Ccircle cx='10' cy='22' r='4' fill='%23ffbd57'/%3E%3Ccircle cx='23' cy='22' r='4' fill='%23ffbd57'/%3E%3Crect x='6' y='11' width='20' height='8' rx='3' fill='%23ff6a2b'/%3E%3C/svg%3E">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd0e6;color:#fff;font:500 14px system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;pointer-events:none;color:#fff;text-shadow:0 2px 6px #031a25,0 1px 3px #031a25;margin:0}
+#titulo{top:0;left:0;padding:22px 30px 40px;background:radial-gradient(ellipse at top left,#061c25b0,transparent 72%);font-size:13px;letter-spacing:.03em}
+#titulo strong{display:block;color:#fffae7;font:italic 28px/1.2 Georgia,serif;letter-spacing:0;margin-bottom:4px}
+#medidor{right:30px;bottom:40px;text-align:right}
+#medidor b{font-size:44px;font-variant-numeric:tabular-nums}
+#barra{display:block;width:190px;height:12px;margin:8px 0 0 auto;border:2px solid #fff;border-radius:8px;background:#0b2a3880;overflow:hidden}
+#turbo{display:block;height:100%;width:100%;background:#ffd07b;transition:background .15s}
+#turbo.on{background:#ff6a2b}
+#ajuda{bottom:0;left:0;width:100%;box-sizing:border-box;padding:34px 30px 16px;background:linear-gradient(transparent,#041d2fb0);display:flex;justify-content:center;gap:56px;line-height:2}
+#ajuda div{text-align:center}
+#ajuda h2{margin:0;font-size:13px;color:#ffdd93;letter-spacing:.14em;text-transform:uppercase}
+kbd{font:650 12px system-ui;border:1px solid #fff9;border-radius:4px;padding:2px 6px;background:#1a374887;margin:0 3px}
+@media(max-width:800px){#ajuda{gap:20px;font-size:11px;padding:20px 12px 10px}#medidor{bottom:190px;right:16px}#medidor b{font-size:30px}}
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<p class="hud" id="titulo"><strong>Kart</strong>Veículo 1 · dois jogadores, um carro</p>
+<p class="hud" id="medidor"><b id="vel">0</b> km/h<span id="barra"><span id="turbo"></span></span>turbo</p>
+<div class="hud" id="ajuda">
+  <div><h2>Jogador 1 · piloto</h2><kbd>W</kbd><kbd>S</kbd> acelera e ré <kbd>A</kbd><kbd>D</kbd> direção <kbd>Espaço</kbd> freio de mão</div>
+  <div><h2>Jogador 2 · copiloto</h2><kbd>↑</kbd> segura para o turbo <kbd>↓</kbd> buzina e aceno</div>
+  <div><h2>Os dois</h2><kbd>R</kbd> volta ao início <kbd>C</kbd> ou mouse gira câmera</div>
+</div>
+<script type="module" src="/src/veiculos/vitrine.js"></script>
+</body>
+</html>
