@@ -3,6 +3,7 @@ _agentes/
 .segredos/
 .godot/
 build/
+**/android/
 *.keystore
 *.jks
 *.p12
