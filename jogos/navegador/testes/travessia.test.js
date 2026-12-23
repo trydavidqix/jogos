@@ -8,12 +8,35 @@ import {partidas,farol,ilhas} from '../src/lugares.js'
 
 const mundo=criarMundo(new Scene())
 function partir(x,z){
-  const m=new Travessia(mundo.obstaculo,mundo.solo)
+  const m=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
   m.seguro={x,z}
   m.voltar()
   return m
 }
 const passo=(m,x,z,saltar=false)=>m.passo(1/60,{x,z,saltar,correr:true,segurarSalto:true})
+test.each([[-9.5,10,0,1],[-9,-13.5,-1,0],[-8.5,14,1,0]])('rocha da margem em %f,%f detém o corpo e permite recuar',(x,z,dx,dz)=>{
+  const m=partir(0,0)
+  m.mergulharEm({x,z,profundidade:0},m.seguro)
+  for(let i=0;i<100;i++)passo(m,dx,dz)
+  expect(m.pertoRocha).toBe(true)
+  expect(m.nadando).toBe(true)
+  expect(m.velocidade).toBeLessThan(.05)
+  expect(m.tocaRocha(m.pos.x,m.pos.y,m.pos.z)).toBe(false)
+  const antes={...m.pos}
+  // A primeira enseada tem outra pedra logo atrás. A saída é pela esquerda.
+  for(let i=0;i<22;i++)passo(m,dz?-1:-dx,-dz)
+  expect(Math.hypot(m.pos.x-antes.x,m.pos.z-antes.z)).toBeGreaterThan(.28)
+})
+test.each([[-9.5,8.35,0,-1],[-10.6,-13.5,1,0],[-6.65,14,-1,0]])('sair de cima da pedra em %f,%f não prende os ombros',(x,z,dx,dz)=>{
+  const m=partir(x,z)
+  for(let i=0;i<115;i++){
+    passo(m,i>55&&dz?-1:dx,dz)
+    if(m.nadando)expect(m.tocaRocha(m.pos.x,m.pos.y,m.pos.z)).toBe(false)
+  }
+  expect(m.nadando).toBe(true)
+  expect(m.velocidade).toBeGreaterThan(2)
+  expect(m.quedas).toBe(0)
+})
 test('a direção da câmera da enseada conduz ao cristal e permite subir ao farol',()=>{
   const {x,z,camera}=partidas.get('enseada')
   const m=partir(x,z),az=Math.atan2(camera[0],camera[2])

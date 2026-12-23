@@ -69,8 +69,16 @@ const PELE_GLSL = `
         c *= 1.0 + 0.016 * gr;
         return min(c, vec3(0.98));
       }`;
-const luzPele = (cond) => THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.indirectDiffuse += ', `reflectedLight.indirectDiffuse += ((${cond}) ? vec3(1.16, 0.98, 0.98) : vec3(1.0)) * `).replace('vec3 irradiance = dotNL * directLight.color;', `vec3 irradiance = dotNL * directLight.color;
-	if (${cond}) { float nl = dot( geometryNormal, directLight.direction ); irradiance = directLight.color * vec3( saturate( ( nl + 0.34 ) / 1.34 ), saturate( ( nl + 0.12 ) / 1.12 ), saturate( ( nl + 0.06 ) / 1.06 ) ); }`);
+// Luz suave da pele: passa um pouco para o lado da sombra, sobretudo no vermelho. So na cor difusa:
+// no reflexo, onde a luz ja e zero, dava brilhos enormes no contorno e a lente espalhava-os em pontinhos.
+const REFLEXO = 'reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;';
+const luzPele = (cond) => THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.indirectDiffuse += ', `reflectedLight.indirectDiffuse += ((${cond}) ? vec3(1.16, 0.98, 0.98) : vec3(1.0)) * `).replace(REFLEXO, `${REFLEXO}
+	if (${cond}) {
+		float nl = dot( geometryNormal, directLight.direction ); irradiance = directLight.color * vec3( saturate( ( nl + 0.34 ) / 1.34 ), saturate( ( nl + 0.12 ) / 1.12 ), saturate( ( nl + 0.06 ) / 1.06 ) );
+		#ifdef USE_SHEEN
+			irradiance *= sheenEnergyComp;
+		#endif
+	}`);
 const PARTE = { pele: 1, cabelo: 2, casaco: 3, calcas: 4, tenis: 5, detalhe: 6, colete: 7 };
 
 const DIREITO = /^(ombroD|bracoD|antebracoD|maoD|dedos\d[abc]D|polegar[abc]D)\./;
@@ -292,6 +300,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       // O mixer so escreve quando o valor muda: repor a pose limpa, senao o olhar acumula-se.
       cabeca.quaternion.copy(limpa);
       for (const c of coluna) c.osso.quaternion.copy(c.limpa);
+      roupa?.reporBracos?.();
       mixer.update(dt);
       limpa.copy(cabeca.quaternion);
       // peso: o tronco entra na curva antes das pernas, atrasa no arranque e cai para tras a travar
@@ -324,7 +333,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       qu.setFromEuler(eu.set(-giroY, giroX, 0, 'YXZ')).premultiply(repInv).multiply(repouso);
       cabeca.quaternion.multiply(qu);
       expr.olhar.set(lim(olhar.x * 0.5 + (alvoX - giroX) * 1.1, -0.75, 0.75), lim(olhar.y * 0.5 + (alvoY - giroY) * 0.9, -0.5, 0.5));
-      rosto.desenhar(expr); corrigirOmbros(); roupa?.atualizar(dt);
+      rosto.desenhar(expr); roupa?.afastarBracos?.(dt); corrigirOmbros(); roupa?.atualizar(dt);
       return molas.atualizar(dt, fisica);
     },
   };

@@ -59,3 +59,4 @@ Os GLB são gerados: não editar à mão. Desenhos → TripoSG → `malha.py` �
 - Antes de entregar: pôr as nossas imagens ao lado das referências (corpo, cara, roupa, movimento) e corrigir primeiro.
 - Rosto: o alvo é o desenho `_downloads/conceito/b/conceito.png`, medido em píxeis (as unidades de `cara.py`). Sem ele, olhos, nariz e sobrancelhas ficavam pequenos e o queixo largo.
 - O olho não é uma esfera: `tela()` segue a curva da cara e o olhar desloca a textura da íris (`rosto.js`). Com esferas, ficava um buraco escuro à volta e o olho chapado de perfil. `mestre.py` ainda conta com globos que rodam: rever antes de gerar um novo rig para o Blender.
+- Mão a entrar no casaco do circo: os gestos foram feitos para o corpo sem casaco. `afastarBracos` em `circo.js` abre o ombro só o que falta; `reporBracos` desfaz antes do mixer, senão acumula a cada quadro. Empurrar o pano em vez do braço espremia o casaco.
