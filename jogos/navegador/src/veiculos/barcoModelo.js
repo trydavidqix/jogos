@@ -10,9 +10,9 @@ export const NOS_BARCO = [
   'ancora_piloto', 'ancora_copiloto',
 ]
 
-const NUM_ESPUMA = 44
-const NUM_TIROS = 16
-const NUM_PINGOS = 32
+const NUM_ESPUMA = 72
+const NUM_TIROS = 18
+const NUM_PINGOS = 38
 
 export async function carregarBarco(cena) {
   const gltf = await new GLTFLoader().loadAsync('./arte/barco1.glb')
@@ -159,32 +159,34 @@ export async function carregarBarco(cena) {
       copiloto.tronco.rotation.x = .14
     }
 
-    // Esteira de espuma contínua na água e splash ao aterrissar de rampa/onda
+    // Esteira densa na água: espuma contínua na popa + bigode duplo em V saindo da proa!
     const fx = Math.sin(b.angulo), fz = Math.cos(b.angulo)
     const rx = -Math.cos(b.angulo), rz = Math.sin(b.angulo)
-    if (b.noMar && b.rapidez > 1.0) {
-      acumEspuma += dt * (8 + b.rapidez * 1.8)
+    if (b.noMar && b.rapidez > .9) {
+      acumEspuma += dt * (14 + b.rapidez * 2.8)
       while (acumEspuma >= 1) {
         acumEspuma -= 1
         const hPopa = onda(b.x - fx * 1.8, b.z - fz * 1.8, t)
         soltarEspuma(
-          b.x - fx * 1.85 + rx * (Math.random() - .5) * .65,
+          b.x - fx * 1.82 + rx * (Math.random() - .5) * .60,
           hPopa + .05,
-          b.z - fz * 1.85 + rz * (Math.random() - .5) * .65,
-          -fx * .8 + rx * (Math.random() - .5) * 1.1,
-          .35 + Math.random() * .45,
-          -fz * .8 + rz * (Math.random() - .5) * 1.1,
-          .75,
-          .45 + b.rapidez * .035,
+          b.z - fz * 1.82 + rz * (Math.random() - .5) * .60,
+          -fx * .9 + rx * (Math.random() - .5) * 1.0,
+          .30 + Math.random() * .40,
+          -fz * .9 + rz * (Math.random() - .5) * 1.0,
+          .78,
+          .40 + b.rapidez * .032,
         )
-        if (b.rapidez > 5.0 || b.derrapa) {
-          const lado = Math.random() < .5 ? -1 : 1
-          soltarEspuma(
-            b.x + fx * .75 + rx * lado * .75,
-            b.y + .06,
-            b.z + fz * .75 + rz * lado * .75,
-            rx * lado * 1.9, .85, rz * lado * 1.9, .55, .42,
-          )
+        if (b.rapidez > 3.5 || b.derrapa) {
+          for (const lado of [-1, 1]) {
+            soltarEspuma(
+              b.x + fx * 1.05 + rx * lado * .48,
+              b.y + .06,
+              b.z + fz * 1.05 + rz * lado * .48,
+              rx * lado * (1.8 + b.rapidez * .10), .65, rz * lado * (1.8 + b.rapidez * .10),
+              .58, .34 + b.rapidez * .022,
+            )
+          }
         }
       }
     }

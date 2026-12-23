@@ -123,8 +123,45 @@ def texturas_vela():
     return img_de_array("vela_alb", alb, "sRGB"), img_de_array("vela_nrm", nrm, "Non-Color")
 
 
+def texturas_banco():
+    W, H = 256, 256
+    u = np.broadcast_to(np.linspace(0, 1, W, endpoint=False)[None, :], (H, W))
+    v = np.broadcast_to(np.linspace(0, 1, H)[:, None], (H, W))
+    rng = np.random.default_rng(71); grao = rng.normal(0, .05, (H, W))
+    faixas = np.abs(np.sin(v * math.pi * 6.0)) ** .45
+    cost = 1.0 - .55 * np.exp(-(((u - .5) % .25 - .125) / .008) ** 2)
+    altura = grao + .35 * faixas * cost
+    alb = np.zeros((H, W, 4), dtype=np.float32)
+    base = np.array(linear(0x4E2B17), dtype=np.float32)
+    alb[..., :3] = base[None, None, :] * (.84 + .22 * faixas)[..., None]
+    ponto = (np.abs(np.sin(v * math.pi * 6.0)) < .06) & (np.sin(u * math.pi * 48.0) > 0)
+    alb[ponto, :3] = [.82, .62, .24]
+    alb[..., 3] = 1.0
+    rug = np.zeros((H, W, 4), dtype=np.float32); rv = .62 + .18 * (1 - faixas) + grao * .2
+    rug[..., 0] = rug[..., 1] = rug[..., 2] = rv; rug[..., 3] = 1.0
+    return img_de_array("b_ban_a", alb, "sRGB"), img_de_array("b_ban_n", normal_de_altura(altura, 1.8), "Non-Color"), img_de_array("b_ban_r", rug, "Non-Color")
+
+
+def textura_bussola():
+    W, H = 256, 256
+    x = np.broadcast_to(np.linspace(-1, 1, W)[None, :], (H, W))
+    y = np.broadcast_to(np.linspace(-1, 1, H)[:, None], (H, W))
+    r = np.hypot(x, y); ang = np.arctan2(y, x)
+    alb = np.full((H, W, 4), [.05, .07, .09, 1.0], dtype=np.float32)
+    alb[(r < .82) & (r > .14), :3] = [.96, .92, .78]
+    for k in range(8):
+        a = k * math.pi / 4.0
+        da = np.abs(np.arctan2(np.sin(ang - a), np.cos(ang - a)))
+        alb[(r < .76) & (r > .30) & (da < .05), :3] = [.12, .25, .36]
+    agulha_n = (r < .68) & (np.abs(np.arctan2(np.sin(ang - math.pi / 2), np.cos(ang - math.pi / 2))) < .08)
+    alb[agulha_n, :3] = [.88, .16, .12]
+    return img_de_array("b_dial_a", alb, "sRGB")
+
+
 IMG_MAD_A, IMG_MAD_N, IMG_MAD_R = texturas_madeira()
 IMG_VELA_A, IMG_VELA_N = texturas_vela()
+IMG_BAN_A, IMG_BAN_N, IMG_BAN_R = texturas_banco()
+IMG_BUS = textura_bussola()
 
 
 def mat(nome, hexa, rug=.35, met=0.0, coat=0.0, emite=None, forca=2.0, alb=None, nrm=None, rug_img=None, uv_scale=1.0):
@@ -184,9 +221,22 @@ VELA_M = mat("lona_vela", 0xFAF1DB, .78, alb=IMG_VELA_A, nrm=IMG_VELA_N)
 LATAO = mat("latao_polido", 0xE3B138, .20, .92)
 CRO = mat("cromo", 0xDDE4EC, .14, .95)
 CORDA = mat("corda_sisal", 0xC8A874, .88)
-COR_BAN = mat("couro_banco", 0x4A2B18, .62)
+COR_BAN = mat("couro_banco", 0x4E2B17, .60, alb=IMG_BAN_A, nrm=IMG_BAN_N, rug_img=IMG_BAN_R, uv_scale=3.0)
 LAN = mat("lanterna_ambar", 0xFFF2B8, .12, 0.0, coat=.8, emite=0xFFD06A, forca=2.5)
 OURO = mat("ouro_emblema", 0xF7C21A, .26, .25, coat=.5)
+BUS = mat("bussola_most", 0xFFFFFF, .14, 0.0, coat=.8, alb=IMG_BUS, emite=0xFFF0C2, forca=.35)
+AGUA_LUZ = mat("tanque_agua", 0x62EDFF, .10, 0.0, coat=.8, emite=0x2ACCF0, forca=2.6)
+
+
+def estrela(nome, r_ext, esp, loc, m, rot=(0, 0, 0)):
+    bm = bmesh.new()
+    top = bm.verts.new((0, 0, esp * .6)); bot = bm.verts.new((0, 0, -esp * .4))
+    anel = [bm.verts.new((math.cos(k * math.pi / 5 + math.pi / 2) * (r_ext if k % 2 == 0 else r_ext * .44),
+                          math.sin(k * math.pi / 5 + math.pi / 2) * (r_ext if k % 2 == 0 else r_ext * .44), 0)) for k in range(10)]
+    for k in range(10):
+        kn = (k + 1) % 10; bm.faces.new((top, anel[k], anel[kn])); bm.faces.new((bot, anel[kn], anel[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = novo(nome, bm, m, loc); ob.rotation_euler = rot; return ob
 
 
 def suave(t):
@@ -475,8 +525,10 @@ def criar_casco_e_conves():
     suavizar(casco)
     partes.append(casco)
 
-    # Roda de proa curva em madeira escura acompanhando o bico da proa
+    # Roda de proa curva em madeira escura + estrela do Mar de Âmbar + cunhos e rolo de corda na proa
     partes.append(tubo("roda_proa", [(0, -1.52, -.12), (0, -1.74, .06), (0, -1.79, .42), (0, -1.78, .80)], .036, MAD_ESC, seg=8))
+    partes.append(estrela("estrela_proa_l", .095, .026, (.39, -1.35, .44), OURO, rot=(math.pi / 2, 0, 1.15)))
+    partes.append(estrela("estrela_proa_r", .095, .026, (-.39, -1.35, .44), OURO, rot=(math.pi / 2, 0, -1.15)))
 
     # Castelo de proa (cobertura de madeira elevada na ponta da proa t = 0..0.30)
     bm_p = bmesh.new()
@@ -499,32 +551,51 @@ def criar_casco_e_conves():
     suavizar(proa_deck)
     partes.append(proa_deck)
 
-    # Gurupés curto de madeira na proa + lanterna náutica de latão
+    # Gurupés, farol na proa, rolo de corda náutica no convés dianteiro e estrado no poço
     partes.append(tubo("gurupes", [(0, -1.55, .74), (0, -2.02, .85)], .042, MAD_ESC, seg=8))
-    partes.append(cilindro("farol_base", .052, .060, .04, (0, -1.96, .89), LATAO, "Z", 12))
+    partes.append(cilindro("farol_base", .052, .060, .04, (0, -1.96, .89), LATAO, "Z", 14))
     partes.append(esfera("farol_vidro", .048, (0, -1.96, .95), LAN))
-    partes.append(cilindro("farol_chapeu", .062, .022, .035, (0, -1.96, 1.00), LATAO, "Z", 12))
+    partes.append(cilindro("farol_chapeu", .062, .022, .035, (0, -1.96, 1.00), LATAO, "Z", 14))
+    for k in range(3):
+        a_pts = [(math.cos(a) * (.09 + k * .028) + .16, math.sin(a) * (.09 + k * .028) - 1.12, .64) for a in np.linspace(0, math.pi * 2, 16, endpoint=False)]
+        partes.append(tubo(f"rolo_corda_{k}", a_pts, .016, CORDA, seg=6, fechado=True))
+    for dx in (-.20, 0.0, .20):
+        partes.append(bloco(f"estrado_{dx}", (.09, 1.65, .028), (dx, .24, .265), MAD_ESC, .006, 1))
 
-    # Bancos acolchoados (piloto atrás à esquerda +0.26, copiloto na proa à direita -0.24)
+    # Bancos acolchoados costurados PBR + ilhós de latão (piloto e copiloto)
     partes.append(bloco("banco_piloto", (.46, .42, .12), (.26, .96, .40), COR_BAN, .04, 2))
     partes.append(bloco("encosto_piloto", (.44, .10, .34), (.26, 1.15, .56), COR_BAN, .035, 2, rot=(-.18, 0, 0)))
     partes.append(bloco("banco_copiloto", (.44, .40, .10), (-.24, -.42, .36), COR_BAN, .038, 2))
+    for ix in (.18, .34):
+        partes.append(cilindro(f"ilhos_p_{ix}", .022, .022, .024, (ix, 1.12, .56), LATAO, "Y", 10))
+    for ix in (-.32, -.16):
+        partes.append(cilindro(f"ilhos_c_{ix}", .020, .020, .022, (ix, -.40, .41), LATAO, "Z", 10))
 
-    # Console de comando do piloto (pedestal de madeira e latão para o timão + manete de força!)
-    partes.append(bloco("pedestal_timao", (.22, .20, .38), (.26, .54, .46), MAD_ESC, .025, 1))
-    partes.append(cilindro("eixo_timao", .030, .030, .14, (.26, .59, .68), LATAO, "Y", 12, rot=(-.32, 0, 0)))
+    # Console do piloto com bitácula de bússola náutica iluminada + manete + cunhos de amarração
+    partes.append(bloco("pedestal_timao", (.24, .22, .38), (.26, .54, .46), MAD_ESC, .025, 1))
+    partes.append(cilindro("eixo_timao", .030, .030, .14, (.26, .59, .68), LATAO, "Y", 14, rot=(-.32, 0, 0)))
+    partes.append(cilindro("bitacula_aro", .068, .068, .032, (.26, .54, .66), LATAO, "Z", 16))
+    c_bus = cilindro("bussola_vidro", .058, .058, .020, (.26, .54, .675), BUS, "Z", 16)
+    uv_b = c_bus.data.uv_layers.new(name="UVMap")
+    for l in c_bus.data.loops:
+        vt = c_bus.data.vertices[l.vertex_index].co; uv_b.data[l.index].uv = (vt.x / .12 + .5, vt.y / .12 + .5)
+    partes.append(c_bus)
     partes.append(tubo("alavanca_gas", [(.42, .56, .52), (.42, .52, .68)], .014, CRO, seg=6))
     partes.append(esfera("manopla_gas", .032, (.42, .52, .69), CORAL))
 
-    # Mastro central de madeira + cintas de latão + cesto/lanterna no topo
+    # Mastro central + vergas/cruzetas + cintas de latão + estrela dourada no espelho de popa
     partes.append(cilindro("mastro", .048, .030, 2.38, (0, -.16, 1.44), MAD_ESC, "Z", 14))
-    for mz in (.55, 1.25, 2.15, 2.60):
+    partes.append(tubo("cruzeta", [(-.38, -.16, 1.72), (0, -.16, 1.76), (.38, -.16, 1.72)], .018, MAD_ESC, seg=8))
+    for mz in (.55, 1.25, 1.76, 2.15, 2.60):
         partes.append(cilindro(f"cinta_m_{mz}", .052, .052, .045, (0, -.16, mz), LATAO, "Z", 14))
     partes.append(esfera("ponta_mastro", .048, (0, -.16, 2.66), LATAO))
-    # Estai frontal e laterais + defensas coladas ao costado com cabo
+    partes.append(estrela("popa_estrela", .125, .026, (-.36, 1.66, .34), OURO, rot=(math.pi / 2, 0, math.pi)))
+    partes.append(tubo("alca_popa", [(-.48, 1.56, .60), (-.32, 1.68, .61), (.32, 1.68, .61), (.48, 1.56, .60)], .020, LATAO, seg=8))
+    # Estai frontal e laterais + defensas coladas ao costado com cabo + cunhos
     partes.append(tubo("estai_proa", [(0, -1.70, .78), (0, -.16, 2.52)], .008, CORDA, seg=5))
     for sg in (-1, 1):
         partes.append(tubo(f"estai_lado_{sg}", [(sg * .72, -.08, .55), (0, -.16, 2.50)], .008, CORDA, seg=5))
+        partes.append(bloco(f"cunho_{sg}", (.04, .16, .035), (sg * .76, 1.05, .60), LATAO, .008, 1))
         for dy in (-.45, .45):
             t_d = (dy + 1.78) / 3.42
             w_d = largura_casco(t_d)
@@ -681,10 +752,13 @@ def criar_canhao():
     ]
     cano = revolucao("canhao_corpo", perf, TURQ, seg=18, eixo="Y", fechado=True)
     boca = revolucao("canhao_boca", [(-.28, .070), (-.31, .082), (-.35, .086), (-.35, .058), (-.30, .052)], LATAO, seg=18, eixo="Y", fechado=True)
-    # Alavanca atrás do canhão + tanque de pressão dourado
+    # Alavanca + cintas de latão + luneta de mira + reservatório brilhante d'água
     alca = tubo("canhao_alca", [(-.06, .18, 0), (-.06, .24, .03), (.06, .24, .03), (.06, .18, 0)], .012, LATAO, seg=6)
-    tanque = cilindro("canhao_tanque", .048, .048, .12, (0, .04, .11), LATAO, "Y", 12, bisel=.010)
-    cano_conj = juntar([cano, boca, alca, tanque], "canhao_tubo")
+    cinta1 = cilindro("canhao_c1", .088, .088, .028, (0, .02, 0), LATAO, "Y", 18)
+    cinta2 = cilindro("canhao_c2", .076, .076, .024, (0, -.12, 0), LATAO, "Y", 18)
+    mira = cilindro("canhao_mira", .022, .024, .18, (0, -.06, .105), LATAO, "Y", 12)
+    tanque = cilindro("canhao_tanque", .048, .048, .13, (.065, .04, .085), AGUA_LUZ, "Y", 14, bisel=.010)
+    cano_conj = juntar([cano, boca, alca, cinta1, cinta2, mira, tanque], "canhao_tubo")
     cano_conj.parent = piv_c
     return base, piv_c
 
