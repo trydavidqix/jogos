@@ -13,7 +13,7 @@ Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só in
 - [ ] Reduzir com `ferramentas/reduz-modelo.mjs` e pôr no jogo por região, dentro dos tetos do `AGENTS.md`. Registar em `CREDITOS.md`.
 
 ## 3. Movimento no estilo Fortnite
-Já existe: andar, correr, salto alto ou baixo conforme se segura, salto duplo, planar (G), nadar à superfície e mergulhar (Q).
+Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), nadar à superfície e mergulhar (Q). Salto duplo e arrancada existem só na fase do Forte (`campanha/forte.js`): aproveitar no mapa todo.
 
 | Movimento | Tecla proposta | Como deve sentir-se |
 |---|---|---|
