@@ -50,7 +50,7 @@ npm run dev
 
 ## O herói
 
-Ele começa pequeno e cresce com a experiência: 3, 7, 12 e 17 anos. Aos 7, tem cinco visuais.
+Ele tem quatro idades: 3, 7, 12 e 17 anos. O jogo começa aos 7, com cinco roupas para escolher, e ele cresce com a experiência.
 
 <img src="docs/imagens/roupas.webp" alt="As cinco roupas do herói: pescador, circo, explorador, treinador e palhaço" width="100%">
 
