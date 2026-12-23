@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {alturaRota} from './relevo.js'
+import {centroCorpo} from './confronto.js'
 import {liberarVisao} from './materiais.js'
 
 const {sin,cos,PI}=Math
@@ -164,7 +165,7 @@ export function criatura(cena,o,r,mapas){
   if(o.chefe)liberarVisao(mat,mapas,false,22)
   const olhos=new T.MeshBasicMaterial({color:0xffe479,vertexColors:true})
   const mover=corpo(o,r,g,mat,olhos)
-  const escala=o.chefe?(o.tipo==='dragao'?1.92:1.5):.55
+  const escala=o.escala
   g.scale.setScalar(escala)
   cena.add(g)
   const sinal=new T.Mesh(new T.RingGeometry(.93,1,72),new T.MeshBasicMaterial({color:0xff452e,side:T.DoubleSide,transparent:true,opacity:.94}))
@@ -195,11 +196,16 @@ export function criatura(cena,o,r,mapas){
     }
     g.visible=o.vida>0||o.brilho>0
     if(!g.visible)return
-    const voo=['vespa','serpe','dragao'].includes(o.tipo)
-    g.position.set(o.x,alturaRota(r,o.x,o.z)+escala*((voo?1.51:.88)+(voo?.18:.04)*sin(4*t)+.18*Number(aviso)),o.z)
+    g.position.set(o.x,centroCorpo(o,r,t),o.z)
     g.rotation.set(aviso?-.27:golpe?.27:0,o.angulo,o.fase==='atordoado'?.49:0,'YXZ')
     g.scale.setScalar(escala*(o.vida?1:o.brilho/.18))
+    if(o.fase==='atordoado'&&o.brilho>0){
+      const peso=o.brilho/.18
+      g.scale.y*=1-.32*peso
+      g.scale.x*=1+.17*peso
+    }
     mat.emissive.set(o.brilho>0?0xffe575:aviso?0x9f2814:o.fase==='atordoado'?0x05677b:0)
+    if(o.brilho>0)mat.emissive.multiplyScalar(.47*o.brilho/.18)
     mover(t,o.fase)
   }
 }

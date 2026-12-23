@@ -27,6 +27,8 @@ export class Travessia extends Movimento {
   passo(dt,e,az){
     this.descer=!!e.mergulhar
     this.subir=!!e.segurarSalto
+    if(e.saltar&&!this.noChao&&this.vy<=0&&!this.nadando)this.repique=true
+    if(!this.subir)this.repique=false
     super.passo(dt,e,az)
     // O controlador compartilhado projeta o movimento da bancada acima de zero.
     if(this.nadando)this.pos.y=this.fisica.y
@@ -61,6 +63,7 @@ export class Travessia extends Movimento {
     this.nadando=true
     this.vy=Math.max(-3.2,this.vy*.44)
     this.coyote=this.saltoPendente=0
+    this.repique=false
   }
   nadar(dt,alvo,direcao){
     const p=this.fisica
@@ -167,6 +170,8 @@ export class Travessia extends Movimento {
     this.voltar()
   }
   voltar(){
+    this.quique=null
+    this.repique=false
     this.pertoRocha=false
     this.nadando=false
     this.imersao=0
@@ -181,6 +186,25 @@ export class Travessia extends Movimento {
     this.apice=0
     this.fracaoSalto=1
   }
+  iniciarSalto(){
+    super.iniciarSalto()
+    this.repique=false
+    const altura=this.galeria?.alturaSalto?.(this.fisica)
+    if(altura)this.vy=Math.sqrt(32*altura*this.galeria.gravidade)
+  }
+  quicar(altura,elemento){
+    const impacto=-this.vy
+    super.iniciarSalto()
+    this.impacto=impacto
+    this.repique=false
+    this.plataforma=null
+    this.cortado=this.cortePendente=false
+    this.vy=Math.sqrt(32*altura*(this.galeria?.gravidade??1))
+    // O quique curto deve funcionar mesmo sem manter o botão pressionado.
+    this.tempoMinimo=.12
+    this.limiteCorte=2.7
+    this.quique={...this.fisica,elemento,t:this.tempo}
+  }
   atualizarSalto(dt){
     if(this.nadando)return
     if(this.noChao) this.coyote=.12
@@ -190,12 +214,13 @@ export class Travessia extends Movimento {
     this.tempoMinimo-=dt
     const g=(Math.abs(this.vy)<.6?8:this.vy>0?16:24)*(this.galeria?.gravidade??1)
     const v=Math.max(-9,this.vy-g*dt)
+    this.yAntes=this.fisica.y
     this.fisica.y+=(this.vy+v)*dt/2
     this.vy=v
     // Distribui o movimento restante até o ápice, mesmo ao soltar o salto cedo.
     if(v>0){
       const inicial=v+g*dt
-      const falta=Math.max(0,inicial-.6)/16+Math.min(inicial,.6)/8
+      const falta=(Math.max(0,inicial-.6)/16+Math.min(inicial,.6)/8)/(this.galeria?.gravidade??1)
       this.fracaoSalto+=(.5-this.fracaoSalto)*Math.min(1,dt/falta)
     }else{
       const {x,y,z}=this.fisica
@@ -246,6 +271,12 @@ export class Travessia extends Movimento {
       else {p.x=x;p.z=z;this.vx=this.vz=0}
       this.velocidade=Math.hypot(this.vx,this.vz)
     }
+    if(!this.noChao&&this.vy<0&&this.galeria?.pisar?.(this,this.yAntes)){
+      this.vx*=.38;this.vz*=.38
+      this.velocidade=Math.hypot(this.vx,this.vz)
+      this.quicar(this.subir?2.16:.86,'inimigo')
+      return
+    }
     const candidata=this.galeria?null:apoio(p.x,p.z,this.tempo)
     const pedra=candidata && candidata.y<=y+.06?candidata:null
     const solo=pedra?.y??this.piso(p.x,p.z)
@@ -253,6 +284,12 @@ export class Travessia extends Movimento {
     const delta=solo==null?Infinity:y-solo
     if((this.noChao && delta<.11 && delta>=-.06) ||
        (!this.noChao && this.vy<=0 && delta<=.004 && delta>=-.06)){
+      if(!this.noChao&&this.subir&&this.vy< -1.5&&(pedra&&this.repique||this.galeria?.mola?.(p))){
+        p.y=solo
+        this.quicar(pedra?1.32:2.28,pedra??'altar')
+        return
+      }
+      this.repique=false
       if(!this.noChao) this.carga=this.impacto=-this.vy
       this.noChao=true
       p.y=solo

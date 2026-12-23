@@ -33,8 +33,18 @@ const ataques=[
   ['carga','gelo','carga'],['vento','onda','vento'],['pinça','areia','carga'],['brasas','carga','onda','raízes']
 ]
 const raios={onda:9,'pinça':2.8,carga:1.28,'raízes':1.72,brasas:1.95,gelo:2.4,vento:8,areia:2.5,golpe:1.18}
+// O centro acompanha a animação de voo. O alvo é o dorso, sem chifres ou asas.
+export function centroCorpo(o,r,t){
+  return alturaRota(r,o.x,o.z)+o.escala*((o.voa?1.51:.88)+(o.voa?.18:.04)*sin(4*t)+.18*Number(o.fase==='aviso'))
+}
+export function dorso(o,r,t){
+  return centroCorpo(o,r,t)+o.escala*(o.tipo==='sentinela'||o.tipo==='vigia'?1.34:.81)
+}
 function inimigo(p,vida,tipo,chefe=false){
-  return {...p,base:p,chefe,tipo,vida,max:vida,fase:'ronda',relogio:0,ciclo:0,brilho:0,angulo:0}
+  const escala=chefe?(tipo==='dragao'?1.92:1.5):.55
+  const voa=['vespa','serpe','dragao'].includes(tipo)
+  return {...p,base:p,chefe,tipo,escala,voa,raioDorso:.24+.76*escala,
+    vida,max:vida,fase:'ronda',relogio:0,ciclo:0,brilho:0,angulo:0}
 }
 export class Confronto{
   expedicao=true
@@ -150,12 +160,49 @@ export class Confronto{
       this.avisar('Couraça fechada  ·  Defenda!',.44)
       return
     }
+    this.ferir(o,m,o.fase==='atordoado'?2:1)
+  }
+  ferir(o,m,dano){
     o.brilho=.18
-    o.vida=max(0,o.vida-(o.fase==='atordoado'?2:1))
+    o.vida=max(0,o.vida-dano)
     if(!o.vida){
       o.fase='morto'
       if(o.chefe)this.avancar(m)
     }
+  }
+  alturaSalto(p){
+    // O impulso especial só vale junto a um alvo. As lacunas mantêm o salto normal.
+    if(this.naArena(p))return this.boss.voa?this.boss.escala*2.7+.66:4.15
+    if(p.z> -14||p.z< -26){
+      for(const o of this.guardas)if(o.vida&&dist(p,o)<3.6)return 1.94
+    }
+    return 0
+  }
+  mola(p){
+    return dist(p,this.r.baixa)<.98||dist(p,this.r.alta)<.98
+  }
+  sobPes(o,p){
+    return o.vida>0&&(!o.chefe||this.naArena(p))&&dist(p,o)<=o.raioDorso
+  }
+  pisar(m,anterior){
+    if(m.noChao||m.vy>=0)return false
+    const p=m.fisica
+    for(const o of this.todos){
+      if(!this.sobPes(o,p))continue
+      const topo=dorso(o,this.r,this.tempo)
+      // Cruzamento de cima para baixo, nunca por contato lateral ou ao subir.
+      if(anterior<topo-.045||p.y>topo)continue
+      p.y=topo
+      this.ferir(o,m,o.chefe?3:o.max)
+      if(o.vida){o.fase='atordoado';o.relogio=.53}
+      this.proximo=max(this.proximo,.32)
+      this.imunidade=max(this.imunidade,.32)
+      this.queimadura=0
+      this.pisada={x:p.x,y:topo,z:p.z,t:this.tempo}
+      if(this.estado!==3)this.avisar(o.vida?'Acertou!  ·  Mire o próximo salto':'Sentinela vencida',.68)
+      return true
+    }
+    return false
   }
   naArena(p){
     return this.estado===2&&dist(p,this.r.arena)<6.65
@@ -189,7 +236,7 @@ export class Confronto{
         o.x=o.origem.x+dx*escala
         o.z=o.origem.z+dz*escala
         o.impacto={x:o.origem.x+dx,z:o.origem.z+dz}
-        acerto=dist(o.impacto,p)<o.raio
+        acerto=dist(o.impacto,p)<o.raio&&salto<1.05
       }else if(o.golpe==='onda'||o.golpe==='vento'){
         o.onda=o.raio*f
         acerto=abs(d-o.onda)<.55&&salto<.42

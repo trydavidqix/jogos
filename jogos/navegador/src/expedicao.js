@@ -164,12 +164,13 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     else if(j.noMercado&&d(p,r.vendedor)<2)instrucao='F   ·   Falar com Mira, a feirante'
     else if(j.queimadura>0)instrucao='Em chamas! Pule para apagar o fogo'
     else if(j.lentidao>0)instrucao='Passos lentos  ·  Use K para se proteger'
-    else if((v===r.baixa||v===r.alta)&&perto<2.25)instrucao='F   ·   '+objetivo
-    else if(preparando)instrucao=preparando.raio>=8?'Onda a caminho  ·  Salte ou defenda com K':'Saia da marca ou defenda com K'
+    else if((v===r.baixa||v===r.alta)&&perto<2.25)instrucao=mov.noChao?'F   ·   '+objetivo:'Solte Espaço para pousar no disco'
+    else if(j.pisada&&j.tempo-j.pisada.t<.55)instrucao=j.aviso
+    else if(preparando)instrucao=preparando.raio>=8?'Onda a caminho  ·  Salte ou defenda com K':'Salte sobre o inimigo ou defenda com K'
     else if(j.duracao>0)instrucao=j.aviso
     else if(j.estado===1&&p.z>=-25&&r.vao)instrucao='Shift + Espaço   ·   Salte na borda de cada ilha'
     else if(j.estado===1&&p.z>=-25)instrucao=j.gelo?'Ponte congelada  ·  Freie antes da borda':'Siga as lanternas da ponte'
-    else if(j.estado!==3)instrucao='Segure J perto dos inimigos para lançar luz'
+    else if(j.estado!==3)instrucao=j.mola(p)?'Segure Espaço ao cair no disco para quicar':'Segure Espaço perto do inimigo e caia sobre ele'
     texto(comando,instrucao)
     texto(id('defesa-expedicao'),(j.escudo?'Defendendo':j.recarga?'Escudo em '+j.recarga.toFixed(1)+' s':'Escudo pronto')+(j.pulso?'  ·  ◆ Amuleto':''))
     hud.classList.toggle('ferido',j.efeitoDano>0)
