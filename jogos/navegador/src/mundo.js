@@ -15,6 +15,7 @@ import './painel.css'
 import {Travessia} from './travessia.js'
 import {Voo,criarAsa,criarEsteira} from './asa.js'
 import {Pesca} from './pesca.js'
+import {criarAudio,eventosDeTransicao} from './audio.js'
 import {criarSeguimento,Rumo} from './camera.js'
 import {criarTextos} from './textos.js'
 import {criarLuz} from './luz.js'
@@ -58,6 +59,13 @@ const materiais=await carregarMateriais(renderer)
 const mundo=criarMundo(cena,materiais)
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos()
+const audio=criarAudio()
+document.addEventListener('click',e=>{
+  if(e.target instanceof Element&&e.target.closest('button')&&!e.target.closest('#rotas'))audio.tocar('ui')
+},true)
+addEventListener('keydown',e=>{
+  if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)audio.tocar('ui')
+},true)
 function margem(){
   return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
 }
@@ -103,11 +111,12 @@ const entradas = ligarEntradas(window),rumo=new Rumo()
 let mergulhar=false
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
-  if(e.code==='KeyT')ambiente.calendario.avancar()
+  if(e.code==='KeyT'){ambiente.calendario.avancar();audio.tocar('ui')}
   if(e.code==='KeyC'){
     if(e.shiftKey)ambiente.calendario.tempo='auto'
     else ambiente.calendario.alternar()
     dizer(e.shiftKey?'Clima automático':'Clima manual  ·  Shift + C para voltar ao automático')
+    audio.tocar('ui')
   }
   if(e.code==='KeyQ')mergulhar=true
   if(e.code==='KeyR' && !passagem.ocupada && !voo.ativo && mov.nadando){
@@ -144,17 +153,18 @@ function largarPesca() {
 }
 function pescar() {
   if (trocando || !mov.noChao) return;
-  if (pesca.fase) { pesca.puxar(cana); if (!pesca.fase) forcado = null; return; }
+  if (pesca.fase) { const evento=pesca.puxar(cana); if(evento)audio.tocar(evento); if (!pesca.fase) forcado = null; return; }
   if (!margem()) return;
   heroi.expressao(null); heroi.estado('parado');
-  pesca.lancar(cana); forcado = 'lancar';
+  audio.tocar(pesca.lancar(cana)); forcado = 'lancar';
 }
 function passoPesca(dt) {
   if (!pesca.fase) return 0;
-  const { forca, xp } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  const { forca, xp, evento } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  if(evento)audio.tocar(evento)
   forcado = pesca.fase;
   if(xp>20 && Math.hypot(mov.pos.x,mov.pos.z)<15 && marcos.fase.marcar('prova0'))dizer('Medalha  ·  Pesca de precisão')
-  if (xp) { fazer('mostrar'); if (evo.ganhar(xp).subiu) trocar(evo.idade); }
+  if (xp) { fazer('mostrar'); if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)} }
   return forca;
 }
 
@@ -227,13 +237,44 @@ medir();
 const v = new THREE.Vector3();
 const vista=criarVista(cena,parametros.has('mapa'))
 if(irGaleria)passagem.iniciar()
+const menuRotas=document.querySelector('#rotas')
+let menuRotasAberto=!menuRotas.hidden
+function estadoAtualAudio(){
+  const jogo=expedicao.jogo, fase=marcos.fase, inimigos=jogo?.todos??[]
+  return {
+    saltos:mov.saltos,noChao:mov.noChao,derrapa:mov.derrapa,nadando:mov.nadando,
+    submerso:mov.submerso,quedas:mov.quedas,voo:voo.ativo,passagem:passagem.ocupada,
+    mapa:vista.aberta,lanternas:fase.lanterna,aros:fase.aereo,pulsos:fase.pulsos,
+    descobertas:mundo.segredos.filter(l=>!l.m.visible).length,medalhas:fase.medalhas,
+    farol:fase.tem('farol'),campanha:expedicao.ativo,transicao:expedicao.transicao,
+    reliquia:!!jogo?.reliquia,mercador:!!jogo?.mercador,pulso:jogo?.pulso??0,
+    vida:jogo?.vida??0,dano:jogo?.efeitoDano??0,escudo:jogo?.escudo??0,
+    vidaInimigos:inimigos.reduce((total,o)=>total+o.vida,0),
+    inimigosDerrotados:inimigos.filter(o=>!o.vida).length,
+    avisos:inimigos.flatMap((o,i)=>o.fase==='aviso'?[i]:[]),
+    atordoados:inimigos.flatMap((o,i)=>o.fase==='atordoado'?[i]:[]),
+    conclusoes:jogo?.jornada.vitorias??0,
+  }
+}
+let audioAnterior=estadoAtualAudio()
+function atualizarAudio(){
+  const atual=estadoAtualAudio()
+  for(const evento of eventosDeTransicao(audioAnterior,atual))audio.tocar(evento)
+  audioAnterior=atual
+}
 function quadro(dt) {
   const entrada=entradas.ler(), anterior=mov.galeria
-  if(expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase))return
+  const controle=expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase)
+  const rotaAberta=!menuRotas.hidden
+  if(rotaAberta!==menuRotasAberto){audio.tocar('ui');menuRotasAberto=rotaAberta}
+  if(controle){
+    audioAnterior=estadoAtualAudio()
+    return
+  }
   const campanha=expedicao.ativo
   const nadava=mov.nadando
   if(!campanha){
-    if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&marcos.usar())entrada.pescar=false
+    if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&marcos.usar()){audio.tocar('interacao');entrada.pescar=false}
     passagem.passo(dt,entrada,voo.ativo)
     if(mov.galeria!==anterior)colocarHeroi()
   }
@@ -269,6 +310,7 @@ function quadro(dt) {
   textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:passagem.dica()??(pesca.fase?undefined:guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !passagem.ocupada
   }else orbita.enabled=false
+  atualizarAudio()
   // aterrar, travar e, depois de um tempo quieto, um gesto de quem espera
   const aterrou = mov.noChao && !antes.chao ? Math.max(0, -antes.vy) : 0, mexe = e.x || e.z;
   if (!mexe && aterrou) fazer('aterrar');
