@@ -170,6 +170,7 @@ export class Travessia extends Movimento {
     this.voltar()
   }
   voltar(){
+    this.emRecuo=false
     this.quique=null
     this.repique=false
     this.pertoRocha=false
@@ -191,6 +192,18 @@ export class Travessia extends Movimento {
     this.repique=false
     const altura=this.galeria?.alturaSalto?.(this.fisica)
     if(altura)this.vy=Math.sqrt(32*altura*this.galeria.gravidade)
+  }
+  repelir(dx,dz){
+    this.emRecuo=true
+    this.vx=dx*3.6;this.vz=dz*3.6
+    this.velocidade=3.6
+    this.vy=2.8
+    this.noChao=false
+    this.coyote=this.saltoPendente=0
+    this.tempoMinimo=.12
+    this.cortado=this.cortePendente=false
+    this.fracaoSalto=0
+    this.apice=this.fisica.y
   }
   quicar(altura,elemento){
     const impacto=-this.vy
@@ -277,6 +290,7 @@ export class Travessia extends Movimento {
       this.quicar(this.subir?2.16:.86,'inimigo')
       return
     }
+    if(this.galeria?.encostar?.(this))return
     const candidata=this.galeria?null:apoio(p.x,p.z,this.tempo)
     const pedra=candidata && candidata.y<=y+.06?candidata:null
     const solo=pedra?.y??this.piso(p.x,p.z)
@@ -284,6 +298,7 @@ export class Travessia extends Movimento {
     const delta=solo==null?Infinity:y-solo
     if((this.noChao && delta<.11 && delta>=-.06) ||
        (!this.noChao && this.vy<=0 && delta<=.004 && delta>=-.06)){
+      this.emRecuo=false
       if(!this.noChao&&this.subir&&this.vy< -1.5&&(pedra&&this.repique||this.galeria?.mola?.(p))){
         p.y=solo
         this.quicar(pedra?1.32:2.28,pedra??'altar')

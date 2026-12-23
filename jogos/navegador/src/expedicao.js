@@ -50,6 +50,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     anterior?.liberar()
     document.body.classList.toggle('em-rota',!!jogo)
     hud.hidden=!jogo
+    id('comando-luz').hidden=!!jogo?.soPisada
     id('conquista').hidden=true
     id('diario').hidden=id('pulso').hidden=true
     final=false
@@ -140,7 +141,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   }
   function passo(dt,e){
     const j=jogo,r=j.r,p=mov.pos
-    e.atacar=teclas.has('KeyJ')||e.acenar
+    e.atacar=!j.soPisada&&(teclas.has('KeyJ')||e.acenar)
     e.defender=defesa;defesa=false
     const resultado=j.passo(mov,dt,e)
     if(!troca&&resultado==='seguir')transicao(r.i+1)
@@ -162,6 +163,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     let instrucao=''
     if(j.estado===3&&perto<2.6)instrucao=r.i===7?'F   ·   Concluir o Mapa 1':'F   ·   Viajar para '+regioes[r.i+1].nome
     else if(j.noMercado&&d(p,r.vendedor)<2)instrucao='F   ·   Falar com Mira, a feirante'
+    else if(mov.emRecuo)instrucao=j.aviso
     else if(j.queimadura>0)instrucao='Em chamas! Pule para apagar o fogo'
     else if(j.lentidao>0)instrucao='Passos lentos  ·  Use K para se proteger'
     else if((v===r.baixa||v===r.alta)&&perto<2.25)instrucao=mov.noChao?'F   ·   '+objetivo:'Solte Espaço para pousar no disco'
@@ -170,7 +172,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     else if(j.duracao>0)instrucao=j.aviso
     else if(j.estado===1&&p.z>=-25&&r.vao)instrucao='Shift + Espaço   ·   Salte na borda de cada ilha'
     else if(j.estado===1&&p.z>=-25)instrucao=j.gelo?'Ponte congelada  ·  Freie antes da borda':'Siga as lanternas da ponte'
-    else if(j.estado!==3)instrucao=j.mola(p)?'Segure Espaço ao cair no disco para quicar':'Segure Espaço perto do inimigo e caia sobre ele'
+    else if(j.estado!==3)instrucao=j.mola(p)?'Segure Espaço ao cair no disco para quicar':j.soPisada?'Segure Espaço e caia por cima. Encostar de lado machuca!':'Segure Espaço perto do inimigo e caia sobre ele'
     texto(comando,instrucao)
     texto(id('defesa-expedicao'),(j.escudo?'Defendendo':j.recarga?'Escudo em '+j.recarga.toFixed(1)+' s':'Escudo pronto')+(j.pulso?'  ·  ◆ Amuleto':''))
     hud.classList.toggle('ferido',j.efeitoDano>0)
