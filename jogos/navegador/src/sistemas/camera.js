@@ -40,10 +40,10 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     if(camera.position.distanceTo(f)<.004) foco=null
   }
   function perseguir(dt,voo){
-    const {x,y,z}=mov.pos, dist=6.9+voo.velocidade*.084
-    destino.set(x-sin(voo.rumo)*dist,y+3.46-voo.subida*.071,z-cos(voo.rumo)*dist)
+    const {x,y,z}=mov.pos, dist=(voo.distancia??6.9)+voo.velocidade*.084
+    destino.set(x-sin(voo.rumo)*dist,y+(voo.altura??3.46)-voo.subida*.071,z-cos(voo.rumo)*dist)
     camera.position.lerp(destino,1-exp(-dt*5.2))
-    orbita.target.set(x,y+1.25,z)
+    orbita.target.set(x,y+(voo.distancia?.9:1.25),z)
     camera.lookAt(orbita.target)
     curva+=(-voo.banco*.28-curva)*(1-exp(-dt*5))
     camera.rotateZ(curva)
@@ -148,7 +148,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       }
       camera.fov+=((voo.ativo?53+voo.velocidade*1.1:51+mov.velocidade*1.25)-camera.fov)*(1-exp(-dt*5))
       camera.updateProjectionMatrix()
-      desviar(voo.ativo,dt)
+      desviar(voo.ativo&&!voo.chao,dt)
     }
   }
 }
