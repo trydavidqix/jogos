@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {criarPaleta,pigmento,horizonte} from './paletas.js'
 
 // Os mapas de dados ficam lineares. Apenas a pintura de cor usa sRGB.
 export async function carregarMateriais(renderer){
   const loader=new T.TextureLoader()
   const nomes={rocha:'rocha',fenda:'fenda',trilha:'terra',relva:'relva',lenho:'madeira',casca:'casca',areia:'areia'}
-  const mapas={pes:{value:new T.Vector3(0,-10,0)},clima:{value:new T.Vector4()}}
+  const mapas={exterior:{value:0},paleta:criarPaleta(),pes:{value:new T.Vector3(0,-10,0)},clima:{value:new T.Vector4()}}
   await Promise.all(Object.entries(nomes).flatMap(([nome,arquivo])=>
     (nome==='areia'?['cor']:['cor','normal','arm']).map(async(tipo,i)=>{
       const mapa=await loader.loadAsync('/mapa/materiais/'+arquivo+'_'+tipo+'.jpg')
@@ -43,7 +44,9 @@ float clareira(vec3 pos){
 `
 
 // Projeção triplanar para evitar esticar a textura nos penhascos e nas grutas.
-const pedras=`
+const pedras=pigmento+`
+varying vec4 vPenha;
+uniform vec4 tintaRelva;
 uniform sampler2D rocha0,rocha1,rocha2,fenda0,fenda1,fenda2;
 void pedra(in vec3 p,in vec3 n,out vec3 cor,out vec3 detalhe,out vec2 arm){
   vec3 w=pow(abs(n),vec3(5.));
@@ -79,6 +82,8 @@ void pedra(in vec3 p,in vec3 n,out vec3 cor,out vec3 detalhe,out vec2 arm){
     .53*campo(p.xz*1.1)+.26*campo(corte*5.2)+.32*junta+.12*spray);
   float brilho=clamp(.24+2.7*cor.g+.12*campo(corte*3.),0.,1.4);
   cor=mix(cor,mix(vec3(.028,.166,.067),vec3(.27,.53,.056),veio)*brilho,musgo*.91);
+  cor=pintar(cor,vPenha,.84);
+  cor=pintar(cor,tintaRelva,musgo*.69);
   float filete=campo(vec2(corte.x*13.+veio,corte.y*.76-segundos*.37));
   float molhado=max(1.-smoothstep(.04,.79,p.y+veio*.24),spray*(.61+.39*filete));
   cor*=1.-.34*molhado;
@@ -87,6 +92,7 @@ void pedra(in vec3 p,in vec3 n,out vec3 cor,out vec3 detalhe,out vec2 arm){
 }
 `
 const solo=`
+uniform vec4 tintaTrilha;
 uniform sampler2D trilha0,trilha1,trilha2,areia0,relva0,relva1,relva2;
 varying vec2 vTrilha;
 `
@@ -102,6 +108,8 @@ const mistura=`
   float musgo=campo(vP.xz*.33);
   vec3 campoCor=grama*mix(vec3(.74,.87,1.),vec3(1.25,1.13,.77),musgo);
   if(vP.x< -15. && vP.z> -28.) campoCor=mix(campoCor,vec3(.69,.37,.056),.60);
+  campoCor=pintar(campoCor,tintaRelva,.82);
+  terra=pintar(terra,tintaTrilha,.72);
   vec3 areiaCor=texture2D(areia0,vP.xz*.31).rgb;
   vec3 terraFinal=mix(mix(campoCor,terra,caminho),areiaCor,praia);
   cor=mix(cor,terraFinal,rocha);
@@ -130,13 +138,25 @@ export function liberarVisao(mat,mapas,folhas=false,alcance=10){
           float grao=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
           if(grao>smoothstep(corte*.62,corte,obstrucao))discard;
         }`)
-    if(folhas)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(folhas){
+      s.uniforms.tintaFolha=mapas.paleta?.folha??{value:new T.Vector4(0,0,0,0)}
+      s.uniforms.exterior=mapas.exterior??{value:0}
+      s.vertexShader=horizonte('folha')+'uniform vec4 tintaFolha; varying vec4 vCopa;\n'+s.vertexShader.replace('#include <project_vertex>',`
+        #include <project_vertex>
+        vec4 copa=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          copa=instanceMatrix*copa;
+        #endif
+        vCopa=distante((modelMatrix*copa).xz,tintaFolha);`)
+      s.fragmentShader=pigmento+'varying vec4 vCopa;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      outgoingLight=pintar(outgoingLight,vCopa,.59);
       float brilhoFolha=dot(outgoingLight,vec3(.31,.56,.13));
       outgoingLight=mix(outgoingLight,vec3(2.4,.74,.12)*brilhoFolha,estacao.y*.93);
       outgoingLight=mix(outgoingLight,vec3(.56,1.42,.35)*brilhoFolha,estacao.x*.53);
       outgoingLight=mix(outgoingLight,vec3(.68,.87,1.)*(.22+brilhoFolha),estacao.z*.82);
       outgoingLight*=1.-.39*estacao.w;
       #include <opaque_fragment>`)
+    }
   }
 }
 export function revestir(mat,tipo,mapas,tempo){
@@ -144,15 +164,18 @@ export function revestir(mat,tipo,mapas,tempo){
   const chao=tipo==='terreno', madeira=tipo==='bloco'||tipo==='tronco'
   mat.customProgramCacheKey=()=> 'ambar-'+tipo
   mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,mapas,{segundos:tempo})
+    const {paleta=criarPaleta(),...texturas}=mapas
+    Object.assign(s.uniforms,texturas,{exterior:mapas.exterior??{value:0},segundos:tempo,tintaRocha:paleta.pedra,tintaRelva:paleta.capim,tintaTrilha:paleta.caminho})
     const entrada=chao?'attribute vec2 trilha; varying vec2 vTrilha;':''
-    s.vertexShader=entrada+' varying vec3 vP; varying vec2 vFibra;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    const rocha=madeira?'':horizonte('pedra')+'uniform vec4 tintaRocha; varying vec4 vPenha;\n'
+    s.vertexShader=rocha+entrada+' varying vec3 vP; varying vec2 vFibra;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec4 local=vec4(position,1.);
       #ifdef USE_INSTANCING
         local=instanceMatrix*local;
       #endif
       vP=(modelMatrix*local).xyz;
+      ${madeira?'':'vPenha=distante(vP.xz,tintaRocha);'}
       vFibra=uv*vec2(1.,.19)+fract(modelMatrix[3].xz);
       #ifdef USE_INSTANCING
         vFibra.y+=fract(instanceMatrix[3].x*.31+instanceMatrix[3].z*.56);

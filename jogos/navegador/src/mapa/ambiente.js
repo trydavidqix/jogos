@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {luzLocal,criarPaleta} from '../visual/paletas.js'
 import {sementes} from './ornamentos.js'
 import {gruta} from './lugares.js'
 
@@ -56,6 +57,7 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     }`
   }))
   gotas.frustumCulled=false;gotas.layers.set(1);cena.add(gotas)
+  const paleta=mapas.paleta??criarPaleta(),horizonte=new T.Color()
   const nevoa=cena.fog
   function passo(dt,mov,submerso){
     calendario.segundos+=dt
@@ -67,8 +69,13 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     gotas.visible=clima.w>.01&&!submerso&&!gruta(x,z)
     gotas.position.set(x,y,z)
     sol.intensity=(4.52-.84*clima.z-2.95*clima.w)*(submerso?.78:1)
-    sol.color.copy(quente).lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.74:0)))
-    nevoa.color.copy(claro).lerp(cinza,clima.w)
+    sol.color.copy(quente)
+    if(mapas.exterior)mapas.exterior.value=submerso||mov.galeria?0:T.MathUtils.smoothstep(Math.hypot(x,z),16,21)
+    luzLocal(paleta,sol.color,x,z)
+    sol.color.lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.74:0)))
+    const faixa=paleta.horizonte.value
+    horizonte.setRGB(faixa.x,faixa.y,faixa.z)
+    nevoa.color.copy(claro).lerp(horizonte,faixa.w*.87).lerp(cinza,clima.w)
     nevoa.density=.0104+.017*clima.w
     if(submerso){
       const fundo=T.MathUtils.smoothstep(-y,4,8)

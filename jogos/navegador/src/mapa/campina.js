@@ -1,3 +1,4 @@
+import {pigmento} from '../visual/paletas.js'
 import * as T from 'three'
 import {terreno,caminhos,gruta,suave,passo} from './relevo.js'
 import {luzNatural} from '../visual/materiais.js'
@@ -49,11 +50,12 @@ export class VentoLocal {
   }
 }
 
-function folhas(tempo,vento,jogador,clima){
+function folhas(tempo,vento,jogador,clima,tintaCapim){
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{segundos:tempo,clima,pressao:{value:vento.mapa},jogador:{value:jogador}})
-    s.vertexShader=luzNatural+`
+    Object.assign(s.uniforms,{segundos:tempo,clima,tintaCapim,pressao:{value:vento.mapa},jogador:{value:jogador}})
+    s.vertexShader=luzNatural+pigmento+`
+      uniform vec4 tintaCapim;
       attribute vec4 raiz;
       attribute vec3 semente;
       varying vec3 pigmento;
@@ -104,6 +106,7 @@ function folhas(tempo,vento,jogador,clima){
       float variacao=.83+.27*r+.08*cos(a*7.);
       float oclusao=smoothstep(.03,1.,v);
       pigmento=mix(raizCor,ponta,smoothstep(.0,.94,v))*variacao;
+      pigmento=pintar(pigmento,tintaCapim,.82);
       pigmento*=mix(vec3(.46,.61,.83),vec3(1.13,1.08,.88),sol);
       pigmento+=vec3(1.,.79,.24)*sol*oclusao*variacao*
         (.039*brilho+.054*especular+.115*contra*v);
@@ -202,11 +205,11 @@ function tufo(i,j,mat,raiz,semente,solo=terreno,regional=false){
   return m
 }
 
-export function criarCampina(cena,tempo,clima,solo=terreno){
+export function criarCampina(cena,tempo,clima,solo=terreno,tinta={value:new T.Vector4(0,0,0,0)}){
   // Memória de trabalho reutilizada a cada bloco. Só os fios que
   // realmente nasceram ganham um buffer permanente na malha.
   const raiz=new Float32Array(4*amostras),semente=new Float32Array(3*amostras)
-  const vento=new VentoLocal(),jogador=new T.Vector3(),mat=folhas(tempo,vento,jogador,clima)
+  const vento=new VentoLocal(),jogador=new T.Vector3(),mat=folhas(tempo,vento,jogador,clima,tinta)
   const blocos=new Map(),ponteiro=new T.Vector2(),raio=new T.Raycaster(),ponto=new T.Vector3()
   let ultimo=null,pendente=false,anterior=0
   function ligar(canvas){

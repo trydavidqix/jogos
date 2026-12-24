@@ -1,3 +1,4 @@
+import {criarPaleta} from '../visual/paletas.js'
 import {criarReflexo,superficieAgua} from '../visual/reflexo.js'
 import {revestir} from '../visual/materiais.js'
 import {criarCampina} from './campina.js'
@@ -70,17 +71,18 @@ function criarSalpico(cena,tempo){
   }
 }
 
-function atmosfera(cena,tempo,clima){
+function atmosfera(cena,tempo,clima,paleta){
   const esfera=new T.Mesh(new T.SphereGeometry(160,48,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{tempo,clima},
+    side:T.BackSide,depthWrite:false,uniforms:{tempo,clima,zenite:paleta.ceu,faixa:paleta.horizonte},
     vertexShader:`varying vec3 dir;
     void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position.z=gl_Position.w*.99999;}`,
     fragmentShader:ruido+`
-    varying vec3 dir;uniform float tempo;uniform vec4 clima;
+    varying vec3 dir;uniform vec4 zenite,faixa;uniform float tempo;uniform vec4 clima;
     void main(){
       vec3 d=normalize(dir);
       float y=max(.0,d.y);
       vec3 cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
+      cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
       float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
       vec2 uv=d.xz/(y+.04)*1.3+tempo*.008;
       float c=fbm(uv+fbm(uv*1.6));
@@ -88,6 +90,7 @@ function atmosfera(cena,tempo,clima){
       cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
       cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
       vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
+      horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
       cor=mix(horizonte,cor,smoothstep(.0,.21,y));
       gl_FragColor=vec4(cor,1.);
       `+finalCor+'}'
@@ -220,8 +223,9 @@ function prado(cena,rand,tempo){
 }
 export function paisagem(cena,rand,tempo,mapas){
   const clima=mapas?.clima??{value:new T.Vector4()}
-  const oceano=atmosfera(cena,tempo,clima)
+  const paleta=mapas?.paleta??criarPaleta()
+  const oceano=atmosfera(cena,tempo,clima,paleta)
   const mostrarFundo=superficie(cena,mapas,tempo)
   prado(cena,rand,tempo)
-  return {...criarCampina(cena,tempo,clima),...oceano,mostrarFundo}
+  return {...criarCampina(cena,tempo,clima,terreno,paleta.capim),...oceano,mostrarFundo}
 }
