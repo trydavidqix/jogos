@@ -75,7 +75,8 @@ export function criarOptica(renderer,permitir,sol){
           cor/=peso;
         }
         if(foco>0. && olho.y>=0.){
-          cor+=.24*poeira(d)*mix(vec3(1.),vec3(.11,.18,.43),hora.y);
+          // Sem fachos solares no escuro, poupa doze consultas à sombra por pixel.
+          if(hora.y<1.)cor+=.24*poeira(d)*(1.-hora.y);
           // Difusão curta em torno dos reflexos mais brilhantes.
           vec3 halo=vec3(0.);
           vec2 r=vec2(1.,0.);
@@ -109,7 +110,7 @@ export function criarOptica(renderer,permitir,sol){
           float quente=smoothstep(.88,2.1,cor.r)*smoothstep(.2,.8,cor.r-cor.b);
           vec3 luar=cor*vec3(.46,.51,.89)+vec3(.009,.014,.047);
           float perto=1.-smoothstep(3.,7.,d);
-          luar+=perto*vec3(.023,.024,.036);
+          luar+=perto*vec3(.027,.029,.041)+min(cor,vec3(.28))*perto*.29;
           cor=mix(cor,luar,hora.y*(1.-quente));
         }
         gl_FragColor=vec4(cor,1.);

@@ -36,7 +36,7 @@ export function moradias(cena,mapas){
         s.fragmentShader='varying vec3 localCasa;uniform vec3 hora;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
           #include <emissivemap_fragment>
           float vidro=step(.48,localCasa.y)*step(localCasa.y,1.8)*step(.5,abs(localCasa.z))*step(abs(localCasa.x),.59)
-            *smoothstep(.05,.13,diffuseColor.g)*smoothstep(.03,.085,diffuseColor.g-diffuseColor.b);
+            *smoothstep(.05,.13,diffuseColor.g)*(1.-smoothstep(.3,.55,diffuseColor.b/max(.01,diffuseColor.g)));
           totalEmissiveRadiance+=vec3(3.4,1.42,.27)*vidro*(hora.y+.27*hora.x+.18*hora.z);`)
       }
     }

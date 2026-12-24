@@ -94,33 +94,38 @@ function atmosfera(cena,tempo,clima,paleta){
     void main(){
       vec3 d=normalize(dir);
       float y=max(.0,d.y);
-      vec3 cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
-      cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
-      float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
       vec2 uv=d.xz/(y+.04)*1.3+tempo*.008;
       float c=fbm(uv+fbm(uv*1.6));
-      cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.615,.71,c)*smoothstep(.055,.23,y));
-      cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
-      cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
-      vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
-      horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
-      cor=mix(horizonte,cor,smoothstep(.0,.21,y));
+      vec3 cor=vec3(0.);
+      if(hora.y<1.){
+        cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
+        cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
+        float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
+        cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.615,.71,c)*smoothstep(.055,.23,y));
+        cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
+        cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
+        vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
+        horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
+        cor=mix(horizonte,cor,smoothstep(.0,.21,y));
+      }
       if(hora.x+hora.y+hora.z>0.){
         float nuvem=smoothstep(.57,.74,c)*smoothstep(.045,.21,y);
-        vec3 oeste=normalize(vec3(-.44,.15,-1.));
-        vec3 leste=normalize(vec3(.48,.12,-1.));
-        float a=length(d-oeste),b=length(d-leste);
         float h=smoothstep(0.,.54,y);
-        vec3 tarde=mix(vec3(1.46,.38,.16),vec3(.13,.059,.32),sqrt(h));
-        vec3 manha=mix(vec3(1.3,.58,.46),vec3(.10,.31,.8),sqrt(h));
-        cor=mix(cor,tarde+nuvem*vec3(.53,.19,.15)+vec3(2.,1.3,.41)*(exp(-a*7.)+1.-smoothstep(.065,.069,a)),hora.x);
-        cor=mix(cor,manha+nuvem*vec3(.39,.2,.26)+vec3(1.4,1.1,.61)*(exp(-b*8.)+1.-smoothstep(.05,.054,b)),hora.z);
+        if(hora.y<1.){
+          vec3 oeste=normalize(vec3(-.44,.15,-1.));
+          vec3 leste=normalize(vec3(.48,.12,-1.));
+          float a=length(d-oeste),b=length(d-leste);
+          vec3 tarde=mix(vec3(1.46,.38,.16),vec3(.13,.059,.32),sqrt(h));
+          vec3 manha=mix(vec3(1.3,.58,.46),vec3(.10,.31,.8),sqrt(h));
+          cor=mix(cor,tarde+nuvem*vec3(.53,.19,.15)+vec3(2.,1.3,.41)*(exp(-a*7.)+1.-smoothstep(.065,.069,a)),hora.x/(1.-hora.y));
+          cor=mix(cor,manha+nuvem*vec3(.39,.2,.26)+vec3(1.4,1.1,.61)*(exp(-b*8.)+1.-smoothstep(.05,.054,b)),hora.z/(1.-hora.y));
+        }
         if(hora.y>0.){
           vec3 noite=mix(vec3(.112,.077,.32),vec3(.006,.009,.068),sqrt(h));
           noite+=vec3(.018,.034,.1)*c;
           noite+=(estrelas(d,64.)+estrelas(d,102.)*.49)*smoothstep(.03,.17,y)*vec3(.8,.87,1.25);
           float r=length(d-normalize(vec3(.47,.35,-1.)));
-          float mares=fbm(d.xy*34.);
+          float mares=r<.057?fbm(d.xy*34.):0.;
           noite+=vec3(.4,.62,1.)*(.74*exp(-r*9.)+.52*exp(-abs(r-.056)*80.));
           noite=mix(noite,vec3(1.55,1.9,2.4)*(.57+.65*mares),1.-smoothstep(.054,.057,r));
           noite=mix(noite,vec3(.13,.11,.32)*c,(.56*nuvem+.39*clima.w));
