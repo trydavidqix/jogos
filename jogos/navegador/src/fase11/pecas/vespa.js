@@ -31,7 +31,7 @@ function aplicarShaderDeserto(mat, uTempo, chave, bateAsa) {
           float achat = max(0.0, 0.0 - flut);
           float sob = max(0.0, flut);
           transformed.xz *= (1.0 + achat * 0.12 - sob * 0.08);
-          transformed.y = transformed.y * (1.0 - achat * 0.14 + sob * 0.10) + (flut * 0.10 + 0.12);
+          transformed.y = transformed.y * (1.0 - achat * 0.14 + sob * 0.10) + (flut * 0.10 + 0.42);
           ${bateAsa ? 'float bat = sin(uTempo * 13.5 + aFase * 6.28318) * 0.40; transformed.y += abs(transformed.x) * bat;' : ''} }`)
   }
   return mat
