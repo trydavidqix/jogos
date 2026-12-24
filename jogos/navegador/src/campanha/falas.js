@@ -51,7 +51,7 @@ export const avisoForte = cartao(
 )
 
 function rota(i, regiao, guardiao, desenho, textos) {
-  const fala = (texto, extra) => cartao('papel', guardiao, texto, extra)
+  const fala = (texto, extra) => cartao('papel', guardiao, texto, { no: 'noApertado', ...extra })
   return Object.freeze({
     rota: i,
     id: `R${i + 1}`,
@@ -62,7 +62,7 @@ function rota(i, regiao, guardiao, desenho, textos) {
     chegada: fala(textos.chegada),
     disco1: fala(textos.disco1),
     apresentacao: fala(textos.apresentacao),
-    queda: fala(textos.queda, { desenho }),
+    queda: fala(textos.queda, { desenho, no: 'noAberto' }),
     arco: textos.arco ? menino(textos.arco) : null,
   })
 }
