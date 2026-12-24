@@ -8,7 +8,7 @@
   const TECLAS = {
     KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd',
     ShiftLeft: 'Shift', Space: ' ', KeyC: 'c', KeyQ: 'q', KeyG: 'g',
-    KeyF: 'f', KeyJ: 'j', KeyK: 'k', KeyB: 'b',
+    KeyF: 'f', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyI: 'i', KeyO: 'o', KeyB: 'b',
     Digit1: '1', Digit2: '2', Digit3: '3',
   };
   const IDADES = [
@@ -23,7 +23,7 @@
 
   function pagina() {
     const caminho = location.pathname;
-    const fase = caminho.match(/fase([1-6])\.html$/);
+    const fase = caminho.match(/fase([1-7])\.html$/);
     if (fase) return 'fase' + fase[1];
     return 'mundo';
   }
@@ -36,6 +36,7 @@
     fase4: { saltar: true, correr: true, interagir: true, fase: true },
     fase5: { saltar: true, correr: true, interagir: true, fase: true },
     fase6: { saltar: true, correr: true, interagir: true, fase: false },
+    fase7: { saltar: true, correr: true, interagir: true, fase: false },
     mundo: { saltar: true, correr: true, interagir: true, fase: true },
   }[atual];
   const acaoDaFase = {
@@ -146,10 +147,12 @@
     '<div id="toque-stick" role="application" aria-label="Mover"><div id="toque-knob"></div></div>' +
     '<div id="toque-itens" hidden></div>' +
     '<div id="toque-acoes"></div>' +
+    '<div id="toque-golpes" hidden aria-label="Golpes"></div>' +
     '<div id="toque-atalhos"></div>';
   document.body.appendChild(raiz);
 
   const acoes = raiz.querySelector('#toque-acoes');
+  const golpes = raiz.querySelector('#toque-golpes');
   const itens = raiz.querySelector('#toque-itens');
   const atalhos = raiz.querySelector('#toque-atalhos');
 
@@ -214,6 +217,14 @@
   if (botoesDaPagina.interagir) botao(acoes, 'Usar', 'KeyF', 'segurar', 'interagir');
   if (botoesDaPagina.fase && acaoDaFase) {
     botao(acoes, acaoDaFase.rotulo, acaoDaFase.code, acaoDaFase.modo, 'fase');
+  }
+
+  if (atual === 'fase7') {
+    [['J', 'KeyJ', 'j'], ['K', 'KeyK', 'k'], ['L', 'KeyL', 'l'], ['I', 'KeyI', 'i']].forEach(function (golpe) {
+      const b = botao(golpes, golpe[0], golpe[1], 'toque', 'golpe');
+      b.dataset.golpe = golpe[2];
+      b.setAttribute('aria-label', golpe[0]);
+    });
   }
 
   if (atual === 'mundo') {
@@ -421,6 +432,14 @@
       if (guia) missao.hidden = true;
     }
     if (atual === 'mundo') atualizarItens();
+    atualizarBatalha();
+  }
+
+  function atualizarBatalha() {
+    const combate = document.querySelector('.combate');
+    const luta = atual === 'fase7' && !!(combate && !combate.hidden);
+    golpes.hidden = !luta;
+    raiz.classList.toggle('em-batalha', luta);
   }
 
   function atualizarItens() {

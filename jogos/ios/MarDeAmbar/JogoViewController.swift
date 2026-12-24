@@ -50,7 +50,7 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
         web.backgroundColor = view.backgroundColor
         web.scrollView.bounces = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
-        web.scrollView.isScrollEnabled = false
+        web.scrollView.isScrollEnabled = true
         web.scrollView.showsVerticalScrollIndicator = false
         web.scrollView.showsHorizontalScrollIndicator = false
         web.isMultipleTouchEnabled = true
@@ -65,6 +65,9 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         aviso.isHidden = true
+        let inicio = webView.url?.path.hasSuffix("inicio.html") == true
+        web.scrollView.isScrollEnabled = inicio
+        web.scrollView.bounces = inicio
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

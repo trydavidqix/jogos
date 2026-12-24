@@ -50,6 +50,7 @@
   height: 168px;
 }
 #toque-acoes button,
+#toque-golpes button,
 #toque-itens button,
 #toque-atalhos button {
   pointer-events: auto;
@@ -70,6 +71,28 @@
 #toque-acoes button[data-papel="correr"] { right: 0; bottom: 62px; }
 #toque-acoes button[data-papel="interagir"] { right: 108px; bottom: 54px; }
 #toque-acoes button[data-papel="fase"] { right: 58px; bottom: 100px; }
+#toque-golpes {
+  pointer-events: none;
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  top: 50%;
+  width: 168px;
+  height: 168px;
+  margin-top: -64px;
+}
+#toque-golpes button {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+}
+#toque-golpes button[data-golpe="i"] { left: 56px; top: 0; }
+#toque-golpes button[data-golpe="j"] { left: 0; top: 56px; }
+#toque-golpes button[data-golpe="l"] { right: 0; top: 56px; }
+#toque-golpes button[data-golpe="k"] { left: 56px; bottom: 0; }
+#toque.em-batalha #toque-acoes {
+  right: calc(env(safe-area-inset-right, 0px) + 176px);
+}
+body.ios-toque .combate .golpes { display: none; }
 #toque button.premido { background: #1f8a83; border-color: #ffe6a0; }
 #toque-itens {
   pointer-events: none;
@@ -174,6 +197,7 @@
 #toque[hidden],
 #toque-itens[hidden],
 #toque-atalhos[hidden],
+#toque-golpes[hidden],
 #toque-acoes button[hidden] { display: none; }
 body.ios-toque #ajuda,
 body.ios-toque #guia,
