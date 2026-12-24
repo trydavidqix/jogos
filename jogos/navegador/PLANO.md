@@ -174,7 +174,7 @@ Pedidos do David. Percentagens e ordem no `ROADMAP.md`. Tal como na secção 11,
 
 | O que entra | O que tem de ficar parecido | Referência |
 |---|---|---|
-| **Casa em cada ilha**: checkpoint, baú, cozinha e bancada de melhorias | Casinha de madeira sobre estacas no mar, gasta e cheia de vida: vasos, árvore no telhado, luzes, escada, ondas a bater | [casa no mar](https://x.com/thebuggeddev/status/2135974865534681542) |
+| **Casa em cada ilha**: checkpoint, baú, cozinha e bancada de melhorias. A do Porto das Velas (`casa.html`) foi aprovada em 2026-12-24 | Casinha de madeira sobre estacas no mar, gasta e cheia de vida: vasos, árvore no telhado, luzes, escada, ondas a bater | [casa no mar](https://x.com/thebuggeddev/status/2135974865534681542) |
 | **A Minha Ilha: criador de mapas** | Clicar põe uma casa, segurar faz uma torre, fechar um vão cria uma peça especial; estilos por cor, noite com luzes, segredos por descobrir. Sem o globo nem as capitais | [cidade na maré](https://x.com/chirovisuals/status/2136167495530840419) |
 | **Movimento mais humano** | Andar, correr, andar de lado e para trás, agachar e ficar quieto, estudados pose a pose | [estudo de movimentos](https://x.com/mauriciouser/status/2135897406587707559) |
 | **Ilha-maquete para escolher a fase** | Ilha flutuante em miniatura entre nuvens: comboio à volta, aldeia, rio, farol e luz que muda com a hora | [ilha com comboio](https://x.com/askKlaus/status/2136027183525113959) |

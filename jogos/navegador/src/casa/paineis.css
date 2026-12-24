@@ -124,7 +124,7 @@
 /* Bolhas de efeitos ativos no canto superior esquerdo */
 .cp-efeitos {
   position: absolute;
-  top: 196px;
+  top: calc(max(116px, 7.7vw) + 80px);
   left: 16px;
   display: flex;
   gap: 10px;
@@ -188,7 +188,7 @@
 /* Balão de pedido das lagostas */
 .cp-pedido {
   position: absolute;
-  top: 116px;
+  top: max(116px, 7.7vw);
   left: 2%;
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { Chao, CORPO, DEGRAU, FUNDO, INICIO, LUGARES } from '../src/casa/plano.js'
 import { JogoCasa } from '../src/casa/jogo.js'
 import { Passeio, retomar, SAVE } from '../src/casa/ritmo.js'
-import { Mochila, RECEITAS } from '../src/casa/regras.js'
+import { Efeitos, Mochila, RECEITAS } from '../src/casa/regras.js'
 import { InventarioArmas } from '../src/armas/inventario.js'
 import { ler, padrao } from '../src/conforto/regras.js'
 
@@ -59,6 +59,10 @@ describe('jogar', () => {
   it('acaba com os seis pratos, sem fechar a casa', () => {
     const j = criar(); j.feitos = new Set(['lagostas', 'cozinhar', 'bau', 'cama']); for (const r of RECEITAS) { for (const t of [...r.com, 'madeira']) j.mochila.apanhar(t); j.cozinhou(j.mochila.cozinhar(r.com)) }
     expect(j.objetivo.id).toBe('fim'); expect(j.pedido).toBe(null); expect(j.terminada).toBe(false); expect(j.eventos.filter((e) => e.tipo === 'fim').length).toBe(1)
+  })
+  it('recarregar guarda o que falta do poder do prato e ignora estragos', () => {
+    const a = new Efeitos(); a.comer({ efeito: 'mola', dura: 60 }); a.passo(20); const b = new Efeitos(); b.repor(JSON.parse(JSON.stringify([...a.ativos]))); expect(b.ativos.get('mola')).toBe(40)
+    const c = new Efeitos(); c.repor([['mola', 9999], ['nada', 5], null, ['vento', 'x']]); expect(c.ativos.get('mola')).toBeLessThan(200); expect(c.ativos.size).toBe(1); c.repor('x')
   })
   it('pesca à beira da água, com bónus de concha na hora certa', () => {
     const j = criar(); let ok = false

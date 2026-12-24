@@ -1,23 +1,23 @@
 # Roadmap do jogo completo
 
-Retrato de 24 de dezembro de 2026. **O jogo está a 51%.**
+Retrato de 24 de dezembro de 2026. **O jogo está a 58%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
 | Parte | Peso | Feito | |
 |---|---:|---:|---|
-| História, fase por fase | 40 | 9 de 14 • **64%** | ██████░░░░ |
+| História, fase por fase | 40 | 10 de 14 • **71%** | ███████░░░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
 | Minijogos extra | 8 | 1 de 4 • **25%** | ██░░░░░░░░ |
-| Coletar, casa e checkpoint | 10 | 2 de 6 • **33%** | ███░░░░░░░ |
+| Coletar, casa e checkpoint | 10 | 4 de 6 • **67%** | ███████░░░ |
 | Animais | 8 | 2 de 6 • **33%** | ███░░░░░░░ |
 | Cenários que mudam de estilo | 4 | 0 de 2 • **0%** | ░░░░░░░░░░ |
 | Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
 
 ## O que está feito e o que falta
 
-### História, fase por fase • 64%
+### História, fase por fase • 71%
 - [x] Fase 1: Porto das Velas
 - [x] Fase 2: Bosque de Âmbar
 - [x] Fase 3: Catedral de Nácar
@@ -27,7 +27,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Fase 7: Floresta dos Antigos
 - [x] Fase 8: Coração Vulcânico
 - [x] Fase 9: Cordilheira de Cristal
-- [ ] Fase 10: Arquipélago Celestial (em construção pelo Codex)
+- [x] Fase 10: Arquipélago Celestial
 - [ ] Fase 11: Deserto dos Ecos
 - [ ] Fase 12: Abismo Esquecido
 - [ ] Final no Porto
@@ -55,13 +55,13 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] A Minha Ilha: reino
 - [ ] A Minha Ilha: criador de mapas
 
-### Coletar, casa e checkpoint • 33%
+### Coletar, casa e checkpoint • 67%
 - [x] Melhorar armas com peixes, conchas e peças de chefe
 - [x] Cada fase guarda onde parou
 - [ ] Mochila única para todas as fases
-- [ ] Comida: apanhar, cozinhar e comer
-- [ ] Casa em cada ilha, que serve de checkpoint
-- [ ] Baú para guardar as coisas
+- [x] Comida: apanhar, cozinhar e comer
+- [ ] Casa em cada ilha, que serve de checkpoint (1 de 8: Porto das Velas)
+- [x] Baú para guardar as coisas
 
 ### Animais • 33%
 - [x] Jogar como urso, golfinho, raposa e falcão
@@ -87,7 +87,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 ## Ordem proposta
 A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 
-1. **Fechar o que está aberto.** Fase 10, luta de legumes e o crédito em falta do modelo de Brasa.
+1. **Fechar o que está aberto.** Luta de legumes e o crédito em falta do modelo de Brasa.
 2. **Casa, mochila, comida e baú.** Primeiro uma casa no Porto das Velas; depois de aprovada, uma por ilha, cada uma com o seu aspeto.
 3. **Montar animais.** Primeiro um dragão e uma arraia, com animações vivas quando descansam.
 4. **Fase 11, Deserto dos Ecos.** Caça ao tornado, já com casa e montaria.

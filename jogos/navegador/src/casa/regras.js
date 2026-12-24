@@ -98,6 +98,8 @@ export class Efeitos {
   comer(r) { this.ativos.set(r.efeito, r.dura) }
   passo(dt) { for (const [e, t] of this.ativos) if (t - dt <= 0) this.ativos.delete(e); else this.ativos.set(e, t - dt) }
   tem(e) { return this.ativos.has(e) }
+  /** Volta ao que estava ativo ao recarregar; ignora o que não conhece. */
+  repor(l) { if (Array.isArray(l)) for (const q of l) { const r = Array.isArray(q) && RECEITAS.find((x) => x.efeito === q[0]); if (r && q[1] > 0) this.ativos.set(r.efeito, Math.min(r.dura, +q[1])) } }
 }
 
 /** O que aparece na ilhota em cada visita. Mesma visita, mesmos lugares. Cada receita tem sempre com que ser feita. */

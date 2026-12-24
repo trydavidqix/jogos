@@ -112,21 +112,39 @@ addEventListener('resize', medir); medir()
 
 const m = jogo.mov, olhoRaposa = { get pos() { return m.pos }, get angulo() { return m.angulo }, get noChao() { return m.noChao }, get velocidade() { return m.velocidade }, get vy() { return m.vy }, get vx() { return m.vx }, get vz() { return m.vz }, nadando: false, galeria: { bloqueado: (x, z) => m.bloqueado(x, z, m.pos.y) }, piso: (x, z) => m.piso(x, z, m.pos.y) ?? m.pos.y, get estado() { return m.estado }, get agil() { return null } }
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: m.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0, veu = 0, noite = mochila.noite ? 1 : 0, rasto = 0
-// dentro da sala não cabe uma câmera atrás do menino: olha-se da porta, como para uma casa de bonecas
-let sala = 0; const foco = () => sala ? cam.position.distanceTo(m.pos) : vista.dist; const naSala = (p) => p.y > 2.4 && p.x > SALA.x0 && p.x < SALA.x1 && p.z > SALA.z0 + (sala > .5 ? .35 : .8) && p.z < SALA.z1, daPorta = new T.PerspectiveCamera(), CENTRO = new T.Vector3(2.72, 3.75, -.5), olhaSala = new T.Vector3()
-function verSala(dt) {
-  const d = naSala(m.pos); sala = d ? min(1, sala + dt * 2.2) : max(0, sala - dt * 2.2); if (d) vista.por(PI, .2); if (!sala) return 0
-  daPorta.position.set(2.95 + (m.pos.x - 2.75) * -.12, 5, -4.15); olhaSala.set(m.pos.x, m.pos.y + .75, m.pos.z).lerp(CENTRO, .6); daPorta.lookAt(olhaSala)
-  const s = sala * sala * (3 - 2 * sala); cam.position.lerp(daPorta.position, s); cam.quaternion.slerp(daPorta.quaternion, s); cam.fov += (50 - cam.fov) * s; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return s
+// Na sala e ao fogão não cabe uma câmera atrás do menino: olha-se de um ponto fixo, como para uma casa de bonecas.
+const fogao = pecas.pontos.fogao, alvo = new T.Vector3(), fixa = new T.PerspectiveCamera(), deOnde = new T.Vector3(), comoVia = new T.Quaternion()
+const PALCOS = [
+  { az: PI, luz: 7, dentro: (p, ja) => p.y > 2.4 && p.x > SALA.x0 && p.x < SALA.x1 && p.z > SALA.z0 + (ja ? .35 : .8) && p.z < SALA.z1, olho: (p) => [2.95 - (p.x - 2.75) * .12, 5, -4.15], meio: new T.Vector3(2.72, 3.75, -.5), peso: .6, fov: 50 },
+  { az: -.5, luz: 0, dentro: (p, ja) => p.y > 2.4 && Math.hypot(p.x - fogao.x, p.z - fogao.z) < (ja ? 2 : 1.5), olho: () => [fogao.x - 2, fogao.y + 2.15, fogao.z + 3.7], meio: new T.Vector3(fogao.x + .5, fogao.y + 1.2, fogao.z), peso: .5, fov: 44 },
+]
+let palco = null, perto1 = 0, entrou = false, seguro = null; const foco = () => perto1 ? cam.position.distanceTo(m.pos) : vista.dist
+function verPalco(dt) {
+  const novo = PALCOS.find((q) => q.dentro(m.pos, q === palco && entrou))
+  if (novo && (novo !== palco || !entrou)) { palco = novo; entrou = true; seguro = ultimo; perto1 = vePos.lengthSq() ? 0 : 1; deOnde.copy(vePos); comoVia.copy(veRumo) } else if (!novo) entrou = false
+  perto1 = entrou ? min(1, perto1 + dt * 2.2) : max(0, perto1 - dt * 2.2); if (entrou) vista.por(palco.az, .2); if (entrou || perto1) {
+    fixa.position.set(...palco.olho(m.pos)); alvo.set(m.pos.x, m.pos.y + .75, m.pos.z).lerp(palco.meio, palco.peso); fixa.lookAt(alvo); const s = perto1 * perto1 * (3 - 2 * perto1)
+    if (entrou) { cam.position.copy(deOnde); cam.quaternion.copy(comoVia) }
+    cam.position.lerp(fixa.position, s); cam.quaternion.slerp(fixa.quaternion, s); cam.fov += (palco.fov - cam.fov) * s; cam.updateProjectionMatrix(); cam.updateMatrixWorld()
+  }
+  vePos.copy(cam.position); veRumo.copy(cam.quaternion)
 }
+const vePos = new T.Vector3(), veRumo = new T.Quaternion()
+/** Enquanto a mesma tecla está carregada, a direção não muda, mesmo que a câmera troque de lado. */
+function rumoDasTeclas(e) {
+  if (seguro && (e.x !== seguro.x || e.z !== seguro.z || !entrou && !perto1)) seguro = null
+  const az = seguro ? seguro.az : vista.az; if ((e.x || e.z) && !seguro && !entrou) ultimo = { x: e.x, z: e.z, az }; else if (!e.x && !e.z) ultimo = null
+  return az
+}
+let ultimo = null; addEventListener('pagehide', () => passeio.salvar())
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }, sorrir = (n = 'feliz') => { heroi.expressao(n); setTimeout(() => heroi.expressao(null), 2400) }, tinta = new T.Vector3(), nada = { x: 0, z: 0 }
 const DICAS = { bau: 'Abrir o baú', bancada: 'Melhorar a arma', fogao: 'Cozinhar', cama: 'Dormir', agua: 'Pescar' }
 
 function quadro(dt, desenhar = true) {
   dt = min(dt, .05); passeio.tempo(dt); conforto(); document.body.classList.toggle('com-ecra', !!paineis.aberto); document.body.classList.toggle('calmo', !!pref.calmo); if (passeio.tela && paineis.aberto) paineis.fechar()
   document.getElementById('hud').hidden = seta.hidden = !!passeio.tela; congelado = !!passeio.tela && triangulos > 0; if (congelado) { sons.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
-  tempo += dt; let e = entradas.ler(); if (paineis.aberto) e = nada; else if (ecra) { if (ecra === 'bau') jogo.guardou(); ecra = ''; largar(); tela.focus() } if (voltar) { e.voltar = true; voltar = false }
-  jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; sorrir() }
+  tempo += dt; let e = entradas.ler(); if (paineis.aberto) e = nada; else if (ecra) { if (ecra === 'bau' && Object.values(mochila.bau).some((n) => n > 0)) jogo.guardou(); ecra = ''; largar(); tela.focus() } if (voltar) { e.voltar = true; voltar = false }
+  jogo.passo(dt, e, rumoDasTeclas(e)); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; sorrir() }
   const p = m.pos, ef = jogo.efeitos, pesca = jogo.pesca.fase
   for (const v of jogo.eventos) {
     if (v.tipo === 'item') { solta(v, 8); paineis.apanhou(v.item, 1) }
@@ -157,14 +175,14 @@ function quadro(dt, desenhar = true) {
   cozinha = max(0, cozinha - dt); bancada = max(0, bancada - dt); tampa += ((paineis.aberto === 'bau' ? 1 : 0) - tampa) * (1 - exp(-dt * 6))
   pecas.atualizar(pref.calmo ? tempo * .4 : tempo, dt, { bauAberto: tampa, cozinhando: cozinha > 0 ? 1 : .35, melhorando: bancada > 0 ? 1 : 0, noite }); moverItens()
   if ((rasto += dt) > .05) { rasto = 0; if (ef.tem('cores') && m.velocidade > .5) solta({ x: p.x, y: p.y - .1, z: p.z }, 2, tempo * .6 % 1, .7); if (ef.tem('vento') && m.velocidade > 3) solta({ x: p.x, y: p.y - .25, z: p.z }, 1, .55, .5) }
-  voar(dt); brilho.position.set(p.x, p.y + 1, p.z); brilho.intensity += ((ef.tem('brilho') ? 9 : 0) + 7 * sala - brilho.intensity) * (1 - exp(-dt * 3))
+  voar(dt); brilho.position.set(p.x, p.y + 1, p.z); brilho.intensity += ((ef.tem('brilho') ? 9 : 0) + (entrou ? palco.luz : 0) - brilho.intensity) * (1 - exp(-dt * 3))
   for (const [i, l] of pontos.entries()) { const a = pecas.luzes[i]; if (!a) break; l.position.set(a.x, a.y, a.z); l.color.set(a.cor); l.distance = a.alcance; l.intensity = a.forca * (a.z > -2.6 && a.z < 1.4 ? 22 : .8 + 13 * noite) * (pref.calmo ? 1 : 1 + .06 * sin(tempo * 6 + i * 2)) }
 
   // ecrãs, câmera e luz
   const { objetivo: o, perto } = jogo; seta.hidden = !!paineis.aberto || o.id === 'fim'; agulha.style.rotate = (atan2(o.x - p.x, p.z - o.z) + vista.az) + 'rad'; if (rumo.textContent !== o.texto) rumo.textContent = o.texto
   if (!paineis.aberto) { if (pesca === 'puxar') paineis.dica('F', 'Puxar!'); else if (pesca) paineis.dica('F', pesca === 'esperar' ? 'Espere morder…' : 'Lançando'); else if (perto) paineis.dica('F', DICAS[perto]); else paineis.dica(null) }
   paineis.pedido(!paineis.aberto && jogo.pedido && Math.hypot(p.x - pecas.pontos.fogao.x, p.z - pecas.pontos.fogao.z) < 4 ? jogo.pedido : null); paineis.efeitos(ef.ativos)
-  if (e.olharX == null) e = { ...e, olharX: 0, olharY: 0 }; vista.atualizar(dt, m, 'pe', e); verSala(dt); sons.atualizar(jogo, dt); if (passeio.som) { sons.tocar(passeio.som); passeio.som = '' }
+  if (e.olharX == null) e = { ...e, olharX: 0, olharY: 0 }; vista.atualizar(dt, m, 'pe', e); verPalco(dt); sons.atualizar(jogo, dt); if (passeio.som) { sons.tocar(passeio.som); passeio.som = '' }
   uni.t.value = tempo; luz.atualizar(tempo, heroi.modelo.position, cam); luz.sol.intensity = sol0 * (1 - .93 * noite); luz.hemi.intensity = hemi0 * (1 - .45 * noite); cena.environmentIntensity = .85 - .6 * noite
   for (const n of pintados) n.emissiveIntensity = .72 - .34 * noite; ceu.noite.value = mar.material.uniforms.noite.value = noite; mar.material.uniforms.t.value = pref.calmo ? tempo * .4 : tempo; rede.rotation.x = pref.calmo ? 0 : .03 * sin(tempo * .9)
   imagem.fim.tinta.value.lerp(noite ? tinta.set(.50, .62, .98) : tinta.set(1, 1, 1), 1 - exp(-dt * 4)).multiplyScalar(1); imagem.fim.forca.value = pref.calmo ? 0 : .7 * pref.desfoque / 100

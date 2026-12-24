@@ -26,10 +26,10 @@ const FASE = {
   elogios: { lagostas: 'Elas estavam à sua espera!', prato: 'Que cheiro bom!', bau: 'Tudo guardado!', cama: 'Bom descanso!', pescou: 'Que peixão!', fim: 'Você descobriu todos os pratos!' },
   fecha: { prato: 60 }, desafio: (j) => j.objetivo.id === 'cozinhar',
   errou: (v, j) => j.eventos.some((e) => e.tipo === 'mistura' && e.motivo === 'mistura'), quieto: (j) => j.mov.noChao && !j.pesca.fase,
-  estado: (j) => ({ levados: j.itens.filter((i) => i.levado).map((i) => i.i), visita: j.mochila.visitas }),
+  estado: (j) => ({ levados: j.itens.filter((i) => i.levado).map((i) => i.i), visita: j.mochila.visitas, efeitos: [...j.efeitos.ativos].map(([e, t]) => [e, +t.toFixed(1)]) }),
   repor(j, d) {
     if (!d.feitos.every((f) => PARTES.includes(f)) || !indices(d.levados, LUGARES.length)) return false
-    j.feitos = new Set(d.feitos); j.semear(d.visita === j.mochila.visitas ? d.levados : []); return true
+    j.feitos = new Set(d.feitos); j.semear(d.visita === j.mochila.visitas ? d.levados : []); j.efeitos.repor(d.efeitos); return true
   },
 }
 export class Passeio extends Guia { constructor(jogo, p) { super(jogo, p, FASE) } }
