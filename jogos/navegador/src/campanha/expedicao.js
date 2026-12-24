@@ -7,8 +7,8 @@ import './expedicao.css'
 const id=s=>document.getElementById(s)
 const d=(p,v)=>Math.hypot(p.x-v.x,p.z-v.z)
 const texto=(el,s)=>{if(el.textContent!==s)el.textContent=s}
-export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera,preparar,heroi}){
-  const progresso=new Jornada()
+export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera,preparar,heroi,livre,dados}){
+  const progresso=new Jornada(dados,!!livre)
   const menu=id('rotas'),lista=id('escolha'),titulo=id('titulo-rotas'),nota=id('nota-rotas')
   const hud=id('expedicao'),batalha=id('batalha'),nome=id('nome-chefe'),saude=id('saude-chefe')
   const comando=id('acao-expedicao'),tituloFase=id('nome-expedicao'),legenda=id('meta-expedicao')
@@ -41,14 +41,14 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     else cena.add(h.modelo)
     h.cana(!jogo)
   }
-  function transicao(i){
+  function transicao(i,ponto=0){
     guardarPistas()
     menu.hidden=true
     teclas.clear()
     defesa=false
     const camada=id('nevoa')
     camada.hidden=false;camada.style.opacity='0'
-    troca={i,tempo:0,carregou:false}
+    troca={i,ponto,tempo:0,carregou:false}
     if(i){
       const destino=troca
       destino.espera=true
@@ -69,7 +69,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     }
     const anterior=mundo
     if(i!=null){
-      const proximo=new Confronto(progresso,i)
+      const proximo=new Confronto(progresso,i,troca.ponto)
       mundo=criarTerras(proximo,mapas,cena.environment,troca.modelo)
       jogo=proximo
       conversa=new Conversa(i,jogo)
@@ -89,6 +89,20 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     id('diario').hidden=id('pulso').hidden=true
     final=false
   }
+  // Uma viagem iniciada na água, na asa, no templo ou em um veículo
+  // precisa de um retorno seguro no Porto, sem carregar o modo anterior.
+  let partirDoPorto=false
+  function escolher(i){
+    if(livre&&partirDoPorto){
+      location.assign('?livre&fase='+(i+1)+'&ponto='+livre.ponto)
+      return
+    }
+    transicao(i,livre?.ponto)
+  }
+  function explorar(){
+    if(livre.abrir)apresentar()
+    else if(livre.fase!==null)escolher(livre.fase)
+  }
   function apresentar(fim=false){
     final=fim
     guardarPistas()
@@ -99,17 +113,23 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     escolhida=jogo?.r.i??progresso.ultima
     titulo.textContent=fim?'As oito luzes de Âmbar':'Rotas de Âmbar'
     nota.textContent=(fim?'Ínfera soltou a ponta. ':'')+progresso.vitorias+'/8 nós soltos   ·   '+progresso.total+'/8 relíquias   ·   Farol '+(marcos.fase.completa?'aceso':'apagado')
+    if(livre){
+      escolhida=jogo?.r.i??0
+      titulo.textContent='Para onde vamos?'
+      nota.textContent='B abre este mapa de viagens. Explore à vontade, sem alterar a campanha.'
+    }
     lista.replaceChildren()
     regioes.forEach((r,i)=>{
       const item=document.createElement('button')
       item.disabled=i>progresso.ultima
       const pos=document.createElement('b'),rotulo=document.createElement('span'),resumo=document.createElement('small')
-      pos.textContent=i<progresso.vitorias?'✓':'0'+(i+1)
+      pos.textContent=!livre&&i<progresso.vitorias?'✓':'0'+(i+1)
       rotulo.textContent=r.nome
       resumo.textContent=(item.disabled?'Bloqueado':r.chefe)+(progresso.tesouros&(1<<i)?'   ◆':'')
       rotulo.append(resumo)
       item.append(pos,rotulo)
-      item.addEventListener('click',()=>transicao(i))
+      item.addEventListener('focus',()=>{escolhida=i})
+      item.addEventListener('click',()=>escolher(i))
       lista.append(item)
     })
     lista.children[escolhida].focus({preventScroll:true})
@@ -127,8 +147,8 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
       if(e.repeat)return
       const k=e.code
       if(['Escape','KeyB','KeyM'].includes(k))fechar()
-      else if(k==='KeyF')transicao(escolhida)
-      else if(k.startsWith('Digit')&&Number(k.slice(-1))>=1&&Number(k.slice(-1))<=progresso.ultima+1)transicao(Number(k.slice(-1))-1)
+      else if(k==='KeyF')escolher(escolhida)
+      else if(k.startsWith('Digit')&&Number(k.slice(-1))>=1&&Number(k.slice(-1))<=progresso.ultima+1)escolher(Number(k.slice(-1))-1)
       else if(k.startsWith('Arrow')){
         escolhida=(escolhida+(['ArrowRight','ArrowDown'].includes(k)?1:progresso.ultima))%(progresso.ultima+1)
         lista.children[escolhida].focus()
@@ -147,7 +167,10 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   function controle(dt,e,podeAbrir){
     const arrancada=teclas.delete('arrancada')
     if(abrir){
-      if((podeAbrir||jogo)&&!troca)apresentar()
+      if((podeAbrir||jogo||livre)&&!troca){
+        partirDoPorto=!podeAbrir&&!jogo
+        apresentar()
+      }
       abrir=false
     }
     if(!menu.hidden)return true
@@ -187,7 +210,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const resultado=j.passo(mov,dt,e)
     if(j.mercador&&recibo.hidden)for(const fala of mira.recibo)anotar(recibo,fala)
     if(!troca&&resultado==='seguir')transicao(r.i+1)
-    if(!troca&&resultado==='final')apresentar(true)
+    if(!troca&&resultado==='final')apresentar(!livre)
     const [objetivo,v]=j.objetivo(p),perto=d(p,v)
     texto(tituloFase,r.nome)
     texto(vida,'♥ '.repeat(j.vida)+'♡ '.repeat(6-j.vida))
@@ -238,7 +261,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     renderer.info.reset()
     renderer.render(mundo.cena,lente)
   }
-  return {controle,passo,cartao,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
+  return {controle,passo,cartao,renderizar,moverHeroi,explorar,get ativo(){return !!jogo},get transicao(){return !!troca},
     get resumo(){return final&&!menu.hidden},
     get ultimoNo(){return jogo?.r.i===7&&jogo.estado===3},
     get inicioLivre(){return jogo?.estado===0&&!perigo()&&!jogo.guardas.some(o=>o.vida&&o.fase==='persegue')},

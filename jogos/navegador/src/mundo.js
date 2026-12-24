@@ -1,5 +1,6 @@
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
+import {dadosLivres,prepararLivre} from './campanha/livre.js'
 import {carregarMateriais,liberarVisao} from './visual/materiais.js'
 import {carregarAcervo} from './mapa/acervo.js'
 import * as THREE from 'three';
@@ -104,10 +105,11 @@ function margem(){
   return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
 }
 
-const evo = new Evolucao();
+const parametros=new URLSearchParams(location.search)
+const dados=parametros.has('livre')?dadosLivres():undefined
+const evo = new Evolucao({guardar:dados});
 let heroi, cana, painel, nado, poseForte, poseAgil, poseArma, poseSentado, naMao, trocando = false;
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
-const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
 let noturnos=null
 const vigilia=await criarVigilia(cena,mundo)
@@ -137,7 +139,7 @@ const esteira=criarEsteira(cena,asa)
 const poeira=criarPoeira(cena),mostrarFolego=criarFolego()
 const seguimento=criarSeguimento(camera,orbita,mundo,mov)
 const dizer=texto=>textos.dizer(texto,mov.tempo)
-const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer)
+const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer,dados)
 addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&!e.repeat && !voo.ativo && !conduz.ativo && !trocando && !mov.galeria && !passagem.ocupada){
     largarPesca();gesto=forcado=null;seguimento.focar(null)
@@ -288,19 +290,20 @@ function subirOuDescer(){
   }
   heroi.cana(!conduz.ativo);cana.mostrar(!conduz.ativo)
 }
-const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,heroi:()=>heroi,preparar(entrar){
+const livre=dados&&prepararLivre(menuRotas,parametros)
+const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,livre,dados,heroi:()=>heroi,preparar(entrar){
   largarPesca();gesto=forcado=null;seguimento.focar(null)
   cana.mostrar(!entrar);rumo.ativo=false
 }})
-const folha = new Folha(marcos.fase, expedicao.vitorias)
+const folha = new Folha(marcos.fase, expedicao.vitorias, dados)
 const resumoDesvios = new ResumoDesvios()
 // Até entrar na primeira rota, ler os bits antigos. Depois vale a Jornada viva,
 // inclusive se o armazenamento estiver bloqueado.
-let tesouros = new Jornada().tesouros
+let tesouros = new Jornada(dados).tesouros
 // Com que se pode lutar agora: a pé, fora do templo, do Forte e da pesca.
 const podeLutar=()=>!!heroi&&!trocando&&!conduz.ativo&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!pesca.fase&&!expedicao.transicao&&
   menuRotas.hidden&&(mov.galeria?expedicao.ativo&&!mov.galeria.soPisada:true)
-const armas=criarArmas({tela:renderer.domElement,cena,livre:podeLutar,campanha:()=>expedicao.ativo})
+const armas=criarArmas({tela:renderer.domElement,cena,livre:podeLutar,campanha:()=>expedicao.ativo,storage:dados})
 // No arquipélago a cana do herói é a de pescar. As outras armas ocupam o lugar dela.
 let prontas=''
 function empunhar(){
@@ -599,6 +602,7 @@ function resumoFinal(dt){
 if(parametros.has('foto')) quadro(.016)
 else {
   await prepararRota()
+  if(livre)expedicao.explorar()
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
