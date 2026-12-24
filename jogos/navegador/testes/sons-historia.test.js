@@ -55,7 +55,7 @@ describe('sons da história', () => {
   })
 
   test('nada toca num ataque, em perigo ou com H; o momento espera', () => {
-    for (const pausa of [{ oculto: true }, { perigo: true }, { inimigos: [{ vida: 1, fase: 'aviso' }] }]) {
+    for (const pausa of [{ oculto: true }, { perigo: true }, { inimigos: [{ vida: 1, fase: 'aviso' }] }, { inimigos: [{ vida: 1, fase: 'ataque' }] }]) {
       const t = new SonsHistoria()
       t.passo({ abertura: false })
       expect(t.passo({ ...base, ...pausa })).toBeNull()

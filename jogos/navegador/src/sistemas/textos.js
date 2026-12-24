@@ -55,7 +55,7 @@ function criarLembrancas(){
 }
 
 // Textos sobre a imagem: nome do lugar, contagem, dica, velocidade e teclas.
-export function criarTextos(){
+export function criarTextos(aoAlternarInterface){
   const [local,placar,dica,ajuda,visor,guia]=['#local strong','#placar','#dica','#ajuda','#velocidade','#guia'].map(s=>document.querySelector(s))
   let anterior='',aviso='',ate=0,voava=false
   const papel = document.querySelector('#bilhete')
@@ -68,7 +68,9 @@ export function criarTextos(){
   corda.querySelector('span').innerHTML = desenho('noApertado') + desenho('noAberto')
   let exibido = null
   addEventListener('keydown',e=>{
-    if(e.code==='KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) document.body.classList.toggle('limpo')
+    if(e.code!=='KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !document.querySelector('#rotas').hidden)return
+    document.body.classList.toggle('limpo')
+    aoAlternarInterface?.()
   })
   const situacao={puxar:'F agora!',lancar:'Aguarde a fisgada…',esperar:'Aguarde a fisgada…'}
   return {
