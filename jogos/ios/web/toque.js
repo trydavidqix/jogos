@@ -1,21 +1,48 @@
-/* Controles de toque PROVISÓRIOS.
-   Só reproduzem as teclas que o jogo de navegador já lê.
-   O design ainda não definiu o esquema de toque. */
+/* Controlos de toque do app iOS.
+   Só reproduzem as teclas que o jogo de navegador já lê. */
 (function () {
-  if (window.__toqueProvisorio) return;
-  window.__toqueProvisorio = true;
+  if (window.__toqueIos) return;
+  window.__toqueIos = true;
   document.body.classList.add('ios-toque');
 
   const TECLAS = {
     KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd',
     ShiftLeft: 'Shift', Space: ' ', KeyC: 'c', KeyQ: 'q', KeyG: 'g',
-    KeyF: 'f', KeyJ: 'j', KeyK: 'k', KeyM: 'm', KeyB: 'b', KeyT: 't',
-    KeyV: 'v', KeyH: 'h', KeyN: 'n', KeyR: 'r', KeyX: 'x', KeyZ: 'z', KeyU: 'u',
-    Digit1: '1', Digit2: '2', Digit3: '3', Escape: 'Escape',
+    KeyF: 'f', KeyJ: 'j', KeyK: 'k', KeyB: 'b',
+    Digit1: '1', Digit2: '2', Digit3: '3',
   };
+  const IDADES = [
+    { id: 1, nome: 'Pequeno', xp: 0 },
+    { id: 2, nome: 'Menino', xp: 100 },
+    { id: 3, nome: 'Rapaz', xp: 300 },
+    { id: 4, nome: 'Mestre', xp: 700 },
+  ];
   const premidas = new Set();
   const entregues = new Set();
   let audioPronto = false;
+
+  function pagina() {
+    const caminho = location.pathname;
+    const fase = caminho.match(/fase([1-5])\.html$/);
+    if (fase) return 'fase' + fase[1];
+    return 'mundo';
+  }
+
+  const atual = pagina();
+  const botoesDaPagina = {
+    fase1: { saltar: true, correr: true, interagir: false, fase: false },
+    fase2: { saltar: true, correr: true, interagir: true, fase: false },
+    fase3: { saltar: true, correr: true, interagir: true, fase: true },
+    fase4: { saltar: true, correr: true, interagir: true, fase: true },
+    fase5: { saltar: true, correr: true, interagir: true, fase: true },
+    mundo: { saltar: true, correr: true, interagir: true, fase: true },
+  }[atual];
+  const acaoDaFase = {
+    fase3: { rotulo: 'Descer', code: 'KeyQ', modo: 'segurar' },
+    fase4: { rotulo: 'Planar', code: 'KeyG', modo: 'toque' },
+    fase5: { rotulo: 'Deslizar', code: 'KeyC', modo: 'segurar' },
+    mundo: { rotulo: 'Atacar', code: 'KeyJ', modo: 'segurar' },
+  }[atual];
 
   function menuCampanhaAberto() {
     const rotas = document.getElementById('rotas');
@@ -30,21 +57,25 @@
     if (menuCampanhaAberto()) return;
     const ativo = document.activeElement;
     if (!campoBloqueia(ativo)) return;
+    if (ativo.closest && ativo.closest('#toque')) return;
     if (typeof ativo.blur === 'function') ativo.blur();
   }
 
   function tecladoBloqueado() {
-    return campoBloqueia(document.activeElement);
+    const ativo = document.activeElement;
+    if (ativo && ativo.closest && ativo.closest('#toque')) return false;
+    return campoBloqueia(ativo);
   }
 
   function jogoPronto() {
     const aviso = document.getElementById('aviso');
-    return !aviso || aviso.hidden;
+    if (aviso && !aviso.hidden) return false;
+    const abre = document.getElementById('abre');
+    if (abre && !abre.classList.contains('sai')) return false;
+    return true;
   }
 
   function marcarEntregue(code) {
-    // O aviso só some depois de o jogo registar o teclado. Antes disso o
-    // keydown perde-se, e marcar a tecla como entregue impede o reenvio.
     if (jogoPronto() && !tecladoBloqueado()) entregues.add(code);
   }
 
@@ -52,7 +83,7 @@
     if (tipo === 'keydown') libertarCampo();
     window.dispatchEvent(new KeyboardEvent(tipo, {
       key: TECLAS[code] || code,
-      code,
+      code: code,
       repeat: !!repetir,
       bubbles: true,
       cancelable: true,
@@ -80,17 +111,11 @@
 
   function reenviarPremidas() {
     libertarCampo();
-    // Só reenvia teclas que o jogo ainda não recebeu. Um keydown novo de KeyQ
-    // conta como arrancada na fase forte; repetir a tecla já entregue não.
     Array.from(premidas).forEach(function (code) {
       if (entregues.has(code)) return;
       enviar('keydown', code, false);
       marcarEntregue(code);
     });
-  }
-
-  function soltarFoco() {
-    libertarCampo();
   }
 
   function desbloquearAudio() {
@@ -112,31 +137,37 @@
   }
 
   const raiz = document.createElement('div');
-  raiz.id = 'toque-provisorio';
-  raiz.setAttribute('aria-label', 'Controles de toque provisórios');
+  raiz.id = 'toque';
+  raiz.setAttribute('aria-label', 'Controlos de toque');
   raiz.innerHTML =
-    '<div id="toque-aviso">Toque provisório</div>' +
+    '<div id="toque-olhar" aria-hidden="true"></div>' +
+    '<div id="toque-estado"><strong></strong><span></span></div>' +
+    '<div id="toque-mapa" aria-hidden="true"><i id="toque-agulha"></i></div>' +
+    '<div id="toque-missao" hidden><b></b><small></small></div>' +
     '<div id="toque-stick" role="application" aria-label="Mover"><div id="toque-knob"></div></div>' +
+    '<div id="toque-itens" hidden></div>' +
     '<div id="toque-acoes"></div>' +
-    '<div id="toque-mais" hidden></div>';
+    '<div id="toque-atalhos"></div>';
   document.body.appendChild(raiz);
 
   const acoes = raiz.querySelector('#toque-acoes');
-  const mais = raiz.querySelector('#toque-mais');
+  const itens = raiz.querySelector('#toque-itens');
+  const atalhos = raiz.querySelector('#toque-atalhos');
 
-  function botao(pai, rotulo, code, modo) {
+  function botao(pai, rotulo, code, modo, papel) {
     const b = document.createElement('button');
     b.type = 'button';
     b.tabIndex = -1;
     b.textContent = rotulo;
     b.dataset.code = code;
+    if (papel) b.dataset.papel = papel;
     let ativo = false;
     let ponteiro = null;
     function baixo(ev) {
       ev.preventDefault();
       ev.stopPropagation();
       desbloquearAudio();
-      soltarFoco();
+      libertarCampo();
       b.classList.add('premido');
       if (modo === 'segurar') {
         if (ponteiro !== null) return;
@@ -147,7 +178,6 @@
       } else {
         toqueCurto(code);
       }
-      soltarFoco();
       reenviarPremidas();
     }
     function cima(ev) {
@@ -166,7 +196,6 @@
         ponteiro = null;
         soltar(code);
       }
-      soltarFoco();
     }
     b.addEventListener('pointerdown', baixo);
     b.addEventListener('pointerup', cima);
@@ -179,45 +208,37 @@
     return b;
   }
 
-  botao(acoes, 'Saltar', 'Space', 'segurar');
-  botao(acoes, 'Arrancar', 'ShiftLeft', 'segurar');
-  botao(acoes, 'Usar', 'KeyF', 'toque');
-  botao(acoes, 'Atacar', 'KeyJ', 'segurar');
-  const abrirMais = document.createElement('button');
-  abrirMais.type = 'button';
-  abrirMais.tabIndex = -1;
-  abrirMais.textContent = 'Mais';
-  abrirMais.addEventListener('pointerdown', function (ev) {
+  if (botoesDaPagina.saltar) botao(acoes, 'Saltar', 'Space', 'segurar', 'saltar');
+  if (botoesDaPagina.correr) botao(acoes, 'Correr', 'ShiftLeft', 'segurar', 'correr');
+  if (botoesDaPagina.interagir) botao(acoes, 'Usar', 'KeyF', 'segurar', 'interagir');
+  if (botoesDaPagina.fase && acaoDaFase) {
+    botao(acoes, acaoDaFase.rotulo, acaoDaFase.code, acaoDaFase.modo, 'fase');
+  }
+
+  if (atual === 'mundo') {
+    itens.hidden = false;
+    botao(itens, '1', 'Digit1', 'toque');
+    botao(itens, '2', 'Digit2', 'toque');
+    botao(itens, '3', 'Digit3', 'toque');
+    botao(atalhos, 'Voar', 'KeyG', 'toque');
+    botao(atalhos, 'Mergulhar', 'KeyQ', 'segurar');
+    botao(atalhos, 'Defender', 'KeyK', 'toque');
+    botao(atalhos, 'Rotas', 'KeyB', 'toque');
+  } else {
+    atalhos.hidden = true;
+  }
+
+  const voltar = document.createElement('button');
+  voltar.type = 'button';
+  voltar.tabIndex = -1;
+  voltar.dataset.voltar = '1';
+  voltar.textContent = 'Ilhas';
+  voltar.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     ev.stopPropagation();
-    desbloquearAudio();
-    soltarFoco();
-    mais.hidden = !mais.hidden;
+    location.href = '/inicio.html';
   });
-  acoes.appendChild(abrirMais);
-
-  [
-    ['Voar', 'KeyG', 'toque'],
-    ['Mergulhar', 'KeyQ', 'segurar'],
-    ['Deslizar', 'KeyC', 'segurar'],
-    ['Defender', 'KeyK', 'toque'],
-    ['Mapa', 'KeyM', 'toque'],
-    ['Campanha', 'KeyB', 'toque'],
-    ['Estação', 'KeyT', 'toque'],
-    ['Clima', 'KeyV', 'toque'],
-    ['Hora', 'KeyN', 'toque'],
-    ['Ocultar', 'KeyH', 'toque'],
-    ['Arma 1', 'Digit1', 'toque'],
-    ['Arma 2', 'Digit2', 'toque'],
-    ['Arma 3', 'Digit3', 'toque'],
-    ['Trocar', 'KeyX', 'toque'],
-    ['Isca', 'KeyZ', 'toque'],
-    ['Melhorar', 'KeyU', 'toque'],
-    ['Voltar', 'KeyR', 'toque'],
-    ['Fechar', 'Escape', 'toque'],
-  ].forEach(function (item) {
-    botao(mais, item[0], item[1], item[2]);
-  });
+  raiz.appendChild(voltar);
 
   const stick = raiz.querySelector('#toque-stick');
   const knob = raiz.querySelector('#toque-knob');
@@ -256,7 +277,7 @@
     ev.preventDefault();
     ev.stopPropagation();
     desbloquearAudio();
-    soltarFoco();
+    libertarCampo();
     if (stickId !== null) return;
     stickId = ev.pointerId;
     try { stick.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -273,27 +294,153 @@
   window.addEventListener('pointerup', soltarStick);
   window.addEventListener('pointercancel', soltarStick);
 
+  const olhar = raiz.querySelector('#toque-olhar');
+  let olharId = null;
+  let olharX = 0;
+  let olharY = 0;
+
+  function telaJogo() {
+    return document.querySelector('canvas');
+  }
+
+  function eventoOlhar(tipo, ev, dx, dy) {
+    const tela = telaJogo();
+    if (!tela) return;
+    const evento = new PointerEvent(tipo, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: ev.pointerId,
+      pointerType: 'touch',
+      clientX: ev.clientX,
+      clientY: ev.clientY,
+      button: 0,
+      buttons: tipo === 'pointerup' || tipo === 'pointercancel' ? 0 : 1,
+    });
+    try {
+      Object.defineProperty(evento, 'movementX', { value: dx || 0 });
+      Object.defineProperty(evento, 'movementY', { value: dy || 0 });
+    } catch (e) {}
+    tela.dispatchEvent(evento);
+  }
+
+  olhar.addEventListener('pointerdown', function (ev) {
+    if (ev.target !== olhar) return;
+    ev.preventDefault();
+    desbloquearAudio();
+    olharId = ev.pointerId;
+    olharX = ev.clientX;
+    olharY = ev.clientY;
+    try { olhar.setPointerCapture(ev.pointerId); } catch (e) {}
+    eventoOlhar('pointerdown', ev, 0, 0);
+  });
+  olhar.addEventListener('pointermove', function (ev) {
+    if (olharId !== ev.pointerId) return;
+    const dx = ev.clientX - olharX;
+    const dy = ev.clientY - olharY;
+    olharX = ev.clientX;
+    olharY = ev.clientY;
+    eventoOlhar('pointermove', ev, dx, dy);
+  });
+  function soltarOlhar(ev) {
+    if (olharId === null || (ev && ev.pointerId !== olharId)) return;
+    olharId = null;
+    if (ev) eventoOlhar('pointerup', ev, 0, 0);
+  }
+  olhar.addEventListener('pointerup', soltarOlhar);
+  olhar.addEventListener('pointercancel', soltarOlhar);
+
+  function xpGuardado() {
+    try {
+      const xp = JSON.parse(localStorage.getItem('heroi-xp-v1') || '100');
+      return Number.isFinite(xp) && xp >= 0 ? xp : 100;
+    } catch (e) {
+      return 100;
+    }
+  }
+
+  function idadeDe(xp) {
+    let atualIdade = IDADES[0];
+    IDADES.forEach(function (faixa) {
+      if (xp >= faixa.xp) atualIdade = faixa;
+    });
+    return atualIdade;
+  }
+
+  const estado = raiz.querySelector('#toque-estado');
+  const missao = raiz.querySelector('#toque-missao');
+  const agulha = raiz.querySelector('#toque-agulha');
+
+  function textoMissao() {
+    const fase = document.querySelector('.f1-missao');
+    if (fase && fase.textContent.trim()) {
+      return {
+        titulo: (fase.querySelector('strong') || fase).textContent.trim(),
+        detalhe: (fase.querySelector('span') || {}).textContent || '',
+      };
+    }
+    const expedicao = document.getElementById('expedicao');
+    if (expedicao && !expedicao.hidden) {
+      return {
+        titulo: (document.getElementById('meta-expedicao') || {}).textContent || '',
+        detalhe: (document.getElementById('nome-expedicao') || {}).textContent || '',
+      };
+    }
+    const rota = document.getElementById('rota');
+    if (rota && rota.textContent.trim()) return { titulo: rota.textContent.trim(), detalhe: '' };
+    return null;
+  }
+
+  function anguloMissao() {
+    const marca = document.querySelector('.f1-fio b');
+    const giro = marca && /rotate\(([-\d.]+)rad\)/.exec(marca.style.transform || '');
+    if (giro) return Number(giro[1]);
+    return 0;
+  }
+
+  function atualizarHud() {
+    const idade = idadeDe(xpGuardado());
+    const vida = document.getElementById('vida-expedicao');
+    const expedicao = document.getElementById('expedicao');
+    const vidaVisivel = !!(expedicao && !expedicao.hidden && vida && vida.textContent.trim());
+    estado.querySelector('strong').textContent = vidaVisivel ? vida.textContent.trim() : idade.nome;
+    estado.querySelector('span').textContent = 'Nível ' + idade.id;
+    const lida = textoMissao();
+    missao.hidden = !lida || !lida.titulo;
+    if (lida) {
+      missao.querySelector('b').textContent = lida.titulo;
+      missao.querySelector('small').textContent = lida.detalhe;
+    }
+    agulha.style.transform = 'rotate(' + anguloMissao() + 'rad)';
+    if (atual !== 'mundo') {
+      const guia = document.querySelector('.f1-missao');
+      if (guia) missao.hidden = true;
+    }
+  }
+
+  setInterval(atualizarHud, 250);
+  atualizarHud();
+
   function soltarTudo() {
     Array.from(premidas).forEach(soltar);
     soltarStick();
-    mais.hidden = true;
+    olharId = null;
   }
 
   window.addEventListener('blur', soltarTudo);
-  const avisoCarga = document.getElementById('aviso');
+  const avisoCarga = document.getElementById('aviso') || document.getElementById('abre');
   if (avisoCarga) {
     new MutationObserver(function () {
-      if (avisoCarga.hidden) reenviarPremidas();
+      if (jogoPronto()) reenviarPremidas();
     }).observe(avisoCarga, {
       attributes: true,
-      attributeFilter: ['hidden'],
+      attributeFilter: ['hidden', 'class'],
     });
-    if (avisoCarga.hidden) reenviarPremidas();
+    if (jogoPronto()) reenviarPremidas();
   }
   document.addEventListener('focusin', function (ev) {
     if (menuCampanhaAberto()) return;
     if (ev.target && raiz.contains(ev.target)) {
-      soltarFoco();
+      libertarCampo();
       reenviarPremidas();
     }
   });
@@ -313,9 +460,6 @@
       attributeFilter: ['hidden'],
     });
     sincronizarMenu();
-    // No WKWebView o toque pode ativar o cartão em foco, não o botão tocado.
-    // Só vale o toque que começou e acabou no mesmo botão, sem arrastar.
-    // Não chama preventDefault no pointerdown: isso impedia a lista de descer.
     let rotaGesto = null;
     let cliqueDaCampanha = false;
     let ponteiroNaCampanha = false;
@@ -375,8 +519,6 @@
       if (cliqueDaCampanha) return;
       if (ev.detail === 0) return;
       if (!ponteiroNaCampanha) return;
-      // Clique nativo do toque: no WKWebView pode ir para o cartão em foco.
-      // Depois de um arrasto, o clique também não deve escolher a fase.
       ev.preventDefault();
       ev.stopImmediatePropagation();
       ponteiroNaCampanha = false;

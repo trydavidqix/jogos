@@ -1,40 +1,34 @@
-/* Controles de toque provisórios do app iOS. Não fazem parte do design final. */
-#toque-provisorio {
+/* Controlos de toque do app iOS. Disparam as teclas que o jogo já lê. */
+#toque {
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  font: 650 12px/1.2 system-ui, sans-serif;
+  font: 700 12px/1.15 system-ui, sans-serif;
   color: #fff8df;
   -webkit-user-select: none;
   user-select: none;
   touch-action: none;
 }
-#toque-provisorio * { box-sizing: border-box; }
-#toque-aviso {
-  pointer-events: none;
+#toque * { box-sizing: border-box; }
+#toque-olhar {
+  pointer-events: auto;
   position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 18px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 158px);
-  top: auto;
-  transform: none;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #0a2b3ad9;
-  border: 1px solid #ffe6a088;
-  letter-spacing: .04em;
-  white-space: nowrap;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
 }
 #toque-stick {
   pointer-events: auto;
   position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 18px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
-  width: 132px;
-  height: 132px;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   background: #0a2b3a99;
-  border: 2px solid #ffffff55;
+  border: 2px solid #ffffff66;
 }
 #toque-knob {
   position: absolute;
@@ -47,45 +41,148 @@
   background: #1f8a83e6;
   border: 2px solid #ffe6b4;
 }
-#toque-acoes, #toque-mais {
-  pointer-events: auto;
+#toque-acoes {
+  pointer-events: none;
   position: absolute;
   right: calc(env(safe-area-inset-right, 0px) + 14px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  max-width: 46vw;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: 168px;
+  height: 168px;
 }
-#toque-acoes { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
-#toque-mais {
-  top: calc(env(safe-area-inset-top, 0px) + 40px);
-  max-width: 58vw;
-}
-#toque-provisorio button {
+#toque-acoes button,
+#toque-itens button,
+#toque-atalhos button {
   pointer-events: auto;
-  min-width: 58px;
+  width: 58px;
+  height: 58px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1.5px solid #ffffff55;
-  background: #0d4450e0;
+  padding: 4px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff66;
+  background: #0d4450e6;
   color: inherit;
   font: inherit;
   touch-action: none;
 }
-#toque-provisorio button.premido { background: #1f8a83; border-color: #ffe6a0; }
-#toque-mais[hidden] { display: none; }
-#toque-provisorio[hidden] { display: none; }
+#toque-acoes button { position: absolute; }
+#toque-acoes button[data-papel="saltar"] { right: 54px; bottom: 0; width: 68px; height: 68px; }
+#toque-acoes button[data-papel="correr"] { right: 0; bottom: 62px; }
+#toque-acoes button[data-papel="interagir"] { right: 108px; bottom: 54px; }
+#toque-acoes button[data-papel="fase"] { right: 58px; bottom: 100px; }
+#toque button.premido { background: #1f8a83; border-color: #ffe6a0; }
+#toque-itens {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+#toque-atalhos {
+  pointer-events: none;
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+#toque button[data-voltar] {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  top: calc(env(safe-area-inset-top, 0px) + 78px);
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff66;
+  background: #0d4450e6;
+  color: inherit;
+  font: inherit;
+}
+#toque-atalhos button,
+#toque-itens button {
+  width: auto;
+  min-width: 52px;
+  border-radius: 999px;
+  padding: 0 12px;
+  height: 44px;
+}
+#toque-estado {
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  min-width: 132px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #0a2b3ad9;
+  border: 1px solid #ffe6a066;
+}
+#toque-estado strong { display: block; font-size: 13px; }
+#toque-estado span { color: #ffd7a1; font-variant-numeric: tabular-nums; }
+#toque-mapa {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #0c3038cc;
+  border: 2px solid #ffe6a088;
+  overflow: hidden;
+}
+#toque-agulha {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 28px solid #ffbc5f;
+  transform-origin: 50% 70%;
+  margin: -22px 0 0 -7px;
+}
+#toque-missao {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  top: calc(env(safe-area-inset-top, 0px) + 108px);
+  width: min(180px, 34vw);
+  text-align: right;
+  text-shadow: 0 1px 4px #031a25;
+  font-weight: 650;
+}
+#toque-missao small { display: block; color: #ffd588; font-variant-numeric: tabular-nums; }
+#toque[hidden],
+#toque-itens[hidden],
+#toque-atalhos[hidden],
+#toque-acoes button[hidden] { display: none; }
 body.ios-toque #ajuda,
 body.ios-toque #guia,
 body.ios-toque #guia-templo,
-body.ios-toque #expedicao footer { display: none !important; }
-body.ios-toque #local { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
-body.ios-toque #rumo { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+body.ios-toque #expedicao footer,
+body.ios-toque .f1-teclas { display: none !important; }
+body.ios-toque #local { padding-top: calc(env(safe-area-inset-top, 0px) + 78px); }
+body.ios-toque #rumo { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+body.ios-toque .f1-rosa {
+  left: auto;
+  right: calc(env(safe-area-inset-right, 0px) + 112px);
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  transform: none;
+  width: min(220px, 32vw);
+  padding: 0;
+  text-align: right;
+  background: none;
+}
+body.ios-toque .f1-missao { justify-content: flex-end; }
+body.ios-toque .f1-fio { display: none; }
 body.ios-toque #armas { bottom: 196px; right: 14px; width: min(300px, 72vw); }
 body.ios-toque #dica { bottom: 168px; }
-body.ios-toque:has(#rotas:not([hidden])) #toque-provisorio { display: none; }
+body.ios-toque:has(#rotas:not([hidden])) #toque { display: none; }
 body.ios-toque #rotas:not([hidden]),
 body.ios-toque #rotas button {
   touch-action: pan-y;
@@ -96,12 +193,17 @@ body.ios-toque #rotas button {
     top: auto;
     right: auto;
     left: max(12px, env(safe-area-inset-left));
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 168px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 156px);
     width: min(330px, calc(100vw - 24px));
     max-height: 38dvh;
   }
 }
 @media (min-width: 900px) {
-  #toque-stick { width: 156px; height: 156px; }
-  #toque-provisorio button { min-width: 72px; min-height: 50px; font-size: 14px; }
+  #toque-stick { width: 150px; height: 150px; }
+  #toque-acoes { width: 188px; height: 188px; }
+  #toque-acoes button { width: 64px; height: 64px; }
+  #toque-acoes button[data-papel="saltar"] { width: 76px; height: 76px; right: 60px; }
+  #toque-acoes button[data-papel="correr"] { bottom: 70px; }
+  #toque-acoes button[data-papel="interagir"] { right: 120px; bottom: 60px; }
+  #toque-acoes button[data-papel="fase"] { right: 64px; bottom: 112px; }
 }
