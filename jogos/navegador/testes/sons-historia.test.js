@@ -26,6 +26,12 @@ describe('sons da história', () => {
     t.passo(base)
     expect(t.passo({ ...queda(0), vitorias: 1 })).toBeNull()
     expect(t.passo({ ...queda(0), vitorias: 1 })).toBeNull()
+    // Ao voltar ao Forte sem recarregar, o som da vitória não deve ter
+    // consumido o toque do nó. O aviso tem prioridade sobre a descoberta.
+    const volta = {...queda(0),vitorias:1,repetida:true}
+    expect(t.passo({...volta,inimigos:[{vida:2,fase:'aviso'}]})).toBeNull()
+    expect(t.passo(volta)).toBe(S.noSolto)
+    expect(t.passo(volta)).toBeNull()
     const repetida = new SonsHistoria()
     repetida.passo({ ...base, vitorias: 1 })
     expect(repetida.passo({ ...queda(0), vitorias: 1 })).toBe(S.noSolto)
@@ -55,7 +61,7 @@ describe('sons da história', () => {
   })
 
   test('nada toca num ataque, em perigo ou com H; o momento espera', () => {
-    for (const pausa of [{ oculto: true }, { perigo: true }, { inimigos: [{ vida: 1, fase: 'aviso' }] }]) {
+    for (const pausa of [{ oculto: true }, { perigo: true }, { inimigos: [{ vida: 1, fase: 'aviso' }] }, { inimigos: [{ vida: 1, fase: 'ataque' }] }]) {
       const t = new SonsHistoria()
       t.passo({ abertura: false })
       expect(t.passo({ ...base, ...pausa })).toBeNull()

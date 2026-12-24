@@ -22,6 +22,7 @@ import {Travessia} from './sistemas/travessia.js'
 import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
 import {Pesca} from './sistemas/pesca.js'
 import {criarAudio,criarPassadas,eventosDeTransicao,sonsDasArmas} from './sistemas/audio.js'
+import {SonsHistoria} from './sistemas/sons-historia.js'
 import {criarSeguimento,Rumo} from './sistemas/camera.js'
 import {criarTextos} from './sistemas/textos.js'
 import {criarLuz} from './visual/luz.js'
@@ -76,15 +77,23 @@ const [materiais,acervo]=await Promise.all([carregarMateriais(renderer),carregar
 materiais.acervo=acervo
 const mundo=criarMundo(cena,materiais)
 mundo.campina.ligar(renderer.domElement)
-const textos=criarTextos()
+const textos=criarTextos(clicar)
 const audio=criarAudio()
+const sonsHistoria=new SonsHistoria()
+let cliqueNoQuadro=false
+function clicar(){
+  if(!cliqueNoQuadro)audio.tocar('ui')
+  cliqueNoQuadro=true
+}
 const avancarPassada=criarPassadas()
 document.addEventListener('click',e=>{
-  if(e.target instanceof Element&&e.target.closest('button')&&!e.target.closest('#rotas'))audio.tocar('ui')
+  if(e.target instanceof Element&&e.target.closest('button')&&!e.target.closest('#rotas'))clicar()
 },true)
-addEventListener('keydown',e=>{
-  if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)audio.tocar('ui')
-},true)
+// O movimento ignora WASD enquanto um botão tem foco. Devolvê-lo ao jogo
+// depois de acenar (ou fechar o painel) permite dar o primeiro passo de P9.
+document.querySelector('#painel').addEventListener('click',e=>{
+  e.target.closest('.heroi-acao, .heroi-titulo[aria-expanded="false"]')?.blur()
+})
 function margem(){
   return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
 }
@@ -351,10 +360,10 @@ function quadro(dt) {
   const entrada=entradas.ler(), anterior=mov.galeria
   const controle=expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!conduz.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase)
   const rotaAberta=!menuRotas.hidden
-  if(rotaAberta!==menuRotasAberto){audio.tocar('ui');menuRotasAberto=rotaAberta}
+  if(rotaAberta!==menuRotasAberto){clicar();menuRotasAberto=rotaAberta}
   if(controle){
     if(expedicao.resumo) resumoFinal(dt)
-    else textos.historia(folha,null)
+    else {textos.historia(folha,null);audio.pararHistoria();cliqueNoQuadro=false}
     avancarPassada(0,false)
     audioAnterior=estadoAtualAudio()
     return
@@ -363,7 +372,14 @@ function quadro(dt) {
   const molhado=()=>mov.nadando||mov.agil.modo==='golfinho', nadava=molhado()
   if(!campanha){
     if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&!trocando&&(conduz.ativo||conduz.perto(mov))){subirOuDescer();entrada.pescar=false}
-    if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&marcos.usar()){audio.tocar('interacao');entrada.pescar=false}
+    if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase){
+      const pulsos=marcos.fase.pulsos
+      if(marcos.usar()){
+        // A luz e os pulsos acertados já soam em eventosDeTransicao.
+        if(marcos.acao!=='farol' && marcos.fase.pulsos<=pulsos)audio.tocar('interacao')
+        entrada.pescar=false
+      }
+    }
     passagem.passo(dt,entrada,voo.ativo||conduz.ativo)
     if(mov.galeria!==anterior)colocarHeroi()
   }
@@ -475,7 +491,7 @@ function quadro(dt) {
     pos:mov.pos, naPonte:folha.completa && !!ponteEm(x,z), emPlataforma:!!mov.plataforma,
     nadando:mov.nadando, voo:voo.ativo, veiculo:conduz.ativo, galeria:!!mov.galeria,
     perigo:mov.emRecuo || marcos.acao==='pulso' || marcos.fase.mira,
-    acenar:mov.estado==='acenar', pescaRecompensa, margem:folha.completa && margem(),
+    acenar:mov.estado==='acenar'||gesto==='acenar', pescaRecompensa, margem:folha.completa && margem(),
     interacaoPrioritaria:folha.completa && (!!marcos.acao || !!passagem.dica() || !!conduz.perto(mov)),
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
@@ -492,7 +508,7 @@ function quadro(dt) {
   })
   const cartao = folha.observar(dt,resumo,fala ?? ilha)
   if(expedicao.resumo) resumoFinal(dt)
-  else textos.historia(folha,cartao,false,vista.aberta,tesouros)
+  else apresentarHistoria(cartao,false,oculto)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
@@ -533,10 +549,27 @@ function quadro(dt) {
   else fotografar(cena,lente,lente.position.distanceTo(orbita.target),voo.ativo,mov.tempo)
 }
 // O menu pausa a simulação, mas o verso ainda pode virar enquanto a criança lê.
+function apresentarHistoria(cartao,resumo,oculto){
+  textos.historia(folha,cartao,resumo,vista.aberta,tesouros)
+  const jogo=expedicao.jogo, inimigos=(jogo??noturnos)?.todos
+  const perigo=mov.emRecuo || jogo?.queimadura>0 || marcos.acao==='pulso' ||
+    inimigos?.some(o=>o.vida>0 && (o.fase==='aviso'||o.fase==='ataque'))
+  if(perigo || oculto)audio.pararHistoria()
+  // Na arena o verso já está preparado, mas o cartão do nó ainda tem a vez.
+  const esperando=folha.final.origem==='verso' && (!cartao || cartao!==folha.falaFinal)
+  const som=sonsHistoria.passo({abertura:folha.abertura,vitorias:expedicao.vitorias,
+    repetida:jogo?.feita,cartao,final:folha.final,perigo,oculto:oculto||esperando})
+  if(som && !(som==='ui' && cliqueNoQuadro))audio.tocar(som,true)
+  cliqueNoQuadro=false
+}
 function resumoFinal(dt){
+  // F no arco abre o resumo depois do controle deste quadro. O clique de
+  // entrada e a primeira virada usam o mesmo efeito, no mesmo instante.
+  if(!menuRotasAberto){menuRotasAberto=true;clicar()}
+  const oculto=document.body.classList.contains('limpo')
   const fala = folha.passo(dt,{vitorias:expedicao.vitorias,campanha:true,menu:false,
-    revelar:!folha.final.versoVisto,oculto:document.body.classList.contains('limpo')})
-  textos.historia(folha,fala,true)
+    revelar:!folha.final.versoVisto,oculto})
+  apresentarHistoria(fala,true,oculto)
 }
 if(parametros.has('foto')) quadro(.016)
 else {

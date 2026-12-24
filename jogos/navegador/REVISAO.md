@@ -5,30 +5,33 @@ Folha curta para jogar junto sem pressa. Deixe o teclado e o mouse com a crianç
 ---
 
 ## Sessão 1 • O começo e as ilhas (10 a 15 min)
-- **O que abrir:** uma janela anônima do Chrome (Ctrl+Shift+N) em http://localhost:5180/mundo.html. Assim a partida começa do zero e o progresso de vocês não muda. Deixe a janela aberta até o fim da Sessão 2: ao fechar, essa partida se apaga.
+- **O que abrir:** feche outras abas do jogo, abra http://localhost:5180/revisao.html e clique em **Do começo**.
 - **Deixe a criança fazer sozinha:** andar, correr, parar perto da raposa, pescar na praia com `F`, cruzar pontes, abrir o mapa com `M`, experimentar o Kart, o Barco ou a Nave, e mudar de idade ou roupa se quiser.
 - **Observe sem ajudar:**
   - Sem ler o texto da aposta, ela percebe que a raposa senta quando ela para?
   - Os desenhos do bilhete e do mapa fazem sentido só de olhar?
   - Algum texto some rápido demais ou atrapalha na hora de pular, pescar ou desviar?
   - Vale testar 1 minuto sem som e 1 minuto com `H` (tela limpa) para ver se ainda dá para se orientar.
+- **No fim da sessão:** se quiser parar aqui, feche a aba do jogo, abra http://localhost:5180/revisao.html e clique em **Voltar à nossa partida**.
 
 ## Sessão 2 • As rotas e os guardiões (10 a 15 min)
-- **O que abrir:** na mesma janela, aperte `B` no arquipélago e escolha uma rota (começar pelo Forte da Ressaca e depois Valdora).
+- **O que abrir:** feche outras abas do jogo, abra http://localhost:5180/revisao.html e clique em **As rotas**. No jogo, aperte `B` e escolha uma rota (começar pelo Forte da Ressaca e depois Valdora).
 - **Deixe a criança fazer sozinha:** enfrentar as sentinelas, pisar nos discos com `F`, pular ou defender com `K`, encontrar (ou pular) a feirante Mira e derrotar um guardião.
 - **Observe sem ajudar:**
   - No Forte, ela entende que precisa cair por cima e não encostar de lado?
   - Quando perde toda a vida ou erra uma tentativa, ela consegue tentar de novo sem frustração?
   - Quando o guardião perde e o nó se abre, a cena parece leve e divertida (nunca violenta)?
   - Se ela passar direto sem falar com Mira ou correr rápido para o arco, o jogo segue suave?
+- **No fim da sessão:** se quiser parar aqui, feche a aba do jogo, abra http://localhost:5180/revisao.html e clique em **Voltar à nossa partida**.
 
 ## Sessão 3 • A virada e a volta para casa (10 min)
-- **O que abrir:** diga antes ao Claude "prepara a sessão 3". Ele abre uma partida já na última guardiã, sem mexer no progresso de vocês.
+- **O que abrir:** feche outras abas do jogo, abra http://localhost:5180/revisao.html e clique em **Perto do fim**. No jogo, aperte `B` para enfrentar a última guardiã.
 - **Deixe a criança fazer sozinha:** ver a folha virar com os três desenhos, voltar às ilhas com `Esc`, ir até o Porto, parar perto da raposa, acenar com `E` ou pescar com `F`, e depois voltar a caminhar.
 - **Observe sem ajudar:**
   - Os três desenhos juntos contam o que aconteceu mesmo se a criança não ler as falas?
   - Ela entende que agora é a vez dela de ir até a raposa?
   - Depois da última cena, o jogo continua gostoso para brincar livre?
+- **No fim da sessão:** feche a aba do jogo, abra http://localhost:5180/revisao.html e clique em **Voltar à nossa partida** para devolver o progresso de vocês.
 
 ---
 

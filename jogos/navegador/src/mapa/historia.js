@@ -128,11 +128,13 @@ export class Folha {
       for (const id of dados.lidas) if (Object.hasOwn(textos, id) || ['livre','porto','enseada','voltar'].includes(id)) this.lidas.add(id)
     }
     this.abertura = dados?.abertura === true || fase.selos > 0 || vitorias > 0
-    this.primeiro = ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
+    // Só há dúvida sobre a ordem se as duas metades ainda estão no save.
+    // Com uma só, ordem() reconstrói o fundo pela Fase e pela Jornada.
+    this.primeiro = this.completa && ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
     this.desvios = new Desvios(dados?.desvios)
     // Jornada e Fase autorizam cada metade. Um bilhete órfão não libera a cena.
     this.final = new Final({
-      primeiraConclusao: this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao,
+      primeiraConclusao: this.completa ? (this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao) : null,
       versoVisto: vitorias === 8 && dados?.versoVisto === true,
       gestos: this.completa && dados?.gestos,
       segundaPata: this.completa && dados?.segundaPata === true
@@ -173,7 +175,10 @@ export class Folha {
   observar(dt, resumo, principal) {
     const d = this.desvios, antes = d.revisao
     // O carregamento da raposa pode deixar a aposta sem cartão por alguns quadros.
-    resumo.oculto ||= !!principal || !this.abertura
+    // Com o encontro final por fazer, os desvios também esperam no Porto.
+    const { pos } = resumo
+    const encontro = this.completa && !this.final.segundaPata && !!pos && Math.hypot(pos.x, pos.z) < 15
+    resumo.oculto ||= !!principal || !this.abertura || encontro
     const extra = d.passo(dt, resumo)
     if (antes !== d.revisao) this.salvar()
     return principal ?? extra
@@ -229,6 +234,9 @@ export class Folha {
   // Revalidar também o cartão corrente. A criança pode chegar antes da fala.
   vale(id, contexto) {
     const f = this.fase
+    // Quem chega rápido ao farol já passou pelos pulsos, pelo cristal e pelo altar.
+    // Essas pistas não devem reaparecer no Porto, entre os gestos do final.
+    if (f.completa && !['luz','rotas','lembrar'].includes(id)) return false
     switch (id) {
       case 'remo': return this.vitorias === 8 || !this.par
       case 'sinal': return !f.tem('templo') && !f.tem('guardia') && this.vitorias < 8
