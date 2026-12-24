@@ -205,7 +205,7 @@ async function selecionar(modo) {
   hud.j2.innerHTML = info.j2
   hud.placar.classList.toggle('visivel', m !== 'kart')
   for (const b of hud.botoes) b.classList.toggle('ativo', b.dataset.v === m)
-  document.title = `Veículos • ${info.titulo}`
+  document.title = `Veículos • ${info.titulo} • O Segredo das Oito Ilhas`
 
   let aneis = 0
   hud.acertos.textContent = '0'
