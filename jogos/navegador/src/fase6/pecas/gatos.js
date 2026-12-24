@@ -139,7 +139,7 @@ export function prepararGatos(T, m6) {
     // 3. Cabeça redonda fofa na última casa, SEMPRE virada para +z!
     const [hx, hz] = celulas[celulas.length - 1]
     const cab = new T.Group()
-    cab.position.set(hx, 0.26, hz + 0.05)
+    cab.position.set(hx, 0.32, hz + 0.05)
 
     const bCab = new BancoCor()
     const q0 = criarQuadro(0, 0, 0)
@@ -176,7 +176,7 @@ export function prepararGatos(T, m6) {
     // 4. Cauda fofa articulada na primeira casa
     const [tx, tz] = celulas[0]
     const cauda = malhaPeca(T, geoCaudaBase(corBase, corEscura), m6.pelo, 'gato-cauda')
-    cauda.position.set(tx, 0.24, tz - 0.14)
+    cauda.position.set(tx, 0.24, tz - 0.11)
     corpoGrupo.add(cauda)
 
     grupo.add(corpoGrupo)
@@ -199,10 +199,11 @@ export function prepararGatos(T, m6) {
       corpoGrupo.rotation.z = ag * sin(t * 8.5 + fase) * 0.12 + festa * sin(t * 6.5 + fase) * 0.08
       corpoGrupo.rotation.x = ag * 0.08
 
+      cab.rotation.x = -(estado?.olhar ?? 0) * (1.13 + festa * 0.19)
       cab.rotation.z = sin(t * (1.8 + festa * 4.5) + fase) * (0.06 + festa * 0.16)
-      cab.rotation.x = sin(t * 2.2 + fase) * 0.04 - ag * 0.14
+      cab.rotation.x += sin(t * 2.2 + fase) * 0.04 - ag * 0.14
       cauda.rotation.z = sin(t * (2.6 + festa * 5.0 + ag * 4.0) + fase) * (0.20 + festa * 0.35 + ag * 0.25)
-      cauda.rotation.x = -0.10 - festa * 0.25
+      cauda.rotation.x = (estado?.olhar ? .55 : -.10) - festa * .13
     }
 
     atualizar(0, 0, undefined)

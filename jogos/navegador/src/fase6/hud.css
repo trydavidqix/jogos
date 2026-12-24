@@ -1,0 +1,21 @@
+.feira .f1-missao,.feira .painel,.feira .acoes button{
+  background:#162f32ed;border:1px solid #f6cc8466;box-shadow:0 6px 20px #21140440
+}
+.feira .f1-missao{display:inline-flex;padding:.5em 1.2em;border-radius:2em;white-space:nowrap}
+.feira .f1-rosa{padding:.8em 0;background:none}
+.feira .f1-teclas{bottom:2.4%;background:#162f32ed}
+.feira .f1-papel{left:2%;bottom:14%;padding:1em;white-space:pre-line}
+.feira .painel,.feira .acoes{position:absolute;top:50%;transform:translateY(-50%);border-radius:1em}
+.feira .painel{left:2%;width:min(19vw,12em);padding:1em;font-size:min(1em,2.1vh)}
+.feira .painel small{color:#ffd58b}
+.feira .regras svg{display:block;width:60%;margin:.8em auto}
+.feira .regras b,.feira .regras em{color:#6bffd3;font:bold 1.4em system-ui}
+.feira .regras em{color:#ff7745}
+.feira button{display:block;background:transparent;color:inherit;font:inherit;border:0;border-radius:.5em;padding:.35em .7em;cursor:pointer}
+.feira .lista button{width:100%;text-align:left;margin-top:.18em}
+.feira .lista i{color:var(--pelo);letter-spacing:.08em;font-style:normal;text-shadow:0 0 2px #fff}
+.feira .lista button:hover,.feira .acoes button:hover{background:#386864}
+.feira .lista button[aria-pressed=true]{background:#31615c;outline:2px solid #ffcb74}
+.feira .acoes{right:2%}
+.feira .acoes button{margin:.5em}
+.feira:is([data-modo=mesa],[data-modo=gatos]) .f1-papel{left:auto;right:2%;bottom:13%;max-width:18vw;font-size:.88em}
