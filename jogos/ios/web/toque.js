@@ -14,6 +14,7 @@
     Digit1: '1', Digit2: '2', Digit3: '3', Escape: 'Escape',
   };
   const premidas = new Set();
+  const entregues = new Set();
   let audioPronto = false;
 
   function menuCampanhaAberto() {
@@ -32,11 +33,16 @@
     if (typeof ativo.blur === 'function') ativo.blur();
   }
 
-  function enviar(tipo, code) {
+  function tecladoBloqueado() {
+    return campoBloqueia(document.activeElement);
+  }
+
+  function enviar(tipo, code, repetir) {
     if (tipo === 'keydown') libertarCampo();
     window.dispatchEvent(new KeyboardEvent(tipo, {
       key: TECLAS[code] || code,
       code,
+      repeat: !!repetir,
       bubbles: true,
       cancelable: true,
     }));
@@ -45,13 +51,15 @@
   function apertar(code) {
     if (premidas.has(code)) return;
     premidas.add(code);
-    enviar('keydown', code);
+    enviar('keydown', code, false);
+    if (!tecladoBloqueado()) entregues.add(code);
   }
 
   function soltar(code) {
     if (!premidas.has(code)) return;
     premidas.delete(code);
-    enviar('keyup', code);
+    entregues.delete(code);
+    enviar('keyup', code, false);
   }
 
   function toqueCurto(code) {
@@ -60,8 +68,13 @@
   }
 
   function reenviarPremidas() {
+    libertarCampo();
+    // Só reenvia teclas que o jogo ainda não recebeu. Um keydown novo de KeyQ
+    // conta como arrancada na fase forte; repetir a tecla já entregue não.
     Array.from(premidas).forEach(function (code) {
-      enviar('keydown', code);
+      if (entregues.has(code)) return;
+      enviar('keydown', code, false);
+      if (!tecladoBloqueado()) entregues.add(code);
     });
   }
 
@@ -280,16 +293,48 @@
     });
     sincronizarMenu();
     // No WKWebView o toque pode ativar o cartão em foco, não o botão tocado.
+    // Só vale o toque que começou e acabou no mesmo botão, sem arrastar.
+    let rotaGesto = null;
+    const LIMITE_ARRASTO = 12;
     document.addEventListener('pointerdown', function (ev) {
-      if (!menuCampanhaAberto()) return;
-      if (!botaoDaCampanha(ev.target) && !(ev.target && rotas.contains(ev.target))) return;
-      ev.preventDefault();
+      if (!menuCampanhaAberto()) {
+        rotaGesto = null;
+        return;
+      }
+      const noMenu = !!(ev.target && rotas.contains(ev.target));
+      const botao = botaoDaCampanha(ev.target) ||
+        botaoDaCampanha(document.elementFromPoint(ev.clientX, ev.clientY));
+      if (!noMenu && !botao) {
+        rotaGesto = null;
+        return;
+      }
+      rotaGesto = {
+        id: ev.pointerId,
+        botao: botao,
+        x: ev.clientX,
+        y: ev.clientY,
+        arrastou: false,
+      };
+      if (botao) ev.preventDefault();
     }, true);
+    document.addEventListener('pointermove', function (ev) {
+      if (!rotaGesto || ev.pointerId !== rotaGesto.id) return;
+      if (Math.hypot(ev.clientX - rotaGesto.x, ev.clientY - rotaGesto.y) > LIMITE_ARRASTO) {
+        rotaGesto.arrastou = true;
+      }
+    }, true);
+    function cancelarRota(ev) {
+      if (rotaGesto && (!ev || ev.pointerId === rotaGesto.id)) rotaGesto = null;
+    }
+    document.addEventListener('pointercancel', cancelarRota, true);
     document.addEventListener('pointerup', function (ev) {
-      if (!menuCampanhaAberto()) return;
+      if (!rotaGesto || ev.pointerId !== rotaGesto.id) return;
+      const gesto = rotaGesto;
+      rotaGesto = null;
+      if (!menuCampanhaAberto() || gesto.arrastou || !gesto.botao || gesto.botao.disabled) return;
       const alvo = document.elementFromPoint(ev.clientX, ev.clientY);
       const botao = botaoDaCampanha(alvo);
-      if (!botao || botao.disabled) return;
+      if (!botao || botao !== gesto.botao || botao.disabled) return;
       ev.preventDefault();
       ev.stopPropagation();
       const ativo = document.activeElement;
