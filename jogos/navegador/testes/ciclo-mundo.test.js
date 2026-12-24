@@ -32,13 +32,13 @@ test('o ciclo inclui as quatro estações, sol, chuva e neve',()=>{
   ano.alternar();expect(ano.descricao).toBe('Inverno · Sol')
   ano.avancar();expect(ano.indice).toBe(0)
 })
-test('um comando lateral mantido não gira em círculo com a câmera',()=>{
+test('no nado um comando lateral mantido não gira em círculo com a câmera',()=>{
   const rumo=new Rumo()
-  for(let i=0;i<60;i++)expect(rumo.ler({x:1,z:0},i*.1)).toBe(0)
-  rumo.ler({},1)
-  expect(rumo.ler({x:0,z:1},2)).toBe(2)
+  for(let i=0;i<60;i++)expect(rumo.ler({x:1,z:0},i*.1,false)).toBe(0)
+  rumo.ler({},1,false)
+  expect(rumo.ler({x:0,z:1},2,false)).toBe(2)
 })
-test('a câmera segue o rumo sem mouse, inclusive ao inverter a direção',()=>{
+test('a câmera a pé preserva a vista ao andar de lado e para trás',()=>{
   const m=new Travessia(),camera=new T.PerspectiveCamera(51,1,.06,220)
   camera.position.set(0,2.4,4)
   const orbita={target:new T.Vector3(0,.87,0),addEventListener(){},update(){camera.lookAt(this.target)}}
@@ -53,7 +53,8 @@ test('a câmera segue o rumo sem mouse, inclusive ao inverter a direção',()=>{
       seguimento.atualizar(1/60,{ativo:false},{},1)
     }
     const ang=Math.atan2(camera.position.x-m.pos.x,camera.position.z-m.pos.z)
-    expect(Math.cos(m.angulo-ang)).toBeCloseTo(-1,4)
+    expect(ang).toBeCloseTo(0,4)
+    expect(Math.cos(m.angulo-ang)).toBeCloseTo(entrada.x?0:1,4)
     expect(orbita.enableRotate).toBe(false)
   }
 })

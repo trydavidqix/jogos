@@ -22,8 +22,8 @@ it('abre na arrancada e baixa no deslize sem mudar a distância escolhida',()=>{
   expect(camera.fov).toBeGreaterThan(fov+1)
   m.agil.modo='deslizar';passo(45)
   expect(camera.position.y).toBeLessThan(altura-.24)
-  expect(orbita.target.y).toBeCloseTo(m.pos.y+.66,2)
-  expect(camera.position.z).toBeCloseTo(5.4)
+  expect(orbita.target.y).toBeCloseTo(m.pos.y+.69,2)
+  expect(camera.position.distanceTo(orbita.target)).toBeCloseTo(5.1)
 })
 it('o pouso alto converge sem passar abaixo do piso nem amortecer saltos curtos',()=>{
   function pousar(impacto){
@@ -52,8 +52,8 @@ it('responde à mudança de preferência sem recarregar e conserva a câmera do 
   media.matches=true
   media.dispatchEvent(Object.assign(new Event('change'),{matches:true}))
   m.agil.modo='deslizar';passo(90)
-  expect(camera.fov).toBeCloseTo(51,2)
-  expect(orbita.target.y).toBeCloseTo(m.pos.y+.96,2)
+  expect(camera.fov).toBeCloseTo(44,2)
+  expect(orbita.target.y).toBeCloseTo(m.pos.y+1,2)
   m.galeria={camera:()=>false}
   passo(60)
   expect(orbita.target.y).toBeCloseTo(m.pos.y+1.3,2)

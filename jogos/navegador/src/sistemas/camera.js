@@ -5,15 +5,112 @@ import {gruta,paredeGruta} from '../mapa/lugares.js'
 
 const {exp,sin,cos,max}=Math
 
-// Fixar a referência de cada comando impede que a órbita realimente o movimento.
+const grau=Math.PI/180
+const {clamp,lerp}=THREE.MathUtils
+const diferenca=a=>Math.atan2(sin(a),cos(a))
+
+// Nas ilhas, o comando acompanha a vista. O nado e o templo ainda têm
+// câmeras que giram sozinhas e precisam fixar o referencial da passada.
 export class Rumo {
-  ler(entrada,az){
+  ler(entrada,az,livre=true){
+    if(livre){this.ativo=false;return az}
     const {x=0,z=0}=entrada
     const direcao=Math.atan2(x,z)
     if(!this.ativo || (z>0 && Math.abs(x)<.01 && Math.abs(this.anterior)>.1))this.base=az
     this.ativo=Math.hypot(x,z)>.01
     this.anterior=direcao
     return this.base
+  }
+}
+
+// O braço desejado fica separado da lente encurtada por uma pedra e das
+// câmeras temporárias. Nenhuma delas altera o ângulo ou o zoom escolhidos.
+export class VistaAPe{
+  constructor(az=0){
+    this.az=az
+    this.inclinacao=27*grau
+    this.distancia=5.1
+    this.espera=this.ajuda=this.pausa=0
+    this.clique=false
+    this.arrasto=null
+  }
+  manual(){
+    this.pausa=3
+    this.espera=this.ajuda=0
+    this.sairDoFoco=true
+  }
+  girar(dx,dy){
+    this.manual()
+    this.az-=dx
+    this.inclinacao=clamp(this.inclinacao+dy,10*grau,62*grau)
+  }
+  centralizar(angulo){
+    this.manual()
+    this.az=angulo+Math.PI
+    this.inclinacao=27*grau
+  }
+  ler(e,m,dt,livre,reduzir){
+    const clique=!!e.centralizar
+    if(livre){
+      if(clique&&!this.clique)this.centralizar(m.angulo)
+      if(e.olharX||e.olharY)this.girar(e.olharX*dt*2.35,-e.olharY*dt*1.55)
+      this.pausa=max(0,this.pausa-dt)
+      // Um pequeno ajuste por caminhada contínua, nunca uma órbita sem fim.
+      if(reduzir||this.arrasto||this.pausa||!m.noChao||m.velocidade<.2||e.z<0||(!e.x&&!e.z)){
+        this.espera=this.ajuda=0
+      }else{
+        this.espera+=dt
+        if(this.espera>1.6){
+          const passo=Math.min(3*grau*dt,12*grau-this.ajuda)
+          const desvio=diferenca(m.angulo+Math.PI-this.az)
+          if(Math.abs(desvio)<Math.PI*.55){
+            const ajuste=clamp(desvio,-passo,passo)
+            this.az+=ajuste
+            this.ajuda+=Math.abs(ajuste)
+          }
+        }
+      }
+    }else{
+      this.arrasto=null
+      this.espera=this.ajuda=0
+    }
+    this.clique=clique
+  }
+  ligar(tela,livre){
+    const janela=tela.ownerDocument.defaultView
+    const soltar=()=>{this.arrasto=null}
+    tela.addEventListener('contextmenu',e=>{if(livre())e.preventDefault()})
+    tela.addEventListener('pointerdown',e=>{
+      if(!livre()||(e.button!==0&&e.button!==2))return
+      this.arrasto={id:e.pointerId,x:e.clientX,y:e.clientY,botao:e.button}
+      tela.setPointerCapture(e.pointerId)
+    })
+    tela.addEventListener('pointermove',e=>{
+      const a=this.arrasto
+      if(!a||a.id!==e.pointerId)return
+      if(!livre()||!(e.buttons&(a.botao===0?1:2))){soltar();return}
+      const dx=e.clientX-a.x,dy=e.clientY-a.y
+      // Mesmo limiar do clique curto de armas.js.
+      if(!a.moveu&&Math.hypot(dx,dy)<6)return
+      a.moveu=true
+      a.x=e.clientX;a.y=e.clientY
+      this.girar(dx*.0045,dy*.0035)
+    })
+    tela.addEventListener('pointerup',e=>{
+      // Um arrasto que volta à origem também não é um clique de ataque.
+      if(this.arrasto?.moveu&&livre())e.stopPropagation()
+      soltar()
+    })
+    tela.addEventListener('pointercancel',soltar)
+    tela.addEventListener('lostpointercapture',soltar)
+    janela.addEventListener('blur',soltar)
+    tela.addEventListener('wheel',e=>{
+      if(!livre()||e.ctrlKey||!e.deltaY)return
+      e.preventDefault()
+      this.manual()
+      const passo=e.deltaMode?Math.sign(e.deltaY)*100:clamp(e.deltaY,-240,240)
+      this.distancia=clamp(this.distancia*exp(passo*.001),3.2,7.2)
+    },{passive:false})
   }
 }
 
@@ -26,10 +123,12 @@ export function criarSeguimento(camera,orbita,mundo,mov){
   let reduzir=!!media?.matches
   media?.addEventListener('change',e=>{reduzir=e.matches})
   const lente=camera.clone()
+  const vista=new VistaAPe(Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
   const ant=new THREE.Vector3(),agora=new THREE.Vector3(),v=new THREE.Vector3()
   const olho=new THREE.Vector3(),destino=new THREE.Vector3()
   let elevacao=0,pouso=0
   let altura=mov.pos.y, curva=0, foco=null,automatico=false
+  let inicial=true, distanciaLivre=Infinity, subidaLivre=0, recorte=false
   orbita.enableRotate=false
   orbita.enableZoom=false
   let recuoInicial=orbita.target.y-.87
@@ -42,7 +141,25 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       .multiplyScalar(d).add(agora).setY(y+(rosto?.05:.5*tam))
     const k=1-exp(-6*dt)
     camera.position.lerp(f,k);orbita.target.lerp(v.set(agora.x,y,agora.z),k)
-    if(camera.position.distanceTo(f)<.004) foco=null
+    // O painel mantém o enquadramento até o jogador andar ou girar a câmera.
+  }
+  function acompanhar(dt,suave,heroi){
+    const alvo=orbita.target
+    const dx=camera.position.x-alvo.x,dz=camera.position.z-alvo.z
+    const az=Math.atan2(dx,dz),r=Math.hypot(dx,dz)
+    const elevacao=camera.position.y-alvo.y
+    const k=inicial?1:1-exp(-dt*12)
+    // Interpolar ângulos em vez de cortar caminho através do menino na meia-volta.
+    const giro=diferenca(vista.az-az)
+    const limite=dt*(suave?3:5)
+    const a=inicial?vista.az:az+clamp(giro*(1-exp(-dt*18)),-limite,limite)
+    const ang=lerp(Math.atan2(elevacao,r),vista.inclinacao,k)
+    const d=lerp(Math.hypot(r,elevacao),vista.distancia,k)
+    const mira=mov.agil.modo&&!suave?.69:clamp((heroi.alturaOlhos??.9)+.1,.78,1.3)
+    alvo.y=lerp(alvo.y,altura+mira,inicial?1:1-exp(-dt*9))
+    alvo.x=agora.x;alvo.z=agora.z
+    camera.position.set(alvo.x+sin(a)*cos(ang)*d,alvo.y+sin(ang)*d,alvo.z+cos(a)*cos(ang)*d)
+    inicial=false
   }
   function perseguir(dt,voo){
     const {x,y,z}=mov.pos, dist=(voo.distancia??6.9)+voo.velocidade*.084
@@ -57,23 +174,92 @@ export function criarSeguimento(camera,orbita,mundo,mov){
   function obstaculoNaAgua({x,y,z}){
     return y<terreno(x,z)+(mov.submerso?.79:.28)||bloqueioMar(x,y,z,.23)||mundo.rocha?.(x,z,y-.22,y+.22)
   }
-  function desviar(voando,dt){
+  function pedra(x,y,z){
+    return y<(mov.piso(x,z)??0)+.29 || mundo.rocha?.(x,z,y-.15,y+.15)
+  }
+  // Quando há pouco espaço atrás do menino, tentar ver por cima do ombro.
+  // Validar o novo segmento inteiro, inclusive o teto, antes de levantar a lente.
+  function levantar(livre,dt){
+    const alvo=orbita.target
+    const extra=2.65*(1-THREE.MathUtils.smoothstep(livre,.55,2.8))
+    subidaLivre=max(extra,subidaLivre*exp(-dt*8))
+    if(subidaLivre<.005)return
+    olho.subVectors(lente.position,alvo)
+    olho.y+=subidaLivre
+    // Em uma quina, a linha inclinada pode entrar na parede. Recolher
+    // somente a componente horizontal, preservando a direção do comando.
+    for(let tentativa=0;tentativa<5;tentativa++){
+      const n=Math.ceil(olho.length()/.13)
+      let i=1
+      for(;i<=n;i++){
+        destino.copy(alvo).addScaledVector(olho,i/n)
+        const {x,y,z}=destino
+        if(pedra(x,y,z)||mundo.obstaculo(x,z)||paredeGruta(x,z))break
+      }
+      if(i>n){
+        lente.position.copy(destino)
+        lente.lookAt(alvo)
+        return
+      }
+      olho.x*=.45;olho.z*=.45
+    }
+  }
+  // Algumas trilhas recortam o piso dentro da própria malha. Nelas não há
+  // segmento livre a partir do alvo. O material já abre a linha de visão.
+  function sairDaMalha(comprimento){
+    const alvo=orbita.target
+    for(let d=comprimento;d>=1.8;d-=.2){
+      destino.copy(alvo).addScaledVector(olho,d/comprimento)
+      if(!pedra(destino.x,destino.y,destino.z)&&!mundo.obstaculo(destino.x,destino.z)){
+        lente.position.copy(destino)
+        return
+      }
+    }
+    // Procurar a borda superior sem trocar o azimute.
+    for(let y=.2;y<9.5;y+=.2){
+      destino.copy(camera.position)
+      destino.y+=y
+      if(!pedra(destino.x,destino.y,destino.z)){
+        lente.position.copy(destino)
+        lente.lookAt(alvo)
+        return
+      }
+    }
+  }
+  function desviar(voando,dt,aPe){
     const {x,z}=mov.pos
     const naAgua=mov.nadando||mov.saidaRocha
     lente.copy(camera)
     olho.subVectors(camera.position,orbita.target)
     const comprimento=olho.length()
-    for(let d=.42;d<comprimento;d+=.15){
+    let livre=comprimento
+    const interior=gruta(x,z)
+    recorte=aPe&&!interior&&mundo.rocha?.(x,z,orbita.target.y-.1,orbita.target.y+.1)
+    if(recorte){
+      sairDaMalha(comprimento)
+      lente.updateMatrixWorld()
+      return
+    }
+    for(let d=.42,i=0;d<comprimento;d+=.15,i++){
       destino.copy(orbita.target).addScaledVector(olho,d/comprimento)
       const {x:a,y:b,z:c}=destino
       if(naAgua ? obstaculoNaAgua(destino) :
          mov.galeria ? mov.galeria.camera(a,b,c) :
-         b<(voando?max(teto(a,c),mundo.copa(a,c)):mov.piso(a,c)??0)+.31 ||
-         (!voando && ((gruta(x,z)&&(d>1.82||paredeGruta(a,c))) || (mundo.obstaculo(a,c)&&b<(mov.piso(a,c)??0)+3)))){
-        lente.position.copy(orbita.target).addScaledVector(olho,max(.5,d-(naAgua?.16:.14))/comprimento)
+         voando ? b<max(teto(a,c),mundo.copa(a,c))+.31 :
+         (aPe?pedra(a,b,c):b<(mov.piso(a,c)??0)+.31) ||
+         (aPe && i%3===0 && d>2 && b>altura+1.9 && mundo.copa?.(a,c)>b+.1) ||
+         (interior&&(d>1.82||paredeGruta(a,c))) || (mundo.obstaculo(a,c)&&b<(mov.piso(a,c)??0)+3)){
+        livre=max(.5,d-(naAgua?.16:.14))
         break
       }
     }
+    // Recolher de imediato e reabrir sem um salto ao passar por um tronco.
+    if(aPe){
+      if(distanciaLivre<livre)livre=lerp(distanciaLivre,livre,1-exp(-dt*10))
+      distanciaLivre=livre
+    }else {distanciaLivre=Infinity;subidaLivre=0}
+    if(livre<comprimento)lente.position.copy(orbita.target).addScaledVector(olho,livre/comprimento)
+    if(aPe&&!interior&&!foco)levantar(livre,dt)
     // Na margem, subir a lente antes que o braço encurte até o chapéu.
     // Conferir o novo segmento para não passar pelo teto de uma saliência.
     if(naAgua&&!mov.submerso){
@@ -105,9 +291,20 @@ export function criarSeguimento(camera,orbita,mundo,mov){
   }
   return {
     lente,
+    vista,
+    // Estender a abertura já desenhada pelo material até atrás dos ombros
+    // quando o ponto da trilha está dentro da própria malha.
+    liberarVisao(pes){
+      if(recorte)pes.addScaledVector(lente.getWorldDirection(v),.85)
+    },
+    entrada(e,dt,livre){
+      vista.ler(e,mov,dt,livre,reduzir)
+      if(vista.sairDoFoco){foco=null;vista.sairDoFoco=false}
+    },
     get altura(){return altura},
     focar(nome){foco=nome},
     chegar(interior){
+      inicial=true;distanciaLivre=Infinity;subidaLivre=0
       foco=null;recuoInicial=elevacao=pouso=0
       const {x,y,z}=mov.pos
       altura=y
@@ -130,7 +327,8 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       v.subVectors(agora,ant);ant.copy(agora)
       camera.position.add(v);orbita.target.add(v)
       // O enquadramento panorâmico de chegada converge para o de caminhada.
-      if(foco||voo.ativo) recuoInicial=0
+      if(foco||voo.ativo||aPe) recuoInicial=0
+      if(foco||!aPe)inicial=false
       if(recuoInicial && (mov.velocidade>.05 || camera.position.distanceTo(orbita.target)<7)){
         const passo=recuoInicial*(1-exp(-dt*3))
         orbita.target.y-=passo
@@ -142,12 +340,11 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       if(voo.ativo) perseguir(dt,voo)
       else{
         curva=0
-        if(automatico && !foco){
+        if(aPe&&!foco)acompanhar(dt,suave,heroi)
+        else if(automatico && !foco){
           const atual=Math.atan2(camera.position.x-x,camera.position.z-z)
           const delta=mov.angulo+Math.PI-atual
-          // Não rodar 180 graus contra a pedra enquanto o menino troca de pé.
-          const giro=aPe&&mov.agil.impulso?THREE.MathUtils.smoothstep(mov.tempo-mov.agil.impulso.inicio,.22,.68):1
-          const ang=atual+Math.atan2(sin(delta),cos(delta))*(1-exp(-dt*6.8*giro))
+          const ang=atual+Math.atan2(sin(delta),cos(delta))*(1-exp(-dt*6.8))
           const r=Math.min(mov.galeria?4.3:8,Math.hypot(camera.position.x-x,camera.position.z-z))
           const fundo=mov.nadando?THREE.MathUtils.smoothstep(mov.imersao,.14,.94):0
           const alvo=mov.nadando?.78-.48*fundo:mov.galeria?1.3:mov.agil.modo&&!suave?.66:.96
@@ -160,10 +357,11 @@ export function criarSeguimento(camera,orbita,mundo,mov){
         }
         orbita.update()
       }
-      const abertura=voo.ativo?53+voo.velocidade*1.1:suave?51:51+mov.velocidade*1.25
+      const abertura=voo.ativo?53+voo.velocidade*1.1:
+        aPe&&!foco?44+(suave?0:mov.velocidade*1.25):51+mov.velocidade*1.25
       camera.fov+=(abertura-camera.fov)*(1-exp(-dt*5))
       camera.updateProjectionMatrix()
-      desviar(voo.ativo&&!voo.chao,dt)
+      desviar(voo.ativo&&!voo.chao,dt,aPe)
     }
   }
 }
