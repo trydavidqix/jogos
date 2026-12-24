@@ -133,7 +133,7 @@ export function prepararRival(T, m6) {
     cab.add(malhaPeca(T, geoArrCab, m6.madeiraPintada, 'rival-cabecada'))
     for (const sx of [-1, 1]) {
       const o = new T.Mesh(geoOlho, m6.olhoEscuro)
-      o.position.set(sx * 0.095, 0.44, 0.29)
+      o.position.set(sx * 0.109, 0.47, 0.31)
       const b = new T.Mesh(geoBri, m6.olhoBrilho)
       b.position.set(sx * 0.014, 0.012, 0.028)
       o.add(b)
