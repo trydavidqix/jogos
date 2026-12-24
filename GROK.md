@@ -9,7 +9,7 @@ O David pediu que o Grok faça as atualizações do jogo para iPhone e iPad. Res
 - Commits pequenos com o prefixo `ios:` e envio frequente, para nada ficar preso no computador. Nunca `push --force`, nunca apagar ramos. Quem junta em `main` é o Claude ou o David.
 
 ## O que fazer
-1. **Nome.** No que o jogador vê, o jogo chama-se "Ravi Gael: O Segredo das Oito Ilhas". "Mar de Âmbar" é só o nome do mar na história. Não acrescentar dados pessoais. Não renomear o projeto Xcode sem necessidade.
+1. **Nome.** No que o jogador vê, o jogo chama-se "O Segredo das Oito Ilhas". "Mar de Âmbar" é só o nome do mar na história. Não acrescentar dados pessoais. Não renomear o projeto Xcode sem necessidade.
 2. **Abrir as fases.** Além de `mundo.html`, dar acesso a `fase1.html` até `fase5.html`, com um ecrã simples de escolha.
 3. **Controles de toque definitivos**, no lugar dos provisórios de `web/toque.js`. Referência de composição: https://x.com/nuvolore/status/2135807630560158092
    - alavanca redonda em baixo à esquerda; arrastar no lado direito roda a câmera

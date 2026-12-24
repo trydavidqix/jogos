@@ -2,7 +2,7 @@
 
 <img src="docs/imagens/capa.webp" alt="O herói de cartola no Porto das Velas, diante das pontes e cachoeiras" width="100%">
 
-# Ravi Gael: O Segredo das Oito Ilhas
+# O Segredo das Oito Ilhas
 
 **Uma aventura 3D para PC no navegador. Um menino pescador e uma raposa exploram o Mar de Âmbar para desvendar o segredo das oito ilhas.**
 

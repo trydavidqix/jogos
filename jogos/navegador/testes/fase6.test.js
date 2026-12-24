@@ -61,7 +61,7 @@ function jogador(){
 describe('Valdora',()=>{
   it('mantém o título em todas as páginas, inclusive nas seis aberturas',()=>{
     const pasta=new URL('../',import.meta.url)
-    const nome='Ravi Gael: O Segredo das Oito Ilhas'
+    const nome='O Segredo das Oito Ilhas'
     const paginas=readdirSync(pasta).filter(n=>n.endsWith('.html'))
     for(const n of paginas){
       const html=readFileSync(new URL(n,pasta),'utf8')

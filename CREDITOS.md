@@ -1,4 +1,4 @@
-# Créditos de Ravi Gael: O Segredo das Oito Ilhas
+# Créditos d’O Segredo das Oito Ilhas
 
 Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta lista seguem a licença de cada um; o que fica de fora da MIT está no [README](README.md#licença).
 
@@ -12,7 +12,7 @@ Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta 
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
-Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para Ravi Gael: O Segredo das Oito Ilhas. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.
+Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para O Segredo das Oito Ilhas. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.
 
 Paredões e pedras do Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
 
