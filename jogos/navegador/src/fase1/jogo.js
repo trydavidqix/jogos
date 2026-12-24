@@ -191,7 +191,7 @@ class Caminhada extends Movimento {
     p.x+=dt*this.vx
     p.z+=dt*this.vz
     for (const [i,a] of ARGOLAS.entries()) {
-      if (!this.jogo.argolas.has(i) && hypot(a.x-p.x,a.y-p.y-.65,a.z-p.z)<1.9) {
+      if (!this.jogo.argolas.has(i) && hypot(a.x-p.x,a.y-p.y-.65,a.z-p.z)<this.jogo.ritmo.argola) {
         this.jogo.argolas.add(i)
         this.jogo.emitir('argola',{indice:i})
       }
@@ -202,17 +202,22 @@ class Caminhada extends Movimento {
   ajudarPedra(dt) {
     const p=this.fisica
     if (this.noChao) {
+      // A primeira pedra fica meio enterrada na margem, por isso a altura não entra aqui.
+      this.saiuDe=PEDRAS.findIndex(a=>dist(p,a)<a.r+raio)
       this.apoio=PEDRAS.find(a=>dist(p,a)<a.r+raio && abs(p.y-a.y)<.1)
       return
     }
     if (this.fracaoSalto<.3) return
-    let perto,menor=1.55
-    for (const a of PEDRAS) {
+    const {alcance,puxa,vizinha}=this.jogo.ritmo,daqui=this.saiuDe
+    let perto,menor=alcance
+    for (const [i,a] of PEDRAS.entries()) {
+      // Com mais alcance, puxar para longe faria passar por cima da pedra certa.
+      if (vizinha && daqui>=0 && abs(i-daqui)>1) continue
       const d=dist(p,a)
       if (a!==this.apoio && d<menor && (a.x-p.x)*this.vx+(a.z-p.z)*this.vz>0 && p.y>a.y-.05) { perto=a; menor=d }
     }
     if (!perto || menor<.15) return
-    const k=min(menor,2.4*dt)/menor
+    const k=min(menor,puxa*dt)/menor
     p.x+=(perto.x-p.x)*k
     p.z+=(perto.z-p.z)*k
   }
@@ -303,6 +308,8 @@ export class JogoFase1 {
   constructor(opcoes={}) {
     this.opcoes=opcoes
     this.ouvintes=new Set()
+    // Ajuda ao saltar e ao voar. ritmo.js troca estes valores conforme o ritmo escolhido.
+    this.ritmo={alcance:1.55,puxa:2.4,argola:1.9}
     this.reiniciar()
   }
 
@@ -339,10 +346,10 @@ export class JogoFase1 {
     this.emitir(id)
   }
 
-  voltar() {
+  voltar(pedido=false) {
     this.mov.colocar(this.seguro)
     this.parado=0
-    this.emitir('voltar')
+    this.emitir('voltar',pedido?{pedido}:{})
   }
 
   get modo() {
@@ -376,7 +383,7 @@ export class JogoFase1 {
   }
 
   passo(dt,entrada={},anguloCamera=0) {
-    if (entrada.voltar || entrada.repor) { this.voltar();return }
+    if (entrada.voltar || entrada.repor) { this.voltar(true);return }
     dt=limitar(0,dt,.05)
     this.tempo+=dt
     const m=this.mov
