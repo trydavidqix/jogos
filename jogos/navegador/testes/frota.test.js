@@ -84,7 +84,11 @@ describe('Frota — regras puras no mapa (sem Three.js)', () => {
       expect(pisoIlha(kart.x, kart.z), `kart entrou na água em z=${kart.z}`).not.toBeNull()
     }
     expect(kart.z).toBeGreaterThan(3)
-    expect(kart.z).toBeLessThan(6.01)
+    expect(pisoIlha(kart.x, kart.z + 0.75)).not.toBeNull()
+    // Da margem ainda consegue recuar.
+    const margem = kart.z
+    for (let i = 0; i < 120; i++) frota.passo(1 / 60, { x: 0, z: -1 })
+    expect(kart.z).toBeLessThan(margem - 1)
   })
 
   it('barco só anda na água e não sobe à terra', () => {

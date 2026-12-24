@@ -4,7 +4,7 @@
 //   (piloto e copiloto originais escondidos), câmera por veículo e <= 12 chamadas / <= 60k tris.
 //
 // Lugares no arquipélago (herói ~1 m):
-// - Kart: Porto das Velas (0, -4.2) junto à ponte larga central, fora da partida (0, 2.4).
+// - Kart: Porto das Velas (-3, -5), na relva ao lado do caminho da ponte central.
 // - Barco: praia sul do Porto (1.5, 10.6), flutuando junto à areia para entrar/sair fácil.
 // - Nave: Alto do Moinho (0, -32.5), clareira plana virada para os aros dourados (-Z).
 // - Vagonete: deixado fora do arquipélago porque todas as 5 ilhas (r = 9..12 m) têm
@@ -31,7 +31,7 @@ const num = (v, padrao = 0) => (Number.isFinite(v) ? v : padrao)
 export const ORIGENS = Object.freeze({
   kart: Object.freeze({
     id: 'kart', nome: 'Kart',
-    x: 0, z: -4.2, angulo: Math.PI,
+    x: -3, z: -5, angulo: 2.36,
     escala: 0.78, raio: 0.85,
     assentoPadrao: [0.29, 0.34, -0.08],
     camera: Object.freeze({ distancia: 4.4, altura: 2.0, avanco: 1.8 }),
@@ -395,7 +395,15 @@ export class Frota {
     f.um(dt, e)
     const nx = f.x, nz = f.z
 
-    if (!this._kartValido(nx, nz, py)) {
+    // A ponta que avança também precisa de chão: as rodas não ficam no ar sobre a água.
+    const anda = hypot(nx - px, nz - pz)
+    const ponta = anda > 1e-7 ? 0.8 / anda : 0
+    const semChao = ponta > 0 && this._piso(nx + (nx - px) * ponta, nz + (nz - pz) * ponta) === null
+
+    if (semChao) {
+      f.x = px; f.z = pz
+      f.vx = 0; f.vz = 0
+    } else if (!this._kartValido(nx, nz, py)) {
       if (abs(nx - px) > 1e-7 && this._kartValido(nx, pz, py)) {
         f.x = nx; f.z = pz; f.vz = 0; f.vx *= 0.8
       } else if (abs(nz - pz) > 1e-7 && this._kartValido(px, nz, py)) {
@@ -765,25 +773,23 @@ export async function criarFrota(cena, regras = {}) {
           item.chamadas += 1
           item.triangulos += geoCasco.attributes.position.count / 3
         }
-        if (vela?.isMesh) {
+        if (vela) {
+          // A vela tem três materiais: vem como grupo e guarda as texturas originais.
           const invCena = cenaGlb.matrixWorld.clone().invert()
           const mVela = vela.clone()
-          mVela.geometry = vela.geometry.clone()
           mVela.matrix.multiplyMatrices(invCena, vela.matrixWorld)
           mVela.matrix.decompose(mVela.position, mVela.quaternion, mVela.scale)
-          mVela.castShadow = mVela.receiveShadow = true
-          disposables.push(mVela.geometry)
-          const mats = Array.isArray(mVela.material) ? mVela.material : [mVela.material]
-          for (const m of mats) if (m) {
+          mVela.traverse((o) => {
+            if (!o.isMesh) return
+            o.geometry = o.geometry.clone()
+            o.castShadow = o.receiveShadow = true
+            const m = o.material
             manterMats.add(m)
-            disposables.push(m)
-            if (m.map) disposables.push(m.map)
-            if (m.normalMap) disposables.push(m.normalMap)
-            if (m.roughnessMap) disposables.push(m.roughnessMap)
-          }
+            disposables.push(o.geometry, m, m.map, m.normalMap, m.roughnessMap)
+            item.chamadas += 1
+            item.triangulos += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3
+          })
           item.corpo.add(mVela)
-          item.chamadas += 1
-          item.triangulos += (mVela.geometry.index ? mVela.geometry.index.count : mVela.geometry.attributes.position.count) / 3
           item.extras = { tipo: 'barco', vela: mVela, escalaBase: mVela.scale.clone() }
         }
       } else if (item.id === 'nave') {
@@ -820,7 +826,8 @@ export async function criarFrota(cena, regras = {}) {
 
       liberarGlb(cenaGlb, manterMats)
       item.estado = 'pronto'
-    } catch {
+    } catch (erro) {
+      console.error(`O veículo ${item.id} não carregou.`, erro)
       item.estado = 'erro'
     }
   }

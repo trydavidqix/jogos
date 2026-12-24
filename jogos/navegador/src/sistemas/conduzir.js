@@ -21,6 +21,12 @@ export class Conducao{
     const id=this.frota.perto(m.pos)
     return id?this.frota.veiculos.find(v=>v.id===id):null
   }
+  // Kart e nave parados são sólidos. Quem já está dentro do círculo pode sair dele.
+  ocupa(x,z,m){
+    if(this.ativo)return false
+    return this.frota.veiculos.some(v=>v.id!=='barco'&&Math.abs(m.pos.y-v.y)<1.2&&
+      Math.hypot(x-v.x,z-v.z)<v.raio&&Math.hypot(m.pos.x-v.x,m.pos.z-v.z)>=v.raio)
+  }
   entrar(m,camera){
     const v=this.perto(m)
     if(!v)return false
