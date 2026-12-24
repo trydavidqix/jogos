@@ -1,6 +1,6 @@
 # Estúdio de jogos 3D para navegador
 
-Só navegador de PC, por agora: não criar nada para iOS nem Android. Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
+Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção: o Grok faz iPhone e iPad em `jogos/ios`, no ramo `grok-ios` (`GROK.md`). Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
 
 ## Como trabalhar
 1. **Fazer só o que foi pedido.** Uma ideia ou defeito fora do pedido vira uma sugestão de uma linha no fim, não trabalho feito.
