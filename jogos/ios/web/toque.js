@@ -315,9 +315,13 @@
     sincronizarMenu();
     // No WKWebView o toque pode ativar o cartão em foco, não o botão tocado.
     // Só vale o toque que começou e acabou no mesmo botão, sem arrastar.
+    // Não chama preventDefault no pointerdown: isso impedia a lista de descer.
     let rotaGesto = null;
+    let cliqueDaCampanha = false;
+    let ponteiroNaCampanha = false;
     const LIMITE_ARRASTO = 12;
     document.addEventListener('pointerdown', function (ev) {
+      ponteiroNaCampanha = false;
       if (!menuCampanhaAberto()) {
         rotaGesto = null;
         return;
@@ -329,6 +333,7 @@
         rotaGesto = null;
         return;
       }
+      ponteiroNaCampanha = true;
       rotaGesto = {
         id: ev.pointerId,
         botao: botao,
@@ -336,7 +341,6 @@
         y: ev.clientY,
         arrastou: false,
       };
-      if (botao) ev.preventDefault();
     }, true);
     document.addEventListener('pointermove', function (ev) {
       if (!rotaGesto || ev.pointerId !== rotaGesto.id) return;
@@ -360,7 +364,22 @@
       ev.stopPropagation();
       const ativo = document.activeElement;
       if (ativo && ativo !== botao && typeof ativo.blur === 'function') ativo.blur();
+      cliqueDaCampanha = true;
       botao.click();
+      cliqueDaCampanha = false;
+    }, true);
+    document.addEventListener('click', function (ev) {
+      if (!menuCampanhaAberto()) return;
+      const botao = botaoDaCampanha(ev.target);
+      if (!botao) return;
+      if (cliqueDaCampanha) return;
+      if (ev.detail === 0) return;
+      if (!ponteiroNaCampanha) return;
+      // Clique nativo do toque: no WKWebView pode ir para o cartão em foco.
+      // Depois de um arrasto, o clique também não deve escolher a fase.
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      ponteiroNaCampanha = false;
     }, true);
   }
 })();

@@ -86,6 +86,11 @@ body.ios-toque #rumo { top: calc(env(safe-area-inset-top, 0px) + 52px); }
 body.ios-toque #armas { bottom: 196px; right: 14px; width: min(300px, 72vw); }
 body.ios-toque #dica { bottom: 168px; }
 body.ios-toque:has(#rotas:not([hidden])) #toque-provisorio { display: none; }
+body.ios-toque #rotas:not([hidden]),
+body.ios-toque #rotas button {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
 @media (max-width: 720px) {
   body.ios-toque .painel-heroi {
     top: auto;
