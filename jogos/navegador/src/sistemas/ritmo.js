@@ -43,7 +43,7 @@ export function animar(renderer,quadro,diagnostico,transicao=()=>false){
         soma+=dt;quadros++;pior=Math.max(pior,dt)
         if(soma>=1){
           const {calls,triangles}=renderer.info.render
-          document.title=Math.round(quadros/soma)+' FPS • '+calls+' chamadas • '+Math.round(triangles/1000)+' mil triângulos • pico '+Math.round(pior*1000)+' ms • '+escala.atual.toFixed(2)
+          document.title='O Segredo das Oito Ilhas • '+Math.round(quadros/soma)+' FPS • '+calls+' chamadas • '+Math.round(triangles/1000)+' mil triângulos • pico '+Math.round(pior*1000)+' ms • '+escala.atual.toFixed(2)
           soma=quadros=pior=0
         }
       }
