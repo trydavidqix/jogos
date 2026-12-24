@@ -1,4 +1,4 @@
-# Créditos
+# Créditos de Ravi Gael: O Segredo das Oito Ilhas
 
 Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta lista seguem a licença de cada um; o que fica de fora da MIT está no [README](README.md#licença).
 
@@ -12,11 +12,11 @@ Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta 
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
-Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para Mar de Âmbar. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.
+Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para Ravi Gael: O Segredo das Oito Ilhas. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.
 
-Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
+Paredões e pedras do Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
 
-Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
+Casca das árvores do Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
 
 Cenário e texturas da bancada feitos por código em `jogos/navegador/ferramentas`. Motor Three.js (licença MIT).
 
@@ -66,7 +66,7 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
   - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
     - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).
 
-## Povoamento de Mar de Âmbar
+## Povoamento do Mar de Âmbar
 
 Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
 
