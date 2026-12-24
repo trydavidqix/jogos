@@ -30,7 +30,7 @@ export function vegetacao(cena,rand,por,bloqueios,formas,tempo,mapas){
   formas.samambaia=ramagem(false,tempo)
   const halo=textura(false)
   const nevoas=[]
-  function bruma(x,y,z,w,h,opacity,color=0xe1fcff){
+  function bruma(x,y,z,w,h,opacity,color=0x91deff){
     const m=new T.Sprite(new T.SpriteMaterial({map:halo,color,opacity,transparent:true,depthWrite:false,fog:false}))
     m.position.set(x,y,z);m.scale.set(w,h,1);cena.add(m)
     nevoas.push([m,x])
@@ -89,7 +89,7 @@ export function vegetacao(cena,rand,por,bloqueios,formas,tempo,mapas){
         por('folha',0x428258,u+.52*k*cos(d),y+k*1.2,v+.52*k*sin(d),k*1.46,k*1.55,1,1.57-d)
       }
     }
-    if(i%3===0) bruma(x,rand()*11,z,44,13,.63)
+    if(i%3===0) bruma(x,rand()*11,z,44,13,.28)
   }
   for(let i=0;i<4100;i++){
     const x=rand()*78-39,z=rand()*89-74,y=terreno(x,z),d=terreno(x,z,caminhos)
@@ -102,7 +102,7 @@ export function vegetacao(cena,rand,por,bloqueios,formas,tempo,mapas){
       if(y>3 && rand()<.22) cipos(x,y,z,.5+k*.36)
     }else if(i<640 && d>2.65 && !bloqueios.some(([u,v])=>hypot(u-x,v-z)<3.05) && !(abs(x)>21&&abs(x)<31&&z<-18)){
       bloqueios.push([x,z,.44,y+6.6])
-      const cor=x<-15&&z>-28?[0xba4c26,0xdb8127,0xf5ab2c]:x>15?[0x5c9638,0xae79ad,0x326b35]:[0x57861e,0x93af23,0x386c24]
+      const cor=x<-15&&z>-28?[0xba4c26,0xdb8127,0xf5ab2c]:x>15?[0x5c9638,0xae79ad,0x326b35]:[0x59ad32,0x95c336,0x288b50]
       arvore(x,y-.15,z,.76+rand()*.78,cor[i%3])
     }else{
       const k=.2+rand()*.6
@@ -141,7 +141,7 @@ export function vegetacao(cena,rand,por,bloqueios,formas,tempo,mapas){
   // Bancos de nuvens baixos e faíscas de pólen.
   for(let i=0;i<22;i++){
     const a=i*2.4
-    bruma(cos(a)*45,2+rand()*5,-29+sin(a)*47,22+rand()*15,4+rand()*5,.31)
+    bruma(cos(a)*45,2+rand()*5,-29+sin(a)*47,22+rand()*15,4+rand()*5,.14)
   }
   const geo=new T.BufferGeometry(),pts=[]
   for(let i=0;i<720;i++) pts.push(rand()*72-36,rand()*14,rand()*82-70)
