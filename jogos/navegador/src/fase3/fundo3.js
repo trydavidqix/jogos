@@ -40,7 +40,7 @@ function criarChao(M, areia) {
       void main() {`).replace('#include <map_fragment>', `
       vec3 w0=normalize(vWn); pes3=pow(abs(w0),vec3(5.)); pes3/=pes3.x+pes3.y+pes3.z; float n=ns(vW.xz*.42)*.6+ns(vW.xz*1.9)*.4, m=ns(vW.xy*.7+vW.z*.5);
       pedra=smoothstep(.20,.52,(1.-w0.y)*1.5+(n-.5)*.35);
-      vec3 ca=mix(texture2D(tA,vW.xz*.23).rgb,texture2D(tA,mat2(.8,.6,-.6,.8)*vW.xz*.071).rgb,.4); ca=mix(vec3(dot(ca,vec3(.34))),ca,.6)*vec3(1.28,1.24,1.10); ca*=.80+.36*ondinha(vW.xz);
+      vec3 ca=mix(texture2D(tA,vW.xz*.23).rgb,texture2D(tA,mat2(.8,.6,-.6,.8)*vW.xz*.071).rgb,.4); ca=mix(vec3(dot(ca,vec3(.34))),ca,.6)*vec3(1.06,.98,.80); ca*=.80+.36*ondinha(vW.xz);
       ca=mix(ca,texture2D(tS,vW.xz*.4).rgb*vec3(1.1,1.02,.9),smoothstep(.62,.82,n)*.75);
       vec3 cr=texture2D(tR,vW.zy*.21).rgb*pes3.x+texture2D(tR,vW.xz*.21).rgb*pes3.y+texture2D(tR,vW.xy*.21).rgb*pes3.z; cr=cr*vec3(.92,.90,.86);
       cr=mix(cr,cr*vec3(1.9,.72,1.05),smoothstep(.50,.80,m)*.62); cr=mix(cr,cr*vec3(.62,1.15,.55),smoothstep(.46,.75,n)*.60*smoothstep(-.1,.6,w0.y)); cr=mix(cr,cr*vec3(1.7,1.05,.45),smoothstep(.70,.86,ns(vW.zy*1.7+3.))*.5);
@@ -59,8 +59,8 @@ export async function criarFundo(cena, M) {
   const grupo = new T.Group(), colisores = [], R = sorte(311); cena.add(grupo); grupo.add(criarChao(M, areia))
 
   /** Reparte por faixas de z, para a câmera e a sombra só desenharem as que veem. */
-  const semear = (g, mat, lista, { sombra = true, faixa = 13 } = {}) => {
-    const f = new Map(); for (const o of lista) { const k = floor(o.z / faixa) * 2 + (o.x > 0); if (!f.has(k)) f.set(k, []); f.get(k).push(o) }
+  const semear = (g, mat, lista, { sombra = true, faixa = 20 } = {}) => {
+    const f = new Map(); for (const o of lista) { const k = floor(o.z / faixa); if (!f.has(k)) f.set(k, []); f.get(k).push(o) }
     for (const l of f.values()) { const m = new T.InstancedMesh(g, mat, l.length); l.forEach((o, i) => { m.setMatrixAt(i, o.m); if (o.c) m.setColorAt(i, o.c) }); m.castShadow = sombra; m.receiveShadow = true; m.computeBoundingSphere(); grupo.add(m) }
   }
   const cima = V(0, 1, 0), q1 = new T.Quaternion(), q2 = new T.Quaternion()
@@ -77,6 +77,15 @@ export async function criarFundo(cena, M) {
     if (!parede && h > .9) colisores.push({ x, z, r, y0: P.altura(x, z) - 1, y1: P.altura(x, z) + h * .62 })
   }
   for (const n of rochas) for (const { g, m } of pecas[n]) { const mm = m.clone(); mm.roughness = .95; semear(g, mm, porTipo[n], { faixa: 20 }) }
+
+  // ---- a fenda é forrada de rocha empilhada
+  const flanco = (t, lado, d) => { const n = P.FENDA.linha.length - 1, i = min(n - 1, t * n | 0), u = t * n - i, [ax, az] = P.FENDA.linha[i], [bx, bz] = P.FENDA.linha[i + 1], l = hypot(bx - ax, bz - az), nx = -(bz - az) / l * lado, nz = (bx - ax) / l * lado, k = P.larguraFenda(t) + d; return { x: ax + (bx - ax) * u + nx * k, z: az + (bz - az) * u + nz * k, nx: -nx, nz: -nz } }
+  const muro = Object.fromEntries(rochas.map((n) => [n, []])), eu = new T.Euler()
+  for (const lado of [-1, 1]) for (let t = .05; t < .97; t += .021) for (let c = 0; c < 6; c++) {
+    const f = flanco(t + (R() - .5) * .02, lado, 1.55 + c * .16 + R() * .5), n = rochas[R() * rochas.length | 0], b = caixa(n), s = mix(2.6, 4.2, R()) / max(b.max.x - b.min.x, b.max.y - b.min.y), y = -20.4 + c * 2.9 + R() * 1.4; if (P.naFenda(f.x, f.z).d < P.naFenda(f.x, f.z).l + 1.1) continue
+    muro[n].push({ x: f.x, z: f.z, c: new T.Color().setHSL(mix(.55, .80, R()), mix(.08, .22, R()), mix(.42, .66, R())), m: new T.Matrix4().compose(V(f.x, y, f.z), new T.Quaternion().setFromEuler(eu.set((R() - .5) * .9, R() * 6.28, (R() - .5) * .9)), V(s, s * mix(.8, 1.2, R()), s)) })
+  }
+  for (const n of rochas) for (const { g, m } of pecas[n]) { const mm = m.clone(); mm.roughness = .9; semear(g, mm, muro[n], { faixa: 15 }) }
 
   // ---- corais. Cores quentes ao sol; violeta, azul e rosa na fenda
   const quente = [0xff6b4a, 0xff9a3c, 0xffc44d, 0xf2587a, 0xe8e0c0, 0xd94f8f, 0x9ccc5a], fria = [0x7a4cf0, 0x3fb8e8, 0xd850c8, 0x5a6cf5, 0x38d6c0, 0xb060f0]
@@ -100,7 +109,9 @@ export async function criarFundo(cena, M) {
       const k = R() * e.gs.length | 0; l[k].push(posto(x, z, s, { inclina: e.inclina ?? .75, enterra: e.enterra ?? 0, cor: cor(z) })); feitos++
       if (nome === 'cerebro' && s > .8 || nome === 'mesa' && s > 1) colisores.push({ x, z, r: .5 * s, y0: P.altura(x, z) - 1, y1: P.altura(x, z) + .45 * s })
     }
-    e.gs.forEach((g, i) => semear(g, e.mat, l[i], { sombra: nome !== 'estrela' && nome !== 'anemona' }))
+    const naParede = { chifre: 34, leque: 44, esponja: 30, anemona: 40, alface: 44 }[nome] ?? 0 // agarrados às paredes da fenda, virados para dentro
+    for (let i = 0; i < naParede; i++) { const f = flanco(mix(.06, .95, R()), R() < .5 ? -1 : 1, mix(.75, 1.25, R())), s = mix(e.tam[0], e.tam[1], R()) * 1.1, q = P.naFenda(f.x, f.z); if (q.d < q.l + .5) continue; const v = V(f.nx, mix(.35, 1.1, R()), f.nz).normalize(); q1.setFromUnitVectors(cima, v); q2.setFromAxisAngle(cima, R() * 6.28); l[R() * l.length | 0].push({ x: f.x, z: f.z, c: cor(f.z), m: new T.Matrix4().compose(V(f.x, mix(-18.8, -5.5, R()), f.z), q1.clone().multiply(q2), V(s, s, s)) }) }
+    e.gs.forEach((g, i) => semear(g, e.mat, l[i], { sombra: ['mesa', 'cerebro', 'chifre', 'leque'].includes(nome) }))
   }
 
   // ---- erva-marinha na areia e floresta de algas nas margens
@@ -132,8 +143,8 @@ export async function criarFundo(cena, M) {
   const mf = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { mar: { value: mar }, forca: { value: 1 }, S: { value: SOL } },
     vertexShader: `attribute vec4 onde; uniform vec3 S; uniform vec4 mar; varying vec2 u; varying vec4 vO; varying vec3 vW; void main(){ u=uv; vO=onde; float c=19.; vec3 topo=vec3(onde.x,-.3,onde.y)+S/S.y*0.; vec3 p=topo-S*c*(1.-uv.y); vec3 l=normalize(cross(S,cameraPosition-p)); p+=l*(uv.x-.5)*onde.z*(1.+.5*(1.-uv.y)); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
     fragmentShader: `varying vec2 u; varying vec4 vO; varying vec3 vW; uniform vec4 mar; uniform float forca; float h(float n){ return fract(sin(n)*43758.5); } float r(float x){ float i=floor(x),q=fract(x); q=q*q*(3.-2.*q); return mix(h(i),h(i+1.),q); }
-      void main(){ float x=abs(u.x-.5)*2., b=pow(1.-x,1.6); b*=.45+.75*r(u.x*7.+vO.w+mar.x*.22)*r(u.x*3.-mar.x*.13+vO.w*2.); float pisca=.35+.65*smoothstep(.2,.8,r(mar.x*.19+vO.w)); float d=distance(vW,cameraPosition);
-        float a=b*pisca*smoothstep(0.,.55,u.y)*smoothstep(1.2,5.,d)*exp(-d*.035); gl_FragColor=vec4(vec3(.42,.86,.80)*a*forca*.34,1.); }` })
+      void main(){ float x=abs(u.x-.5)*2., b=pow(max(1.-x,0.),1.6); b*=.45+.75*r(u.x*7.+vO.w+mar.x*.22)*r(u.x*3.-mar.x*.13+vO.w*2.); float pisca=.35+.65*smoothstep(.2,.8,r(mar.x*.19+vO.w)); float d=distance(vW,cameraPosition);
+        float a=b*pisca*smoothstep(0.,.55,u.y)*smoothstep(1.2,5.,d)*exp(-d*.035); gl_FragColor=vec4(vec3(.42,.86,.80)*a*forca*.24,1.); }` })
   const feixes = new T.Mesh(gf, mf); feixes.frustumCulled = false; feixes.renderOrder = 6; grupo.add(feixes)
 
   // ---- partículas a boiar à volta da câmera

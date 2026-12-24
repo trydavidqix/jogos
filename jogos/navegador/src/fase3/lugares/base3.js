@@ -215,7 +215,7 @@ export function criarMatNacar(T, mats) {
   const opt = {
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.34,
+    roughness: 0.26,
     metalness: 0.14,
     side: T.FrontSide,
   }
@@ -227,7 +227,7 @@ export function criarMatNacar(T, mats) {
     opt.normalScale = new T.Vector2(0.45, 0.45)
   }
   const m = new T.MeshStandardMaterial(opt)
-  m.customProgramCacheKey = () => 'nacar-iridescente-v1'
+  m.customProgramCacheKey = () => 'nacar-iridescente-v4'
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('void main() {', 'varying vec3 vNacarW;\nvoid main() {')
@@ -235,16 +235,14 @@ export function criarMatNacar(T, mats) {
     s.fragmentShader = s.fragmentShader
       .replace('void main() {', 'varying vec3 vNacarW;\nvoid main() {')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        { float estria = sin(vNacarW.y * 14.0 + vNacarW.z * 5.0 + sin(vNacarW.x * 3.0) * 1.5);
-          diffuseColor.rgb *= 0.94 + 0.06 * estria; }`)
+        { float w = sin(vNacarW.x * 1.7) + sin(vNacarW.z * 2.1), e1 = sin(vNacarW.y * 9. + w * 2.4), e2 = sin(vNacarW.y * 31. + w * 6.);
+          diffuseColor.rgb *= mix(vec3(.92,.84,.80), vec3(1.30,1.10,1.02), smoothstep(-.9,.7,e1)) * (.93 + .07 * e2);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.40,.46,.34), smoothstep(-9.5,-14.,vNacarW.y + w * .5) * .8); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { vec3 V = normalize(vViewPosition);
-          float ndv = saturate(abs(dot(normal, V)));
-          float fres = pow(1.0 - ndv, 2.0);
-          float ang = ndv * 5.2 + vNacarW.y * 0.25 + vNacarW.x * 0.18;
-          vec3 irid = 0.56 + 0.44 * cos(ang + vec3(0.0, 2.05, 4.15));
-          vec3 perola = mix(vec3(0.95, 0.92, 0.88), irid, 0.72);
-          totalEmissiveRadiance += perola * (0.04 + fres * 0.38); }`)
+        { vec3 V = normalize(vViewPosition); float ndv = saturate(abs(dot(normal, V)));
+          vec3 irid = .5 + .5 * cos(6.2832 * (ndv * .75 + vNacarW.y * .03 + vNacarW.x * .02 + vec3(0., .33, .62)));
+          diffuseColor.rgb *= mix(vec3(1.), irid * .9 + .55, .30);
+          totalEmissiveRadiance += irid * irid * (.01 + pow(1. - ndv, 3.) * .26); }`)
   }
   return m
 }
@@ -260,7 +258,7 @@ export function criarMatBronze(T) {
 }
 
 /** Pedra clara gasta do templo e da sala (UV em metros, vertexColors, envelhecimento orgânico). */
-export function criarMatPedraTemplo(T, mats, side = T.FrontSide) {
+export function criarMatPedraTemplo(T, mats, side = T.FrontSide, mundo = false) {
   const opt = {
     color: 0xffffff,
     vertexColors: true,
@@ -284,7 +282,23 @@ export function criarMatPedraTemplo(T, mats, side = T.FrontSide) {
     opt.map = mats.barro.map
     if (mats.barro.normalMap) opt.normalMap = mats.barro.normalMap
   }
-  return new T.MeshStandardMaterial(opt)
+  const m = new T.MeshStandardMaterial(opt)
+  if (!opt.map || !opt.normalMap) return m
+  // Faces deitadas (ou tudo, com `mundo`) leem a pedra em metros do mundo: sem isto as bordas curvas esticam e parecem madeira
+  m.customProgramCacheKey = () => 'pedra-mundo' + mundo
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vPm, vNm;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vPm=(modelMatrix*vec4(position,1.)).xyz; vNm=mat3(modelMatrix)*normal;')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vPm, vNm; vec2 uvT;
+      #define vMapUv uvT
+      #define vNormalMapUv uvT
+      void main() {`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      { vec3 a=abs(normalize(vNm)); uvT=a.y>.5?vPm.xz*.32:${mundo ? '(a.x>a.z?vPm.zy:vPm.xy)*.32' : 'uvO'}; }`)
+      .replace('varying vec3 vPm, vNm;', 'varying vec3 vPm, vNm, vUo;').replaceAll('uvO', 'vUo.xy')
+    s.vertexShader = s.vertexShader.replace('varying vec3 vPm, vNm;', 'varying vec3 vPm, vNm, vUo;').replace(' vPm=(model', ' vUo=vec3(uv*.32,0.); vPm=(model')
+  }
+  return m
 }
 
 /** Pérola com fundo escuro e borda acesa (nunca chapada). */

@@ -43,36 +43,7 @@ function construirPerolaFogo(ctx, rng) {
   const q = criarQuadro(px, ySolo, pz, 0, 0, 0)
   const hNinho = max(0.6, py - ySolo - 0.35)
 
-  // 1. Ninho de coral negro retorcido (base assente no chão + 9 galhos abraçando a pérola!)
-  const bCoral = new BancoCor()
-  addEsferaArcoCor(bCoral, quadroEm(q, 0, 0.15, 0), 1.45, 0.65, 1.45, (u, v) => mistCor(COR_CORAL_NEGRO, COR_CORAL_ROXO, v), 10, 6)
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * PI * 2 + rng.faixa(-0.15, 0.15)
-    const r0 = rng.faixa(0.85, 1.25), r1 = rng.faixa(0.55, 0.85)
-    const hG = hNinho + rng.faixa(0.55, 1.35)
-    addTuboArcoCor(bCoral, q, [
-      [cos(a) * r0, -0.25, -sin(a) * r0],
-      [cos(a + 0.18) * (r0 + 0.18), hG * 0.52, -sin(a + 0.18) * (r0 + 0.18)],
-      [cos(a + 0.08) * r1, hG, -sin(a + 0.08) * r1],
-    ], [0.20, 0.13, 0.055], 7, (t) => mistCor(COR_CORAL_NEGRO, COR_CORAL_ROXO, t))
-  }
-  const meshCoral = bCoral.finalizar(T, criarMatOrganicoCor(T, { roughness: 0.72 }), 'ninho-coral-negro', { sombra: true, recebeSombra: true })
-  if (meshCoral) grupo.add(meshCoral)
-
-  // 2. Espinhos/cristais de âmbar brilhantes entrelaçados no ninho (brilhoVivo)
-  const bAmbar = new BancoCor()
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * PI * 2 + 0.3
-    const qA = quadroEm(q, cos(a) * 0.72, 0.25, -sin(a) * 0.72, a, 0.35, 0)
-    addCristalCor(bAmbar, qA, rng.faixa(0.10, 0.16), rng.faixa(0.55, 1.05), COR_AMBAR_BASE, COR_AMBAR_PONTA, 6)
-  }
-  const matAmbar = brilhoVivo(new T.MeshStandardMaterial({
-    color: 0xffffff, vertexColors: true, flatShading: true,
-    emissive: 0xff6e1a, emissiveIntensity: 1.85, roughness: 0.18,
-  }), 0.18, 1.65)
-  const meshAmbar = bAmbar.finalizar(T, matAmbar, 'ninho-ambar', { sombra: false, recebeSombra: false })
-  if (meshAmbar) grupo.add(meshAmbar)
-
+  // O ninho de coral está em ../criaturas3.js.
   // 3. Pérola de fogo no centro (fundo carmesim escuro, borda fogo-dourado; some em perolas.has('fogo'))
   const bPer = new BancoCor()
   addEsferaArcoCor(bPer, criarQuadro(0, 0, 0), 0.44, 0.44, 0.44, () => COR_AMBAR_PONTA, 16, 12)
@@ -200,38 +171,9 @@ function construirFachadaEPortao(ctx, rng) {
   if (meshPedra) grupo.add(meshPedra)
   grupo.add(resBronze.grupo)
 
-  // 4. Portão de bronze em leque: 2 conjuntos laterais com 5 lâminas articuladas cada!
-  // Pivô nas ombreiras inferiores (x = ±meia, y = y0, z = zP - 0.35)
-  const folhas = []
-  for (const lado of [-1, 1]) {
-    const nLam = 5
-    for (let k = 0; k < nLam; k++) {
-      const bLam = new BancoMalhas()
-      // Cada lâmina é um setor/raio comprido de bronze saindo do pivô (0, 0, 0) para o centro do vão
-      const comp = meia * 1.12 + k * 0.48
-      const angBase = (k / (nLam - 1)) * 1.02 // leque cobrindo de 0 rad (horizontal) até 1.02 rad (topo)
-      const qL = criarQuadro(0, 0, k * 0.035 - 0.07, 0, 0, lado < 0 ? angBase : PI - angBase)
-      // Haste principal + chapa em leque trabalhado
-      addTabua(bLam, 'bronze', quadroEm(qL, comp * 0.5, 0, 0), comp, 0.72, 0.08, { segX: 3, rug: 0.008 })
-      addTabua(bLam, 'bronze', quadroEm(qL, comp * 0.5, 0.36, 0.03), comp, 0.10, 0.06, { segX: 2 })
-      addTabua(bLam, 'bronze', quadroEm(qL, comp * 0.5, -0.36, 0.03), comp, 0.10, 0.06, { segX: 2 })
-      const resL = bLam.finalizar(T, { bronze: matBronze })
-      const gLam = new T.Group()
-      gLam.name = `portao-leque-${lado < 0 ? 'e' : 'd'}-${k}`
-      gLam.position.set(lado * meia, y0 + 0.15, zP - 0.45)
-      gLam.add(resL.grupo)
-      grupo.add(gLam)
-      folhas.push({ grupo: gLam, lado, peso: 0.55 + (k / (nLam - 1)) * 0.75 })
-    }
-  }
+  // 4. As folhas do portão estão em ../portao3.js
 
   return function atualizarPortao(t, jogo) {
-    const abrir = jogo?.portao ?? 0
-    for (let i = 0; i < folhas.length; i++) {
-      const f = folhas[i]
-      // Quando abrir vai a 1, as lâminas dobram em leque para fora/dentro do muro lateral!
-      f.grupo.rotation.z = f.lado * (-abrir * 1.38 * f.peso)
-    }
     for (let i = 0; i < gemasEnc.length; i++) {
       const g = gemasEnc[i]
       const on = Boolean(jogo?.perolas?.has?.(g.chave))

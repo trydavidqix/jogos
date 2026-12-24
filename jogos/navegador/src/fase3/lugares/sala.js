@@ -13,9 +13,9 @@ import {
 const { sin, cos, hypot, max, min, abs, PI } = Math
 
 // Paleta ouro quente e pedra clara da sala seca (com lodo verde-escuro nas juntas baixas!)
-const COR_SALA_PEDRA = hexLin(0xd9cfb8)
+const COR_SALA_PEDRA = hexLin(0xf0e4c8)
 const COR_SALA_QUENTE = hexLin(0xe6d6b0)
-const COR_SALA_SOMBRA = hexLin(0xa3977f)
+const COR_SALA_SOMBRA = hexLin(0xb9a986)
 const COR_LODO = hexLin(0x526348)
 const COR_CUPULA = hexLin(0xcabca0)
 
@@ -204,28 +204,7 @@ function construirPisoRampaETanque(bSala, bBronze, colisores, rng) {
   const yPiso = SALA.chao // -7.4
   const qId = (x, y, z) => [x, y, z]
 
-  // 1. Lajes de pedra assentadas sobre o piso seco (evitando o tanque e o canal da rampa!)
-  const passoX = 2.6, passoZ = 2.6
-  for (let gx = -11.4; gx <= 11.5; gx += passoX) {
-    for (let gz = -86.2; gz <= -54.5; gz += passoZ) {
-      // Pula dentro do tanque da raia
-      if (hypot(gx - TANQUE.x, gz - TANQUE.z) < TANQUE.r + 1.1) continue
-      // Pula o canal da rampa central
-      if (abs(gx) < 5.0 && gz > -61.8) continue
-      const lx = gx + rng.faixa(-0.08, 0.08)
-      const lz = gz + rng.faixa(-0.08, 0.08)
-      const w = passoX - 0.16, p = passoZ - 0.16
-      const dy = rng.faixa(0.012, 0.032)
-      const qL = criarQuadro(lx, yPiso + dy, lz, rng.faixa(-0.03, 0.03))
-      // Laje com borda esverdeada de lodo nas juntas!
-      addSuperficieArco(bSala, qL, 2, 2,
-        (u, v) => [(u - 0.5) * w, (u === 0 || u === 1 || v === 0 || v === 1) ? -0.03 : 0, (v - 0.5) * p],
-        (u, v) => {
-          const borda = (u === 0 || u === 1 || v === 0 || v === 1)
-          return borda ? COR_LODO : mistCor(COR_SALA_PEDRA, COR_SALA_SOMBRA, rng.faixa(0.05, 0.35))
-        }, { inverter: false })
-    }
-  }
+  // 1. O piso está em ../sala3.js
 
   // 2. Muretas baixas de pedra e bronze ladeando a rampa (separam a rampa dos passeios laterais!)
   for (const lado of [-1, 1]) {
@@ -359,9 +338,9 @@ function construirBombaEMangueira(ctx, matBronze) {
   grupo.add(roloMesh)
 
   // 4. Mangueira dinâmica em 16 segmentos (InstancedMesh) + Bico de bronze na ponta!
-  const N_SEG = 16
+  const N_SEG = 40
   const bSeg = new BancoMalhas()
-  addCilindroOrg(bSeg, 'm', q0, { rBase: 0.040, rTopo: 0.040, y0: -0.52, y1: 0.52, lados: 7, aneis: 1 })
+  addCilindroOrg(bSeg, 'm', q0, { rBase: 0.034, rTopo: 0.034, y0: -0.52, y1: 0.52, lados: 7, aneis: 1 })
   const geoSeg = bSeg.finalizar(T, { m: matMangueira }).grupo.children[0].geometry
   const meshMang = new T.InstancedMesh(geoSeg, matMangueira, N_SEG)
   meshMang.name = 'bomba-mangueira-ativa'
@@ -425,19 +404,15 @@ function construirBombaEMangueira(ctx, matBronze) {
 
     // Curva Bézier quadrática da saída da bomba até o bico (com barriga repousando perto do piso!)
     const sx = pSaida[0], sy = pSaida[1], sz = pSaida[2]
-    const cx = (sx + ax) * 0.5
-    const cz = (sz + az) * 0.5
     const dist = hypot(ax - sx, az - sz)
-    const cy = max(by + 0.08, min(sy, ay) - min(0.85, dist * 0.28))
 
     for (let i = 0; i <= N_SEG; i++) {
       const u = i / N_SEG
       const inv = 1 - u
-      _pts[i].set(
-        inv * inv * sx + 2 * inv * u * cx + u * u * ax,
-        inv * inv * sy + 2 * inv * u * cy + u * u * ay,
-        inv * inv * sz + 2 * inv * u * cz + u * u * az,
-      )
+      // pousada no piso: cai perto da bomba e só volta a subir junto da mão, com uma curva larga pelo meio
+      const lado = sin(u * PI) * sin(u * 4.4) * min(1.1, dist * 0.2), nx = -(az - sz) / max(dist, 0.1), nz = (ax - sx) / max(dist, 0.1)
+      const desce = Math.exp(-u * dist * 2.6), sobe = Math.exp(-inv * max(dist, 1) * 2.1)
+      _pts[i].set(sx + (ax - sx) * u + nx * lado, max(by + 0.05, by + 0.05 + (sy - by) * desce + (ay - by - 0.05) * sobe), sz + (az - sz) * u + nz * lado)
     }
 
     for (let i = 0; i < N_SEG; i++) {

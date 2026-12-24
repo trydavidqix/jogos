@@ -444,6 +444,7 @@ void main() {
     alpha *= 0.65;
   }
 
+  alpha *= smoothstep(1.2, 3.4, length(vViewPos)); // não tapa a câmera
   gl_FragColor = vec4(corFinal, alpha);
   #include <fog_fragment>
 }
@@ -468,7 +469,7 @@ void main() {
   vec3 halo = (vCor * 1.65 + vec3(0.28, 0.22, 0.25)) * (1.0 + 1.45 * vToque);
   vec3 corFinal = mix(miolo, halo, fres);
 
-  gl_FragColor = vec4(corFinal, 0.92);
+  gl_FragColor = vec4(corFinal, 0.92 * smoothstep(1.2, 3.4, length(vViewPos)));
   #include <fog_fragment>
 }
 `

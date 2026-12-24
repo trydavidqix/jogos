@@ -1,8 +1,5 @@
-// Altar da Guardiã (ALTAR) com anel, faixa dourada e ponteiro reativo a jogo.altar,
-// e Raia Guardiã no tanque (TANQUE) carregada de /mapa/acervo/raia.glb (com fallback seguro),
-// nadando em círculos depois dos 3 mosaicos limpos e subindo a cada voltas (0..3).
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { ALTAR, TANQUE } from '../plano.js'
+// Altar da Guardiã (ALTAR) com anel, faixa dourada e ponteiro reativo a jogo.altar. A raia está em ../criaturas3.js.
+import { ALTAR } from '../plano.js'
 import {
   criarQuadro, quadroEm,
   BancoMalhas, BancoCor, hexLin, mistCor,
@@ -17,17 +14,12 @@ const { sin, cos, max, min, abs, PI } = Math
 const COR_PEDRA_ALT = hexLin(0xd9ceb8)
 const COR_PEDRA_BOR = hexLin(0x9e927c)
 const COR_OURO = hexLin(0xffcf54)
-const COR_RAIA_DORSO = hexLin(0x284e6e)
-const COR_RAIA_VENTRE = hexLin(0xd6e6eb)
-const COR_RAIA_MARCA = hexLin(0x7af5e8)
 
 /** Constrói o altar interativo e a raia no tanque; devolve o atualizador. */
 export function construirAltarERaia(ctx) {
   const atAltar = construirAltar(ctx)
-  const atRaia = construirRaia(ctx)
   return function atualizarAltarERaia(t, dt, jogo) {
     atAltar(t, jogo)
-    atRaia(t, dt, jogo)
   }
 }
 
@@ -37,7 +29,7 @@ function construirAltar(ctx) {
   const ax = ALTAR.x, ay = ALTAR.y, az = ALTAR.z, r = ALTAR.r
   const q = criarQuadro(ax, ay, az, 0, 0, 0)
 
-  const matPedra = criarMatPedraTemplo(T, mats, T.FrontSide)
+  const matPedra = criarMatPedraTemplo(T, mats, T.FrontSide, true)
   const matBronze = criarMatBronze(T)
   const bPedra = new BancoCor()
   const bBronze = new BancoMalhas()
@@ -159,132 +151,4 @@ function construirAltar(ctx) {
       gemas[k].emissiveIntensity = voltas > k ? 2.6 : 0.10
     }
   }
-}
-
-/** Raia Guardiã no tanque TANQUE: carrega /mapa/acervo/raia.glb com fallback procedural elegante. */
-function construirRaia(ctx) {
-  const { T, grupo } = ctx
-  const raiaRaiz = new T.Group()
-  raiaRaiz.name = 'raia-guardia'
-  raiaRaiz.position.set(TANQUE.x, TANQUE.fundo + 0.75, TANQUE.z)
-  grupo.add(raiaRaiz)
-
-  // Fallback imediato enquanto o GLB carrega (ou em ambiente de teste sem fetch)
-  const fallback = criarRaiaFallback(T)
-  raiaRaiz.add(fallback)
-
-  let mixer = null
-  try {
-    if (typeof fetch === 'function') {
-      const loader = new GLTFLoader()
-      loader.load(
-        '/mapa/acervo/raia.glb',
-        (gltf) => {
-          const cena = gltf.scene
-          if (!cena) return
-          // Escala automática para envergadura majestosa de ~3.8 m dentro do tanque (diametro 10 m)
-          const box = new T.Box3().setFromObject(cena)
-          const tam = new T.Vector3()
-          box.getSize(tam)
-          const maior = max(tam.x, tam.y, tam.z, 0.01)
-          const esc = 3.8 / maior
-          cena.scale.setScalar(esc)
-          const centro = new T.Vector3()
-          box.getCenter(centro)
-          cena.position.sub(centro.multiplyScalar(esc))
-          cena.traverse((o) => {
-            if (o.isMesh) {
-              o.castShadow = true
-              o.receiveShadow = true
-            }
-          })
-          raiaRaiz.remove(fallback)
-          raiaRaiz.add(cena)
-          if (gltf.animations && gltf.animations.length > 0) {
-            mixer = new T.AnimationMixer(cena)
-            for (let i = 0; i < gltf.animations.length; i++) {
-              mixer.clipAction(gltf.animations[i]).play()
-            }
-          }
-        },
-        undefined,
-        () => {
-          // Mantém o fallback procedural caso o GLB não esteja acessível no ambiente
-        },
-      )
-    }
-  } catch {
-    // Ambiente sem suporte a GLTFLoader/fetch mantém o fallback
-  }
-
-  let angNado = 0
-  let yAtual = TANQUE.fundo + 0.75
-
-  return function atualizarRaia(t, dt, jogo) {
-    if (mixer && dt > 0) mixer.update(min(dt, 0.05))
-
-    const limp = jogo?.limpeza
-    const nLimpos = Array.isArray(limp) ? limp.filter((v) => v >= 0.88).length : 0
-    const acordada = nLimpos >= 3 || Boolean(jogo?.altar?.ativo) || Boolean(jogo?.feitos?.has?.('raia'))
-    const voltas = jogo?.altar?.voltas ?? 0
-
-    if (!acordada) {
-      // Repousando no fundo do tanque, respiração lenta
-      const yAlvo = TANQUE.fundo + 0.72 + sin(t * 1.1) * 0.08
-      yAtual += (yAlvo - yAtual) * min(1, (dt || 0.016) * 3)
-      raiaRaiz.position.set(TANQUE.x, yAtual, TANQUE.z)
-      raiaRaiz.rotation.set(0, sin(t * 0.3) * 0.15, 0)
-    } else {
-      // Nada em círculos graciosos no tanque e sobe a cada volta completada no altar (0..3)!
-      const vel = 0.62 + voltas * 0.10
-      angNado += (dt || 0.016) * vel
-      const rCirc = voltas >= 3 ? 1.85 : 2.55
-      const x = TANQUE.x + cos(angNado) * rCirc
-      const z = TANQUE.z - sin(angNado) * rCirc
-      // Sobe de -9.4 (voltas=0) -> -8.7 (1) -> -7.8 (2) -> -6.1 (3, pairando sobre o tanque!)
-      const alturas = [-9.4, -8.65, -7.75, -6.15]
-      const yAlvo = alturas[min(3, max(0, voltas))] + sin(t * 1.8) * 0.18
-      yAtual += (yAlvo - yAtual) * min(1, (dt || 0.016) * 2.2)
-
-      raiaRaiz.position.set(x, yAtual, z)
-      // Alinha a frente (+z) à tangente do círculo (-sin, -cos) com inclinação graciosa na curva
-      raiaRaiz.rotation.set(sin(t * 1.8) * 0.08, angNado + PI, -0.22)
-    }
-
-    // Batida suave de asas no fallback (se ainda estiver ativo)
-    if (fallback.parent === raiaRaiz) {
-      fallback.scale.y = 1 + sin(t * (acordada ? 2.8 : 1.0)) * 0.12
-    }
-  }
-}
-
-/** Silhueta elegante de raia-manta procedural (usada apenas enquanto raia.glb carrega ou em testes). */
-function criarRaiaFallback(T) {
-  const b = new BancoCor()
-  const q0 = criarQuadro(0, 0, 0)
-  // Corpo + asas em diamante orgânico (envergadura 3.4 m)
-  addSuperficieArco(b, q0, 14, 10, (u, v) => {
-    const sx = (u - 0.5) * 2 // -1..+1 (asa a asa)
-    const sz = (v - 0.5) * 2 // -1 cauda .. +1 frente
-    const asa = max(0, 1 - abs(sz) * 0.95)
-    const lx = sx * 1.75 * Math.pow(asa, 0.55)
-    const lz = sz * 1.25 - abs(sx) * 0.35
-    const esp = 0.24 * (1 - sx * sx) * (1 - sz * sz)
-    return [lx, esp - abs(sx) * 0.08, lz]
-  }, (u, v) => (abs(u - 0.5) < 0.12 ? COR_RAIA_MARCA : COR_RAIA_DORSO), { inverter: false })
-  addSuperficieArco(b, q0, 14, 10, (u, v) => {
-    const sx = (u - 0.5) * 2, sz = (v - 0.5) * 2
-    const asa = max(0, 1 - abs(sz) * 0.95)
-    const lx = sx * 1.75 * Math.pow(asa, 0.55)
-    const lz = sz * 1.25 - abs(sx) * 0.35
-    return [lx, -0.06 * (1 - sx * sx) - abs(sx) * 0.08, lz]
-  }, () => COR_RAIA_VENTRE, { inverter: true })
-  // Cauda longa fina
-  const bCauda = new BancoMalhas()
-  addTubo(bCauda, 'c', q0, [[0, 0, -1.1], [0, -0.04, -2.1], [0, 0.02, -3.0]], [0.06, 0.03, 0.01], 5)
-  const matR = criarMatOrganicoCor(T, { roughness: 0.35, emissive: 0x3ec8d8, emissiveIntensity: 0.4 })
-  const g = new T.Group()
-  g.add(b.finalizar(T, matR, 'raia-fallback-corpo', { sombra: true, recebeSombra: true }))
-  g.add(bCauda.finalizar(T, { c: new T.MeshStandardMaterial({ color: 0x2a4f6e, roughness: 0.45 }) }).grupo)
-  return g
 }

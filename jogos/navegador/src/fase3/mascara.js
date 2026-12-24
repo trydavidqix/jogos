@@ -12,7 +12,7 @@ export function criarMascara() {
     dados, versao:0, limpa:false, progresso:0,
     lavar(u,v,dt) {
       if(this.limpa || dt<=0 || !Number.isFinite(u+v)) return this.progresso
-      const x=u*nx-.5,y=v*ny-.5,r=15
+      const x=u*nx-.5,y=v*ny-.5,r=17
       for(let j=max(0,ceil(y-r));j<=min(ny-1,y+r);j++) {
         for(let i=max(0,ceil(x-r));i<=min(nx-1,x+r);i++) {
           const k=j*nx+i
@@ -20,14 +20,14 @@ export function criarMascara() {
           const d=((i-x)**2+(j-y)**2)/(r*r)
           if(d>=1) continue
           const antes=dose[k]
-          dose[k]=min(1,antes+dt*1.48*suave(1,.08,d))
+          dose[k]=min(1,antes+dt*2.1*suave(1,.08,d))
           soma+=dose[k]-antes
           dados[k]=Math.round(255*dose[k])
         }
       }
       this.versao++
       this.progresso=soma/dose.length
-      if(this.progresso>=.88) {
+      if(this.progresso>=.86) {
         this.limpa=true
         this.progresso=1
         dados.fill(255)

@@ -269,39 +269,7 @@ function construirConcha(ctx, matNacar, rng) {
   const cx = CONCHA.x, cy = CONCHA.y, cz = CONCHA.z, r = CONCHA.r
   const ySolo = chao(cx, cz)
 
-  // 1. Valva inferior fixa + manto ondulado com pintas
-  const bInf = new BancoCor()
-  const bManto = new BancoCor()
-  const qBase = criarQuadro(cx, max(cy, ySolo + 0.05), cz, 0, 0, 0)
-  // Pedestal natural de recife sob a concha (assente no fundo sem pontas!)
-  addEsferaArcoCor(bInf, quadroEm(qBase, 0, -0.45, 0), r * 0.92, 0.65, r * 0.85, () => COR_CONCHA_EXT, 14, 8)
-  construirValva(bInf, qBase, r, false)
-  construirManto(bManto, qBase, r, false)
-
-  const meshInf = bInf.finalizar(T, matNacar, 'concha-valva-inf', { sombra: true, recebeSombra: true })
-  const matManto = criarMatOrganicoCor(T, { roughness: 0.42, side: T.DoubleSide, emissive: 0x3ec8e8, emissiveIntensity: 0.55 })
-  const meshMantoInf = bManto.finalizar(T, matManto, 'concha-manto-inf', { sombra: false, recebeSombra: true })
-  if (meshInf) grupo.add(meshInf)
-  if (meshMantoInf) grupo.add(meshMantoInf)
-
-  // 2. Valva superior móvel (pivô na dobradiça norte z = cz - r * 0.86)
-  const zDob = cz - r * 0.86
-  const yDob = max(cy, ySolo + 0.05) + 0.34
-  const bSup = new BancoCor()
-  const bMantoSup = new BancoCor()
-  const qSupLocal = criarQuadro(0, 0, r * 0.86, 0, 0, 0)
-  construirValva(bSup, qSupLocal, r, true)
-  construirManto(bMantoSup, qSupLocal, r, true)
-
-  const tampaGrupo = new T.Group()
-  tampaGrupo.name = 'concha-valva-sup'
-  tampaGrupo.position.set(cx, yDob, zDob)
-  const meshSup = bSup.finalizar(T, matNacar, 'concha-sup-casca', { sombra: true, recebeSombra: true })
-  const meshMSup = bMantoSup.finalizar(T, matManto, 'concha-sup-manto', { sombra: false, recebeSombra: true })
-  if (meshSup) tampaGrupo.add(meshSup)
-  if (meshMSup) tampaGrupo.add(meshMSup)
-  grupo.add(tampaGrupo)
-
+  // A ostra está em ../criaturas3.js; aqui fica a pérola.
   // 3. Pérola de nácar em PEROLA_NACAR (brilhoVivo perolado, some com perolas.has('nacar'))
   const bPer = new BancoCor()
   addEsferaArcoCor(bPer, criarQuadro(0, 0, 0), 0.42, 0.42, 0.42, () => COR_NACAR_MEIO, 16, 12)
@@ -320,8 +288,6 @@ function construirConcha(ctx, matNacar, rng) {
   colisores.push({ x: cx, z: cz, r: r * 0.88, y0: ySolo - 1.0, y1: cy + 0.45 })
 
   return function atualizarConcha(t, jogo) {
-    const aberta = jogo?.concha !== undefined ? jogo.concha : conchaAberta(t)
-    tampaGrupo.rotation.x = -aberta * 1.04
     const pega = Boolean(jogo?.perolas?.has?.('nacar'))
     perolaVisivel = !pega
     meshPerola.visible = perolaVisivel
@@ -330,43 +296,4 @@ function construirConcha(ctx, matNacar, rng) {
       meshPerola.rotation.y = t * 0.7
     }
   }
-}
-
-/** Constrói uma valva de concha gigante com 11 nervuras radiais em relevo 3D e interior iridescente. */
-function construirValva(b, q, r, superior) {
-  const sY = superior ? 1 : -1
-  // Superfície externa + interna fechadas na borda (sem faces abertas!)
-  const pontoValva = (u, v, esp) => {
-    // u = ângulo de abertura [-1..+1] (de oeste a leste), v = raio [0 dobradiça norte .. 1 lábio sul]
-    const ang = (u - 0.5) * PI * 0.92
-    const rad = r * 1.88 * Math.pow(v, 0.85)
-    const nerv = sin(u * PI * 11) * 0.11 * sin(v * PI * 0.85)
-    const lx = sin(ang) * rad * 0.62
-    const lz = -r * 0.86 + cos(ang) * rad * 0.92
-    const bojo = sY * (0.72 * sin(v * PI * 0.88) * cos(ang * 0.7) + nerv * 0.5 + esp)
-    return [lx, bojo, lz]
-  }
-
-  // Casca externa
-  addSuperficieArco(b, q, 22, 10, (u, v) => pontoValva(u, v, sY * 0.10), (u, v) => mistCor(COR_CONCHA_EXT, COR_NACAR_BASE, 0.3 + 0.4 * v), { inverter: !superior })
-  // Casca interna (nácar brilhante!)
-  addSuperficieArco(b, q, 22, 10, (u, v) => pontoValva(u, v, -sY * 0.02), (u, v) => mistCor(COR_CONCHA_INT, COR_NACAR_ROSA, 0.35 * sin(u * PI)), { inverter: superior })
-}
-
-/** Manto carnudo ondulado com pintinhas luminosas na borda interna da concha. */
-function construirManto(b, q, r, superior) {
-  const sY = superior ? 1 : -1
-  addSuperficieArco(b, q, 26, 4, (u, v) => {
-    const ang = (u - 0.5) * PI * 0.86
-    const rad = r * (1.58 + v * 0.32)
-    const lx = sin(ang) * rad * 0.62
-    const lz = -r * 0.86 + cos(ang) * rad * 0.92
-    const babado = sin(u * PI * 18) * 0.085 * v
-    const ly = sY * (0.14 * (1 - v * 0.6)) + babado
-    return [lx, ly, lz]
-  }, (u, v) => {
-    const pinta = sin(u * 42) * sin(v * 14) > 0.72
-    if (pinta) return COR_MANTO_PINTA
-    return mistCor(COR_MANTO_BASE, COR_MANTO_BORDA, v)
-  }, { inverter: superior })
 }

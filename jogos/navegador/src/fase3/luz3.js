@@ -33,10 +33,10 @@ T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
  float causticas(vec3 w){ vec2 p=w.xz-w.y*vec2(${f(SOL.x / SOL.y)},${f(SOL.z / SOL.y)}); p+=.30*vec2(sin(p.y*1.1+mar.x*.7),cos(p.x*1.3-mar.x*.6));
    float a=redeCau(p*.62,mar.x*1.05), b=redeCau(p*.41+7.3,mar.x*.8+2.); a=pow(a,1.7); b=pow(b,1.7); return min(a,b)*3.4+a*b*2.6; }
  vec3 solNaAgua(vec3 w){ if(w.z<${f(SALA.z0)}) return vec3(1.); float fu=max(-w.y,0.);
-   return exp(-fu*vec3(.082,.026,.021))*mix(1., .34+1.75*causticas(w), mar.z*exp(-fu*.035)); }
+   return exp(-fu*vec3(.050,.018,.016))*mix(1., .34+1.75*causticas(w), mar.z*exp(-fu*.035)); }
 #endif`
 T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
- { float dA=length(vAr); gl_FragColor.rgb *= exp(-dA*mar.w*vec3(.050,.012,.008)); gl_FragColor.rgb = mix(gl_FragColor.rgb, corAr(vAr/max(dA,1e-4)), quantoAr(vAr)); }\n#endif`
+ { float dA=length(vAr); gl_FragColor.rgb *= exp(-dA*mar.w*vec3(.030,.008,.006)); gl_FragColor.rgb = mix(gl_FragColor.rgb, corAr(vAr/max(dA,1e-4)), quantoAr(vAr)); }\n#endif`
 const antes = 'getDirectionalLightInfo( directionalLight, directLight );'
 if (!T.ShaderChunk.lights_fragment_begin.includes(antes)) throw new Error('three mudou: rever as cáusticas em luz3.js')
 T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(antes, `${antes}
@@ -62,12 +62,12 @@ export function criarLuz(cena, renderer) {
   // cor e densidade da água por zona: recife, catedral, fenda, largo do templo, sala seca
   const Z = (cor, dens, sol, hemi, ceu, chao, amb, claro, cau, come) => ({ cor: new T.Color().setRGB(...cor), dens, sol, hemi, ceu: new T.Color(ceu), chao: new T.Color(chao), amb, claro, cau, come })
   const zonas = {
-    recife: Z([.035, .30, .37], .027, 9.5, 1.55, 0x93e4ea, 0x5a7a62, .75, 1, 1, 1),
-    catedral: Z([.028, .235, .325], .029, 10.5, 1.3, 0x86dcea, 0x4a6a6a, .85, .85, .9, 1),
-    fenda: Z([.040, .078, .205], .034, 7.5, 1.0, 0x7a8cf0, 0x4a2c74, .6, .22, .5, .8),
-    largo: Z([.030, .135, .215], .030, 10, 1.15, 0x7cc4e6, 0x46506a, .75, .5, .7, .9),
+    recife: Z([.022, .215, .30], .021, 11, 1.05, 0x93e4ea, 0x5a7a62, .75, 1, 1, 1),
+    catedral: Z([.016, .150, .235], .0215, 13, .80, 0x86dcea, 0x4a6a6a, .85, .85, .9, 1),
+    fenda: Z([.030, .052, .165], .028, 8.5, .95, 0x7a8cf0, 0x4a2c74, .6, .22, .5, .8),
+    largo: Z([.022, .095, .170], .025, 12, 1.0, 0x7cc4e6, 0x46506a, .75, .5, .7, .9),
     submersa: Z([.040, .150, .160], .050, 5, 1.2, 0xa8d8c8, 0x5a4a34, .6, .1, 0, 1),
-    sala: Z([.085, .062, .038], .0065, 9, 1.05, 0xffdca8, 0x6a5238, .95, 0, 0, 0),
+    sala: Z([.085, .062, .038], .0065, 15, 1.35, 0xffdca8, 0x6a5238, .95, 0, 0, 0),
   }
   const at = Z([0, 0, 0], 0, 0, 0, 0, 0, 0, 0, 0, 0); let primeira = true
   return {
