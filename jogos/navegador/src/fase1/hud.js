@@ -1,5 +1,7 @@
 import './hud.css'
-import { ALDEIA, ARGOLAS, MIRANTE, RAIZES } from './plano.js'
+import { criarMistura } from '../sistemas/mistura.js'
+import { ALDEIA, ARGOLAS, CASCATA, COSTA, MIRANTE, PALCO, PEDRAS, PLANALTO, RAIZES,
+  RIACHO, VENTO, altura, larguraRiacho, perto, suave, trilha } from './plano.js'
 
 const boia = `<svg class="f1-boia" viewBox="0 0 74 84" fill="none" aria-hidden="true">
   <g transform="rotate(19 36 42)" stroke="#452e23" stroke-width="1.6">
@@ -51,6 +53,7 @@ export function criarHud(raiz) {
       <h2>De volta à praça</h2><p></p><button type="button">Jogar de novo</button>
     </section>`
   raiz.append(el)
+  const sons=audioDaPagina()
   const buscar=s=>el.querySelector(s)
   const fim=buscar('.f1-fim'), rosa=buscar('.f1-rosa'), papel=buscar('.f1-papel')
   const teclas=buscar('.f1-teclas'), meta=buscar('strong'), metros=buscar('span')
@@ -73,6 +76,7 @@ export function criarHud(raiz) {
   }
   return {
     atualizar(j,dt,anguloCamera=0) {
+      sons.atualizar(j,dt)
       // A página pode consumir a fila de eventos antes ou depois do HUD.
       if (marcas!==j.feitos) {
         marcas=j.feitos
@@ -106,6 +110,136 @@ export function criarHud(raiz) {
       teclas.hidden=j.terminada || !ajuda
       escrever(teclas,ajuda)
     },
-    desligar(){ window.removeEventListener('keydown',repor);el.remove() }
+    desligar(){ sons.desligar();window.removeEventListener('keydown',repor);el.remove() }
+  }
+}
+
+// Os efeitos curtos seguem os eventos mesmo se a página já esvaziou a fila.
+// Ambientes e passos usam a posição, sem disparar por movimento da câmera.
+const acoes=['expedition-complete','fall-return','ui-click']
+const preparar=['terra','folhas','raizes','asa','poca','pedra','madeira','areia','pulo',
+  'aro','raposa','cristal',...acoes]
+const ganho={terra:.21,folhas:.31,poca:.42,pedra:.29,madeira:.23,areia:.36}
+
+function material(m) {
+  const {x,y,z}=m.pos
+  if (m.molhado) return 'poca'
+  if (PEDRAS.some(a=>Math.hypot(x-a.x,z-a.z)<a.r+.21)) return 'pedra'
+  if (Math.hypot(x-PALCO.x,z-PALCO.z)<PALCO.r+.21 || y>altura(x,z)+.035) return 'madeira'
+  if (x<COSTA+10 && y<1.6) return 'areia'
+  return trilha(x,z)>.25 || Math.hypot(x-ALDEIA.x,z-ALDEIA.z)<ALDEIA.r ? 'terra':'folhas'
+}
+
+function ambiente(m) {
+  const {x,y,z}=m.pos
+  const queda=suave(20,3,Math.hypot(x-CASCATA.x,z-CASCATA.z))
+  const costa=suave(COSTA+32,COSTA+1,x)
+  const agua=perto(RIACHO,x,z)
+  const rio=z<PLANALTO.z-1 ? suave(12,2,Math.abs(x-CASCATA.x)) :
+    suave(13,larguraRiacho(agua.t),agua.d)
+  const alto=m.asa ? suave(0,7,y-altura(x,z)) : 0
+  const solo=1-.8*alto
+  const vento=VENTO.some(v=>Math.hypot(x-v.x,z-v.z)<v.r)
+  return {
+    bosque:solo*(1-.83*costa)*(1-.68*queda)*(1-.45*rio)*.31,
+    porto:solo*(.12+.56*costa),
+    riacho:solo*rio*(1-.65*queda)*(1-.86*costa)*.61,
+    cachoeira:solo*queda*.72,
+    ceu:m.asa ? .2+.24*alto+(vento ? .24 : 0):0
+  }
+}
+
+export function criarSonsFase1(mistura) {
+  let desligar, jogo, passo=0, apoio=0, lado=0, pe=true, intervalo=0
+  function pisar(m,pouso) {
+    const piso=material(m)
+    const forte=m.velocidade>2.2
+    lado=lado===1?-1:1
+    mistura.tocar(piso,ganho[piso]*(pouso?1.5:forte?1.12:1),
+      (pouso ? .88 : forte ? 1.06 : 1)+lado*.039,.08*lado)
+  }
+  function limpar() {
+    pe=true
+    passo=apoio=intervalo=0
+  }
+  function ouvir({tipo,indice}) {
+    switch(tipo) {
+      case 'inicio': limpar();mistura.tocar('ui-click',.28);break
+      case 'voltar': limpar();mistura.tocar('fall-return',.35);break
+      case 'salto': mistura.tocar('pulo',.43);break
+      case 'escalar': apoio=0;break
+      case 'asa': mistura.tocar('asa',.58);break
+      case 'argola': mistura.tocar('aro',.5,1+.04*indice);break
+      case 'raposa': mistura.tocar('raposa',.44);break
+      case 'cristal': mistura.tocar('cristal',.91);break
+      case 'fim': mistura.tocar('expedition-complete',.48);break
+    }
+  }
+  return {
+    atualizar(j,dt) {
+      if(jogo!==j) {
+        desligar?.()
+        limpar()
+        jogo=j
+        desligar=j.ouvir(ouvir)
+      }
+      const m=j.mov
+      intervalo-=dt
+      if(intervalo<=0) {
+        mistura.ajustar(ambiente(m))
+        intervalo=.09
+      }
+      if(m.subida) {
+        if(m.subida.t>=apoio/7 && apoio<7) {
+          mistura.tocar('raizes',.45,apoio%2 ? .94 : 1.04,apoio%2 ? .13 : -.13)
+          apoio++
+        }
+        passo=0
+      } else if(!m.noChao || m.velocidade<.12 || !pe) {
+        if(!pe && m.noChao && m.impacto>.9) pisar(m,true)
+        passo=0
+      } else {
+        passo+=Math.min(.05,dt)*m.velocidade/(.5+.105*m.velocidade)
+        if(passo>=1) { passo--;pisar(m,false) }
+      }
+      pe=m.noChao
+    },
+    desligar(){ desligar?.();mistura.ajustar({}) }
+  }
+}
+
+function audioDaPagina() {
+  let ctx,som,ultimo
+  function ativar() {
+    if(!window.AudioContext || document.hidden) return
+    if(!ctx) {
+      try { ctx=new AudioContext() } catch { return }
+      const mistura=criarMistura(ctx,url=>{
+        const nome=url.split('/').pop().slice(0,-4)
+        return fetch(acoes.includes(nome)?'/mapa/acoes/'+nome+'.mp3':url)
+      })
+      som=criarSonsFase1(mistura)
+      if(ultimo) som.atualizar(ultimo,0)
+      for(const nome of preparar) mistura.carregar(nome)
+    }
+    if(ctx.state==='suspended') ctx.resume().catch(()=>{})
+  }
+  function visibilidade() {
+    if(!ctx) return
+    if(document.hidden) ctx.suspend().catch(()=>{})
+    else ativar()
+  }
+  window.addEventListener('keydown',ativar)
+  window.addEventListener('pointerdown',ativar)
+  document.addEventListener('visibilitychange',visibilidade)
+  return {
+    atualizar(j,dt){ultimo=j;som?.atualizar(j,dt)},
+    desligar(){
+      window.removeEventListener('keydown',ativar)
+      window.removeEventListener('pointerdown',ativar)
+      document.removeEventListener('visibilitychange',visibilidade)
+      som?.desligar()
+      ctx?.close().catch(()=>{})
+    }
   }
 }
