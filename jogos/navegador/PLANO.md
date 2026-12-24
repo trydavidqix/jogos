@@ -85,7 +85,8 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
-- [ ] Noite, com os inimigos só de noite.
+- [x] Noite, com seis lobos só de noite. Feito em 2026-12-24, por aprovar.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
-- [ ] Argolas no mapa para o gancho puxar o herói.
-- [ ] Veículos no mapa.
+- [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24, por aprovar.
+- [x] Kart, barco e nave no mapa. Feito em 2026-12-24, por aprovar. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
+- [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Por ouvir e aprovar.

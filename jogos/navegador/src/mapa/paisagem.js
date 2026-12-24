@@ -72,26 +72,66 @@ function criarSalpico(cena,tempo){
 }
 
 function atmosfera(cena,tempo,clima,paleta){
+  const hora={value:cena.userData.hora??=new T.Vector3()}
   const esfera=new T.Mesh(new T.SphereGeometry(160,48,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{tempo,clima,zenite:paleta.ceu,faixa:paleta.horizonte},
+    side:T.BackSide,depthWrite:false,uniforms:{hora,tempo,clima,zenite:paleta.ceu,faixa:paleta.horizonte},
     vertexShader:`varying vec3 dir;
     void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position.z=gl_Position.w*.99999;}`,
     fragmentShader:ruido+`
-    varying vec3 dir;uniform vec4 zenite,faixa;uniform float tempo;uniform vec4 clima;
+    uniform vec3 hora;uniform float tempo;
+    // Projeção estereográfica, sem emenda ao girar a câmera.
+    float estrelas(vec3 d,float densidade){
+      vec2 uv=d.xz/(1.+max(0.,d.y))*densidade;
+      vec2 i=floor(uv);
+      float a=hash(i),b=hash(i+37.);
+      vec2 q=fract(uv)-.2-.6*vec2(b,hash(i+4.));
+      float r=length(q);
+      float brilho=1.-smoothstep(.007,.027+.026*b,r);
+      brilho+=max(0.,1.-r*5.)*max(0.,1.-min(abs(q.x),abs(q.y))*80.)*step(.97,a);
+      return brilho*step(.75,a)*(.8+.2*sin(tempo*1.7+b*50.));
+    }
+    varying vec3 dir;uniform vec4 zenite,faixa;uniform vec4 clima;
     void main(){
       vec3 d=normalize(dir);
       float y=max(.0,d.y);
-      vec3 cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
-      cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
-      float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
       vec2 uv=d.xz/(y+.04)*1.3+tempo*.008;
       float c=fbm(uv+fbm(uv*1.6));
-      cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.615,.71,c)*smoothstep(.055,.23,y));
-      cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
-      cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
-      vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
-      horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
-      cor=mix(horizonte,cor,smoothstep(.0,.21,y));
+      vec3 cor=vec3(0.);
+      if(hora.y<1.){
+        cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
+        cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
+        float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
+        cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.615,.71,c)*smoothstep(.055,.23,y));
+        cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
+        cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
+        vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
+        horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
+        cor=mix(horizonte,cor,smoothstep(.0,.21,y));
+      }
+      if(hora.x+hora.y+hora.z>0.){
+        float nuvem=smoothstep(.57,.74,c)*smoothstep(.045,.21,y);
+        float h=smoothstep(0.,.54,y);
+        if(hora.y<1.){
+          vec3 oeste=normalize(vec3(-.44,.15,-1.));
+          vec3 leste=normalize(vec3(.48,.12,-1.));
+          float a=length(d-oeste),b=length(d-leste);
+          vec3 tarde=mix(vec3(1.46,.38,.16),vec3(.13,.059,.32),sqrt(h));
+          vec3 manha=mix(vec3(1.3,.58,.46),vec3(.10,.31,.8),sqrt(h));
+          cor=mix(cor,tarde+nuvem*vec3(.53,.19,.15)+vec3(2.,1.3,.41)*(exp(-a*7.)+1.-smoothstep(.065,.069,a)),hora.x/(1.-hora.y));
+          cor=mix(cor,manha+nuvem*vec3(.39,.2,.26)+vec3(1.4,1.1,.61)*(exp(-b*8.)+1.-smoothstep(.05,.054,b)),hora.z/(1.-hora.y));
+        }
+        if(hora.y>0.){
+          vec3 noite=mix(vec3(.112,.077,.32),vec3(.006,.009,.068),sqrt(h));
+          noite+=vec3(.018,.034,.1)*c;
+          noite+=(estrelas(d,64.)+estrelas(d,102.)*.49)*smoothstep(.03,.17,y)*vec3(.8,.87,1.25);
+          float r=length(d-normalize(vec3(.47,.35,-1.)));
+          float mares=r<.057?fbm(d.xy*34.):0.;
+          noite+=vec3(.4,.62,1.)*(.74*exp(-r*9.)+.52*exp(-abs(r-.056)*80.));
+          noite=mix(noite,vec3(1.55,1.9,2.4)*(.57+.65*mares),1.-smoothstep(.054,.057,r));
+          noite=mix(noite,vec3(.13,.11,.32)*c,(.56*nuvem+.39*clima.w));
+          cor=mix(cor,noite,hora.y);
+        }
+      }
       gl_FragColor=vec4(cor,1.);
       `+finalCor+'}'
   }))
@@ -105,7 +145,7 @@ function atmosfera(cena,tempo,clima,paleta){
   const rastro={value:new T.Vector3()},atlas={value:false}
   const {uniformes,refletir}=criarReflexo()
   const mar=new T.Mesh(new T.PlaneGeometry(220,220,156,156).rotateX(-Math.PI/2),new T.ShaderMaterial({
-    uniforms:{tempo,clima,fundo:{value:fundo},isca,rastro,atlas,passo:{value:passo},grade:{value:new T.Vector4(x0,z0,lado,linhas)},...uniformes},
+    uniforms:{hora,tempo,clima,fundo:{value:fundo},isca,rastro,atlas,passo:{value:passo},grade:{value:new T.Vector4(x0,z0,lado,linhas)},...uniformes},
     side:T.DoubleSide,forceSinglePass:true,
     vertexShader:`varying vec3 p;uniform float tempo;uniform bool atlas;
       void main(){
@@ -124,10 +164,10 @@ function atmosfera(cena,tempo,clima,paleta){
   const banco=new T.PlaneGeometry(265,265,40,40).rotateX(-Math.PI/2)
   for(let i=0;i<5;i++){
     const g=new T.Mesh(banco,new T.ShaderMaterial({
-      uniforms:{tempo,nivel:{value:i},atlas},side:T.DoubleSide,transparent:true,depthWrite:false,
+      uniforms:{hora,tempo,nivel:{value:i},atlas},side:T.DoubleSide,transparent:true,depthWrite:false,
       vertexShader:ruido+`varying vec3 p; uniform float tempo;void main(){p=(modelMatrix*vec4(position,1.)).xyz;p.y+=5.*fbm(p.xz*.08+tempo*.014)-1.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader:ruido+`
-      varying vec3 p;uniform float tempo,nivel;uniform bool atlas;
+      varying vec3 p;uniform float tempo,nivel;uniform vec3 hora;uniform bool atlas;
       void main(){
         if(atlas)discard;
         float r=length((p.xz+vec2(0.,27.))*vec2(1.09,.92));
@@ -140,7 +180,7 @@ function atmosfera(cena,tempo,clima,paleta){
         float n=smoothstep(.22+nivel*.076,.67+nivel*.052,dens);
         vec3 cor=mix(vec3(.21,.41,.54),vec3(1.15,1.28,1.29),dens+nivel*.07);
         float halo=pow(max(0.,dot(normalize(p-cameraPosition),normalize(vec3(-.8,.68,-.79)))),6.);
-        gl_FragColor=vec4(cor+vec3(.32,.23,.13)*halo,a*n*.27);
+        gl_FragColor=vec4(cor+vec3(.32,.23,.13)*halo,a*n*.27*(1.-.91*hora.y));
         `+finalCor+'}'
     }))
     g.position.set(0,1.4+i*1.37,-27)

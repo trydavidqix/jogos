@@ -68,6 +68,7 @@ uniform vec4 isca,grade;
 uniform vec3 rastro;
 uniform bool atlas;
 uniform vec4 clima;
+uniform vec3 hora;
 
 // Ondas em diferentes direções. As componentes curtas perdem contraste à distância.
 vec2 inclinacao(vec2 q,float t,float perto){
@@ -184,5 +185,7 @@ void main(){
   espuma+=1.51*esteira+smoothstep(.12,.42,abs(pulso)+.081*(n-.5))*.69;
   cor=mix(cor,vec3(1.16,1.34,1.42),clamp(espuma,0.,1.));
   cor=mix(cor,mix(vec3(.14,.61,.94),vec3(.069,.27,.54),clima.w),smoothstep(27.,102.,distancia));
+  cor*=mix(vec3(1.),vec3(.37,.26,.56),hora.y);
+  cor+=vec3(.19,.035,.04)*hora.x+vec3(.115,.033,.1)*hora.z;
   gl_FragColor=vec4(cor*(1.-clima.w*.22)+anel*.19,1.);
 `

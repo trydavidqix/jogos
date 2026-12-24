@@ -28,6 +28,7 @@ import {criarLuz} from './visual/luz.js'
 import {criarVista} from './sistemas/vista.js'
 import {animar} from './sistemas/ritmo.js'
 import {criarPassagem} from './mapa/templo.js'
+import {criarVigilia} from './mapa/noturnos.js'
 import {criarAmbiente} from './mapa/ambiente.js'
 import {criarFauna} from './fauna/fauna.js'
 import {criarNado} from './heroi/nado.js'
@@ -41,7 +42,7 @@ import {criarFolego} from './sistemas/folego.js'
 import {criarMarcos} from './mapa/marcos.js'
 import {criarExpedicao} from './campanha/expedicao.js'
 import {criarAbismo} from './mapa/abismo.js'
-import {portas,paredeGruta} from './mapa/lugares.js'
+import {portas,paredeGruta,argolas} from './mapa/lugares.js'
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -90,6 +91,8 @@ let heroi, cana, painel, nado, poseForte, poseAgil, poseArma, poseSentado, naMao
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
 const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
+let noturnos=null
+const vigilia=await criarVigilia(cena,mundo)
 const fauna=criarFauna(cena,materiais)
 const abismo=criarAbismo(cena,materiais)
 // Quatro pontos na superfície e quatro no mergulho. Reutiliza os programas
@@ -127,6 +130,7 @@ const entradas = ligarEntradas(window),rumo=new Rumo()
 let mergulhar=false
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
+  if(e.code==='KeyN'&&!mov.galeria&&!passagem.ocupada)ambiente.relogio.avancar()
   if(e.code==='KeyT'){ambiente.calendario.avancar();audio.tocar('ui')}
   if(e.code==='KeyV'){
     if(e.shiftKey)ambiente.calendario.tempo='auto'
@@ -353,8 +357,15 @@ function quadro(dt) {
   else if(conduz.ativo)conduz.passo(dt,mov,e)
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
   if(campanha)expedicao.passo(dt,e)
+  if(!mov.galeria)ambiente.relogio.passo(dt)
+  const protegido=noturnos?.imunidade??0
+  noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
+  if((noturnos?.imunidade??0)>protegido)audio.tocar('danoJogador')
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
-  for(const som of sonsDasArmas(armas.passo(dt,mov,campanha?mov.galeria:null,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos)))audio.tocar(som)
+  const feitos=armas.passo(dt,mov,campanha?mov.galeria:noturnos,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos,mov.galeria?undefined:argolas)
+  for(const som of sonsDasArmas(feitos))audio.tocar(som)
+  // Na campanha estes dois sons vêm das vidas; de noite, dos lobos.
+  if(!campanha&&feitos.some(a=>a.valeu))audio.tocar('golpe')
   if(armas.golpe){gesto=forcado=null}
   if(mov.saltos!==antes.saltos) gesto=null
   const {x,y,z}=mov.pos
@@ -366,7 +377,7 @@ function quadro(dt) {
   materiais.pes.value.set(x,y,z)
   if(!campanha){
   textos.lugar(mov.galeria?'Templo das Marés  ·  '+(z<galeria.outra?'Mirante das Marés':'Galeria dos Cristais'):
-    mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.calendario.descricao)
+    mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.descricao)
   if(mov.quedas>perdas){largarPesca();dizer('De volta à trilha')}
   if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
@@ -376,7 +387,7 @@ function quadro(dt) {
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
   const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel)
   const ali=conduz.perto(mov)
-  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:guia??(mov.nadando?mergulho:undefined))})
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
   }else orbita.enabled=false
   atualizarAudio()
@@ -474,7 +485,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, conduz, garagem, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { get noturnos(){return noturnos}, ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, conduz, garagem, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.

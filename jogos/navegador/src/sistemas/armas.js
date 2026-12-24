@@ -24,6 +24,7 @@ export class Porte{
     this.estado=null
   }
   get arma(){return this.combate.arma}
+  get argolaPerto(){return !this.salto&&this.arma.tipo==='gancho'&&this.alvos.some(a=>a.argola&&a.vivo&&a.d<13)}
   equipar(){this.combate.equipar(this.inv.armaAtual(),this.inv.iscaAtual)}
   espaco(i){this.inv.selecionarEspaco(i);this.equipar()}
   rodar(d){this.inv.rodarEspaco(d);this.equipar()}
@@ -70,6 +71,7 @@ export class Porte{
         a.x=a.argola.x;a.z=a.argola.z
         // Já ao lado dela não há para onde ser puxado.
         const {destino}=a.argola
+        a.d=hypot(a.x-m.pos.x,a.z-m.pos.z)
         a.vivo=prende&&Math.abs(a.y-m.pos.y)<9&&hypot(destino.x-m.pos.x,destino.z-m.pos.z)>1.5
         continue
       }
