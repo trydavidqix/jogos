@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as T from 'three';
 import { CombateArmas, PASSO, TEMPO_CARGA_FORTE } from '../src/armas/combate.js';
 import { InventarioArmas, CHAVE_STORAGE, ligarTrocaArmas } from '../src/armas/inventario.js';
-import { aplicarIsca, criarIscaNoMundo, passoIscaNoMundo } from '../src/armas/iscas.js';
+import { aplicarIsca, criarIscaNoMundo, materialIscaElemental, passoIscaNoMundo } from '../src/armas/iscas.js';
 import { criarEfeitos } from '../src/armas/efeitos.js';
 import { porId } from '../src/armas/catalogo.js';
 
@@ -593,5 +593,212 @@ test('grupo 2 mantém paridade exata entre 30 fps e 144 fps e efeitos ficam em <
   });
   expect(ef.maxChamadas).toBeLessThanOrEqual(6);
   expect(ef.grupo.children.filter((c) => c.visible).length).toBeLessThanOrEqual(6);
+  ef.desligar();
+});
+
+test('bolhas prendem inimigo flutuando no ar e nível 2 dispara várias bolhas em leque', () => {
+  const heroi = { x: 0, z: 0, angulo: 0 };
+  const a1 = { id: 'b1', x: 0, y: 0, z: 4.5, raio: 0.5, peso: 'leve', vivo: true };
+
+  const c1 = new CombateArmas({ arma: 'bolhas_1' });
+  c1.atacar('normal');
+  const evs1 = rodar(c1, 0.8, heroi, [a1]);
+  expect(evs1.some((e) => e.tipo === 'prendeu' && e.flutuando && e.alvoId === 'b1')).toBe(true);
+  expect(a1.bolha).toBeGreaterThan(1.5);
+  expect(a1.y).toBeGreaterThan(0.4);
+  expect(c1.estado(heroi).bolhasPresas).toHaveLength(1);
+
+  // Nível 2 dispara várias bolhas (3 normal, 5 forte)
+  const c2 = new CombateArmas({ arma: 'bolhas_2' });
+  const alvos = [
+    { id: 'm1', x: -1.2, y: 0, z: 5.5, raio: 0.55, peso: 'leve', vivo: true },
+    { id: 'm2', x: 0.0, y: 0, z: 5.5, raio: 0.55, peso: 'leve', vivo: true },
+    { id: 'm3', x: 1.2, y: 0, z: 5.5, raio: 0.55, peso: 'leve', vivo: true },
+  ];
+  c2.atacar('normal');
+  const evs2 = rodar(c2, 0.8, heroi, alvos);
+  expect(evs2.some((e) => e.tipo === 'disparou' && e.bolhas >= 3)).toBe(true);
+  expect(alvos.filter((a) => a.bolha > 0).length).toBeGreaterThanOrEqual(2);
+});
+
+test('lança-água empurra inimigos e apaga fogo (pistola e canhão)', () => {
+  const heroi = { x: 0, z: 0, angulo: 0 };
+  const alvo = { id: 'fogo', x: 0, z: 4.0, raio: 0.5, peso: 'leve', vivo: true, queimando: 3.0 };
+
+  const c1 = new CombateArmas({ arma: 'lanca_agua_1' });
+  c1.atacar('normal');
+  const evs = rodar(c1, 0.5, heroi, [alvo]);
+  expect(evs.some((e) => e.tipo === 'apagou_fogo' && e.alvoId === 'fogo')).toBe(true);
+  expect(alvo.queimando).toBe(0);
+  expect(alvo.z).toBeGreaterThan(4.5);
+
+  // Canhão nível 2 perfura fila de inimigos e apaga fogo de todos
+  const c2 = new CombateArmas({ arma: 'lanca_agua_2' });
+  const f1 = { id: 'q1', x: 0, z: 4.0, raio: 0.5, peso: 'leve', vivo: true, queimando: 2.0 };
+  const f2 = { id: 'q2', x: 0, z: 6.5, raio: 0.5, peso: 'leve', vivo: true, queimando: 2.0 };
+  c2.atacar('normal');
+  rodar(c2, 0.6, heroi, [f1, f2]);
+  expect(f1.queimando).toBe(0);
+  expect(f2.queimando).toBe(0);
+});
+
+test('baiacu-bomba voa, incha e rebenta em bolhas em área (pequeno e grande)', () => {
+  const heroi = { x: 0, z: 0, angulo: 0 };
+  const c = new CombateArmas({ arma: 'baiacu_2' });
+  const a1 = { id: 'p1', x: 0, z: 5.0, raio: 0.5, peso: 'leve', vivo: true };
+  const a2 = { id: 'p2', x: 2.2, z: 5.2, raio: 0.5, peso: 'leve', vivo: true };
+
+  c.atacar('normal');
+  let viuInchando = false;
+  const evs = [];
+  for (let i = 0; i < 120; i++) {
+    const r = c.passo(1 / 60, heroi, [a1, a2]);
+    evs.push(...r.eventos);
+    if (r.estado.projeteis.some((p) => p.tipo === 'baiacu' && p.faseBaiacu === 'inchando' && p.escala > 1.5)) {
+      viuInchando = true;
+    }
+  }
+  expect(viuInchando).toBe(true);
+  expect(evs.some((e) => e.tipo === 'explosao_bolhas')).toBe(true);
+  expect(evs.some((e) => e.tipo === 'acertou' && e.alvoId === 'p1')).toBe(true);
+  expect(evs.some((e) => e.tipo === 'acertou' && e.alvoId === 'p2')).toBe(true);
+  expect(a1.atordoado).toBeGreaterThan(0);
+});
+
+test('remo é golpe rápido, escudo bloqueia ao segurar e gancho puxa o herói até argola', () => {
+  const heroi = { x: 0, z: 0, angulo: 0 };
+  const alvo = { id: 'r', x: 0, z: 1.8, raio: 0.5, peso: 'leve', vivo: true };
+
+  // Remo: ciclo rápido (< 0.30 s)
+  const cr = new CombateArmas({ arma: 'remo_1' });
+  cr.atacar('normal');
+  const evsR = rodar(cr, 0.30, heroi, [alvo]);
+  expect(evsR.some((e) => e.tipo === 'acertou' && e.alvoId === 'r')).toBe(true);
+  expect(cr.fase).toBe('livre');
+
+  // Escudo: segurar bloqueia dano via receberDano; soltar rápido dá pancada
+  const ce = new CombateArmas({ arma: 'escudo_1' });
+  ce.segurar(true);
+  rodar(ce, 0.1, heroi, []);
+  expect(ce.bloqueando).toBe(true);
+  const bloq = ce.receberDano(24);
+  expect(bloq).toEqual({ danoFinal: 0, bloqueou: true });
+  expect(ce.eventos.some((e) => e.tipo === 'bloqueou')).toBe(true);
+  ce.segurar(false);
+  expect(ce.bloqueando).toBe(false);
+  expect(ce.receberDano(15)).toEqual({ danoFinal: 15, bloqueou: false });
+
+  // Gancho: prende em argola e puxa o herói, depois a corda volta
+  const cg = new CombateArmas({ arma: 'gancho_1' });
+  const h = { x: 0, z: 0, angulo: 0 };
+  const arg = { id: 'arg', x: 0, z: 8.5, raio: 0.55, peso: 'argola', vivo: true };
+  cg.atacar('normal');
+  const evsG = rodar(cg, 1.5, h, [arg]);
+  expect(evsG.some((e) => e.tipo === 'prendeu' && e.alvoId === 'arg')).toBe(true);
+  expect(evsG.some((e) => e.tipo === 'puxou' && e.quem === 'heroi')).toBe(true);
+  expect(evsG.some((e) => e.tipo === 'retornou')).toBe(true);
+  expect(h.z).toBeGreaterThan(5.5);
+  expect(cg.fase).toBe('livre');
+});
+
+test('quatro iscas elementais (fogo, gelo, raio, veneno) aplicam efeitos próprios e usam só material sobre isca_articulada', () => {
+  const heroi = { x: 0, z: 0, angulo: 0 };
+
+  for (const id of ['isca_fogo', 'isca_gelo', 'isca_raio', 'isca_veneno']) {
+    const mat = materialIscaElemental(id);
+    expect(mat.ficheiro).toBe('isca_articulada.glb');
+    expect(mat.cor).toMatch(/^#/);
+  }
+  expect(materialIscaElemental('isca_minhoca')).toBeNull();
+
+  // Fogo: queima ao longo do tempo
+  const cf = new CombateArmas({ arma: 'cana_1', isca: 'isca_fogo' });
+  const af = { id: 'f', x: 0, z: 2.2, raio: 0.5, peso: 'leve', vivo: true };
+  cf.atacar('normal');
+  const evsF = rodar(cf, 1.2, heroi, [af]);
+  expect(evsF.some((e) => e.tipo === 'efeito_elemental' && e.elemento === 'fogo')).toBe(true);
+  expect(evsF.some((e) => e.tipo === 'dano_continuo' && e.elemento === 'fogo')).toBe(true);
+
+  // Gelo: congela o alvo
+  const cg = new CombateArmas({ arma: 'cana_1', isca: 'isca_gelo' });
+  const ag = { id: 'g', x: 0, z: 2.2, raio: 0.5, peso: 'leve', vivo: true };
+  cg.atacar('normal');
+  const evsG = rodar(cg, 0.4, heroi, [ag]);
+  expect(evsG.some((e) => e.tipo === 'efeito_elemental' && e.elemento === 'gelo')).toBe(true);
+  expect(ag.congelado).toBeGreaterThan(1.5);
+
+  // Raio: salta para inimigo vizinho em cadeia
+  const cr = new CombateArmas({ arma: 'cana_1', isca: 'isca_raio' });
+  const ar1 = { id: 'r1', x: 0, z: 2.2, raio: 0.5, peso: 'leve', vivo: true };
+  const ar2 = { id: 'r2', x: 2.0, z: 2.4, raio: 0.5, peso: 'leve', vivo: true };
+  cr.atacar('normal');
+  const evsR = rodar(cr, 0.4, heroi, [ar1, ar2]);
+  expect(evsR.some((e) => e.tipo === 'acertou' && e.alvoId === 'r2' && e.cadeia && e.elemento === 'raio')).toBe(true);
+
+  // Veneno: aplica dano contínuo verde
+  const cv = new CombateArmas({ arma: 'arpao_1', isca: 'isca_veneno' });
+  const av = { id: 'v', x: 0, z: 4.0, raio: 0.5, peso: 'pesado', vivo: true };
+  cv.atacar('normal');
+  const evsV = rodar(cv, 1.5, heroi, [av]);
+  expect(evsV.some((e) => e.tipo === 'efeito_elemental' && e.elemento === 'veneno')).toBe(true);
+  expect(evsV.some((e) => e.tipo === 'dano_continuo' && e.elemento === 'veneno')).toBe(true);
+});
+
+test('grupo 3 mantém paridade exata 30 vs 144 fps e efeitos desenham rede em losangos e onda curva em <= 6 chamadas', () => {
+  const simular = (fps) => {
+    const dt = 1 / fps;
+    const c = new CombateArmas({ arma: 'baiacu_2' });
+    const h = { x: 0, z: 0, angulo: 0 };
+    const alvos = [
+      { id: 'x', x: 0, y: 0, z: 5.0, raio: 0.5, peso: 'leve', vivo: true },
+      { id: 'y', x: 1.8, y: 0, z: 5.0, raio: 0.5, peso: 'leve', vivo: true },
+    ];
+    c.atacar('normal');
+    let dano = 0;
+    const passos = Math.round(1.6 * fps);
+    for (let i = 0; i < passos; i++) {
+      for (const e of c.passo(dt, h, alvos).eventos) if (e.tipo === 'acertou') dano += e.dano;
+    }
+    return { dano, folego: c.folego, xs: alvos.map((a) => a.x), zs: alvos.map((a) => a.z) };
+  };
+  const r30 = simular(30);
+  const r144 = simular(144);
+  expect(r30.dano).toBe(r144.dano);
+  expect(r30.dano).toBeGreaterThan(0);
+  expect(r30.folego).toBeCloseTo(r144.folego, 4);
+  for (let i = 0; i < 2; i++) {
+    expect(r30.xs[i]).toBeCloseTo(r144.xs[i], 4);
+    expect(r30.zs[i]).toBeCloseTo(r144.zs[i], 4);
+  }
+
+  // Verificar rede aberta (LineSegments), onda curva, corda fina redonda e ponta metálica do arpão em <= 6 chamadas
+  const cena = new T.Scene();
+  const ef = criarEfeitos(cena, { mostrarNumeros: true });
+  ef.atualizar(1 / 60, {
+    corda: { ativa: true, x0: 0, y0: 1, z0: 0, x1: 0, y1: 1, z1: 4, tensao: 0.9, cor: '#f0d8a8' },
+    rasto: { tipo: 'arco', x: 0, y: 1, z: 0, angulo: 0, alcance: 3.2, arco: 1.6, largura: 0.5, progresso: 0.7, cor: '#5ceeff' },
+    projetil: { ativo: true, tipo: 'arpao', x: 0, y: 1, z: 4, angulo: 0, cor: '#47b0ff' },
+    projeteis: [{ tipo: 'onda_agua', x: 0, y: 0.45, z: 4, angulo: 0, largura: 2.8, cor: '#52c8e8' }],
+    redesAtivas: [{ x: 1, y: 0.9, z: 3, raio: 1.2, abertura: 0.9, caindo: true }],
+    bolhasPresas: [{ x: -1, y: 1.2, z: 3, raio: 0.85, cor: '#80e8ff' }],
+    iscasAtivas: [],
+  });
+  const cordaObj = ef.grupo.children[0];
+  expect(cordaObj.visible).toBe(true);
+  expect(cordaObj.geometry.attributes.normal).toBeDefined();
+  const rastoObj = ef.grupo.children[1];
+  expect(rastoObj.visible).toBe(true);
+  expect(rastoObj.material.vertexColors).toBe(true);
+  // Borda interna do rasto desvanece para alpha = 0 (não é folha sólida)
+  expect(rastoObj.geometry.attributes.color.array[3]).toBe(0);
+  const projObj = ef.grupo.children[3];
+  expect(projObj.visible).toBe(true);
+  expect(projObj.geometry.drawRange.count).toBeGreaterThan(100);
+  const redeObj = ef.grupo.children.find((o) => o.isLineSegments);
+  expect(redeObj).toBeDefined();
+  expect(redeObj.visible).toBe(true);
+  expect(redeObj.geometry.drawRange.count).toBeGreaterThan(40);
+  expect(ef.maxChamadas).toBeLessThanOrEqual(6);
+  expect(ef.grupo.children.length).toBeLessThanOrEqual(6);
   ef.desligar();
 });

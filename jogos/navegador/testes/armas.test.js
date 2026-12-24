@@ -61,10 +61,10 @@ function lerAccessorFloats(json, bin, accIdx) {
   return out;
 }
 
-test('catalogo.js lista as 21 peças dos grupos 1 e 2 sem depender do Three.js', () => {
+test('catalogo.js lista as 34 entradas dos grupos 1, 2 e 3 (30 GLBs únicos) sem depender do Three.js', () => {
   const codigo = readFileSync(new URL('../src/armas/catalogo.js', import.meta.url), 'utf8');
   expect(codigo).not.toMatch(/from\s+['"]three/);
-  expect(ARMAS).toHaveLength(21);
+  expect(ARMAS).toHaveLength(34);
   expect(porTipo('cana')).toHaveLength(3);
   expect(porTipo('arpao')).toHaveLength(3);
   expect(porTipo('lanca')).toHaveLength(3);
@@ -72,7 +72,22 @@ test('catalogo.js lista as 21 peças dos grupos 1 e 2 sem depender do Three.js',
   expect(porTipo('rede')).toHaveLength(2);
   expect(porTipo('ancora')).toHaveLength(2);
   expect(porTipo('estilingue')).toHaveLength(2);
-  expect(porTipo('isca')).toHaveLength(4);
+  expect(porTipo('bolhas')).toHaveLength(2);
+  expect(porTipo('lanca_agua')).toHaveLength(2);
+  expect(porTipo('baiacu')).toHaveLength(2);
+  expect(porTipo('remo')).toHaveLength(1);
+  expect(porTipo('escudo')).toHaveLength(1);
+  expect(porTipo('gancho')).toHaveLength(1);
+  expect(porTipo('isca')).toHaveLength(8);
+
+  // 4 iscas elementais reutilizam isca_articulada.glb sem criar GLB novo (30 GLBs únicos)
+  const glbsUnicos = new Set(ARMAS.map((a) => a.ficheiro));
+  expect(glbsUnicos.size).toBe(30);
+  for (const id of ['isca_fogo', 'isca_gelo', 'isca_raio', 'isca_veneno']) {
+    const isca = porId(id);
+    expect(isca.ficheiro).toBe('isca_articulada.glb');
+    expect(isca.elemento).toBeTruthy();
+  }
 
   const ids = new Set();
   for (const a of ARMAS) {
@@ -88,7 +103,7 @@ test('catalogo.js lista as 21 peças dos grupos 1 e 2 sem depender do Three.js',
   }
 });
 
-test('todos os 21 GLBs existem, respeitam orçamento de triângulos, texturas, altura e nós', () => {
+test('todos os 30 GLBs existem, respeitam orçamento de triângulos, texturas, altura e nós', () => {
   for (const a of ARMAS) {
     const url = caminhoGlb(a.ficheiro);
     expect(existsSync(url), `falta ${a.ficheiro}`).toBe(true);

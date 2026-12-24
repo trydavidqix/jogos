@@ -62,6 +62,85 @@ export const ISCAS = Object.freeze({
     amplitudeZigue: 0.85,
     freqZigue: 5.2,
   }),
+  // Quatro iscas elementais: mesma malha isca_articulada.glb, só material/cor e efeito próprios!
+  isca_fogo: Object.freeze({
+    id: 'isca_fogo',
+    nome: 'Fogo',
+    efeito: 'fogo',
+    elemento: 'fogo',
+    ficheiro: 'isca_articulada.glb',
+    cor: '#ff5a26',
+    emissiva: '#ff380a',
+    intensidadeEmissiva: 0.55,
+    multDano: 1.25,
+    bonusDano: 4,
+    bonusAlcance: 0.4,
+    duracaoElemento: 3.0,
+    danoTick: 4,
+    intervaloTick: 0.75,
+    atraiRaio: 0,
+    atraiForca: 0,
+    distraiRaio: 0,
+    duracao: 0,
+  }),
+  isca_gelo: Object.freeze({
+    id: 'isca_gelo',
+    nome: 'Gelo',
+    efeito: 'gelo',
+    elemento: 'gelo',
+    ficheiro: 'isca_articulada.glb',
+    cor: '#5ceeff',
+    emissiva: '#22c8ff',
+    intensidadeEmissiva: 0.55,
+    multDano: 1.12,
+    bonusDano: 2,
+    bonusAlcance: 0.5,
+    duracaoElemento: 2.6,
+    atraiRaio: 0,
+    atraiForca: 0,
+    distraiRaio: 0,
+    duracao: 0,
+  }),
+  isca_raio: Object.freeze({
+    id: 'isca_raio',
+    nome: 'Raio',
+    efeito: 'raio',
+    elemento: 'raio',
+    ficheiro: 'isca_articulada.glb',
+    cor: '#ffe047',
+    emissiva: '#ffca00',
+    intensidadeEmissiva: 0.65,
+    multDano: 1.18,
+    bonusDano: 3,
+    bonusAlcance: 0.6,
+    raioCadeia: 3.8,
+    maxSaltos: 2,
+    fatorCadeia: 0.6,
+    atraiRaio: 0,
+    atraiForca: 0,
+    distraiRaio: 0,
+    duracao: 0,
+  }),
+  isca_veneno: Object.freeze({
+    id: 'isca_veneno',
+    nome: 'Veneno',
+    efeito: 'veneno',
+    elemento: 'veneno',
+    ficheiro: 'isca_articulada.glb',
+    cor: '#7de832',
+    emissiva: '#48c912',
+    intensidadeEmissiva: 0.50,
+    multDano: 1.10,
+    bonusDano: 2,
+    bonusAlcance: 0.4,
+    duracaoElemento: 4.0,
+    danoTick: 3,
+    intervaloTick: 0.8,
+    atraiRaio: 0,
+    atraiForca: 0,
+    distraiRaio: 0,
+    duracao: 0,
+  }),
 });
 
 export const LISTA_ISCAS = Object.freeze(Object.keys(ISCAS));
@@ -70,10 +149,23 @@ export function obterIsca(id) {
   return ISCAS[id] ?? ISCAS.isca_minhoca;
 }
 
-/** Aplica bônus da isca apenas em cana e arpão (lança ignora isca). */
+/** Dados de material para tingir isca_articulada.glb sem precisar de GLB novo. */
+export function materialIscaElemental(id) {
+  const isca = obterIsca(id);
+  if (!isca.elemento) return null;
+  return {
+    ficheiro: isca.ficheiro,
+    elemento: isca.elemento,
+    cor: isca.cor,
+    emissiva: isca.emissiva,
+    intensidade: isca.intensidadeEmissiva,
+  };
+}
+
+/** Aplica bônus da isca apenas em cana e arpão (lança e demais ignoram isca). */
 export function aplicarIsca(idIsca, tipoArma, ataque) {
   if (tipoArma !== 'cana' && tipoArma !== 'arpao') {
-    return { ...ataque, iscaId: null, efeitoIsca: null };
+    return { ...ataque, iscaId: null, efeitoIsca: null, elementoIsca: null };
   }
   const isca = obterIsca(idIsca);
   return {
@@ -82,6 +174,7 @@ export function aplicarIsca(idIsca, tipoArma, ataque) {
     alcance: +(ataque.alcance + isca.bonusAlcance).toFixed(2),
     iscaId: isca.id,
     efeitoIsca: isca.efeito,
+    elementoIsca: isca.elemento ?? null,
     corIsca: isca.cor,
   };
 }
