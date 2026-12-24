@@ -469,7 +469,7 @@ function quadro(dt) {
   // de apoio. O contador de saltos já dispara o som uma vez em atualizarAudio.
   const apoio=mov.agil.impulso
   const po=innerHeight*renderer.getPixelRatio()*.5
-  if(apoio&&mov.saltos!==antes.saltos){
+  if(apoio?.salto===mov.saltos&&mov.saltos!==antes.saltos){
     poeira.atualizar(dt,{pos:apoio,vx:mov.vx,vz:mov.vz,noChao:true,agil:mov.agil},false,8,po)
   }else poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo||conduz.ativo?0:aterrou,po)
   mostrarFolego(mov.agil,!mov.galeria&&!conduz.ativo)

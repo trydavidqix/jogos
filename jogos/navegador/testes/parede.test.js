@@ -72,6 +72,13 @@ describe('impulso na parede',()=>{
     m.passo(1/60,pular,0)
     expect(m.saltos).toBe(1)
   })
+  it('recusa um recorte de trilha que ainda tem rocha na saída',()=>{
+    const m=junto()
+    subir(m)
+    m.rocha=(_,z)=>z>6.16&&z<6.35
+    m.passo(1/60,pular,0)
+    expect(m.saltos).toBe(1)
+  })
   it('mesmo uma parede alta não dá impulso nas provas, grutas ou pontes',()=>{
     const pontos=[...saltos.flat(),...aros,lancamento,...lanternas.map(([x,z])=>({x,z})),
       ...pontes.map(p=>({x:p.x+p.u*p.d/2,z:p.z+p.v*p.d/2})),{x:26,z:-24}]
