@@ -10,7 +10,7 @@
     KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd',
     ShiftLeft: 'Shift', Space: ' ', KeyC: 'c', KeyQ: 'q', KeyG: 'g',
     KeyF: 'f', KeyJ: 'j', KeyK: 'k', KeyM: 'm', KeyB: 'b', KeyT: 't',
-    KeyV: 'v', KeyH: 'h', KeyR: 'r', KeyX: 'x', KeyZ: 'z', KeyU: 'u',
+    KeyV: 'v', KeyH: 'h', KeyN: 'n', KeyR: 'r', KeyX: 'x', KeyZ: 'z', KeyU: 'u',
     Digit1: '1', Digit2: '2', Digit3: '3', Escape: 'Escape',
   };
   const premidas = new Set();
@@ -181,6 +181,7 @@
     ['Campanha', 'KeyB', 'toque'],
     ['Estação', 'KeyT', 'toque'],
     ['Clima', 'KeyV', 'toque'],
+    ['Hora', 'KeyN', 'toque'],
     ['Ocultar', 'KeyH', 'toque'],
     ['Arma 1', 'Digit1', 'toque'],
     ['Arma 2', 'Digit2', 'toque'],
