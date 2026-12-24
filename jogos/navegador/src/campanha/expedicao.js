@@ -1,5 +1,6 @@
 import {regioes,vigilia} from '../mapa/lugares.js'
 import {Confronto,Jornada} from './confronto.js'
+import {Conversa,mira} from './falas.js'
 import {criarTerras} from './terras.js'
 import './expedicao.css'
 
@@ -13,7 +14,8 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   const comando=id('acao-expedicao'),tituloFase=id('nome-expedicao'),legenda=id('meta-expedicao')
   const lente=camera.clone(),direcao=id('direcao-expedicao'),vida=id('vida-expedicao')
   const teclas=new Set()
-  let jogo,mundo,volta,abrir=false,defesa=false,final=false,troca=null,escolhida=0
+  const recibo=id('recibo-mira')
+  let jogo,mundo,conversa,volta,abrir=false,defesa=false,final=false,troca=null,escolhida=0
   function moverHeroi(){
     const h=heroi()
     if(jogo)mundo.cena.add(h.modelo)
@@ -50,9 +52,10 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
       const proximo=new Confronto(progresso,i)
       mundo=criarTerras(proximo,mapas,cena.environment,troca.modelo)
       jogo=proximo
+      conversa=new Conversa(i,jogo)
       mov.mudarArea(jogo,{...jogo.partida},Math.PI)
     }else{
-      jogo=mundo=null
+      jogo=mundo=conversa=null
       mov.mudarArea(null,{x:volta.x,z:volta.z},volta.angulo)
       seguimento.chegar(false)
     }
@@ -68,11 +71,12 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   }
   function apresentar(fim=false){
     final=fim
+    recibo.open=false
     menu.hidden=false
     document.body.classList.remove('limpo')
     escolhida=jogo?.r.i??progresso.ultima
     titulo.textContent=fim?'As oito luzes de Âmbar':'Rotas de Âmbar'
-    nota.textContent=(fim?'Ínfera foi vencida. ':'')+progresso.vitorias+'/8 chefes   ·   '+progresso.total+'/8 relíquias   ·   Farol '+(marcos.fase.completa?'aceso':'apagado')
+    nota.textContent=(fim?'Ínfera soltou a ponta. ':'')+progresso.vitorias+'/8 nós soltos   ·   '+progresso.total+'/8 relíquias   ·   Farol '+(marcos.fase.completa?'aceso':'apagado')
     lista.replaceChildren()
     regioes.forEach((r,i)=>{
       const item=document.createElement('button')
@@ -159,16 +163,18 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     e.atacar=false
     e.defender=defesa;defesa=false
     const resultado=j.passo(mov,dt,e)
+    if(j.mercador&&recibo.hidden){
+      for(const fala of mira.recibo){
+        const linha=document.createElement('p'),voz=document.createElement('b')
+        voz.textContent=fala.titulo
+        linha.append(voz,' — '+fala.texto)
+        recibo.append(linha)
+      }
+      recibo.hidden=false
+    }
     if(!troca&&resultado==='seguir')transicao(r.i+1)
     if(!troca&&resultado==='final')apresentar(true)
     const [objetivo,v]=j.objetivo(p),perto=d(p,v)
-    const chefe=j.estado===2&&d(p,r.arena)<13
-    batalha.hidden=!chefe
-    const o=j.boss
-    if(chefe){
-      texto(nome,r.chefe+'   ·   '+Math.ceil(o.vida)+'/'+o.max)
-      saude.style.transform='scaleX('+o.vida/o.max+')'
-    }
     texto(tituloFase,r.nome)
     texto(vida,'♥ '.repeat(j.vida)+'♡ '.repeat(6-j.vida))
     texto(id('numero-rota'),'MAPA 1    /    FASE 0'+(r.i+1)+'    ·    '+(j.reliquia?'◆  '+r.reliquia:'◇  Relíquia oculta'))
@@ -177,7 +183,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     const preparando=j.todos.find(a=>a.vida&&a.fase==='aviso')
     let instrucao=''
     if(j.estado===3&&perto<2.6)instrucao=r.i===7?'F   ·   Concluir o Mapa 1':'F   ·   Viajar para '+regioes[r.i+1].nome
-    else if(j.noMercado&&d(p,r.vendedor)<2)instrucao='F   ·   Falar com Mira, a feirante'
+    else if(j.noMercado&&d(p,r.vendedor)<2)instrucao=mira.chamada
     else if(mov.emRecuo)instrucao=j.aviso
     else if(j.queimadura>0)instrucao='Em chamas! Pule para apagar o fogo'
     else if(j.lentidao>0)instrucao='Passos lentos  ·  Use K para se proteger'
@@ -192,6 +198,22 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     texto(id('defesa-expedicao'),(j.escudo?'Defendendo':j.recarga?'Escudo em '+j.recarga.toFixed(1)+' s':'Escudo pronto')+(j.pulso?'  ·  ◆ Amuleto':''))
     hud.classList.toggle('ferido',j.efeitoDano>0)
   }
+  // Depois das armas, para a barra e a pista lerem o mesmo último golpe.
+  function cartao(dt,oculto){
+    const j=jogo,r=j.r,o=j.boss,p=mov.pos
+    const naArena=j.estado===2&&d(p,r.arena)<13
+    if(batalha.hidden===naArena)batalha.hidden=!naArena
+    if(naArena){
+      texto(nome,r.chefe+'   ·   '+Math.ceil(o.vida)+'/'+o.max)
+      saude.style.transform='scaleX('+o.vida/o.max+')'
+    }else texto(nome,'')
+    return conversa.passo(dt,{
+      estado:j.estado,naArena,noArco:j.estado===3&&d(p,r.marco)<2.6,
+      mercador:j.mercador,reliquia:j.reliquia,inimigos:j.todos,
+      oculto:oculto||!menu.hidden||!!troca,
+      perigo:j.queimadura>0||j.lentidao>0||mov.emRecuo||j.efeitoDano>0
+    })
+  }
   function renderizar(){
     lente.aspect=camera.aspect
     lente.fov=52;lente.updateProjectionMatrix()
@@ -199,7 +221,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     renderer.info.reset()
     renderer.render(mundo.cena,lente)
   }
-  return {controle,passo,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
+  return {controle,passo,cartao,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
     get vitorias(){return progresso.vitorias},
     get jogo(){return jogo}}
 }
