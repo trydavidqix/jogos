@@ -1,10 +1,10 @@
 import {test,expect} from 'vitest'
-import {Travessia} from '../src/travessia.js'
-import {Fase} from '../src/fase.js'
-import {Voo} from '../src/asa.js'
-import {cavernas,portas,perolas,santuario,vigilia,lanternas,lancamento,travessiaFlutuante,praiaLua,trilhaLua,ilhas} from '../src/lugares.js'
-import {bloqueioMar,terreno,centro} from '../src/relevo.js'
-import {galeriaNatural} from '../src/abismo.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Fase} from '../src/campanha/fase.js'
+import {Voo} from '../src/sistemas/asa.js'
+import {cavernas,portas,perolas,santuario,vigilia,lanternas,lancamento,travessiaFlutuante,praiaLua,trilhaLua,ilhas} from '../src/mapa/lugares.js'
+import {bloqueioMar,terreno,centro} from '../src/mapa/relevo.js'
+import {galeriaNatural} from '../src/mapa/abismo.js'
 
 const semDisco={getItem(){},setItem(){}}
 function preparar(i=0){

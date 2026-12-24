@@ -1,5 +1,5 @@
 """Roupa de explorador (7 anos): camisa safari de manga curta, cinto e chapeu camuflados, calca e botas. Na raiz: blender -b _downloads/gr/saida/h2.blend --python-exit-code 1 --python jogos/navegador/ferramentas/heroi/explorador.py
-Saidas em public/arte: explorador.glb e explorador.json (medida do chapeu, para src/roupas/explorador.js esconder o cabelo tapado).
+Saidas em public/heroi/roupas: explorador.glb e explorador.json (medida do chapeu, para src/heroi/roupas/explorador.js esconder o cabelo tapado).
 Correr de novo sempre que monta.py mudar o corpo ou a cabeca da idade 2."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from camisa import *

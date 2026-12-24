@@ -94,7 +94,7 @@ def _so_pele(uv, F, v, PV):
     print("cara: faces com a cor corrigida", int((~boa).sum()), "de", len(alvo)); return uv
 
 
-ARTE_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/arte"); cara_z0 = pz(_o[0][1]) - .75 * (H - pz(_o[0][1])); Z["uv"] = _so_pele(Z["uv"].reshape(-1, 3, 2), F, v, PV)
+ARTE_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/heroi"); cara_z0 = pz(_o[0][1]) - .75 * (H - pz(_o[0][1])); Z["uv"] = _so_pele(Z["uv"].reshape(-1, 3, 2), F, v, PV)
 me = bpy.data.meshes.new("Corpo"); me.from_pydata(v.tolist(), [], F.tolist()); me.uv_layers.new(name="UVMap").data.foreach_set("uv", Z["uv"].astype("f").ravel()); me.polygons.foreach_set("use_smooth", [True] * len(F)); corpo = bpy.data.objects.new("Corpo", me); sc.collection.objects.link(corpo); me.materials.append(bpy.data.materials.new("corpo"))
 # ------------------------------------------------ cana
 PM = PEG["D"]; PEGA, DIR = PM["c"], PM["t"]; CIMA = PM["p"] - DIR * np.dot(PM["p"], DIR); CIMA /= np.linalg.norm(CIMA); ECAN = {1: .56, 2: .80, 3: .92, 4: 1.02}[IDADE]
@@ -310,7 +310,7 @@ for m_ in mods: m_.show_viewport = False
 if not __import__("os").environ.get("SEM_ANIM"): exec(open(AQUI / "animacoes.py", encoding="utf8").read())
 for m_ in mods: m_.show_viewport = True
 print("apoio na cana: falta ao braco (mm)", {k: round(x * 1000, 1) for k, x in globals().get("FALTA", {}).items()})
-import os; ARQ = Path(os.environ.get("HEROI_SAIDA") or RAIZ / "public/arte") / f"heroi{IDADE}.glb"; bpy.ops.object.select_all(action="SELECT")
+import os; ARQ = Path(os.environ.get("HEROI_SAIDA") or RAIZ / "public/heroi") / f"heroi{IDADE}.glb"; bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(ARQ), export_format="GLB", export_yup=True, export_animations=True, export_animation_mode="NLA_TRACKS", export_materials="EXPORT", export_skins=True, export_def_bones=False, export_optimize_animation_size=True)
 ex, ez = M["ex"], M["ez"]; pt = lambda q: [px(q[0]), pz(q[1])]; b = I["boca"]; ir = I["iris"]
 cara = dict(olhos=[pt(c) for c in I["olhos"]], olho=[I["oh"][0] * ex, I["oh"][1] * ez], iris=[pt(ir[0]), pt(ir[1])], raio=ir[2] * ex, sobr=[pt(c) for c in I["sobr"]], boca=pt(b), bocaL=b[2] * ex, nariz=pt(I["nariz"]))

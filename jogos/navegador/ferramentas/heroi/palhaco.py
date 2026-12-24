@@ -1,5 +1,5 @@
 """Roupa de palhaco (7 anos): macacao de cetim aos losangos, gola vermelha grande, botoes, elasticos com folho, peruca de cachos as cores e sapatos. Na raiz: blender -b _downloads/gr/saida/h2.blend --python-exit-code 1 --python jogos/navegador/ferramentas/heroi/palhaco.py
-Saidas em public/arte: palhaco.glb e palhaco.json. O uv do cetim conta losangos (4 por ladrilho); src/roupas/palhaco.js desenha-os.
+Saidas em public/heroi/roupas: palhaco.glb e palhaco.json. O uv do cetim conta losangos (4 por ladrilho); src/heroi/roupas/palhaco.js desenha-os.
 Correr de novo sempre que monta.py mudar o corpo, as maos ou a cabeca da idade 2."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roupa_base; roupa_base.CINTO = False

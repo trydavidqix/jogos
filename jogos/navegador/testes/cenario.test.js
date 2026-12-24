@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { criarCenario } from '../src/cenario.js';
+import { criarCenario } from '../src/bancada/cenario.js';
 
 const { grupo, desligar } = criarCenario();
 grupo.updateMatrixWorld(true);

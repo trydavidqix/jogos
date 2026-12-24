@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ligarEntradas } from '../src/controlo.js'
-import { Evolucao, IDADES } from '../src/evolucao.js'
-import { criarPainel } from '../src/painel.js'
+import { ligarEntradas } from '../src/heroi/controlo.js'
+import { Evolucao, IDADES } from '../src/heroi/evolucao.js'
+import { criarPainel } from '../src/sistemas/painel.js'
 
 const chave = 'heroi-cores-v2'
 const cores = [

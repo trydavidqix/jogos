@@ -1,9 +1,9 @@
 import {test,expect} from 'vitest'
 import * as T from 'three'
-import {espelhar,criarReflexo} from '../src/reflexo.js'
-import {plantar,ramagem} from '../src/arvores.js'
-import {criarCampina} from '../src/campina.js'
-import {piso} from '../src/relevo.js'
+import {espelhar,criarReflexo} from '../src/visual/reflexo.js'
+import {plantar,ramagem} from '../src/mapa/arvores.js'
+import {criarCampina} from '../src/mapa/campina.js'
+import {piso} from '../src/mapa/relevo.js'
 
 function camera(){
   const c=new T.PerspectiveCamera(51,16/9,.06,220)

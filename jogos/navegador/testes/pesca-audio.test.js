@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Pesca } from '../src/pesca.js'
+import { Pesca } from '../src/sistemas/pesca.js'
 
 function criarCana() {
   return {

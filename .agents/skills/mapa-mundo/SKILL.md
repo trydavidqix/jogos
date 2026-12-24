@@ -10,16 +10,16 @@ Dono dos ficheiros: ver `jogos/navegador/CONTRATO.md`. O herói é de outro agen
 ## Onde está cada coisa (`src/`)
 | Ficheiro | Faz |
 |---|---|
-| `lugares.js` | **Onde fica tudo:** ilhas, costa, montanhas, construções, grutas, pistas de salto, partidas, nomes e dicas |
-| `relevo.js` | Altura do chão, trilhas e pontes, calculadas a partir do `lugares.js`. Sem Three.js. |
-| `travessia.js`, `asa.js` | Física a pé e em voo sobre o relevo |
-| `arquipelago.js` | Junta o mundo: casas, pontes, cristais, segredos e lotes de peças repetidas |
-| `geologia.js` | Montanhas, paredões, pedras e o interior das grutas |
-| `paisagem.js`, `reflexo.js`, `cascatas.js` | Céu, mar, névoa e malha do chão; reflexo na água; quedas de água |
-| `campina.js`, `vegetacao.js`, `arvores.js`, `brisa.js` | Relva, plantas, árvores, flores e bandeiras |
-| `materiais.js`, `optica.js` | Texturas e luz filtrada; desfoque e raios de sol |
-| `camera.js`, `vista.js` | Câmara a pé, em voo e longe das rochas; vista de cima (M) |
-| `pesca.js`, `textos.js`, `luz.js`, `ritmo.js` | Regras da pesca; textos no ecrã; sol e sombra; ciclo, medidas e resolução automática |
+| `mapa/lugares.js` | **Onde fica tudo:** ilhas, costa, montanhas, construções, grutas, pistas de salto, partidas, nomes e dicas |
+| `mapa/relevo.js` | Altura do chão, trilhas e pontes, calculadas a partir do `lugares.js`. Sem Three.js. |
+| `sistemas/travessia.js`, `sistemas/asa.js` | Física a pé e em voo sobre o relevo |
+| `mapa/arquipelago.js` | Junta o mundo: casas, pontes, cristais, segredos e lotes de peças repetidas |
+| `mapa/geologia.js` | Montanhas, paredões, pedras e o interior das grutas |
+| `mapa/paisagem.js`, `visual/reflexo.js`, `mapa/cascatas.js` | Céu, mar, névoa e malha do chão; reflexo na água; quedas de água |
+| `mapa/campina.js`, `mapa/vegetacao.js`, `mapa/arvores.js`, `mapa/brisa.js` | Relva, plantas, árvores, flores e bandeiras |
+| `visual/materiais.js`, `visual/optica.js` | Texturas e luz filtrada; desfoque e raios de sol |
+| `sistemas/camera.js`, `sistemas/vista.js` | Câmara a pé, em voo e longe das rochas; vista de cima (M) |
+| `sistemas/pesca.js`, `sistemas/textos.js`, `visual/luz.js`, `sistemas/ritmo.js` | Regras da pesca; textos no ecrã; sol e sombra; ciclo, medidas e resolução automática |
 | `mundo.js` | Liga as peças, escolhe os gestos do herói e corre `quadro(dt)` |
 
 ## Regras da arquitetura

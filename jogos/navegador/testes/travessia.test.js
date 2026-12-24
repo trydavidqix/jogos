@@ -1,10 +1,10 @@
 import {test, expect} from 'vitest'
 import {Scene} from 'three'
-import {Travessia} from '../src/travessia.js'
-import {Voo} from '../src/asa.js'
-import {criarMundo} from '../src/arquipelago.js'
-import {piso, pontes, eixo, saltos, centro} from '../src/relevo.js'
-import {partidas,farol,ilhas} from '../src/lugares.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Voo} from '../src/sistemas/asa.js'
+import {criarMundo} from '../src/mapa/arquipelago.js'
+import {piso, pontes, eixo, saltos, centro} from '../src/mapa/relevo.js'
+import {partidas,farol,ilhas} from '../src/mapa/lugares.js'
 
 const mundo=criarMundo(new Scene())
 function partir(x,z){

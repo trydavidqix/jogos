@@ -1,5 +1,5 @@
 """Roupa de treinador (7 anos): colete azul com fecho, gola e mangas brancas, losangos amarelos, luvas verdes sem dedos, bone vermelho e branco, jeans e tenis. Na raiz: blender -b _downloads/gr/saida/h2.blend --python-exit-code 1 --python jogos/navegador/ferramentas/heroi/treinador.py
-Saidas em public/arte: treinador.glb e treinador.json (medida do bone, para src/roupas/treinador.js esconder o cabelo tapado). O peixe do bone e desenho nosso.
+Saidas em public/heroi/roupas: treinador.glb e treinador.json (medida do bone, para src/heroi/roupas/treinador.js esconder o cabelo tapado). O peixe do bone e desenho nosso.
 Correr de novo sempre que monta.py mudar o corpo, as maos ou a cabeca da idade 2."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roupa_base; roupa_base.CINTO = False

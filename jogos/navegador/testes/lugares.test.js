@@ -1,7 +1,7 @@
 import {test,expect} from 'vitest'
-import {partidas,construcoes,ilhas,comCristal,nomeDoLugar,dicaDoLugar,eixo,gruta,paredeGruta} from '../src/lugares.js'
-import {piso} from '../src/relevo.js'
-import {Pesca} from '../src/pesca.js'
+import {partidas,construcoes,ilhas,comCristal,nomeDoLugar,dicaDoLugar,eixo,gruta,paredeGruta} from '../src/mapa/lugares.js'
+import {piso} from '../src/mapa/relevo.js'
+import {Pesca} from '../src/sistemas/pesca.js'
 
 test('cada partida nasce em chão firme e cada construção assenta em terreno plano',()=>{
   for(const [nome,{x,z}] of partidas) expect(piso(x,z),nome).not.toBeNull()

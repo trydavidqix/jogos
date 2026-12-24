@@ -84,7 +84,7 @@ test('repor devolve o carro parado ao início',()=>{
 
 // O GLB vem do Blender (ferramentas/veiculos/kart.py): confere os nós de que o jogo depende e o peso.
 test('kart1.glb tem todos os nós usados pelo jogo e fica dentro do orçamento',()=>{
-  const buf=readFileSync(new URL('../public/arte/kart1.glb',import.meta.url))
+  const buf=readFileSync(new URL('../public/veiculos/kart1.glb',import.meta.url))
   expect(buf.toString('ascii',0,4)).toBe('glTF')
   const json=JSON.parse(buf.toString('utf8',20,20+buf.readUInt32LE(12)))
   const nomes=json.nodes.map(n=>n.name)

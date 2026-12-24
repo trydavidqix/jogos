@@ -1,13 +1,13 @@
 import {test,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
 import {Bone,Group} from 'three'
-import {criarNado} from '../src/nado.js'
-import {Travessia} from '../src/travessia.js'
-import {pontoMergulho} from '../src/lugares.js'
-import {terreno} from '../src/relevo.js'
-import {corpoPeixe} from '../src/peixes.js'
-import {calcario,gorgonia} from '../src/recife.js'
-import {Resolucao} from '../src/ritmo.js'
+import {criarNado} from '../src/heroi/nado.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {pontoMergulho} from '../src/mapa/lugares.js'
+import {terreno} from '../src/mapa/relevo.js'
+import {corpoPeixe} from '../src/fauna/peixes.js'
+import {calcario,gorgonia} from '../src/fauna/recife.js'
+import {Resolucao} from '../src/sistemas/ritmo.js'
 
 test('a reação rápida à carga conserva quatro segundos de folga antes de recuperar a resolução',()=>{
   const q=new Resolucao(1)
@@ -77,7 +77,7 @@ test('cadência e deslocamento são independentes da taxa de quadros',()=>{
 })
 test.each([1,2,3,4])('a pose de nado movimenta e devolve o esqueleto da idade %i',idade=>{
   // Ler a hierarquia real do GLB, sem carregar texturas ou criar um contexto WebGL.
-  const b=readFileSync(new URL('../public/arte/heroi'+idade+'.glb',import.meta.url))
+  const b=readFileSync(new URL('../public/heroi/heroi'+idade+'.glb',import.meta.url))
   const {nodes}=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))
   const modelo=new Group(),ossos=nodes.map(n=>{
     const o=new Bone()

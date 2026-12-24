@@ -2,7 +2,7 @@
 import bpy, json, math, os, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-ARTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/arte")); A = np.array; sc = bpy.context.scene; arm = bpy.data.objects["Heroi"]; CX = .003
+ARTE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/heroi/roupas")); A = np.array; sc = bpy.context.scene; arm = bpy.data.objects["Heroi"]; CX = .003
 J = lambda n, t=False: A(arm.data.bones[n].tail_local if t else arm.data.bones[n].head_local, "f8")
 suave = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, "f8") - a) / (b - a), 0, 1)); uni = lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
 gau = lambda x, c, s: np.exp(-((x - c) / s) ** 2)

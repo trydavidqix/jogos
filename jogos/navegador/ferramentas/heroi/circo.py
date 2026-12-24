@@ -1,5 +1,5 @@
 """Roupa do circo (7 anos), cada peca modelada a parte. Na raiz: blender -b _downloads/gr/saida/h2.blend --python-exit-code 1 --python jogos/navegador/ferramentas/heroi/circo.py
-Saidas em public/arte: circo.glb (pecas presas aos ossos) e circo.json (grelha unica do casaco, da gola a barra, para src/roupas/circo.js simular, e a medida da cartola).
+Saidas em public/heroi/roupas: circo.glb (pecas presas aos ossos) e circo.json (grelha unica do casaco, da gola a barra, para src/heroi/roupas/circo.js simular, e a medida da cartola).
 Correr de novo sempre que monta.py mudar o corpo ou a cabeca da idade 2."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roupa_base import *

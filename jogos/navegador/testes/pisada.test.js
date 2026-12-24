@@ -1,8 +1,8 @@
 import {test,expect} from 'vitest'
-import {Travessia} from '../src/travessia.js'
-import {Confronto,Jornada,dorso} from '../src/confronto.js'
-import {regioes,saltos} from '../src/lugares.js'
-import {VISUAL} from '../src/heroi.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Confronto,Jornada,dorso} from '../src/campanha/confronto.js'
+import {regioes,saltos} from '../src/mapa/lugares.js'
+import {VISUAL} from '../src/heroi/heroi.js'
 
 function partida(i,alvo){
   const dados=new Jornada({getItem(){},setItem(){}})

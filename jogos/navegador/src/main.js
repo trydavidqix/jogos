@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { carregarHeroi, ROUPAS, VISUAL } from './heroi.js';
-import { criarCana } from './cana.js';
-import { Evolucao, IDADES } from './evolucao.js';
-import { ligarEntradas, Movimento } from './controlo.js';
-import { criarCenario } from './cenario.js';
+import { carregarHeroi, ROUPAS, VISUAL } from './heroi/heroi.js';
+import { criarCana } from './heroi/cana.js';
+import { Evolucao, IDADES } from './heroi/evolucao.js';
+import { ligarEntradas, Movimento } from './heroi/controlo.js';
+import { criarCenario } from './bancada/cenario.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { criarPainel } from './painel.js';
-import './painel.css';
+import { criarPainel } from './sistemas/painel.js';
+import './sistemas/painel.css';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

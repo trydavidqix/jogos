@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ligarEntradas, Movimento } from '../src/controlo.js'
+import { ligarEntradas, Movimento } from '../src/heroi/controlo.js'
 
-const neutra = { x: 0, z: 0, correr: false, saltar: false, segurarSalto: false, acenar: false, pescar: false }
+const neutra = { x: 0, z: 0, correr: false, deslizar: false, saltar: false, segurarSalto: false, acenar: false, pescar: false }
 
 describe('ligarEntradas', () => {
   let alvo, entradas, controle
@@ -129,10 +129,10 @@ describe('ligarEntradas', () => {
     expect(entradas.ler()).toEqual(neutra)
   })
 
-  it('A e X geram impulsos e B ou RT mantêm a corrida', () => {
+  it('A e X geram impulsos e RT mantém a corrida e B desliza', () => {
     controle.buttons = [{ pressed: true }, { pressed: true }, { pressed: true }]
-    expect(entradas.ler()).toEqual({ ...neutra, saltar: true, segurarSalto: true, acenar: true, correr: true })
-    expect(entradas.ler()).toEqual({ ...neutra, segurarSalto: true, correr: true })
+    expect(entradas.ler()).toEqual({ ...neutra, saltar: true, segurarSalto: true, acenar: true, deslizar: true })
+    expect(entradas.ler()).toEqual({ ...neutra, segurarSalto: true, deslizar: true })
     controle.buttons = []
     expect(entradas.ler()).toEqual(neutra)
     controle.buttons[7] = { value: 0.9 }

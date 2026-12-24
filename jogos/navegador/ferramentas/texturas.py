@@ -2,7 +2,7 @@
 from pathlib import Path
 import numpy as np
 from PIL import Image
-S = Path(__file__).resolve().parent.parent / "public" / "arte"
+S = Path(__file__).resolve().parent.parent / "public" / "heroi" / "tecidos"
 rng = np.random.default_rng(5)
 
 def ruido(n, oit=5, base=4, ax=1.0, ay=1.0):

@@ -1,13 +1,13 @@
 import {test,expect} from 'vitest'
 import * as T from 'three'
-import {Calendario} from '../src/ambiente.js'
-import {Travessia} from '../src/travessia.js'
-import {Rumo,criarSeguimento} from '../src/camera.js'
-import {criarColisao} from '../src/colisao.js'
-import {piso,terreno} from '../src/relevo.js'
-import {partidas} from '../src/lugares.js'
-import {Voo} from '../src/asa.js'
-import {Resolucao} from '../src/ritmo.js'
+import {Calendario} from '../src/mapa/ambiente.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Rumo,criarSeguimento} from '../src/sistemas/camera.js'
+import {criarColisao} from '../src/mapa/colisao.js'
+import {piso,terreno} from '../src/mapa/relevo.js'
+import {partidas} from '../src/mapa/lugares.js'
+import {Voo} from '../src/sistemas/asa.js'
+import {Resolucao} from '../src/sistemas/ritmo.js'
 
 test('a resolução tolera uma queda isolada e recupera a nitidez após o pico de carga',()=>{
   const escala=new Resolucao(1)

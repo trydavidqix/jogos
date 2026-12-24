@@ -49,6 +49,14 @@ body.limpo #atlas{display:none}
 #conquista small{display:block;font:700 13px system-ui;letter-spacing:.23em;color:#ffda8e;margin-bottom:12px}
 body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
 @media(max-width:1150px){#rumo{top:108px}#pulso{bottom:165px}}
+#armas{position:fixed;right:22px;bottom:92px;z-index:4;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;width:340px;pointer-events:none;color:#fff8df;font:600 13px system-ui;text-shadow:0 1px 4px #031a25}
+#armas[hidden],body.limpo #armas{display:none}
+#armas b{display:flex;align-items:center;gap:5px;padding:7px 11px 7px 7px;border-radius:11px;background:#0a2b3a99;border:1.5px solid #ffffff38}
+#armas b.ativa{background:linear-gradient(#1f8a83,#1f8a83) no-repeat 0 100%/calc(var(--folego,1)*100%) 4px,#0d4450e0;border-color:#ffe6a0}
+#armas b i{font-size:10px;font-style:normal;color:#ffd36b}
+#armas kbd{margin:0 3px 0 0}
+#armas small{width:100%;text-align:right;font-weight:500}
+#armas small kbd{margin-left:8px}
 </style>
 </head>
 <body>
@@ -65,7 +73,7 @@ body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
   <div id="destino"><span id="direcao-expedicao">↑</span><span id="meta-expedicao"></span></div>
   <div id="batalha" hidden><strong id="nome-chefe"></strong><div><div id="saude-chefe"></div></div></div>
   <div id="acao-expedicao"></div>
-  <footer><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Pular e quicar <span id="comando-forte" hidden>· 2× Salto duplo <kbd>Q</kbd> Arrancada</span><span id="comando-luz"><kbd>J</kbd> Lançar luz</span> <kbd>K</kbd> Defender <kbd>F</kbd> Usar <kbd>B</kbd> Rotas</footer>
+  <footer><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Pular e quicar <span id="comando-forte" hidden>· 2× Salto duplo <kbd>Q</kbd> Arrancada</span><span id="comando-luz"><kbd>Clique</kbd> Atacar <small>(segurar: golpe forte)</small> <kbd>1 2 3</kbd> Armas</span> <kbd>K</kbd> Defender <kbd>F</kbd> Usar <kbd>B</kbd> Rotas</footer>
 </section>
 <div id="aviso" role="status">Preparando as ilhas…</div>
 <div id="rumo"><span id="capitulo"></span><span id="seta">↑</span><span id="rota"></span></div>
@@ -73,7 +81,7 @@ body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
 <div id="diario" hidden></div>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
-<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Acelerar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>C</kbd> Clima <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>
+<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>
 <p id="guia" hidden><kbd>A D</kbd> Virar <kbd>W S</kbd> Subir e descer <kbd>Espaço</kbd> Impulso <kbd>Shift</kbd> Frear e pousar <kbd>M</kbd> Mapa</p>
 <div id="painel"></div>
 <p id="guia-templo"><kbd>WASD</kbd> Andar <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Saltar <kbd>F</kbd> Interagir <kbd>H</kbd> Ocultar</p>

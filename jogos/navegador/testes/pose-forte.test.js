@@ -1,13 +1,13 @@
 import {test,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
 import {Bone,Group,Vector3} from 'three'
-import {Travessia} from '../src/travessia.js'
-import {Confronto,Jornada} from '../src/confronto.js'
-import {VISUAL} from '../src/heroi.js'
-import {criarPoseForte} from '../src/pose-forte.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {Confronto,Jornada} from '../src/campanha/confronto.js'
+import {VISUAL} from '../src/heroi/heroi.js'
+import {criarPoseForte} from '../src/heroi/pose-forte.js'
 
 function jogador(idade){
-  const b=readFileSync(new URL('../public/arte/heroi'+idade+'.glb',import.meta.url))
+  const b=readFileSync(new URL('../public/heroi/heroi'+idade+'.glb',import.meta.url))
   const {nodes}=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))
   const modelo=new Group()
   const ossos=nodes.map(n=>{

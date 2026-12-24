@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import {test,expect,vi} from 'vitest'
-import {Travessia} from '../src/travessia.js'
-import {criarPassagem} from '../src/templo.js'
-import {animar} from '../src/ritmo.js'
-import {arcoBosque,eixo,portas} from '../src/lugares.js'
+import {Travessia} from '../src/sistemas/travessia.js'
+import {criarPassagem} from '../src/mapa/templo.js'
+import {animar} from '../src/sistemas/ritmo.js'
+import {arcoBosque,eixo,portas} from '../src/mapa/lugares.js'
 
 test('diagnóstico mostra um quadro longo na transição e limita o passo da física',()=>{
   const visibilidade=vi.spyOn(document,'hidden','get').mockReturnValue(false)

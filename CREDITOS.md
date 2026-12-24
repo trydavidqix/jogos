@@ -1,6 +1,6 @@
 # Créditos
 
-- Efeitos de pesca e gameplay em `jogos/navegador/public/audio`: gerados com ElevenLabs CLI no plano Free para uso pessoal, local e não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. Atribuir “elevenlabs.io” se houver publicação. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
+- Efeitos de pesca e gameplay em `jogos/navegador/public/audio`, incluindo `movement-footstep.mp3`: gerados com ElevenLabs CLI no plano Free para uso pessoal, local e não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. Atribuir “elevenlabs.io” se houver publicação. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
 - Céu, texturas e modelos de `jogos/base3d/arte`: [Poly Haven](https://polyhaven.com), CC0. Lista exata em `ferramentas/assets.json`.
 - Skills: [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0), [blender-skills](https://github.com/arjun988/blender-skills) (MIT; nomes com prefixo `blender-`), [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT; `character-rigging`, `asset-qa`, `texture-baking`, `stylized-npr`, `facial-shapekeys`, `hair-grooming`), [sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0). Licenças das duas primeiras em `licencas/`.
 - Motor: [Godot](https://godotengine.org/license), MIT. Incluir o aviso de licença no ecrã de créditos do jogo.
@@ -9,12 +9,63 @@
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
-Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/bioma` (cor, normal e ARM em 2K).
+Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
 
-Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/bioma`.
+Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
 
 Cenário e texturas da bancada feitos por código em `jogos/navegador/ferramentas`. Motor Three.js (licença MIT).
 
-No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Leafy Grass](https://polyhaven.com/a/leafy_grass) e [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) são da Poly Haven, [CC0](https://polyhaven.com/license). Os mapas de cor, normal OpenGL, oclusão, rugosidade e metalicidade estão em `jogos/navegador/public/bioma`.
+No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Leafy Grass](https://polyhaven.com/a/leafy_grass) e [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) são da Poly Haven, [CC0](https://polyhaven.com/license). Os mapas de cor, normal OpenGL, oclusão, rugosidade e metalicidade estão em `jogos/navegador/public/mapa/materiais`.
 
+- Raposa companheira: [Stylized Fox | Rigged & Animated](https://sketchfab.com/3d-models/stylized-fox-rigged-animated-7a60da544da841cdbd1e83b790946aed), de Talariand31, licença Sketchfab Free Standard, marcada NoAI (não usar em IA generativa nem treino, nem redistribuir solta). Cenário retirado e cores reforçadas por `jogos/navegador/ferramentas/raposa.py`.
 - Herói: desenhos originais gerados com IA (Codex) a partir de descrições nossas; forma 3D feita no PC com [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (código e pesos MIT); pintura, esqueleto, cana, chapéu e animações por código nosso.
+- Inimigos em `jogos/navegador/public/bichos`, do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com malha, texturas e animações reduzidas por nós:
+  - alce/cervo da Floresta: [Realistic Animated Elk 3D Model](https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7), de WildMesh 3D.
+  - lobisomem azul e lobos: [Werewolf Stylized Animated](https://sketchfab.com/3d-models/werewolf-stylized-animated-16cefdf83e5e457eb6e53f1fbd97edb5), de imitate.
+  - lobisomem escuro (`pesadelo`): [Stylized Nightmarish Werewolf](https://sketchfab.com/3d-models/stylized-nightmarish-werewolf-53e21af08b8c495cb67a9fbd95750071), de Stylized Builder.
+  - crocodilo: [Crockie VGDC](https://sketchfab.com/3d-models/crockie-vgdc-6796169a50144a598991b81bca162378), de MooKorea; a página diz "free for personal use".
+  - dragão: [Animated Dragon Three Motion Loops](https://sketchfab.com/3d-models/animated-dragon-three-motion-loops-eca98cf6cd084c1596cecf716e110c29), de LasquetiSpice.
+  - leviatã: [Emerald Leviathan](https://sketchfab.com/3d-models/emerald-leviathan-stylized-animated-model-1edc6281744846eca9924ce3dd2d19b5), de Meleagors.
+  - cogumelo: [Mushroom Creature](https://sketchfab.com/3d-models/mushroom-creature-e8bf595e106242e9b2e094f6f84402f0), de len.rocketdan.
+  - espírito: [Servant of Spirits](https://sketchfab.com/3d-models/servant-of-spirits-07810783d2a644c1b09df1ed9c2fdff6), de gabriel.dutrafraga.
+  - vespa: [Flying Hornet](https://sketchfab.com/3d-models/flying-hornet-7f095f24fa284cf1bb6be19c3ee800f4), de Ashley Aslett.
+- Armas e iscas em `jogos/navegador/public/armas` (reduzidas, orientadas e estilizadas por `jogos/navegador/ferramentas/armas/`):
+  - `cana_3.glb` (Cana Lendária) e `arpao_2.glb` (Arpão de Mergulho): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_autorais.py`.
+  - `tridente_1.glb`, `rede_1.glb`, `rede_2.glb` e `estilingue_1.glb`: modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo2.py`.
+  - `bolhas_1.glb`: modelo original feito por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo3.py`. Demais peças do Grupo 3 processadas em `gerar_grupo3.py`; as quatro iscas elementais (`isca_fogo`, `isca_gelo`, `isca_raio`, `isca_veneno`) reaproveitam `isca_articulada.glb` apenas com cor e material próprios.
+  - Modelos base do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (CC Attribution):
+    - `cana_1.glb`: [Bamboo Fishing Rod](https://sketchfab.com/3d-models/none-43d7c0540bb3468f837b23543882434e), de Total_Marginal.
+    - `cana_2.glb`: [Fishing Rod](https://sketchfab.com/3d-models/none-86c77e3d23d341cd90245c21402f68b9), de emelyarules.
+    - `arpao_1.glb`: [Harpoon](https://sketchfab.com/3d-models/none-1a423a25bc444c9eb2a104fbc6d5f280), de Sophie (com pega de corda e anéis adicionados por nós).
+    - `arpao_3.glb`: [Harpoon rifle](https://sketchfab.com/3d-models/none-5456adeff51947d5bf66a4563bb3821f), de Horizzon.
+    - `lanca_1.glb`: [Stylized Low-poly Spear](https://sketchfab.com/3d-models/none-ce73d01a55364da6b25a17caf67c05a8), de Rocco Giandomenico.
+    - `lanca_2.glb`: [Stylized Spear 2](https://sketchfab.com/3d-models/none-0289b47254b7410e985f1f2e8651323a), de Sir Erdees.
+    - `lanca_3.glb`: [Stylized Fantasy Spear - Hand-painted 3D Weapon](https://sketchfab.com/3d-models/none-8c34518db2544b1a896455aa4e06d5cc), de IGANIX_ART.
+    - `isca_minhoca.glb`: [Cartoon Worm](https://sketchfab.com/3d-models/none-49459cda658440d980507e960cf350a2), de TunDuo.
+    - `isca_colher.glb`: [Fishing Lures](https://sketchfab.com/3d-models/none-6257dfdbeacc459fb660f3ae7f84534f), de Mikhail Antonov.
+    - `isca_peixinho.glb`: [Fishing lure Chubby 38 #3](https://sketchfab.com/3d-models/none-209706089c414a73b4c2907f2d34024d), de Zverev Kirill.
+    - `isca_articulada.glb`: [Fishing Lures #2](https://sketchfab.com/3d-models/none-a778025e1a494cb1ade613d18cbe033e), de Mikhail Antonov (cortada em 3 partes e animada com o clipe `nadar` por nós).
+    - `tridente_2.glb`: [Stylized trident](https://sketchfab.com/3d-models/none-eb37a1a2d91744169721812d97c2507c), de Lisnik234.
+    - `estilingue_2.glb`: [Slingshot](https://sketchfab.com/3d-models/none-7c00a1667b2c4413b4dcb24500f05892), de justincrazyeyes.
+    - `bolhas_2.glb`: [The Super Bubbler](https://sketchfab.com/3d-models/none-7c7f055848d14bf182872b0c947b595c), de maddhattpatt (bolhas soltas removidas por nós).
+    - `lanca_agua_1.glb`: [Water gun sketch](https://sketchfab.com/3d-models/none-183248090e3b48a880baedeb9aa2e2f6), de Yratz (contornos e textura removidos e pintado com cores lisas por nós).
+    - `lanca_agua_2.glb`: [Water Gun](https://sketchfab.com/3d-models/none-3fd818df2fa740dea108ca3b8bb1a5d0), de Tomas Peralta (logótipo removido e pintado com cores lisas por nós).
+    - `baiacu_1.glb` e `baiacu_2.glb`: [Pufferfish from Poly by Google](https://sketchfab.com/3d-models/none-e1126f79f86741b4a209d4ff3d1778f6), de IronEqual (`baiacu_2.glb` ampliado, inchado, com espinhos alongados e recolorido por nós).
+    - `remo_1.glb`: [Boat Oar](https://sketchfab.com/3d-models/none-4ef4122011094310b3e8e415782d12da), de Zach Varmette.
+    - `escudo_1.glb`: [Tower Shield (Stylized Shield)](https://sketchfab.com/3d-models/none-c5761deee7e94ff787d45d58fea891c4), de Moon Cube Studios.
+    - `gancho_1.glb`: [Grappling Hook](https://sketchfab.com/3d-models/none-86e25eac0bce48f8a03bacf48c4ec468), de Leafdroid.
+  - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
+    - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).
+
+## Povoamento de Mar de Âmbar
+
+Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
+
+- [Pirate building](https://sketchfab.com/3d-models/pirate-building-158b1c2284464854b1ae5c333e9b0544), de makcutka250. Sobrado do Porto das Velas.
+- [Casual Village Buildings Pack](https://sketchfab.com/3d-models/none-3c4999b06eb04e89bea65144302cebcb), de Kelni. Casa azul do Porto e forjas de Valdora.
+- [Temple Ruins Asset Pack](https://sketchfab.com/3d-models/none-d1e25cdbe51e467a87baf94ead0afa63), de Bl4ckGh0st. Arcos, cornijas e panos de muralha montados no aqueduto de Valdora.
+- [Stylized Pirate Ship](https://sketchfab.com/3d-models/none-1c62191534174bf7a67470fb02b97db1), de Maksim Batyrev. Escuna naufragada, sem o mar original, velame e canhões. Mastro quebrado e materiais reunidos em um atlas.
+- [Patsy the Turtle](https://sketchfab.com/3d-models/none-142e5d430b214ceba8510e47452bd910), de LordCinn. Tartaruga com nado amostrado em poses.
+- [Cartoon Manta Ray (animated)](https://sketchfab.com/3d-models/none-3f56886ab5fe4c7b8b151ea0974bf5b3), de Jungle Jim. Raia com ondulação amostrada em poses.
+- [Game-Ready dolphin (Swimming)](https://sketchfab.com/3d-models/none-b621ec8894734bc79c04338edff3cd0d), de Allie2k. Golfinho com nado amostrado em poses.
+- [Animated Swimming Tropical Fish School Loop](https://sketchfab.com/3d-models/none-62ccf83b35c744d7b5ffb7be80d4ea99), de LasquetiSpice. Um peixe isolado do modelo, instanciado com movimento próprio.

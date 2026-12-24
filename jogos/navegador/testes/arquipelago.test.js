@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest'
 import {Scene} from 'three'
-import {criarMundo, ilhas, pontes, piso} from '../src/arquipelago.js'
+import {criarMundo, ilhas, pontes, piso} from '../src/mapa/arquipelago.js'
 
 test('rotas completas entre ilhas sem bloqueios ou degraus altos',()=>{
   const mundo=criarMundo(new Scene())

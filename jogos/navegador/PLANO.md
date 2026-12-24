@@ -1,0 +1,91 @@
+# Plano: o que fazer depois da live
+
+Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só inspiração: nada copiado (modelos, texturas, animações, sons, nomes).
+
+## 1. Conferir o que já está pronto (primeiro)
+- [x] Abrir as três páginas (herói, mapa, veículos) com as pastas novas: nada em falta, sem erros na consola.
+- [ ] Ver no jogo os inimigos novos: alce (corrida), crocodilo (ataque), dragão (parado no teste, brilho no escuro), leviatã.
+- [x] Medir quadros por segundo: 81 a 158 em 2026-12-24.
+- [x] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
+
+## 2. Baixar os 103 modelos de uma vez (cerca de 906 MB)
+- [x] Baixados em 2026-12-24: números 1 a 67 e armas 68 a 103, com `python ferramentas/baixa-modelos.py`. Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
+- [ ] Reduzir com `ferramentas/reduz-modelo.mjs` e pôr no jogo por região, dentro dos tetos do `AGENTS.md`. Registar em `CREDITOS.md`.
+
+## 3. Movimento no estilo Fortnite
+Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), nadar à superfície e mergulhar (Q). Salto duplo e arrancada existem só na fase do Forte (`campanha/forte.js`): aproveitar no mapa todo.
+
+| Movimento | Tecla proposta | Como deve sentir-se |
+|---|---|---|
+| Correr | W A S D | Passa a ser o normal; resposta imediata, curva fechada |
+| Arrancada | Shift | Bem mais rápida, gasta uma barra de fôlego que volta sozinha; a câmara abre |
+| Deslizar | C, a correr | Baixa e escorrega; mais longe a descer; salto a meio guarda a velocidade |
+| Escalar beirada | Espaço contra a beira | Agarra e sobe sozinho até à altura da cabeça mais um braço |
+| Saltar obstáculo | Correr contra ele | Passa por cima de muros e troncos baixos sem parar |
+| Rolar na queda | Shift ao aterrar | Queda alta não trava; sai a correr |
+| Impulso na parede | Espaço no ar, junto à parede | Um salto extra para longe da parede |
+| Nadar depressa | Shift na água | Braçada forte, gasta fôlego |
+| Salto de golfinho | Espaço a nadar depressa | Sai da água, faz arco e volta a entrar |
+| Sair da água | Espaço na margem | Sobe para a margem ou o cais num só gesto |
+
+- [x] Primeiro grupo feito em 2026-12-24 e aprovado pelo David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
+- [x] Alcance do salto na idade 2: 2,35 m a correr e 3,36 m com arrancada.
+- [x] Segundo grupo feito e aprovado pelo David em 2026-12-24: escalar beiradas (saltar e segurar Espaço contra a parede), passar por cima de pedras e muros baixos a correr, braçada forte (Shift na água), salto de golfinho (Shift + Espaço à tona) e subir da água para a margem alta.
+- [ ] Fazer pela ordem: correr e arrancada, deslizar, escalar e saltar obstáculo, água, rolar e parede. Mostrar ao David depois de cada grupo.
+- [ ] Animações novas para as 4 idades (skill `heroi-rig`), com e sem cana. Rosto, cabelo e roupas aprovados não mudam.
+- [ ] Câmara: abre na arrancada, baixa ao deslizar, amortece a aterragem. Pó, salpicos e sons nos pés.
+- [ ] Barra de fôlego pequena, só visível quando se gasta.
+
+Cuidados:
+- Não usar Ctrl para deslizar: Ctrl+W fecha o separador do navegador. A tecla C hoje muda o clima: passar o clima para outra tecla.
+- Os saltos do mapa foram medidos com a velocidade atual. A velocidade nova não pode saltar por cima de fases inteiras: medir nas 4 idades e ajustar plataformas.
+- `Movimento` e `Travessia` servem o mapa, o templo, o Forte e a bancada: testar todos. Manter `mover` e `atualizarSalto`.
+- Comando: arrancada no analógico esquerdo, deslizar no B.
+
+## 4. Visual pintado e colorido
+Provas em `_downloads/estilo` (texturas e simulação de cor).
+- [x] Texturas pintadas: relva, terra, rocha, madeira, areia e casca. Corrigir as pedrinhas cortadas da terra.
+- [x] Água: turquesa no raso, azul no fundo, espuma branca limpa na margem, brilhos desenhados, salpicos e rasto ao nadar; debaixo de água mais claro.
+- [x] Relva em tufos largos da cor do chão; copas das árvores cheias.
+- [x] Luz: sol quente, sombra azulada, céu limpo; tirar as bordas escuras e a névoa cinzenta.
+- [x] Porto das Velas aprovado pelo David em 2026-12-24 (ramo codex).
+- [x] Levar o mesmo estilo às outras ilhas, com cor própria em cada uma. Aprovado pelo David em 2026-12-24.
+
+## 5. Armas de pescador
+Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), a baixar com os outros.
+Hoje só existe a cana, e o ataque da campanha acerta sozinho no inimigo mais perto.
+
+| Arma | Como se usa | Nível 1 → 2 → 3 |
+|---|---|---|
+| Cana | Chicotada e puxão; é a principal | Bambu → carreto → a lendária, feita por nós |
+| Arpão | Atira, prende e puxa o inimigo ou o herói | De mão → de mergulho → de pressão |
+| Lança | Estocada longa, também se atira | Simples → de ferro → de cristal |
+| Tridente | Três pontas; onda de água no golpe forte | Ferro → dourado |
+| Rede | Prende inimigos pequenos por uns segundos | Pequena → grande, apanha vários |
+| Âncora | Lenta e pesada, atordoa e parte pedras | Enferrujada → com corrente, gira à volta |
+| Estilingue | Tiro rápido de longe | Madeira → reforçado, três tiros |
+| Bolhas | Prende o inimigo numa bolha que flutua | Uma → várias |
+| Lança-água | Empurra e apaga fogo | Pistola → canhão |
+| Baiacu-bomba | Atira, incha e rebenta | Pequeno → grande |
+| Remo, espada, escudo | Golpe rápido e defesa | Variações de aspeto |
+| Gancho | Sobe a sítios altos e atravessa buracos | Um só |
+
+Iscas (trocam o efeito da cana e do arpão, e o peixe que aparece):
+- Minhoca: comum. Colher: brilha e atrai inimigos. Peixinho: mais dano.
+- Articulada: nada sozinha em ziguezague e distrai o inimigo. Não há modelo livre bom: cortar uma isca em três partes e animar no Blender.
+- Fogo, gelo, raio e veneno: a mesma isca com cor e efeito próprios.
+
+Melhorias:
+- Cada arma sobe com peixes, conchas e peças dos chefes, na bancada da caixa de pesca. Muda dano, alcance ou efeito, e também o aspeto.
+- Três armas de cada vez: teclas 1, 2 e 3 ou a roda do rato; clique ataca, segurar dá o golpe forte.
+- Sem sangue: os inimigos rebentam em água e bolhas.
+- [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). 
+- [x] Sete armas ligadas ao herói, com golpes nas 4 idades, e aos inimigos da campanha (`src/sistemas/armas.js`, `pose-arma.js`, `arma-na-mao.js`). Aprovado pelo David em 2026-12-24.
+- [x] Segundo e terceiro grupos: 13 tipos de arma e iscas de fogo, gelo, raio e veneno. Aprovado pelo David em 2026-12-24.
+- [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
+
+## 6. Depois
+- [ ] Noite, com os inimigos só de noite.
+- [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
+- [ ] Argolas no mapa para o gancho puxar o herói.
+- [ ] Veículos no mapa.

@@ -94,7 +94,7 @@ describe('Barco — física para dois jogadores', () => {
 })
 
 describe('Barco — modelo 3D barco1.glb', () => {
-  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'arte', 'barco1.glb')
+  const arquivo = path.resolve(import.meta.dirname, '..', 'public', 'veiculos', 'barco1.glb')
 
   it('existe, tem tamanho razoável (< 2 MB) e contém todos os nós esperados', () => {
     const st = fs.statSync(arquivo)
