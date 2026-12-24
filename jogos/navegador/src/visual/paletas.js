@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {ilhas} from '../mapa/lugares.js'
+import {ilhas,recife,xGruta,eixo} from '../mapa/lugares.js'
 
 // As tintas são uniformes da cena, compartilhadas com os materiais dos lotes.
 // Alfa zero mantém a pintura original do Porto, inclusive no reflexo.
@@ -21,7 +21,11 @@ const jardim=cores(0x429aaa,0x29c78b,0xffbd9b,0xfb79bd,0x2479db,0x86ffed,0xfff0c
 
 const alto=cores(0xbb8764,0xc0cf31,0xea9858,0xacc72e,0x2d76ef,0xffe6a3,0xffe9ad)
 const lua=cores(0x8264bb,0x3da1a7,0xf7a2be,0xd78de3,0x4938bd,0xffb9dc,0xffd5ec)
-const ilhasPintadas=[[bosque,ilhas[1]],[jardim,ilhas[2]],[alto,ilhas[3]],[lua,ilhas[4]]]
+const coral=cores(0xf28d6d,0x72d747,0xffb460,0x27baa1,0x1e8ae9,0x8bfaf7,0xffe4bb)
+const lagoa=cores(0x36ac8c,0x78df69,0xffcd86,0x3eaa63,0x2479d1,0xa0ffda,0xffefb8)
+const gruta=cores(0x58489c,0x367aa1,0xdaa47a,0x70adc0,0x4942ae,0x8edffb,0xffddcb)
+const ilhasPintadas=[[bosque,ilhas[1]],[jardim,ilhas[2]],[alto,ilhas[3]],[lua,ilhas[4]],
+  [coral,[recife.x,recife.z,recife.raio]]]
 
 // Cor por vértice para manter a silhueta de cada ilha no horizonte.
 // O Porto conserva a vista aprovada. Nas salas e na campanha vale a tinta local.
@@ -65,6 +69,8 @@ export function luzLocal(paleta,sol,x,z){
     zona(tom,Math.hypot(x-a,z-b),r*.89,r+5)
   }
   for(const [tom,lugar] of ilhasPintadas)ilha(tom,lugar)
+  zona(lagoa,Math.hypot(Math.abs(x)-xGruta,z+33),4,8)
+  zona(gruta,Math.hypot(Math.abs(x)-eixo(1,z),.52*(z+24)),1.9,3.8)
 }
 
 // Preserva o desenho, as luzes e os escuros da textura, sem tingir os objetos.
