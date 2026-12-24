@@ -107,6 +107,7 @@ function flor(tipo, R) {
   const g = mergeGeometries(gs); return g
 }
 
+const normais = new Map(), normal = (x, z) => { const k = Math.round(x) * 4096 + Math.round(z); let n = normais.get(k); if (!n) normais.set(k, n = P.normal(Math.round(x), Math.round(z))); return n }
 /** Tapete de plantas. Cada tipo é uma só chamada: a lista é refeita quando a câmera anda ou vira. */
 class Tapete {
   constructor(cena) { this.tipos = []; this.cena = cena; this.ult = null; this.LADO = 4 }
@@ -117,7 +118,7 @@ class Tapete {
       const X = P.LIMITE + 4, total = Math.round((2 * X) ** 2 * porM2 / geos.length); let maior = 0
       for (let i = 0; i < total; i++) {
         const x = (R() * 2 - 1) * X, z = (R() * 2 - 1) * X - 4, a = aceita(x, z), sr = R(), g1 = R() * 2 * PI, t1 = R(); if (sr > a) continue
-        const y = P.altura(x, z), nn = P.normal(x, z); if (nn.y < .66) continue
+        const nn = normal(x, z); if (nn.y < .66) continue; const y = P.altura(x, z)
         n.set(nn.x * inclina, 1, nn.z * inclina).normalize(); q.setFromUnitVectors(up, n); q2.setFromAxisAngle(up, g1); q.multiply(q2); s.setScalar(mistura(tam[0], tam[1], t1 * t1) * mistura(.75, 1.1, a)); m.compose(p.set(x, y - .015, z), q, s)
         const k = Math.floor(x / this.LADO) + ',' + Math.floor(z / this.LADO); let c = cel.get(k); if (!c) cel.set(k, c = { x: (Math.floor(x / this.LADO) + .5) * this.LADO, z: (Math.floor(z / this.LADO) + .5) * this.LADO, y, a: [] }); c.a.push(...m.elements)
       }
@@ -195,7 +196,7 @@ export async function criarMata(cena, M, renderer) {
 
   // ---- parede de raízes, onde se escala
   const rz = [], W = P.RAIZES
-  for (let i = 0; i < 26; i++) { const x = W.x + (i / 25 - .5) * (W.largura + 1.6) + (R() - .5) * .3, r = mistura(.06, .19, R() ** 1.6), pts = []; for (let k = 0; k <= 7; k++) { const t = k / 7, y = mistura(W.base - .5, W.topo + .25, t), z = P.PLANALTO.z + mistura(1.25, .1, P.suave(0, 1, t)) - (k === 7 ? 1.1 : 0) + (R() - .5) * .28; pts.push(V(x + sin(t * 4 + i) * .34 * (1 - t * .4) + (R() - .5) * .2, y, z)) } rz.push(tubo(pts, [r * 1.7, r * 1.1, r, r * .9, r * .75], 7, .12, R)) }
+  for (let i = 0; i < 26; i++) { const x = W.x + (i / 25 - .5) * (W.largura + 1.6) + (R() - .5) * .3, r = mistura(.06, .19, R() ** 1.6), pts = []; for (let k = 0; k <= 7; k++) { const t = k / 7, y = k === 7 ? W.topo - .55 : mistura(W.base - .5, W.topo + .30, t), z = P.PLANALTO.z + mistura(1.25, .1, P.suave(0, 1, t)) - (k === 7 ? 1.5 : 0) + (R() - .5) * .28; pts.push(V(x + sin(t * 4 + i) * .34 * (1 - t * .4) + (R() - .5) * .2, y, z)) } rz.push(tubo(pts, [r * 1.7, r * 1.1, r, r * .9, r * .75], 7, .12, R)) }
   for (let i = 0; i < 9; i++) { const y = W.base + .35 + i * .47, z = P.PLANALTO.z + mistura(1.35, .42, i / 8), a = -W.largura * mistura(.25, .6, R()), b = W.largura * mistura(.2, .6, R()), dy = (R() - .5) * 1.5; rz.push(tubo([V(W.x + a, y - dy, z), V(W.x + a * .3, y + (R() - .5) * .34, z + .12), V(W.x + b * .4, y + (R() - .5) * .34, z + .1), V(W.x + b, y + dy, z)], [.05, .085, .07, .045], 6, .1, R)) }
   junta(mergeGeometries(rz), M.cedro)
   // raízes que atravessam o chão junto às gigantes do caminho
@@ -242,5 +243,5 @@ export async function criarMata(cena, M, renderer) {
   const po = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, alt: { value: 900 } }, vertexShader: `uniform float t,alt; varying float a; void main(){ vec3 p=position+vec3(sin(t*.23+position.y*3.)*.6+t*.12,sin(t*.31+position.x)*.35,cos(t*.19+position.z)*.5); vec3 c=cameraPosition-vec3(12.,3.5,12.); p=c+mod(p-c,vec3(24.,9.,24.)); vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; a=smoothstep(12.,6.,-v.z)*smoothstep(.5,1.6,-v.z)*(.5+.5*sin(t*1.3+position.x*9.)); gl_PointSize=alt*.0085*(.5+fract(position.y*7.))/max(-v.z,.5)*2.2; }`, fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(1.3,.95,.5)*a*smoothstep(.5,.05,d)*.55,1.); }' })); po.frustumCulled = false; cena.add(po)
 
   const prontas = {}; for (const n of ['lanterna', 'cesto', 'cestoAlto', 'barril', 'vaso', 'tronco', 'toco']) if (pecas[n]) { const o = new T.Group(), k = { cesto: 2.1, cestoAlto: 2.1, vaso: 1.7 }[n] ?? 1; for (const { g: q0, m } of pecas[n === 'cesto' ? 'cestoAlto' : n]) { const q = k === 1 ? q0 : q0.clone().scale(k, k * (n === 'cestoAlto' ? 1.35 : 1), k); const x = new T.Mesh(q, m); x.castShadow = x.receiveShadow = true; o.add(x) } prontas[n] = o }
-  return { grupo, colisores, pecas: prontas, tap, atualizar(t, camera, alt) { tap.atualizar(camera); po.material.uniforms.t.value = t; po.material.uniforms.alt.value = alt } }
+  return { grupo, colisores, pedras: pecas, pecas: prontas, tap, atualizar(t, camera, alt) { tap.atualizar(camera); po.material.uniforms.t.value = t; po.material.uniforms.alt.value = alt } }
 }

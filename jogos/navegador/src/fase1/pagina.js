@@ -8,6 +8,7 @@ import { criarAldeia } from './aldeia.js'
 import { cobrirTelhados } from './verde.js'
 import { criarAgua } from './agua.js'
 import { criarCristal } from './cristal.js'
+import { criarEscalada } from './escalada.js'
 import { criarCamera } from './camera.js'
 import { criarHud } from './hud.js'
 import { JogoFase1 } from './jogo.js'
@@ -18,20 +19,20 @@ import { carregarRaposa } from '../companheiro/raposa.js'
 import { criarAsa } from '../sistemas/asa.js'
 
 const { min, max, exp, atan2, sin, cos, PI } = Math, IDADE = 2
-const abre = document.getElementById('abre'), diz = (t, p) => { document.getElementById('passo').textContent = t; abre.style.setProperty('--p', p + '%') }
+const abre = document.getElementById('abre'), diz = (t, p) => { performance.mark('f1 ' + t); document.getElementById('passo').textContent = t; abre.style.setProperty('--p', p + '%') }
 const tela = document.getElementById('tela'), renderer = new T.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: 'high-performance', stencil: false })
 renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.info.autoReset = false
-const cena = new T.Scene(), luz = criarLuz(cena, renderer)
+performance.mark('f1 contexto'); const cena = new T.Scene(), luz = criarLuz(cena, renderer); performance.mark('f1 luz')
 diz('Plantando as árvores', 12)
 const chegaHeroi = carregarHeroi(renderer, IDADE), chegaRaposa = carregarRaposa().catch((e) => { console.warn('raposa', e); return null })
 const M = await carregarMateriais(renderer); diz('Espalhando musgo e samambaia', 35); await new Promise((r) => setTimeout(r))
-cena.add(criarChao(M)); const mata = await criarMata(cena, M, renderer); diz('Acendendo as lanternas', 60); await new Promise((r) => setTimeout(r))
-const aldeia = criarAldeia(T, M, mata.pecas); cena.add(aldeia.grupo); cobrirTelhados(cena, aldeia, M)
-const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
-const cristal = criarCristal(cena, M); const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
+cena.add(criarChao(M)); performance.mark('f1 chao'); const mata = await criarMata(cena, M, renderer); diz('Acendendo as lanternas', 60); await new Promise((r) => setTimeout(r))
+const aldeia = criarAldeia(T, M, mata.pecas); cena.add(aldeia.grupo); performance.mark('f1 aldeia'); cobrirTelhados(cena, aldeia, M)
+performance.mark('f1 verde'); const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
+const cristal = criarCristal(cena, mata.pedras); const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 const colisores = [...mata.colisores, ...aldeia.colisores], jogo = new JogoFase1({ colisores }), hud = criarHud(document.getElementById('hud'))
 const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 }))]), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
-cena.add(heroi.modelo); heroi.cana(false); const asa = criarAsa(); asa.visible = false; cena.add(asa)
+cena.add(heroi.modelo); heroi.cana(false); const escalada = criarEscalada(heroi), asa = criarAsa(); asa.visible = false; cena.add(asa)
 heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
 
 // lanternas: só as mais próximas acendem luz de verdade
@@ -65,11 +66,11 @@ function quadro(dt, desenhar = true) {
   if (mexe || !m.noChao || voa || sobe) { if (gesto !== 'travar' || !m.derrapa) gesto = null; quieto = 0 } else if (aterrou > 1.5) fazer('aterrar'); else if (m.derrapa && !derrapava) fazer('travar'); else if (!gesto && (quieto += dt) > 8) fazer(Math.random() < .6 ? 'olhar' : 'espreguicar')
   derrapava = m.derrapa; if (gesto && (resta -= dt) <= 0) gesto = null
   const nome = voa ? 'saltar' : sobe ? 'andar' : gesto ?? m.estado, passo = VISUAL[IDADE].passo[nome], vel = sobe ? (mexe ? 1.1 : 0) : m.velocidade
-  heroi.estado(nome, nome === 'saltar' && m.saltos !== antes.saltos); let giro = m.angulo - antes.angulo; giro = dt ? atan2(sin(giro), cos(giro)) / dt : 0
+  escalada.restaurar(); heroi.estado(nome, nome === 'saltar' && m.saltos !== antes.saltos); let giro = m.angulo - antes.angulo; giro = dt ? atan2(sin(giro), cos(giro)) / dt : 0
   heroi.modelo.position.set(p.x, p.y, p.z); heroi.modelo.rotation.set(0, m.angulo, 0, 'YXZ')
   const mole = heroi.atualizar(dt, passo && !gesto ? min(1.5, max(.55, vel / passo)) : 1, gesto ? cam : null, { velocidade: vel, giro, noChao: m.noChao || sobe, vy: m.vy, fracaoSalto: voa ? .55 : m.fracaoSalto, acelera: m.acelera, derrapa: m.derrapa, aterrou })
-  banco += (max(-.5, min(.5, giro * .35)) - banco) * (1 - exp(-dt * 5)); heroi.modelo.rotation.set(voa ? .30 : sobe ? -.22 : mole.inclinaX, m.angulo, voa ? -banco : mole.inclinaZ, 'YXZ'); const larga = 1 - mole.achata * .5; heroi.modelo.scale.set(larga, 1 + mole.achata, larga)
-  asa.visible = voa; asa.position.copy(heroi.modelo.position); asa.rotation.set(0, m.angulo, -banco, 'YXZ')
+  banco += (max(-.5, min(.5, giro * .35)) - banco) * (1 - exp(-dt * 5)); heroi.modelo.rotation.set(voa ? .30 : sobe ? 0 : mole.inclinaX, m.angulo, voa ? -banco : mole.inclinaZ, 'YXZ'); const larga = 1 - mole.achata * .5; heroi.modelo.scale.set(larga, 1 + mole.achata, larga)
+  escalada.animar(sobe, p.y, dt); asa.visible = voa; asa.position.copy(heroi.modelo.position); asa.rotation.set(0, m.angulo, -banco, 'YXZ')
   raposa?.atualizar(dt, olhoRaposa, heroi, voa); antes = { chao: m.noChao, vy: m.vy, saltos: m.saltos, angulo: m.angulo }
 
   vista.atualizar(dt, m, modo, e); uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, heroi.modelo.position, cam); mata.atualizar(tempo, cam, alt); aldeia.atualizar(tempo, dt); agua.atualizar(tempo, cam); cristal.atualizar(tempo, dt)

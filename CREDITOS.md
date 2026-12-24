@@ -78,3 +78,13 @@ Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 - [Cartoon Manta Ray (animated)](https://sketchfab.com/3d-models/none-3f56886ab5fe4c7b8b151ea0974bf5b3), de Jungle Jim. Raia com ondulação amostrada em poses.
 - [Game-Ready dolphin (Swimming)](https://sketchfab.com/3d-models/none-b621ec8894734bc79c04338edff3cd0d), de Allie2k. Golfinho com nado amostrado em poses.
 - [Animated Swimming Tropical Fish School Loop](https://sketchfab.com/3d-models/none-62ccf83b35c744d7b5ffb7be80d4ea99), de LasquetiSpice. Um peixe isolado do modelo, instanciado com movimento próprio.
+
+## Fase 1 (Porto das Velas)
+
+Modelos e texturas do [Poly Haven](https://polyhaven.com), em domínio público (CC0), reduzidos e recoloridos por nós em `jogos/navegador/public/fase1`:
+
+- Plantas: `fern_02`, `celandine_01`, `shrub_sorrel_01`, `weed_plant_02`, `dandelion_01`, `grass_medium_01`, `grass_medium_02`, `flower_empodium`, `periwinkle_plant`, `nettle_plant`, `shrub_01`, `shrub_04`, `fir_sapling`.
+- Pedras e objetos: `rock_moss_set_01`, `rock_moss_set_02`, `dead_tree_trunk_02`, `tree_stump_01`, `wooden_lantern_01`, `wicker_basket_01`, `wicker_basket_02`, `wine_barrel_01`, `planter_pot_clay`.
+- Texturas: `japanese_cedar_bark`, `bark_brown_02`, `forest_leaves_03`, `mud_forest`, `stony_dirt_path`, `mossy_rock`, `river_small_rocks`, `thatch_roof_angled`, `wood_planks_dirt`.
+
+Feitos por nós: relevo, árvores, cabanas, água, cristal, flores, samambaia, hera, musgo, parede trançada e céu.
