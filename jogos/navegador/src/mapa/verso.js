@@ -101,6 +101,7 @@ const P9_SENTOU = Object.freeze([
   menino('Ah. Agora é a minha vez de ir até você.'),
   guia('Pare e use E para acenar. Ou pesque com F na margem.'),
 ])
+const P9_EM_TERRA = guia('Pare e use E para acenar. Ou vá pescar na margem.')
 const P9_ACENO = menino('Vem comigo? Vou bem devagar.', { desenho: 'maoEPata' })
 const P9_PESCA = menino('Guardei o melhor lugar pra você.', { desenho: 'boia' })
 const P9_VOCE_VEIO = menino('Você veio!', { desenho: 'maoEPata' })
@@ -225,7 +226,7 @@ export class Final {
     this._iniciado = false
     this._abriuComTudo = false
     this._acenoAnterior = false
-    this._gestoNoQuadro = false
+    this._caminhou = false
     this._etapaP9 = 'inicio'
     this._avisouP8AntesR8 = false
     this._avisouR8AntesP8 = false
@@ -315,7 +316,6 @@ export class Final {
     const fezAceno = livre && emPorto && Boolean(acenar) && !this._acenoAnterior
     this._acenoAnterior = Boolean(acenar)
     const fezPesca = livre && emPorto && Boolean(pescaRecompensa)
-    this._gestoNoQuadro = false
 
     // Antes de R8 vencida, nada da revelação pode sair.
     if (!r8) {
@@ -331,6 +331,15 @@ export class Final {
     // 1. Revelação do verso (R8), inclusive se o jogo abriu com R8 salvo e verso ainda não visto.
     if (!this.versoVisto && this.origem !== 'verso') {
       this._tocar('verso', quadrosDoVerso({ r8, p6, p8 }))
+    }
+    if (this.origem === 'verso' && this.indice === 4) {
+      // O jogador pode acender a luz ou terminar o altar durante a leitura.
+      this.sequencia = quadrosDoVerso({ r8, p6, p8 })
+    }
+    if (p8 && this.origem === 'r8AntesP8') this.origem = this.sequencia = null
+    if (!emPorto && this.origem?.startsWith('p9') && !menu) {
+      if (!this.gestos.size) this._etapaP9 = 'inicio'
+      this.origem = this.sequencia = null
     }
 
     // 2. Retorno com tudo salvo antes de concluir P9.
@@ -352,19 +361,21 @@ export class Final {
 
     // 4. P9 no Porto das Velas (com os dois lados completos e verso visto).
     if (p8 && this.versoVisto && emPorto && livre) {
+      if (this.origem === 'duasPartes' && this.indice === 1) this.origem = this.sequencia = null
       if (!this.segundaPata) {
-        if (fezAceno || fezPesca) {
+        if ((fezAceno || fezPesca) && !this.gestos.size) {
           const escolhido = fezAceno ? 'aceno' : 'pesca'
           this.gestos.add(escolhido)
           this._etapaP9 = 'gesto'
-          this._gestoNoQuadro = true
+          this._caminhou = false
           this._tocar('p9Gesto', [escolhido === 'aceno' ? P9_ACENO : P9_PESCA])
-        } else if (this.gestos.size > 0 && !this._gestoNoQuadro) {
+        } else if (this.gestos.size > 0) {
+          if (andando) this._caminhou = true
           const raposaAndando = Boolean(
             raposa?.modelo?.visible && (raposa.guia?.estado === 'andar' || raposa.guia?.estado === 'correr'),
           )
           const semRaposaAndando = !raposa && andando && noChao
-          if (raposaAndando || semRaposaAndando) {
+          if (this._caminhou && (raposaAndando || semRaposaAndando)) {
             this.segundaPata = true
             this._etapaP9 = 'fim'
             this._tocar('p9Fim', [P9_VOCE_VEIO, NOTA_BISCOITO])
@@ -378,12 +389,14 @@ export class Final {
               this._tocar('retorno', [RETORNO_TUDO_SALVO])
             } else {
               this._etapaP9 = 'abertura'
+              this._jaSentada = raposaSentou
               this._tocar('p9Abertura', P9_ABERTURA)
             }
           }
           if (
             (this._etapaP9 === 'inicio' || this._etapaP9 === 'abertura') &&
-            this.origem !== 'retorno' &&
+            this.origem !== 'retorno' && this.origem !== 'duasPartes' &&
+            !(this._jaSentada && this.origem === 'p9Abertura' && this.indice === 0) &&
             (raposaSentou || semRaposaPausa)
           ) {
             this._etapaP9 = 'sentou'
@@ -417,8 +430,8 @@ export class Final {
         return this.sequencia[0]
       }
       if (p8 && emPorto && !this.segundaPata && this._etapaP9 === 'inicio') {
-        this._etapaP9 = 'abertura'
-        this._tocar('p9Abertura', P9_ABERTURA)
+        this._avisouDuasPartes = true
+        this._tocar('duasPartes', [DUAS_PARTES_COMPLETAS[0]])
         return this.sequencia[0]
       }
     }
@@ -433,6 +446,9 @@ export class Final {
         this._tocar('p9Abertura', P9_ABERTURA)
       }
       return this.sequencia[0]
+    }
+    if (res?.cartao === P9_SENTOU[1] && resumo.margem !== undefined && !sugerirPescaP9(resumo)) {
+      return P9_EM_TERRA
     }
     return res?.cartao ?? null
   }

@@ -1,3 +1,5 @@
+import {Final, falaSubstituta} from './verso.js'
+
 // Uma partida, uma aposta. Só o cartão atual é entregue à interface.
 const aposta = { tipo: 'raposa', titulo: 'A aposta',
   texto: 'Duvido você fazer essa raposa sentar sem dizer nada.' }
@@ -95,19 +97,12 @@ const textos = {
   unha: 'Uma unha torta. Onde eu já vi isso?',
   luz: 'O sinal chegou até a dobra!',
   rotas: 'B abre as Rotas de Âmbar. Solte os nós que faltam.',
-  lembrar: 'A luz já está no fio. B para buscar os nós que faltam.',
-  enseada: 'Sua resposta precisa da luz da Enseada.',
-  voltar: 'Volte ao arquipélago e siga a seta.',
-  livre: 'A linha tá solta. Quero ver o que ela vai fazer.',
-  porto: 'Volte ao Porto das Velas.'
+  lembrar: 'A luz já está no fio. B para buscar os nós que faltam.'
 }
 const depois = {
-  boia: 'Aqui! As duas marquinhas dos dentes dela!',
-  remo: 'Será que o remo veio da nossa escuna?',
-  arco: 'Dessa vez eu vou até três.',
-  unha: 'A unha torta dela!'
+  boia: 'p1', remo: 'p2', arco: 'arcoBosque', unha: 'p7'
 }
-const guias = new Set(['remo','travessia','raia','ritmo','saida','rotas','lembrar','voltar','porto'])
+const guias = new Set(['remo','travessia','raia','ritmo','saida','rotas','lembrar'])
 const inscricoes = new Set(['sinal','roda','tres'])
 
 export class Folha {
@@ -129,10 +124,17 @@ export class Folha {
       dados = JSON.parse(this.storage?.getItem(chave) ?? 'null')
     } catch { dados = null }
     if (Array.isArray(dados?.lidas)) {
-      for (const id of dados.lidas) if (Object.hasOwn(textos, id)) this.lidas.add(id)
+      for (const id of dados.lidas) if (Object.hasOwn(textos, id) || ['livre','porto','enseada','voltar'].includes(id)) this.lidas.add(id)
     }
     this.abertura = dados?.abertura === true || fase.selos > 0 || vitorias > 0
     this.primeiro = ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
+    // Jornada e Fase autorizam cada metade. Um bilhete órfão não libera a cena.
+    this.final = new Final({
+      primeiraConclusao: this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao,
+      versoVisto: vitorias === 8 && dados?.versoVisto === true,
+      gestos: this.completa && dados?.gestos,
+      segundaPata: this.completa && dados?.segundaPata === true
+    })
     // Restaurar o papel pelo save, sem recitar tudo o que já aconteceu.
     for (const [id, ids] of Object.entries(antigas)) {
       if (fase.tem(id)) for (const pista of ids) this.lidas.add(pista)
@@ -152,7 +154,8 @@ export class Folha {
   salvar() {
     try {
       this.storage?.setItem(chave, JSON.stringify({
-        abertura: this.abertura, lidas: [...this.lidas], primeiro: this.primeiro
+        abertura: this.abertura, lidas: [...this.lidas], primeiro: this.primeiro,
+        ...this.final.estado()
       }))
     } catch { this.storage = null }
   }
@@ -161,6 +164,7 @@ export class Folha {
     if (this.primeiro || this.completa) return
     if (this.fase.completa || this.vitorias === 8) {
       this.primeiro = this.fase.completa ? 'luz' : 'nos'
+      this.final.primeiraConclusao = this.primeiro === 'luz' ? 'farol' : 'nos'
       this.salvar()
     }
   }
@@ -176,6 +180,13 @@ export class Folha {
     const venceu = vitorias === 8 && this.vitorias < 8
     this.vitorias = vitorias
     this.total = f.feitos.size
+    if (venceu) {
+      this.abertura = true
+      this.aposta = this.atual = null
+      this.fila.length = 0
+      // Jornada já gravou a vitória. A leitura ainda está pendente, mesmo com H.
+      this.salvar()
+    }
     this.ordem()
     if (f.tem('cristal1')) this.incluir('boia')
     if (f.tem('cristal0')) this.incluir('remo')
@@ -193,10 +204,8 @@ export class Folha {
       this.incluir('luz')
       if (!this.lidas.has('lembrar')) this.incluir('rotas')
     }
-    if (venceu && !f.completa) this.incluir('enseada','voltar')
-    if (this.completa) this.incluir('livre','porto')
     // O que acabou de acontecer à vista tem prioridade sobre falas antigas.
-    if (f.completa) this.priorizar('luz','rotas','livre','porto')
+    if (f.completa) this.priorizar('luz','rotas')
     else if (this.fila.includes('tres')) this.priorizar('tres','resposta','saida')
   }
 
@@ -219,16 +228,14 @@ export class Folha {
       case 'saida': return contexto.acao === 'saida'
       case 'rotas': return this.vitorias < 8 && !this.fila.includes('lembrar')
       case 'lembrar': return this.vitorias < 8
-      case 'enseada': case 'voltar': return !f.completa
       default: return true
     }
   }
 
   ler(id) {
-    const alternativo = this.vitorias === 8 && depois[id]
+    const alternativo = falaSubstituta(depois[id], {vitorias:this.vitorias, p6:this.fase.tem('guardia')})?.texto
     let texto = alternativo || textos[id]
-    if (id === 'arco' && this.fase.tem('guardia')) texto = 'Um, dois, três. Agora eu sei.'
-    const titulo = inscricoes.has(id) ? 'Inscrição' : id === 'enseada' ? 'Ínfera'
+    const titulo = inscricoes.has(id) ? 'Inscrição'
       : guias.has(id) && !alternativo ? 'Guia' : 'O menino'
     this.lidas.add(id)
     this.salvar()
@@ -239,6 +246,18 @@ export class Folha {
   passo(dt, c) {
     const f = this.fase
     if (this.total !== f.feitos.size || this.vitorias !== c.vitorias) this.descobrir(c.vitorias)
+    if (this.vitorias === 8) {
+      const final = this.final
+      const antes = final.versoVisto, gestos = final.gestos.size, pata = final.segundaPata
+      const luz = final.versoVisto && (this.atual?.id === 'luz' || this.fila.includes('luz'))
+      const fala = final.passo(dt, {
+        ...c, p6:f.tem('guardia'), p8:f.completa,
+        oculto:c.oculto || luz || (c.campanha && !c.revelar)
+      })
+      if (antes !== final.versoVisto || pata !== final.segundaPata || gestos !== final.gestos.size) this.salvar()
+      if (fala) return fala
+      if (c.pescaRecompensa && !f.completa) this.incluir('boia')
+    }
     if (this.visita && !c.campanha && f.completa && this.vitorias < 8) this.incluir('lembrar')
     this.visita = c.campanha
     if (!this.atravessou && c.arco) this.incluir('sinal','arco')
