@@ -1,12 +1,12 @@
 import * as T from 'three'
 
-// Os mapas de dados ficam lineares. Apenas a fotografia de cor usa sRGB.
+// Os mapas de dados ficam lineares. Apenas a pintura de cor usa sRGB.
 export async function carregarMateriais(renderer){
   const loader=new T.TextureLoader()
-  const nomes={rocha:'rock_face_03',fenda:'rock_face_04',trilha:'grass_path_2',relva:'leafy_grass',lenho:'wood_table_worn',casca:'bark_brown_02'}
+  const nomes={rocha:'rocha',fenda:'fenda',trilha:'terra',relva:'relva',lenho:'madeira',casca:'casca',areia:'areia'}
   const mapas={pes:{value:new T.Vector3(0,-10,0)},clima:{value:new T.Vector4()}}
   await Promise.all(Object.entries(nomes).flatMap(([nome,arquivo])=>
-    ['diffuse','nor_gl','arm'].map(async(tipo,i)=>{
+    (nome==='areia'?['cor']:['cor','normal','arm']).map(async(tipo,i)=>{
       const mapa=await loader.loadAsync('/mapa/materiais/'+arquivo+'_'+tipo+'.jpg')
       if(i===0) mapa.colorSpace=T.SRGBColorSpace
       mapa.wrapS=mapa.wrapT=T.RepeatWrapping
@@ -48,14 +48,14 @@ uniform sampler2D rocha0,rocha1,rocha2,fenda0,fenda1,fenda2;
 void pedra(in vec3 p,in vec3 n,out vec3 cor,out vec3 detalhe,out vec2 arm){
   vec3 w=pow(abs(n),vec3(5.));
   w/=max(.001,w.x+w.y+w.z);
-  vec3 q=p*.315;
+  vec3 q=p*.204;
   vec2 a=q.zy,b=q.xz,c=q.xy;
   cor=texture2D(rocha0,a).rgb*w.x+texture2D(rocha0,b).rgb*w.y+texture2D(rocha0,c).rgb*w.z;
   vec2 dx=texture2D(rocha1,a).rg*2.-1.,dy=texture2D(rocha1,b).rg*2.-1.,dz=texture2D(rocha1,c).rg*2.-1.;
   detalhe=vec3(0.,dx.y,dx.x)*w.x+vec3(dy.x,0.,dy.y)*w.y+vec3(dz,0.)*w.z;
   arm=texture2D(rocha2,a).rg*w.x+texture2D(rocha2,b).rg*w.y+texture2D(rocha2,c).rg*w.z;
   // A escala de fratura é independente do tamanho de cada bloco.
-  vec3 u=p*vec3(.39,.48,.39);
+  vec3 u=p*vec3(.22,.24,.22);
   u.y+=.083*p.x+.042*p.z;
   vec3 outra=texture2D(fenda0,u.zy).rgb*w.x+texture2D(fenda0,u.xz).rgb*w.y+texture2D(fenda0,u.xy).rgb*w.z;
   vec2 aa=texture2D(fenda1,u.zy).rg*2.-1.,bb=texture2D(fenda1,u.xz).rg*2.-1.,cc=texture2D(fenda1,u.xy).rg*2.-1.;
@@ -64,50 +64,49 @@ void pedra(in vec3 p,in vec3 n,out vec3 cor,out vec3 detalhe,out vec2 arm){
   vec2 corte=vec2(p.x+.62*p.z,p.y+.18*p.x-.07*p.z);
   float veio=campo(corte*vec2(.51,1.14)+cor.r*.82);
   float mineral=smoothstep(.22,.74,veio+.14*(1.-n.y));
-  cor=mix(cor*vec3(.74,.97,1.18),outra*vec3(1.13,1.34,1.46),mineral*.80);
-  detalhe=mix(detalhe,ruga,mineral*.77)+.31*ruga;
+  cor=mix(cor,outra*vec3(1.13,1.06,1.),smoothstep(.26,.86,mineral)*.79);
+  detalhe=mix(detalhe,ruga,mineral*.77)+.09*ruga;
   detalhe-=n*dot(detalhe,n);
   arm=mix(arm,erodido,.81*mineral);
-  float junta=campo(corte*vec2(.78,8.6)+veio*.68);
-  cor*=mix(.67,1.17,smoothstep(.15,.64,junta));
-  cor*=mix(vec3(.86,.95,1.),vec3(1.24,1.02,.74),smoothstep(.42,.91,veio));
+  float junta=campo(corte*vec2(.54,2.1)+veio*.68);
+  cor*=mix(.87,1.11,smoothstep(.15,.64,junta));
+  cor*=mix(vec3(.81,.95,1.13),vec3(1.17,1.03,.96),smoothstep(.42,.91,veio));
   vec2 dist=vec2(abs(p.x),p.z);
   float canal=1.-smoothstep(.85,3.8,length((dist-vec2(4.85,-23.95))*vec2(.87,1.33)));
   float gruta=1.-smoothstep(1.41,4.52,length((dist-vec2(26.,-19.94))*vec2(.91,1.23)));
   float spray=max(canal*(1.-smoothstep(7.,9.,p.y)),gruta*(1.-smoothstep(8.,11.,p.y)));
   float musgo=smoothstep(.21,.85,n.y+.49*spray)*smoothstep(.31,.71,
     .53*campo(p.xz*1.1)+.26*campo(corte*5.2)+.32*junta+.12*spray);
-  float brilho=clamp(.24+2.7*cor.g+.19*campo(corte*31.),0.,1.4);
-  cor=mix(cor,mix(vec3(.064,.102,.018),vec3(.21,.306,.042),veio)*brilho,musgo*.91);
+  float brilho=clamp(.24+2.7*cor.g+.12*campo(corte*3.),0.,1.4);
+  cor=mix(cor,mix(vec3(.028,.166,.067),vec3(.27,.53,.056),veio)*brilho,musgo*.91);
   float filete=campo(vec2(corte.x*13.+veio,corte.y*.76-segundos*.37));
   float molhado=max(1.-smoothstep(.04,.79,p.y+veio*.24),spray*(.61+.39*filete));
-  cor*=1.-.53*molhado;
+  cor*=1.-.34*molhado;
   arm.y=mix(arm.y,.105+.11*filete,molhado);
   arm.x*=.66+.34*min(1.,erodido.x*1.11);
 }
 `
 const solo=`
-uniform sampler2D trilha0,trilha1,trilha2,relva0,relva1,relva2;
+uniform sampler2D trilha0,trilha1,trilha2,areia0,relva0,relva1,relva2;
 varying vec2 vTrilha;
 `
 const mistura=`
-  vec2 uvTerra=vP.xz*.65;
-  vec2 uvGrama=mat2(.8,.6,-.6,.8)*vP.xz*.57;
+  vec2 uvTerra=vP.xz*.385;
+  vec2 uvGrama=mat2(.8,.6,-.6,.8)*vP.xz*.39;
   vec3 terra=texture2D(trilha0,uvTerra).rgb;
   vec3 grama=texture2D(relva0,uvGrama).rgb;
   float beira=(campo(vP.xz*2.35)-.5)*.49+(terra.g-.22)*.45;
   float caminho=1.-smoothstep(.50,1.02,vTrilha.x+beira);
-  caminho=max(caminho,1.-smoothstep(.31,.66,vP.y));
-  float rocha=smoothstep(.67,.92,nMundo.y+beira*.32);
+  float praia=1.-smoothstep(.50,1.03,vP.y+.12*beira);
+  float rocha=smoothstep(.64,.89,nMundo.y+beira*.28);
   float musgo=campo(vP.xz*.33);
-  vec3 verde=mix(vec3(.115,.23,.041),vec3(.33,.51,.092),musgo);
-  if(vP.x< -15. && vP.z> -28.) verde=mix(verde,vec3(1.,.61,.14),.66);
-  vec3 campoCor=grama*verde*1.35;
-  vec3 caminhoCor=terra*vec3(1.28,1.06,.87);
-  vec3 terraFinal=mix(campoCor,caminhoCor,caminho);
+  vec3 campoCor=grama*mix(vec3(.74,.87,1.),vec3(1.25,1.13,.77),musgo);
+  if(vP.x< -15. && vP.z> -28.) campoCor=mix(campoCor,vec3(.69,.37,.056),.60);
+  vec3 areiaCor=texture2D(areia0,vP.xz*.31).rgb;
+  vec3 terraFinal=mix(mix(campoCor,terra,caminho),areiaCor,praia);
   cor=mix(cor,terraFinal,rocha);
   vec2 nm=mix(texture2D(relva1,uvGrama).rg,texture2D(trilha1,uvTerra).rg,caminho)*2.-1.;
-  detalhe=mix(detalhe,vec3(nm.x,0.,nm.y)*.65,rocha);
+  detalhe=mix(detalhe,vec3(nm.x,0.,nm.y)*.44*(1.-praia),rocha);
   arm=mix(arm,mix(texture2D(relva2,uvGrama).rg,texture2D(trilha2,uvTerra).rg,caminho),rocha);
   cor*=vTrilha.y;
 `
@@ -173,7 +172,7 @@ export function revestir(mat,tipo,mapas,tempo){
         arm=texture2D(lenho2,st).rg;
         vec2 dn=texture2D(lenho1,st).rg*2.-1.;
         detalhe=vec3(dn.x,dn.y,dn.y)*.55;
-        cor=diffuseColor.rgb*(.33+min(2.,dot(fibra,vec3(6.,4.,2.))));
+        cor=diffuseColor.rgb*(.37+1.69*fibra.r)*vec3(1.,1.01,1.02);
       `:`
         pedra(vP,nMundo,cor,detalhe,arm);
         ${chao?mistura:'cor*=mix(vec3(.67,.77,.9),vec3(1.),smoothstep(.03,.18,diffuseColor.g));'}
@@ -185,7 +184,7 @@ export function revestir(mat,tipo,mapas,tempo){
       float distancia2=dot(delta.xz,delta.xz);
       float contato=.51*exp(-distancia2*58.)+.32*exp(-distancia2*11.);
       cor*=1.-contato*exp(-abs(delta.y)*3.1);
-      diffuseColor.rgb=cor*mix(.36,1.,arm.r)*mix(vec3(.47,.59,.79),vec3(1.),sol);
+      diffuseColor.rgb=cor*mix(.36,1.,arm.r)*mix(vec3(.58,.71,.92),vec3(1.),sol);
       ${chao?`
         float neve=smoothstep(.35,.91,nMundo.y+.2*(campo(vP.xz*1.6)-.5))*smoothstep(.17,.8,vP.y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.77,.91)*vTrilha.y,clima.z*neve*.89);
@@ -194,21 +193,13 @@ export function revestir(mat,tipo,mapas,tempo){
         roughnessFactor=mix(roughnessFactor,.19,chuva*.79);
         diffuseColor.rgb*=1.-.26*chuva;
         }else{
-          // A areia opaca já cobre a mistura de rocha, trilha e grama.
-          // Manter o relevo fino sem consultar as seis projeções da falésia.
-          vec2 areiaN=texture2D(trilha1,vP.xz*.65).rg*2.-1.;
-          normal=normalize(normal+mat3(viewMatrix)*vec3(areiaN.x,0.,areiaN.y)*.468);
+          diffuseColor.rgb=texture2D(areia0,vP.xz*.31).rgb;
         }
         if(vP.y<0.){
-          // Ondulações na areia acompanham as curvas do leito. As faces
-          // íngremes deixam o calcário exposto entre os bancos de areia.
-          float grao=campo(vP.xz*93.);
-          float onda=sin(vP.x*32.+vP.z*9.+campo(vP.xz*.93)*8.);
           float sedimento=smoothstep(.55,.93,nMundo.y+.24*(campo(vP.xz*.85)-.5));
-          vec3 areia=vec3(.73,.65,.49)*(.86+.24*grao+.105*onda);
-          vec3 rocha=texture2D(rocha0,vP.xz*.47).rgb*vec3(.82,1.23,1.13);
+          vec3 areia=texture2D(areia0,vP.xz*.31).rgb*vec3(.94,1.1,1.47);
+          vec3 rocha=texture2D(rocha0,vP.xz*.24).rgb;
           diffuseColor.rgb=mix(diffuseColor.rgb,mix(rocha,areia,sedimento),smoothstep(.0,.91,-vP.y));
-          normal=normalize(normal+mat3(viewMatrix)*vec3(.072*onda,0.,.04*grao)*sedimento);
           roughnessFactor=.84;
         }`:''}
     `)
