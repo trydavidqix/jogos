@@ -6,6 +6,7 @@ import {distanciaRota,suave} from '../mapa/relevo.js'
 export const rotas=[
   cores(0x397d91,0x71b340,0xf4b977,0x2cab85,0x126ed8,0x8feaff,0xffe6bc),
   cores(0xb76f51,0x9ca837,0xe5a66c,0xed833b,0x286dd7,0xffcd86,0xffd49c),
+  cores(0x287360,0x299868,0xdb9760,0x28ca89,0x1e72bb,0x85eac4,0xffe6a3),
 ]
 
 const ceu=`
@@ -114,6 +115,7 @@ export function pintarRota(cena,r,mapas){
   mar.material.fragmentShader=superficie(agua)
   for(const m of cena.children){
     const mat=m.material,geo=m.geometry?.type
+    if(m.userData.peca==='penha'&&r.i===2)mat.defines.COPAS_VERDES=1
     if(m.isDirectionalLight){
       m.color.copy(t.sol)
       m.intensity=3.65

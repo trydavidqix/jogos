@@ -197,6 +197,15 @@ export function revestir(mat,tipo,mapas,tempo){
         detalhe=vec3(dn.x,dn.y,dn.y)*.55;
         cor=diffuseColor.rgb*(.37+1.69*fibra.r)*vec3(1.,1.01,1.02);
       `:`
+        #ifdef COPAS_VERDES
+          // Folhas da árvore-mãe no lote de rochas. A cor da instância
+          // distingue as copas do granito esverdeado.
+          if(diffuseColor.g>diffuseColor.r*1.35){
+            cor=diffuseColor.rgb*vec3(.39,1.14,1.31)*(.81+.28*nMundo.y);
+            detalhe=vec3(0.);
+            arm=vec2(1.,.88);
+          }else
+        #endif
         pedra(vP,nMundo,cor,detalhe,arm);
         ${chao?mistura:'cor*=mix(vec3(.67,.77,.9),vec3(1.),smoothstep(.03,.18,diffuseColor.g));'}
       `}
