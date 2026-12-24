@@ -199,7 +199,14 @@ export function prepararSerpe(T, m10) {
   const bCab = new BancoCor()
   addEsferaArcoCor(bCab, quadroEm(q0, 0, 0.20, 0.40), 1.05, 0.86, 1.35,
     (_u, v) => mistCor(COR_SERP_ESC_A, COR_SERP_ESC_B, v * 0.55), 14, 10)
-  addCaixaBoleada(bCab, quadroEm(q0, 0, 0.06, 1.75), 1.15, 0.68, 1.30, 0.24, COR_SERP_ESC_A)
+  addEsferaArcoCor(bCab, quadroEm(q0, 0, 0.06, 1.73), .68, .393, .73, () => COR_NUVEM_Q, 18, 12)
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++){
+      addEsferaArcoCor(bCab,quadroEm(q0,s*(.77+.11*sin(i)),.35+i*.113,.46-i*.22,0,.4,-s*.75),.18,.64,.34,()=>mistCor(hexLin(0x35aac2),COR_NUVEM_Q,i/6),10,7)
+    }
+    addEsferaArcoCor(bCab,quadroEm(q0,s*.64,.435,1.35),.238,.263,.165,()=>COR_SERP_OURO,12,8)
+    addEsferaArcoCor(bCab,quadroEm(q0,s*.65-.049,.525,1.635),.057,.059,.046,()=>hexLin(0xfffbe0),9,7)
+  }
   // Bigodes fluídos de nuvem + crista de latão (astrolábio na testa!)
   for (const sx of [-1, 1]) {
     addTuboArcoCor(bCab, q0, [
@@ -212,7 +219,9 @@ export function prepararSerpe(T, m10) {
 
   const bOlhosS = new BancoCor()
   for (const sx of [-1, 1]) {
-    addEsferaArcoCor(bOlhosS, quadroEm(q0, sx * 0.62, 0.36, 1.22), 0.22, 0.20, 0.16, () => COR_OLHO_S, 9, 6)
+    addEsferaArcoCor(bOlhosS, quadroEm(q0, sx * 0.64, 0.43, 1.48), .179, .203, .156, () => COR_OLHO_S, 14, 9)
+    addEsferaArcoCor(bOlhosS, quadroEm(q0,sx*.235,.205,2.368),.054,.043,.028,()=>COR_OLHO_S,8,6)
+    addTuboArcoCor(bOlhosS,q0,[[0,-.116,2.39],[sx*.2,-.091,2.341],[sx*.406,-.025,2.3],[sx*.53,.04,2.16]],.021,5,()=>COR_OLHO_S)
   }
   const geoOlhosS = bOlhosS.construirGeo(T)
 
@@ -222,6 +231,9 @@ export function prepararSerpe(T, m10) {
     (_u, v) => (v < 0.32 ? COR_SERP_OURO : mistCor(COR_SERP_ESC_A, COR_SERP_ESC_B, v * 0.7)), 12, 8)
   // Dorso levemente plano para o menino pousar confortavelmente em cima!
   addCaixaBoleada(bSeg, quadroEm(q0, 0, 0.76, 0), 0.92, 0.26, 1.55, 0.10, COR_NUVEM_Q)
+  for(const s of [-1,1]){
+    addEsferaArcoCor(bSeg,quadroEm(q0,s*.88,.39,-.17,0,.35,-s*.55),.14,.4,.75,()=>hexLin(0x53a5ac),10,6)
+  }
   const geoSeg = bSeg.construirGeo(T)
 
   // Anel da cauda preso por resina de âmbar (encaixado no segmento 17, ~31 m da cabeça!)
@@ -278,7 +290,7 @@ export function prepararSerpe(T, m10) {
 
     const cab = new T.Group()
     cab.add(malhaPeca(T, geoCab, m10.escama, 'serpe-cabeca'))
-    cab.add(malhaPeca(T, geoOlhosS, m10.olhoOuro, 'serpe-olhos', false))
+    cab.add(malhaPeca(T, geoOlhosS, m10.olhoEscuro, 'serpe-olhos', false))
     grupo.add(cab)
 
     const segs = []

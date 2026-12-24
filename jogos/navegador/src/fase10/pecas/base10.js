@@ -44,16 +44,19 @@ export function criarMatCascata(T, fatorBrilho = 1) {
         float y = vUv.y;
         float x = vUv.x;
         float fluxo = fract(y * 3.5 + uTempo * 0.95);
+          float fios=sin(93.*x+sin(28.*x+y*5.)*2.+sin(24.*y+uTempo*3.)*.45)*.5+.5;
+          float chuva=sin(x*157.+sin(x*86.)*8.+fluxo*6.283)*.5+.5;
         float faixa = sin(x * 18.0 + sin(y * 8.0 + uTempo * 1.8) * 1.4) * 0.5 + 0.5;
         float espuma = smoothstep(0.55, 0.95, faixa) * 0.35 + smoothstep(0.75, 1.0, y) * 0.25;
         float nevoaBase = smoothstep(0.0, 0.34, y);
-        float bordaX = smoothstep(0.0, 0.14, x) * smoothstep(1.0, 0.86, x);
-        float topoSuave = smoothstep(1.0, 0.94, y);
+        float bordaX = smoothstep(0.0, 0.14, x) * (1.-smoothstep(.86,1.,x));
+        float topoSuave = 1. - smoothstep(.989,1.,y);
         vec3 agua = vec3(0.42, 0.72, 0.84);
         vec3 solTarde = vec3(0.95, 0.82, 0.58);
         vec3 cor = mix(agua, solTarde, 0.22 + espuma * 0.60 + (1.0 - nevoaBase) * 0.45);
         cor *= (0.86 + 0.14 * sin(fluxo * 6.28318)) * (0.85 + 0.15 * uBrilho);
-        float alfa = nevoaBase * bordaX * topoSuave * (0.52 + espuma * 0.30);
+        float alfa = nevoaBase * bordaX * topoSuave * (0.48 + espuma * 0.3 + .24*fios+.18*chuva);
+          cor += vec3(.34,.32,.28)*fios*chuva;
         gl_FragColor = vec4(cor, clamp(alfa, 0.0, 0.88));
       }
     `,
@@ -104,7 +107,20 @@ export function criarMatEspelhoAgua(T, fatorBrilho = 1) {
         vec3 fundo = mix(vec3(0.14, 0.24, 0.34), vec3(0.46, 0.38, 0.28), r * 0.65 + onda);
         vec3 ouro = vec3(0.95, 0.76, 0.38) * (0.45 + 0.55 * uLuz) * uBrilho;
         vec3 cor = mix(fundo, ouro, desenho * (0.45 + 0.50 * uLuz));
-        gl_FragColor = vec4(cor, 0.94);
+        if(uAngulo<0.){
+          // A torre aparece de cabeça para baixo. As ondas quebram o facho em faixas.
+          float ond=sin(p.y*38.+uTempo*2.7)*.017+.012*sin(96.*p.y+uTempo*4.+p.x*4.);
+          vec2 b=vec2(p.x-ond+p.y*.23,p.y+ond*.44);
+          cor=mix(vec3(.015,.095,.15),vec3(.11,.42,.49),p.y*.35+.46+ond*4.);
+          float h=b.y;
+          if(abs(b.x)<.14+.068*h&&h<.82&&h>-.39)cor=sin(h*15.)>.0?vec3(.51,.19,.09):vec3(1.,.73,.44);
+          if(abs(b.x)<.185&&abs(h+.395)<.039)cor=vec3(.12,.06,.02);
+          if(abs(b.x)<.152&&abs(h+.55)<.126)cor=vec3(2.2,1.52,.46);
+          if(abs(b.x)<(h+.88)*.99&&h<-.66)cor=vec3(.54,.18,.036);
+          cor+=vec3(.92,.56,.14)*smoothstep(.0,.17,b.x)*(1.-smoothstep(.07,.17,abs(h+.55-b.x*.39)));
+          cor+=vec3(.32,.23,.09)*smoothstep(.86,.95,r);
+        }
+        gl_FragColor = vec4(cor, 0.99);
       }
     `,
   })

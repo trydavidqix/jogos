@@ -107,3 +107,7 @@ Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/
 - [Stylized basil pot plant](https://sketchfab.com/3d-models/none-ecc5bdf2230946f2a92cf5be4cf3a34c), de sauti: vasos.
 - [Utensils & Clutter Props](https://sketchfab.com/3d-models/none-0428a83f692a4fc191f183e9903c2009), de Hermit1_CG: utensílios.
 - [Meat](https://sketchfab.com/3d-models/none-7863fa8fb96c4028a67dccc882595c67), de leha_pu: carne.
+
+## Arquipélago Celestial • Fase 10
+
+Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reutiliza a vegetação, as texturas e os materiais já creditados, o menino, a raposa e os efeitos do acervo do jogo.
