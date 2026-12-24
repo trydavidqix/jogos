@@ -124,6 +124,7 @@ export class JogoFase5 extends JogoFase4 {
     this.eventos=[];this.feitos=new Set();this.terminada=false
     this.tempo=this.retorno=this.cena=this.lanterna=this.solta=this.sol=this.arco=0
     this.pisadas=this.desfecho=0
+    this.origemSolta=null
     this.antesAgir=this.antesDeslizar=false
     this.conchinhas=new Set();this.tesouros=new Set();this.partidos=new Set()
     this.erros=VOLTAS.map(()=>0)
@@ -184,18 +185,26 @@ export class JogoFase5 extends JogoFase4 {
     if (t===5) this.iniciarCorrida(0)
   }
 
+  // Na parte alta ele se ergue junto ao paredão e acompanha a ponte.
+  nivelPolvo() {
+    const b=this.polvo
+    const ergue=suave(322,382,this.corrida.s)*(1-suave(3.1,5.6,this.desfecho))
+    return onda(b.x,b.z,this.tempo)+13.8*ergue
+  }
+
   perseguir(dt) {
     const b=this.polvo,c=this.corrida
     b.distancia=mistura(b.distancia,12-6*c.tropeca,1-exp(-5*dt))
     Object.assign(b,this.naBaia(max(0,c.s-b.distancia)))
-    b.y=onda(b.x,b.z,this.tempo)+.16*sin(this.tempo*2)
+    b.y=this.nivelPolvo()+.16*sin(this.tempo*2)
   }
 
   naBaia(s) {
     // Média das normais dos dois lados para não sacudir nas emendas da curva.
     const a=fuga(s),u=fuga(s-2),v=fuga(s+2),rumo=atan2(v.x-u.x,v.z-u.z)
-    const lado=19+1.3*sin(s*.053)
-    return {x:a.x+cos(rumo)*lado,z:a.z-sin(rumo)*lado,rumo}
+    const alto=suave(321,370,s)
+    const lado=mistura(19+1.3*sin(s*.053),15.7,alto)
+    return {x:a.x+cos(rumo)*lado,z:a.z-sin(rumo)*lado,rumo:rumo-.78*alto}
   }
 
   agarrar() {
@@ -221,7 +230,7 @@ export class JogoFase5 extends JogoFase4 {
     const q=this.naBaia(max(0,VOLTAS[c.volta]-12))
     b.x=mistura(a.polvo.x,q.x,k);b.z=mistura(a.polvo.z,q.z,k)
     b.rumo=a.polvo.rumo+k*atan2(sin(q.rumo-a.polvo.rumo),cos(q.rumo-a.polvo.rumo))
-    b.y=onda(b.x,b.z,this.tempo)
+    b.y=this.nivelPolvo()
     if (t===1) { this.iniciarCorrida(c.volta);this.emitir('volta',{indice:c.volta}) }
   }
 
@@ -342,6 +351,7 @@ export class JogoFase5 extends JogoFase4 {
     this.emitir('pisada',{total:++this.pisadas})
     if (this.pisadas===3) {
       this.polvo.humor='calmo'
+      this.origemSolta={...this.polvo}
       this.marcar('solta')
     }
   }
@@ -356,6 +366,14 @@ export class JogoFase5 extends JogoFase4 {
       this.solta=suave(0,1.3,t)
       b.calmo=suave(.35,2.4,t)
       this.sol=suave(.6,5,t)
+      // Ao se soltar ele ganha espaço para abrir os braços fora do parapeito.
+      const antes=this.origemSolta
+      if (antes) {
+        const recuo=suave(.25,2.65,t)
+        b.z=antes.z-8*recuo
+        b.x=antes.x+3*recuo
+        b.rumo=mistura(antes.rumo,.52,recuo)
+      }
       b.y+=.6*suave(1,2.5,t)-9*suave(3.2,6.1,t)
       this.arco=suave(3.5,5.6,t)
       if (this.arco===1) this.marcar('arco')
@@ -415,7 +433,7 @@ export class JogoFase5 extends JogoFase4 {
       return
     }
     if (toque && this.juntoLanterna) this.marcar('lanterna')
-    this.polvo.y=onda(this.polvo.x,this.polvo.z,this.tempo)
+    this.polvo.y=this.nivelPolvo()
     if (this.feitos.has('lanterna')) this.tenaz(dt)
     if (toque && this.juntoArco) { this.terminada=true;this.marcar('fim') }
   }

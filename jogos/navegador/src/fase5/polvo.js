@@ -158,9 +158,23 @@ export function criarPolvo() {
         const an = (b + .5) / B * 2 * PI, L = linha[b], q = faz[b]; raiz.set(sin(an) * 3.3, -1.6, cos(an) * 3.3).applyMatrix4(tronco.matrixWorld); const rx = sin(an + tronco.rotation.y), rz = cos(an + tronco.rotation.y); let pressa = 3.2; vir.copy(CIMA)
         if (q) { // arco alto até ao caminho; a ponta deita-se nas tábuas
           alvo.set(q.x, q.y ?? 0, q.z); const D = hypot(alvo.x - raiz.x, alvo.z - raiz.z) || 1, dx = (alvo.x - raiz.x) / D, dz = (alvo.z - raiz.z) / D, tt = lim(q.t ?? 1)
-          const alto = q.fase === 'aviso' ? mistura(3, 7.4, sqrt(tt)) + sin(t * 9) * .12 : q.fase === 'bate' ? 7.4 * (1 - tt * tt) : q.fase === 'preso' ? 0 : q.fase === 'pega' ? 0 : 4 * tt; pressa = q.fase === 'bate' ? 30 : q.fase === 'preso' ? 40 : q.fase === 'pega' ? 16 : 6
-          const pega0 = q.fase === 'pega'; fim.set(alvo.x - dx * 1.4, alvo.y + alto + (pega0 ? .55 : .24), alvo.z - dz * 1.4); p1.set(raiz.x + dx * D * .18, raiz.y + 5 + D * .22 + alto * .5, raiz.z + dz * D * .18); p2.set(fim.x - dx * (2 + alto * .3), fim.y + 4.6 + D * .12 + alto * .2, fim.z - dz * (2 + alto * .3))
-          for (let i = 0; i <= K; i++) { const f = i / K; if (f <= .74) cub(quer[i], raiz, p1, p2, fim, f / .74); else { const g = (f - .74) / .26; if (pega0) { const g2 = g * 4.4 * PI, r = .46 - .12 * g; quer[i].set(alvo.x + (-dx * cos(g2) + dz * sin(g2)) * r - dx * .9 * (1 - lim(g * 5)), alvo.y + .34 + g * .55, alvo.z + (-dz * cos(g2) - dx * sin(g2)) * r - dz * .9 * (1 - lim(g * 5))) } else { const l = g * 4.1, ar = alto / 7.4; quer[i].set(fim.x + dx * l * (1 - ar * .5) + -dz * sin(g * 3.4) * .5 * ar, fim.y + ar * (-1.5 * g + 2.6 * g * g) + (g > .8 ? (g - .8) * 1.6 * (1 - ar) : 0), fim.z + dz * l * (1 - ar * .5) + dx * sin(g * 3.4) * .5 * ar) } } }
+          // O evento, a colisão e as lascas ocorrem no fim do aviso. Começa
+          // a descida antes, para a ponta tocar o piso no mesmo instante.
+          const aviso = q.fase === 'aviso'
+          const queda = aviso ? suave(.78, .97, tt) : 1
+          const alto = aviso ? (mistura(3, 7.4, sqrt(tt)) + sin(t * 9) * .12) * (1 - queda) :
+            q.fase === 'recolhe' ? 4 * tt : 0
+          pressa = aviso ? mistura(6, 48, queda) : q.fase === 'pega' ? 16 : q.fase === 'recolhe' ? 6 : 40
+          const pega0 = q.fase === 'pega'
+          // A ponta acompanha a faixa marcada. Cruzar o cais de lado cobria
+          // até quem desviou e parecia acertar fora da sombra.
+          const fx = pega0 ? dx : sin(q.rumo), fz = pega0 ? dz : cos(q.rumo)
+          const recuo = pega0 ? 1.4 : .85
+          fim.set(alvo.x - fx * recuo, alvo.y + alto + (pega0 ? .55 : .24), alvo.z - fz * recuo)
+          p1.set(raiz.x + dx * D * .18, raiz.y + 5 + D * .22 + alto * .5, raiz.z + dz * D * .18)
+          const curva = pega0 ? 2 : .35 + alto * .3
+          p2.set(fim.x - dx * curva, fim.y + 4.6 + D * .12 + alto * .2, fim.z - dz * curva)
+          for (let i = 0; i <= K; i++) { const f = i / K; if (f <= .74) cub(quer[i], raiz, p1, p2, fim, f / .74); else { const g = (f - .74) / .26; if (pega0) { const g2 = g * 4.4 * PI, r = .46 - .12 * g; quer[i].set(alvo.x + (-dx * cos(g2) + dz * sin(g2)) * r - dx * .9 * (1 - lim(g * 5)), alvo.y + .34 + g * .55, alvo.z + (-dz * cos(g2) - dx * sin(g2)) * r - dz * .9 * (1 - lim(g * 5))) } else { const l = g * 2.25, ar = alto / 7.4; quer[i].set(fim.x + fx * l * (1 - ar * .5) + -dz * sin(g * 3.4) * .5 * ar, fim.y + ar * (-1.5 * g + 2.6 * g * g) + (g > .8 ? (g - .8) * 1.6 * (1 - ar) : 0), fim.z + fz * l * (1 - ar * .5) + dx * sin(g * 3.4) * .5 * ar) } } }
         } else { // a boiar: ondula para trás a nadar, pontas enroladas fora de água
           const fa = t * (1.0 + corre * 1.5) + b * 1.7, tras = corre * .85, fx = -sin(tronco.rotation.y) * tras, fz = -cos(tronco.rotation.y) * tras, m = COMP * .80 / K; p1.copy(raiz); let ax = rx + fx, az = rz + fz; const am = hypot(ax, az) || 1; ax /= am; az /= am; quer[0].copy(raiz); let el = -.30; const ergue = (b % 3 === 0 ? 1 : .45) * vivo * (1 - corre * .45) + calmo * (b === 1 ? 1.1 : 0)
           for (let i = 1; i <= K; i++) { const f = i / K; el = -.34 * (1 - f * 3) * (f < .34 ? 1 : 0) + ergue * suave(.35, .85, f) * 1.35 + .30 * sin(fa * 1.3 - f * 6) * f; const enr = suave(.70, 1, f) * (2.6 + 1.2 * sin(fa * .7)) * (b % 2 ? 1 : -1), gx = .55 * sin(fa - f * 5) * f + enr * .55, ca = cos(gx), sa = sin(gx), hx = ax * ca - az * sa, hz = ax * sa + az * ca, ee = el + suave(.8, 1, f) * 1.6 * (ergue > .6 ? 1 : .2), ce = cos(ee); quer[i].copy(quer[i - 1]).add(c.set(hx * ce * m, sin(ee) * m, hz * ce * m)) }

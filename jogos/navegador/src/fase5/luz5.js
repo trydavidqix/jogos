@@ -42,7 +42,12 @@ void main(){
   bojo=mix(bojo,mix(vec3(.30,.30,.38),vec3(1.25,.80,.46),luz),abre*.75); bojo+=vec3(1.5,.80,.36)*borda*(pow(s,4.)*.95+.05);
   c=mix(c,bojo,dens*mix(.97,.88,abre)*smoothstep(.015,.13,h));
   // cortinas de chuva ao longe
-  float az=atan(d.x,-d.z), ch=smoothstep(.52,.72,rn(vec2(az*3.1+t*.006,1.)))*smoothstep(.24,.05,h)*(1.-abre); c=mix(c,vec3(.12,.165,.20)*(1.+.25*rn(vec2(az*60.+h*14.,t*.6))),ch*.55*(1.-pow(s,3.)));
+  // Amostra circular: o campo se fecha atrás da câmera sem costura de azimute.
+  vec2 faixa=d.xz+vec2(-d.z,d.x)*(.32*h+.036*(n2-.5));
+  float vento=rn(faixa*4.+vec2(.014*t,1.))*.66+rn(faixa*8.5+vec2(h*3.,.03*t))*.34;
+  float ch=smoothstep(.31,.82,vento+.19*(n-.5))*(1.-smoothstep(.045,.26+.09*n,h));
+  float fios=rn(faixa*54.+vec2(t*.06,t*.13));
+  c=mix(c,vec3(.12,.165,.20)*(.92+.26*fios),ch*.52*(1.-abre)*(1.-pow(s,3.))*smoothstep(.0,.035,h));
   float livre=1.-dens*mix(.80,.25,abre)*smoothstep(.03,.12,h); c+=vec3(1.45,.80,.36)*(pow(s,60.)*1.1+smoothstep(.9988,.9995,s)*24.)*livre;
   if(d.y<0.) c=corAr(d);
   gl_FragColor=vec4(c,1.);

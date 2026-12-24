@@ -194,12 +194,17 @@ function pocas(T,uniforms) {
       varying vec2 local5;
       void main(){
         vec4 a=texture2D(redemoinho,mundo.xz*.19);
-        float borda=1.-smoothstep(.48,.91,length(local5)+.6*(a.r-.5));
+        float d=length(local5)+.65*(a.r-.5)+.13*(a.g-.5);
+        float borda=1.-smoothstep(.68,.87,d);
         vec2 ondula=texture2D(redemoinho,mundo.xz*.35+tempo4*.034).rg-.5;
         vec3 n=normalize(vec3(.048*ondula.x,1.,.048*ondula.y));
         vec3 r=reflect(normalize(mundo-cameraPosition),n);
-        vec3 cor=mix(vec3(.035,.05,.05),ceu(r),.74-.66*r.y)+ouro(r);
-        gl_FragColor=vec4(cor,borda*(.32+.36*a.a));
+        float fresnel=pow(1.-clamp(r.y,0.,1.),4.);
+        float ondinha=sin(42.*d-4.*tempo4+5.*a.g);
+        float beira=smoothstep(.57,.74,d);
+        vec3 cor=vec3(.009,.016,.018)+(.026+.26*fresnel)*ceu(r);
+        cor+=ouro(r)*(.68+.3*ondinha)+vec3(.09,.12,.13)*beira*max(0.,ondinha);
+        gl_FragColor=vec4(cor,borda*(.74+.13*a.a));
     `+fim
   })
   const m=new T.Mesh(geo,material)

@@ -75,6 +75,7 @@ export function criarHud(raiz) {
   el.innerHTML=`<style>
     .f5-guia .f1-papel{bottom:15%;padding-left:.95em}
     .f5-guia .f1-papel svg{flex:none}
+    .f5-guia .f1-fim{left:auto;right:4%;transform:none;max-width:38vw;padding-inline:1.6em}
     .f5-curso{position:absolute;top:3%;left:50%;transform:translateX(-50%);width:min(60vw,640px);
       padding:1.15em 2em .85em;background:linear-gradient(90deg,transparent,#0b212ce0 11%,#0b212ce0 89%,transparent)}
     .f5-rota{height:3px;position:relative;background:#b9c9c582;border-radius:4px;margin:0 6%}

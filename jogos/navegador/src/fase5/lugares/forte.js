@@ -287,20 +287,28 @@ function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
   const qF = criarQuadro(fx, ty + 0.02, fz, dirPra + 0.25)
   addCaixaBoleada(bFicha, qF, 0.84, 0.024, 1.10, 0.008, COR_FICHA_BORDA)
   // Folha subdividida de pergaminho com leve ondulação nas pontas, margem escurecida e linhas de escrita
-  addSuperficieArco(bFicha, quadroEm(qF, 0, 0.014, 0), 8, 12, (u, v) => {
-    const lx = (u - 0.5) * 0.80, lz = (v - 0.5) * 1.06
-    const dobra = Math.pow(max(abs(u - 0.5), abs(v - 0.5)) * 2.0, 3.0) * 0.028
-    return [lx, dobra, lz]
-  }, (u, v) => {
-    const borda = max(abs(u - 0.5), abs(v - 0.5)) > 0.40
-    if (borda) return COR_FICHA_BORDA
-    const linha = u > 0.16 && u < 0.84 && v > 0.14 && v < 0.62 && sin(v * 44.0) > 0.45
-    return linha ? COR_FICHA_TINTA : mistCor(COR_FICHA, COR_FICHA_BORDA, abs(u - 0.5) * 0.45)
-  }, { inverter: false })
-  // Lacre de cera vermelha + duas pontinhas de fita
-  addEsferaArcoCor(bFicha, quadroEm(qF, 0.16, 0.036, 0.28), 0.125, 0.032, 0.125, () => COR_LACRE, 10, 5)
-  addCaixaBoleada(bFicha, quadroEm(qF, 0.11, 0.024, 0.42, 0.22), 0.05, 0.014, 0.18, 0.004, COR_LACRE)
-  addCaixaBoleada(bFicha, quadroEm(qF, 0.22, 0.024, 0.42, -0.26), 0.05, 0.014, 0.18, 0.004, COR_LACRE)
+  const papel = (u, v, altura = 0) => {
+    const dobra = Math.pow(max(abs(u - 0.5), abs(v - 0.5)) * 2, 3) * 0.028
+    return [(u - 0.5) * 0.80, 0.014 + dobra + altura, (v - 0.5) * 1.06]
+  }
+  addSuperficieArco(bFicha, qF, 12, 16, (u, v) => papel(u, v), (u, v) =>
+    max(abs(u - 0.5), abs(v - 0.5)) > 0.45 ? COR_FICHA_BORDA :
+      mistCor(COR_FICHA, COR_FICHA_BORDA, abs(u - 0.5) * 0.45))
+  // A tinta e as fitas acompanham a dobra sem atravessar a folha.
+  const linhas = [[.25, .75], [.15, .41, .46, .84], [.15, .6, .65, .8], [.15, .38, .43, .72], [.15, .49]]
+  linhas.forEach((trechos, i) => {
+    for (let k = 0; k < trechos.length; k += 2) {
+      addSuperficieArco(bFicha, qF, 6, 1, (u, v) =>
+        papel(trechos[k] + u * (trechos[k + 1] - trechos[k]), .18 + i * .1 + v * (i ? .014 : .032), .002),
+      () => COR_FICHA_TINTA)
+    }
+  })
+  for (const lado of [-1, 1]) {
+    addSuperficieArco(bFicha, qF, 2, 6, (u, v) =>
+      papel(.70 + lado * (.025 + .074 * v) + (u - .5) * .075, .77 + v * (.21 - .03 * (1 - abs(u * 2 - 1))), .003),
+    () => COR_LACRE)
+  }
+  addEsferaArcoCor(bFicha, quadroEm(qF, 0.16, 0.036, 0.28), 0.125, 0.032, 0.125, () => COR_LACRE, 16, 6)
   const matFicha = new T.MeshStandardMaterial({
     color: 0xffffff, vertexColors: true, roughness: 0.82, metalness: 0.0,
     emissive: 0xc88a32, emissiveIntensity: 0.08,
@@ -403,8 +411,8 @@ function criarVeuArco(T, qA) {
         return fract(p.x * p.y);
       }
       void main() {
-        float bx = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
-        float by = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+        float bx = smoothstep(0.0, 0.24, vUv.x) * (1.0 - smoothstep(0.76, 1.0, vUv.x));
+        float by = smoothstep(0.0, 0.16, vUv.y) * (1.0 - smoothstep(0.72, 1.0, vUv.y));
         float masc = bx * by;
 
         float onda1 = 0.5 + 0.5 * sin(vUv.x * 10.0 + sin(vUv.y * 5.5 - uTempo * 1.1) * 1.8 - uTempo * 0.7);
@@ -417,9 +425,9 @@ function criarVeuArco(T, qA) {
         float rnd = h2(id);
         vec2 cen = (vec2(rnd, fract(rnd * 17.3)) - 0.5) * 0.55;
         float dist = length(fr - cen);
-        float brilho = smoothstep(0.16, 0.02, dist) * (0.45 + 0.55 * sin(uTempo * 3.4 + rnd * 25.0)) * step(0.42, rnd);
+        float brilho = (1.0 - smoothstep(0.02, 0.16, dist)) * (0.5 + 0.5 * sin(uTempo * 3.4 + rnd * 25.0)) * step(0.42, rnd);
 
-        float ndv = abs(dot(normalize(vNormV), normalize(vec3(0.0) - vPosV)));
+        float ndv = clamp(abs(dot(normalize(vNormV), normalize(-vPosV))), 0.0, 1.0);
         float fres = 0.72 + 0.28 * pow(1.0 - ndv, 1.6);
 
         vec3 corBase = mix(vec3(0.88, 0.58, 0.20), vec3(0.55, 0.78, 0.92), smoothstep(0.15, 0.92, vUv.y));

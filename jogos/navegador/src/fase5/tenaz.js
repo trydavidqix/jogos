@@ -17,7 +17,16 @@ function loft(n, m, linha, raio, saliencia = () => 0) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, c = a + m + 1; ix.push(a, a + 1, c, a + 1, c + 1, c) }
   let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix)
   // Solda a costura j=0/j=m e os polos antes de calcular normais: elimina fendas e facetamento na pinça.
-  g = mergeVertices(g, 1e-4); g.computeVertexNormals(); return g
+  g = mergeVertices(g, 1e-4)
+  // Na ponta fechada, dois vértices de cada segundo triângulo viram o mesmo polo.
+  const indices = g.index.array, faces = []
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i], b = indices[i + 1], c = indices[i + 2]
+    if (a !== b && b !== c && a !== c) faces.push(a, b, c)
+  }
+  g.setIndex(faces)
+  g.computeVertexNormals()
+  return g
 }
 const curva = (...ps) => { const c = new T.CatmullRomCurve3(ps.map((q) => V(...q))); return (t) => c.getPoint(t) }
 const cap = (t, r, a = .10, b = .10) => r * pow(lim(min(t / a, (1 - t) / b)), .5)
@@ -61,7 +70,24 @@ export function criarTenaz() {
   const mOlho = new T.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: .1, clearcoat: 1 }), mBri = new T.MeshBasicMaterial({ color: 0xfff2dc }), mIris = new T.MeshPhysicalMaterial({ color: 0xc9821e, roughness: .25, clearcoat: 1 })
   const olhos = [-1, 1].map((l) => { const h = new T.Group(); h.position.set(l * 1.02, .75, 2.25); h.add(malha(marca(loft(12, 12, curva([0, -.2, 0], [l * .10, .5, .16], [l * .16, 1.02, .26]), (t) => [mistura(.34, .22, t), mistura(.34, .22, t)]), () => .25))); const o = new T.Group(); o.position.set(l * .17, 1.30, .30); o.add(malha(new T.SphereGeometry(.44, 28, 20), mIris)); const pu = malha(new T.SphereGeometry(.30, 24, 16), mOlho); pu.position.z = .185; o.add(pu); const b = new T.Mesh(new T.SphereGeometry(.07, 10, 8), mBri); b.position.set(-.12, .16, .44); o.add(b); const palp = malha(marca(new T.SphereGeometry(.475, 26, 12, 0, 2 * PI, 0, PI * .5), () => .1)); o.add(palp); h.add(o); corpo.add(h); return { h, o, palp, l } })
   // pernas agarradas à beira da muralha: dianteiras firmes na borda da praça, traseiras descendo pelo paredão de pedra
-  const pernas = []; for (const l of [-1, 1]) for (let k = 0; k < 4; k++) { const z = 1.0 - k * .95, ab = 1 + k * .04, yPe = k < 2 ? -1.45 - k * .25 : -2.25 - (k - 2) * .65, xPe = k < 2 ? 6.1 * ab : 5.7 * ab; pernas.push(loft(12, 12, curva([l * 3.0, -.25, z], [l * 4.5, 1.05 - k * .12, z + .35 - k * .38], [l * 5.4 * ab, 1.15 - k * .18, z + .50 - k * .52]), (t) => [cap(t, mistura(.50, .36, t), .1, .12), cap(t, mistura(.62, .44, t), .1, .12)]), loft(16, 12, curva([l * 5.3 * ab, 1.20 - k * .18, z + .50 - k * .52], [l * 6.2 * ab, .05 - k * .15, z + .72 - k * .65], [l * xPe, yPe, z + .78 - k * .72]), (t) => [cap(t, mistura(.40, .07, t), .1, .02), cap(t, mistura(.46, .07, t), .1, .02)])) } corpo.add(malha(marca(junta(...pernas), (x, y) => suave(-.5, -2.2, y) * .72)))
+  const pernas = []
+  // A torre é circular. As patas de trás precisam voltar para dentro sob o casco.
+  const apoios = [[5.85, -1.55, 2.45], [5.4, -1.78, 1.77], [4.5, -2.25, 1.06], [3.15, -2.9, .42]]
+  for (const l of [-1, 1]) for (let k = 0; k < apoios.length; k++) {
+    const z = 1 - k * .95, ab = 1 + k * .04
+    const [xPe, yPe, zPe] = apoios[k]
+    const canela = curva(
+      [l * 5.3 * ab, 1.20 - k * .18, z + .50 - k * .52],
+      [l * 6.2 * ab, .05 - k * .15, z + .72 - k * .65],
+      [l * (6.2 - k * .25), yPe * .78, z + 1.1 - k * .40],
+      [l * xPe, yPe, zPe]
+    )
+    pernas.push(
+      loft(12, 12, curva([l * 3.0, -.25, z], [l * 4.5, 1.05 - k * .12, z + .35 - k * .38], [l * 5.4 * ab, 1.15 - k * .18, z + .50 - k * .52]), (t) => [cap(t, mistura(.50, .36, t), .1, .12), cap(t, mistura(.62, .44, t), .1, .12)]),
+      loft(20, 12, canela, (t) => [cap(t, mistura(.40, .07, t), .1, .02), cap(t, mistura(.46, .07, t), .1, .02)])
+    )
+  }
+  corpo.add(malha(marca(junta(...pernas), (x, y) => suave(-.5, -2.2, y) * .72)))
   corpo.scale.set(1.16, 1.44, 1.16); corpo.position.set(0, .72, -.85); grupo.add(corpo)
 
   // ---- pinças: braço, antebraço e mão com dedo móvel. Comprimentos em metros, ao longo de +z
@@ -90,7 +116,7 @@ export function criarTenaz() {
     a.subVectors(q.alvo, q.ombro); let l = min(a.length(), (L1 + L2) * .985); a.normalize(); b.copy(q.ombro).addScaledVector(a, l); const h = (L1 * L1 - L2 * L2 + l * l) / (2 * l), alt = Math.sqrt(max(.01, L1 * L1 - h * h)); c.copy(cima).addScaledVector(a, -cima.dot(a)).normalize(); cot.copy(q.ombro).addScaledVector(a, h).addScaledVector(c, alt)
     olhar(q.b1, q.ombro, cot); olhar(q.b2, cot, b); q.mao.position.copy(b); base.lookAt(c.copy(b).add(q.dir), b, cima); q.mao.quaternion.setFromRotationMatrix(base); q.movel.rotation.x = -q.abre
   }
-  let ergue = 0, solta = 0, pisca = 2, f = 0, salto = 0
+  let ergue = 0, solta = 0, pisca = 2, f = 0, salto = 0, giroPulso = 0
   return {
     grupo, dir, esq,
     /** Onde a corrente sai da pinça grande, no mundo. */
@@ -103,9 +129,21 @@ export function criarTenaz() {
       for (const o of olhos) { if (foco) { a.copy(foco).applyMatrix4(inv).sub(b.set(o.h.position.x, corpo.position.y + 2, 2.5)); o.o.rotation.y += (lim(atan2(a.x, a.z), -.9, .9) - o.o.rotation.y) * k; o.o.rotation.x += (lim(-atan2(a.y, hypot(a.x, a.z)), -.5, .6) - o.o.rotation.x) * k } o.h.rotation.z = -o.l * (.12 + .05 * sin(t * 2.1 + o.l)); o.h.scale.set(1.12, mistura(.62, .86, ergue), 1.12); o.palp.rotation.x = mistura(-.85, .25, max(sin(f * PI), (1 - ergue) * .55)) }
       // pinça grande
       if (pc && pc.fase !== 'descansa' && !livre) {
-        a.set(pc.x, TORRE.y, pc.z).applyMatrix4(inv); const u = lim(pc.t), h = pc.fase === 'aviso' ? mistura(3, 7.6, suave(0, .7, u)) + .15 * sin(t * 22) * suave(.7, 1, u) : pc.fase === 'bate' ? 7.6 * (1 - u * u) : pc.fase === 'presa' ? 0 : 4.5 * u
-        c.copy(a).sub(dir.ombro).setY(0).normalize(); quer.copy(a).addScaledVector(c, -2.9); quer.y = 1.15 + h + (pc.fase === 'presa' ? .05 * sin(t * 26) * (1 - u) : 0); b.copy(c).setY(mistura(-.10, .55, lim(h / 6))); braco(dir, quer, b, pc.fase === 'presa' ? .05 : .16 + .10 * lim(h / 7), 1 - exp(-dt * (pc.fase === 'bate' ? 34 : pc.fase === 'presa' ? 40 : 7)))
+        a.set(pc.x, TORRE.y, pc.z).applyMatrix4(inv); const u = lim(pc.t), h = pc.fase === 'aviso' ? mistura(3, 6.1, suave(0, .7, u)) + .15 * sin(t * 22) * suave(.7, 1, u) : pc.fase === 'bate' ? 6.1 * (1 - u * u) : pc.fase === 'presa' ? 0 : 4.5 * u
+        // Deita a pinça para bater com a ponta do dedo fixo, não com o
+        // centro da palma. O dorso fica à altura da pisada no alvo do jogo.
+        c.copy(a).sub(dir.ombro).setY(0).normalize()
+        quer.copy(a).addScaledVector(c, -5.97)
+        quer.x -= c.z * 1.03
+        quer.z += c.x * 1.03
+        quer.y = 2.577 + h + (pc.fase === 'presa' ? .025 * (1 + sin(t * 26)) * (1 - u) : 0)
+        b.copy(c).setY(mistura(-.39, .02, lim(h / 6)))
+        const taxa = pc.fase === 'bate' ? 34 : pc.fase === 'presa' ? 40 : 7
+        braco(dir, quer, b, .05 + .18 * lim(h / 7), 1 - exp(-dt * taxa))
       } else if (livre) { quer.set(-6.5, 6.2 + .5 * sin(t * 3), 6); b.set(-.25, .9, .4); braco(dir, quer, b, .75 + .25 * sin(t * 6), k) } else { quer.set(-5.2, 1.9, 6.2); b.set(-.35, -.12, .9); braco(dir, quer, b, .10 + .03 * sin(t * 2), k) }
+      const bater = pc && pc.fase !== 'descansa' && !livre
+      giroPulso += ((bater ? PI * .5 : 0) - giroPulso) * (1 - exp(-dt * 8))
+      dir.mao.rotateZ(giroPulso)
       if (livre) { quer.set(6.2, 5.6 + .5 * sin(t * 3 + 2), 5.6); b.set(.3, .9, .3); braco(esq, quer, b, .6 + .25 * sin(t * 6 + 1), k) } else { quer.set(5.6, 1.6 + ergue * 2.6 + .2 * sin(t * 1.7), 5.4); b.set(-.15, .15 + ergue * .5, .9); braco(esq, quer, b, .2 + .2 * ergue * max(0, sin(t * 3.4)), k) }
       const r = dir.mao.resina, inteiro = 1 - (jogo?.pisadas ?? 0) * .24; r.scale.setScalar(max(.001, inteiro * (1 - suave(0, .5, solta)))); r.position.z = 2.6 * (1 - r.scale.x); r.visible = solta < .5; r.material.emissiveIntensity = .18 + .08 * sin(t * 3)
     },
