@@ -137,7 +137,7 @@ function deslocar(a,eixo,passo) {
   return a[eixo] !== fim
 }
 function pilotar(a,e,dt) {
-  const virar = e.x || 0, nariz = e.subir ? .83 : -(e.z || 0)*.77
+  const virar = e.x || 0, nariz = e.subir ? .83 : (e.z || 0)*.77
   a.inclina += (nariz-a.inclina)*(1-exp(-5*dt))
   a.rola += (-virar*.76-a.rola)*(1-exp(-6*dt))
   a.rumo -= virar*2.15*dt

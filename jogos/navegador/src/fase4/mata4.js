@@ -3,6 +3,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as P from './plano.js'
+import { AREIA_SECA } from './graos.js'
 import { vestir } from '../fase1/materiais.js'
 import { criarChao } from '../fase1/chao.js'
 import { Tapete, conifera, erva, flor, folhosa, samambaia, sorte, usarPlano } from '../fase1/mata.js'
@@ -11,11 +12,6 @@ const { PI, sin, cos, min, max, hypot, abs } = Math
 const V = (x, y, z) => new T.Vector3(x, y, z), mistura = P.mistura, f = (n) => `(${Number(n).toFixed(4)})`
 const longeDe = (lista, x, z, folga) => !lista.some((o) => hypot(o.x - x, o.z - z) < (o.r ?? 1) + folga)
 const noAreal = (x, z, m = 0) => { const a = P.AREAL, l = a.n * a.cel; return x > a.x0 + m && x < a.x0 + l - m && z > a.z0 + m && z < a.z0 + l - m }
-
-/** Cor da areia seca, para o chão e o areal ficarem iguais. Pede `ns(vec2)` já definida. */
-export const COR_AREIA = /* glsl */`
-vec3 corAreia(vec2 p){ float g=ns(p*42.)*.5+ns(p*91.)*.5, o=sin(p.y*7.+ns(p*.8)*5.+p.x*1.6)*.5+.5; float m=ns(p*.35);
-  return mix(vec3(.50,.385,.245),vec3(.66,.535,.365),m*.6+o*.25+.1)*(.80+.36*g); }`
 
 function chao(M) {
   const c = criarChao(M, P, (x, z, h, plano) => {
@@ -30,9 +26,9 @@ function chao(M) {
   m.onBeforeCompile = (s) => {
     antes(s)
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float areia; varying float vAreia;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAreia=areia;')
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vAreia; float kA=0.; ${COR_AREIA}\nvoid main() {`)
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vAreia; float kA=0.; ${AREIA_SECA}\nvoid main() {`)
       .replace('diffuseColor.rgb*=c;', `kA=smoothstep(.32,.62,vAreia+(n-.5)*.5); float mol=smoothstep(.75,.15,vW.y+.12*ns(vW.xz*.5)); c=mix(c,corAreia(vW.xz)/diffuseColor.rgb*mix(vec3(1.),vec3(.50,.47,.46),mol),kA); molhado=max(molhado*(1.-kA),mol*kA*.9); diffuseColor.rgb*=c;`)
-      .replace('normal=normalize((viewMatrix*vec4(mix(w1,w2,mist.w),0.)).xyz);', `{ vec2 q=vW.xz; float e=.05; float a0=sin(q.y*7.+ns(q*.8)*5.+q.x*1.6), g0=ns(q*42.); vec3 w3=normalize(wn+vec3((ns((q+vec2(e*.3,0.))*42.)-g0)*.35,0.,cos(q.y*7.+ns(q*.8)*5.+q.x*1.6)*.10+(ns((q+vec2(0.,e*.3))*42.)-g0)*.35+a0*0.)); normal=normalize((viewMatrix*vec4(mix(mix(w1,w2,mist.w),w3,kA),0.)).xyz); }`)
+      .replace('normal=normalize((viewMatrix*vec4(mix(w1,w2,mist.w),0.)).xyz);', `{ vec3 w3=relevoAreia(vW.xz,wn); normal=normalize((viewMatrix*vec4(mix(mix(w1,w2,mist.w),w3,kA),0.)).xyz); }`)
   }
   return c
 }
@@ -67,6 +63,7 @@ export async function criarMata4(cena, M) {
     pedra(rochas, x + n.x * .1, z + n.z * .1, mistura(.8, 1.75, R()), .42, false)
   }
   for (let i = 0; i < 150; i++) { const x = mistura(-28, 28, R()), z = mistura(-20, 60, R()); if (P.distTrilha(x, z) > 1.8 && longeDe([P.MOINHO], x, z, 3) && longeDe([P.INICIO], x, z, 3) && longeDe([P.MIRANTE], x, z, 3) && P.normal(x, z).y > .8) pedra(R() < .55 ? lajes : rochas, x, z, mistura(.25, 1.0, R() ** 1.7), .34) }
+  P.ROCHAS.forEach((o) => { const n = rochas[R() * rochas.length | 0], b = caixa(n), s = 2.15 * o.r / min(b.max.x - b.min.x, b.max.z - b.min.z), sy = (1 + 1.05 * o.r) / (b.max.y - b.min.y); mr[n].push(mt(o.x, P.areal(o.x, o.z) - 1 - b.min.y * sy, o.z, V(s, sy, s), R() * 6.28)) })
   for (let i = 0; i < 90; i++) { const a = R() * 2 * PI, d = mistura(3.6, 7, R()), x = P.FAROL.x + cos(a) * d, z = P.FAROL.z + sin(a) * d; if (hypot(x - P.VIGILIA.x, z - P.VIGILIA.z) < 2.2 || (z > P.FAROL.z + 1 && noAreal(x, z, -.4)) || (abs(x - P.VIGILIA.x) < 1.8 && z > P.FAROL.z)) continue; pedra(rochas, x, z, mistura(.6, 1.5, R()), .4, z > -56) }
   for (let i = 0; i < 70; i++) { const x = mistura(-30, 30, R()), z = mistura(-62, -52, R()); if (longeDe([P.FAROL], x, z, 4)) pedra(R() < .5 ? lajes : rochas, x, z, mistura(.4, 1.5, R()), .4, z > -56) }
   for (let i = 0; i < 60; i++) { const s = R() < .5 ? -1 : 1, x = s * mistura(16, 24, R()), z = mistura(-50, -18, R()); pedra(R() < .6 ? lajes : rochas, x, z, mistura(.4, 1.3, R()), .36) }
@@ -99,23 +96,29 @@ export async function criarMata4(cena, M) {
   tap.tipo([samambaia(Rs, 11, .62)], M.samambaia, 40, .30, (x, z) => S(x, z) * P.suave(16, 26, abs(x)) * mancha(x, z, .11, 5, -.2, .2), [.95, 1.7], 11, { sombra: true })
 
   // ---- a praia que floresce: cada pé cresce conforme `flor` na sua casa da quadrícula
-  const A = P.AREAL, l = A.n * A.cel, tex = new T.DataTexture(new Uint8Array(A.n * A.n), A.n, A.n, T.RedFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true
+  const A = P.AREAL, l = A.n * A.cel, tex = new T.DataTexture(new Uint8Array(A.n * A.n * 2), A.n, A.n, T.RGFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true
   const ub = { flores: { value: tex }, tb: { value: 0 } }, praia = new T.Group(); cena.add(praia)
   const camp = () => { // campânula da maré: haste curva com sinos que brilham de noite
     const gs = [], pinta = (q, c0, c1) => { q.deleteAttribute('uv'); if (q.index) q = q.toNonIndexed(); q.computeBoundingBox(); const a = new Float32Array(q.attributes.position.count * 3), c = new T.Color(), A0 = new T.Color(c0), B0 = new T.Color(c1), y0 = q.boundingBox.min.y, d = max(1e-4, q.boundingBox.max.y - y0); for (let i = 0; i < a.length / 3; i++) { c.copy(A0).lerp(B0, (q.attributes.position.getY(i) - y0) / d); a.set([c.r, c.g, c.b], i * 3) } q.setAttribute('color', new T.BufferAttribute(a, 3)); gs.push(q) }
     for (let k = 0; k < 3; k++) { const a = k * 2.1 + R(), h = mistura(.26, .44, R()), c = new T.QuadraticBezierCurve3(V(0, 0, 0), V(cos(a) * .03, h * 1.1, sin(a) * .03), V(cos(a) * .16, h, sin(a) * .16)); pinta(new T.TubeGeometry(c, 7, .0045, 4), 0x24503c, 0x5c9a68)
       for (let j = 0; j < 4; j++) { const p = c.getPoint(.62 + j * .125), s = .6 + .4 * (j / 3), q = new T.LatheGeometry([[.002, .045], [.014, .038], [.018, .02], [.020, .006], [.029, -.006]].map(([x, y]) => new T.Vector2(x * s, y * s)), 7); q.translate(p.x, p.y - .045 * s, p.z); pinta(q, 0x9fe8ff, 0x5a62e0) } }
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28, q = new T.PlaneGeometry(.035, .17, 1, 3); q.translate(0, .085, 0); q.rotateX(.85); q.rotateY(a); pinta(q, 0x1e4a38, 0x4f9a6a) } return mergeGeometries(gs) }
-  const especies = [[camp(), 900, [1.0, 1.8], 1.0], [flor('margarida', sorte(5)), 620, [1.0, 1.6], .22], [erva(sorte(8), 18, .26, .0075), 1900, [.8, 1.6], 0], [flor('tremoco', sorte(6)), 260, [.9, 1.4], .35]]
+  const leitos = []
+  const especies = [[camp(), 2300, [.75, 1.3], 1.0], [flor('margarida', sorte(5)), 1500, [.7, 1.15], .22], [erva(sorte(8), 18, .26, .0075), 5200, [.8, 1.6], 0], [flor('tremoco', sorte(6)), 620, [.6, .95], .35]]
   especies.forEach(([gf, quantas, tam, brilha], qual) => {
     const lista = []; for (let i = 0; i < quantas * 4 && lista.length < quantas; i++) { const x = A.x0 + .4 + R() * (l - .8), z = A.z0 + .4 + R() * (l - .8); if (!longeDe(P.ROCHAS, x, z, -.1) || !longeDe(P.CONCHAS, x, z, .15) || !longeDe([P.NASCENTE], x, z, 0) || P.altura(x, z) > 2.55 && z < -48) continue; lista.push(mt(x, P.areal(x, z) - .02, z, mistura(...tam, R()), R() * 6.28)) }
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide }); vestir(m, { luzPassa: .7, foge: true, alto: .45, vento: .03, raso: true }); const antes = m.onBeforeCompile; m.customProgramCacheKey = () => 'praia' + qual
     m.onBeforeCompile = (s) => { antes(s); Object.assign(s.uniforms, ub)
-      s.vertexShader = s.vertexShader.replace('void main() {', 'uniform sampler2D flores; varying float vFl;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 b=(modelMatrix*instanceMatrix)[3].xz; vec4 q=texture2D(flores,(b-vec2(${f(A.x0)},${f(A.z0)}))/${f(l)}); float r=fract(sin(dot(b,vec2(12.9,78.2)))*437.5), k=smoothstep(.18+.5*r,.42+.55*r,q.r); vFl=k; transformed*=k*(1.+.4*sin(k*3.1416)); }`)
+      s.vertexShader = s.vertexShader.replace('void main() {', 'uniform sampler2D flores; varying float vFl;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 b=(modelMatrix*instanceMatrix)[3].xz; vec4 q=texture2D(flores,(b-vec2(${f(A.x0)},${f(A.z0)}))/${f(l)}); float r=fract(sin(dot(b,vec2(12.9,78.2)))*437.5), k=smoothstep(.10+.68*r,.26+.70*r,q.r)*smoothstep(.40,.16,q.g); vFl=k; transformed*=k*(1.+.4*sin(k*3.1416)); }`)
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float tb; varying float vFl;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb*vColor.rgb*${f(brilha * 1.5)}*(.75+.25*sin(tb*1.6+vMp.x*2.+vMp.z*1.3))*(.35+.65*smoothstep(1.,.6,vFl)+.4)*step(.12,vColor.b-vColor.g*.55);`) }
-    const x = new T.InstancedMesh(gf, m, lista.length); lista.forEach((q, i) => x.setMatrixAt(i, q)); x.receiveShadow = true; x.computeBoundingSphere(); praia.add(x)
+    const x = new T.InstancedMesh(gf, m, lista.length); lista.forEach((q, i) => x.setMatrixAt(i, q)); x.receiveShadow = true; x.computeBoundingSphere(); x.count = 0; praia.add(x)
+    leitos.push({ x, lista, casa: lista.map((q) => Math.floor((q.elements[12] - A.x0) / A.cel) + A.n * Math.floor((q.elements[14] - A.z0) / A.cel)) })
   })
-  let vista = -1
+  // só se desenham os pés que já têm água por perto
+  const semear = (fl) => { for (const { x, lista, casa } of leitos) { let k = 0; for (let i = 0; i < lista.length; i++) if (fl[casa[i]] > .1) x.setMatrixAt(k++, lista[i]); x.count = k; x.visible = k > 0; x.instanceMatrix.needsUpdate = true } }
+  // a floração alastra uns metros para lá da margem, cada vez mais rala
+  const campo = new Float32Array(A.n * A.n), alastra = (fl) => { const n = A.n, q = .085; campo.set(fl); for (let j = 0; j < n; j++) { const b = j * n; for (let i = 1; i < n; i++) campo[b + i] = max(campo[b + i], campo[b + i - 1] - q); for (let i = n - 2; i >= 0; i--) campo[b + i] = max(campo[b + i], campo[b + i + 1] - q) } for (let i = 0; i < n; i++) { for (let j = 1; j < n; j++) campo[i + n * j] = max(campo[i + n * j], campo[i + n * j - n] - q); for (let j = n - 2; j >= 0; j--) campo[i + n * j] = max(campo[i + n * j], campo[i + n * j + n] - q) } return campo }
+  let vista = -1, dono = null
 
   // ---- pólen de dia, pirilampos de noite
   const N = 620, pp = new Float32Array(N * 3); for (let i = 0; i < N; i++) pp.set([R() * 26, R() * 8, R() * 26], i * 3)
@@ -126,6 +129,6 @@ export async function criarMata4(cena, M) {
   return { grupo, colisores, pecas: prontas, praia, atualizar(t, camera, alt, noite, dentro, jogo) {
     grupo.visible = praia.visible = po.visible = !dentro; for (const x of tap.tipos) x.im.visible = !dentro; if (dentro) return
     tap.atualizar(camera); up.t.value = ub.tb.value = t; up.alt.value = alt; up.noite.value = P.suave(.4, .7, noite)
-    const c = jogo?.canais; if (c && c.versao !== vista) { vista = c.versao; const d = tex.image.data, fl = c.flor; let soma = 0; for (let i = 0; i < d.length; i++) { d[i] = min(1, fl[i]) * 255; soma += d[i] } praia.visible = soma > 0; tex.needsUpdate = true }
+    const c = jogo?.canais; if (c && (c.versao !== vista || c !== dono)) { vista = c.versao; dono = c; const fl = alastra(c.flor); semear(fl); const d = tex.image.data; let soma = 0; for (let i = 0; i < fl.length; i++) { d[i * 2] = min(1, fl[i]) * 255; d[i * 2 + 1] = min(1, c.cava[i]) * 255; soma += d[i * 2] } praia.visible = soma > 0; tex.needsUpdate = true }
   } }
 }

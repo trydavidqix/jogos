@@ -28,7 +28,7 @@ function escoltar(j) {
     const delta = Math.atan2(Math.sin(erro),Math.cos(erro))
     const inclinacao = Math.atan2(q.y-a.y,Math.hypot(q.x-a.x,q.z-a.z))
     j.passo(dt,{ x:Math.abs(delta)>.045 ? -Math.sign(delta) : 0,
-      z:Math.abs(inclinacao-a.inclina)>.05 ? Math.sign(a.inclina-inclinacao) : 0, agir:true })
+      z:Math.abs(inclinacao-a.inclina)>.05 ? Math.sign(inclinacao-a.inclina) : 0, agir:true })
   }
   expect(j.trem.entregues).toBe(3)
   return j.tempo-inicio

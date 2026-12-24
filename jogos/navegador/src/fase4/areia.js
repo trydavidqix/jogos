@@ -1,3 +1,4 @@
+import { AREIA_SECA } from './graos.js'
 import { AREAL, COSTA, LUA, MAR, NASCENTE, altura } from './plano.js'
 import { Canais } from './canais.js'
 
@@ -94,6 +95,7 @@ function materialAreia(T,mats,uniforms) {
       uniform sampler2D grao, redemoinho;
       uniform float tempo4, noite4;
       uniform vec3 pa4;
+      ${AREIA_SECA}
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 n4=normalize(vNormalAreia);
@@ -113,10 +115,15 @@ function materialAreia(T,mats,uniforms) {
       float umido=smoothstep(.01,.12,vPraia.y)+.45*vPraia.z;
       vec3 seco=mix(vec3(.64,.421,.217),vec3(.94,.73,.445),vento.b);
       seco*=.74+.56*base4+.07*ruga*(1.-parede)+parede*(.10*veio-.14);
+      float cavado=max(smoothstep(.02,.22,vPraia.x),parede);
+      seco=mix(corAreia(p4),seco*.86,cavado);
       seco+=desliza*(fios-.5)*.54;
       diffuseColor.rgb=seco*mix(vec3(1.),vec3(.39,.52,.61),min(1.,umido));
       float pontos=smoothstep(.78,.97,texture2D(redemoinho,p4*1.35).b);
       float pulsa=.58+.42*sin(tempo4*2.4+vento.r*14.);
+    `).replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      normal=normalize((viewMatrix*vec4(relevoAreia(p4,normalize(vNormalAreia)),0.)).xyz);
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
       roughnessFactor=mix(.96,.41,min(1.,umido));

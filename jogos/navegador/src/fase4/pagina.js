@@ -39,7 +39,7 @@ const NL = 6, pontos = Array.from({ length: NL }, () => { const l = new T.PointL
 const acesas = lugares.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z), alc: l.alcance ?? (P.naCozinha(l.x) ? 34 : 10) }))
 const entradas = ligarEntradas(window), teclas = new Set(); let voltar = false, rato = false, planar = false
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.repeat) return; if (e.code === 'KeyR') voltar = true; if (e.code === 'KeyG') planar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => { teclas.clear(); rato = false })
-tela.addEventListener('pointerdown', (e) => { if (e.button === 0) rato = true }); addEventListener('pointerup', () => { rato = false }); vista.por(P.INICIO.rumo + PI, .14)
+tela.addEventListener('pointerdown', (e) => { if (e.button === 0) rato = true }); addEventListener('pointerup', () => { rato = false }); vista.por(P.INICIO.rumo + PI, -.06)
 
 let escala = 1, larg = 0, alt = 0
 function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h) }
@@ -66,6 +66,7 @@ function quadro(dt, desenhar = true) {
   dt = min(dt, .05); tempo += dt; const e = entradas.ler(), m = jogo.mov, usa = jogo.modo === 'aviao' || jogo.feitos.has('pa')
   e.agir = teclas.has('KeyF') || rato && usa; e.subir = teclas.has('Space') || !!e.segurarSalto; e.planar = planar; planar = false; if (voltar) { e.voltar = true; voltar = false }
   cam.getWorldDirection(frente); e.mira = { x: cam.position.x, y: cam.position.y, z: cam.position.z, dx: frente.x, dy: frente.y, dz: frente.z }
+  if (jogo.feitos.has('pa') && !jogo.feitos.has('roda')) e.inclina = .40 // de cima vê-se o canal
   jogo.passo(dt, e, vista.az); const { modo } = jogo, voando = modo === 'aviao', p = m.pos, mexe = e.x || e.z, dentro = voando
   if (dentro !== eraDentro) { eraDentro = dentro; veu = 1; novoVoo = true; antes.angulo = m.angulo; cam.up.set(0, 1, 0); if (!dentro) vista.por(m.angulo + PI, .16) }
   veu = max(0, veu - dt * 1.1); corte.style.opacity = min(1, veu * 1.6)

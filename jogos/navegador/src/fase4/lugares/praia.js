@@ -1,8 +1,8 @@
 // Enseada da Lua e extras de fora:
 // 3 conchas grandes de pedra e nácar (CONCHAS) com água que sobe com jogo.conchas[i] e pérola acesa quando cheia,
-// 6 rochas do areal (ROCHAS) enterradas com cracas, pá de madeira na areia (PA),
+// pá de madeira na areia (PA),
 // 8 cata-ventos de papel (CATAVENTOS) e 5 argolas finas de luz de voo (ARGOLAS).
-import { CONCHAS, ROCHAS, PA, CATAVENTOS, ARGOLAS, areal } from '../plano.js'
+import { CONCHAS, PA, CATAVENTOS, ARGOLAS, areal } from '../plano.js'
 import {
   criarRng, chao, criarQuadro, quadroEm,
   BancoCor, hexLin, mistCor,
@@ -17,11 +17,6 @@ const COR_NACAR_A = hexLin(0xf0e4dc)
 const COR_NACAR_B = hexLin(0xd2c4d6)
 const COR_NACAR_C = hexLin(0xb8d4d8)
 const COR_CONCHA_EXT = hexLin(0x8e867c)
-const COR_ROCHA_SECA = hexLin(0x7c766c)
-const COR_ROCHA_MOLH = hexLin(0x4a4c4e)
-const COR_ROCHA_MUSGO = hexLin(0x526846)
-const COR_CRACA = hexLin(0xd6cfc0)
-const COR_CRACA_MIOLO = hexLin(0x504c46)
 const COR_PA_MAD = hexLin(0x98693c)
 const COR_PA_ESC = hexLin(0x6e4724)
 const COR_CATA_PAU = hexLin(0x845c34)
@@ -35,7 +30,6 @@ export function construirPraiaEExtras(ctx) {
   const rng = criarRng(4188)
 
   const atConchas = construirConchas(T, mats, grupo, luzes)
-  construirRochasComCracas(T, mats, grupo, colisores, rng)
   const atPa = construirPa(T, mats, grupo)
   const atCatas = construirCataventos(T, mats, grupo, rng)
   const atArgolas = construirArgolas(T, grupo)
@@ -83,7 +77,7 @@ function construirConchas(T, mats, grupo, luzes) {
       const rr = R * (0.72 + 0.36 * v) * gomo
       const yy = -0.88 + 0.90 * v + sin(a * 13) * 0.025 * v
       return [cos(a) * rr, yy, -sin(a) * rr]
-    }, (u, v) => mistCor(COR_ROCHA_MOLH, COR_CONCHA_EXT, 0.35 + 0.55 * v), { inverter: true })
+    }, (u, v) => mistCor(COR_CONCHA_EXT, COR_NACAR_A, 0.25 + 0.5 * v), { inverter: true })
 
     // 2. Borda grossa ondulada e bacia interna côncava de nácar iridescente (normal para cima/dentro!)
     addSuperficieArco(bNacar, q, 26, 8, (u, v) => {
@@ -148,57 +142,6 @@ function construirConchas(T, mats, grupo, luzes) {
       matsPerola[i].emissiveIntensity = cheia ? (2.1 + sin(t * 3.2 + i) * 0.35) : (0.12 + v * 0.55)
     }
   }
-}
-
-/** 6 rochas costeiras em ROCHAS enterradas -0.95 m no areal, com cracas calcárias e colisores. */
-function construirRochasComCracas(T, mats, grupo, colisores, rng) {
-  const bRocha = new BancoCor()
-  const bCraca = new BancoCor()
-
-  for (let i = 0; i < ROCHAS.length; i++) {
-    const ro = ROCHAS[i]
-    const yBase = areal(ro.x, ro.z)
-    const alt = 1.15 + rng.faixa(0.15, 0.65)
-    const q = criarQuadro(ro.x, yBase, ro.z, rng.faixa(0, PI * 2))
-
-    // Corpo rochoso facetado/estratificado descendo até -0.95 m (nunca flutua quando se cava ao lado!)
-    addSuperficieArco(bRocha, q, 16, 8, (u, v) => {
-      const a = u * PI * 2
-      const perfil = v < 0.35 ? (1.06 - 0.06 * v) : cos(((v - 0.35) / 0.65) * PI * 0.5)
-      const mod = 1 + 0.14 * sin(a * 3 + i * 1.7) + 0.08 * cos(a * 5 - v * 4)
-      const rr = ro.r * perfil * mod
-      const yy = -0.95 + (alt + 0.95) * v + sin(a * 2 + i) * 0.08 * (1 - v)
-      return [cos(a) * rr, yy, -sin(a) * rr]
-    }, (u, v) => {
-      let c = mistCor(COR_ROCHA_MOLH, COR_ROCHA_SECA, max(0, min(1, (v - 0.25) / 0.55)))
-      if (v > 0.72 && sin(u * 14 + i) > 0.25) c = mistCor(c, COR_ROCHA_MUSGO, 0.45)
-      return c
-    }, { inverter: true })
-
-    // Laje secundária encostada na base para quebrar a simetria
-    const aL = rng.faixa(0, PI * 2)
-    addEsferaArcoCor(bRocha, quadroEm(q, cos(aL) * ro.r * 0.55, -0.05, -sin(aL) * ro.r * 0.55, aL), ro.r * 0.52, alt * 0.52, ro.r * 0.46,
-      (u, v) => mistCor(COR_ROCHA_MOLH, COR_ROCHA_SECA, 1 - v * 0.6), 9, 5)
-
-    // 10 cracas (pequenos cones calcários estriados) agrupadas nas laterais molhadas da rocha
-    for (let k = 0; k < 10; k++) {
-      const ac = (k / 10) * PI * 2 + rng.faixa(-0.22, 0.22)
-      const yc = rng.faixa(0.05, alt * 0.48)
-      const rLoc = ro.r * (0.94 - (yc / alt) * 0.22)
-      const rc = rng.faixa(0.08, 0.15)
-      const hc = rng.faixa(0.07, 0.13)
-      const qc = quadroEm(q, cos(ac) * rLoc, yc, -sin(ac) * rLoc, ac, 0, -0.55)
-      addTuboArcoCor(bCraca, qc, [[0, 0, 0], [0, hc, 0]], [rc, rc * 0.42], 6,
-        (t) => mistCor(COR_CRACA, COR_CRACA_MIOLO, t > 0.85 ? 0.75 : 0.12), { estrias: 6, ampEstria: 0.12 })
-    }
-
-    colisores.push({ x: ro.x, z: ro.z, r: ro.r * 0.92, y0: yBase - 1.0, y1: yBase + alt })
-  }
-
-  const mRocha = bRocha.finalizar(T, criarMatPedraTemplo(T, mats, T.FrontSide, true), 'praia-rochas', { sombra: true, recebeSombra: true })
-  const mCraca = bCraca.finalizar(T, criarMatCeramica(T, 0.78), 'praia-cracas', { sombra: false, recebeSombra: true })
-  if (mRocha) grupo.add(mRocha)
-  if (mCraca) grupo.add(mCraca)
 }
 
 /** Pá de madeira e ferro espetada na areia em PA; some quando jogo.feitos.has('pa'). */

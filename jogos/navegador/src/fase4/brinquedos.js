@@ -160,7 +160,7 @@ export function criarBrinquedos(pontoTrilho) {
     },
     atualizar(t, dt, jogo, alt = 900) {
       up.alt.value = alt; alvoM.uniforms.t.value = t; const v = jogo.aviao
-      aviao.g.position.set(v.x, v.y, v.z); aviao.g.rotation.set(-v.inclina, v.rumo, v.rola); aviao.helice.rotation.z = t * 31; aviao.disco.material.uniforms.a.value = t * 23; aviao.ck.rotation.z = t * 2.6
+      aviao.g.position.set(v.x, v.y, v.z); aviao.g.rotation.set(-v.inclina, v.rumo, v.rola * .72); aviao.helice.rotation.z = t * 31; aviao.disco.material.uniforms.a.value = t * 23; aviao.ck.rotation.z = t * 2.6
       const tr = jogo.trem; tr.carros.forEach((c, i) => { const o = trem.carros[i]; if (!o) return; o.position.set(c.x, c.y, c.z); o.rotation.set(-(c.inclina ?? 0), c.rumo, sin(t * 9 + i * 1.7) * .012 * tr.velocidade) }); rodaCk += dt * 2.5 * tr.velocidade; trem.ck.rotation.set(0, -PI / 2, rodaCk)
       trem.pecas.forEach((o, i) => { o.visible = i >= tr.entregues })
       if ((fumo -= dt) < 0) { fumo = .10 / max(.25, tr.velocidade); a.set(0, 2.55, 1.1).applyMatrix4(trem.carros[0].matrixWorld); solta(a.x, a.y, a.z, 1, { cor: [.92, .87, .80], forca: .25, tam: .55, vida: 1.7, sobe: 1.5 }) }

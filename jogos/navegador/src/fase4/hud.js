@@ -17,7 +17,7 @@ function dica(j,voo) {
   if (j.terminada || j.retorno || j.feitos.has('farol')) return ''
   if (j.juntoPorta) return 'F  Dar corda no avião'
   if (j.modo==='aviao') {
-    if (voo<6) return 'A D  Virar    ·    W S  Descer e subir    ·    Espaço  Subir    ·    Shift  Acelerar'
+    if (voo<5) return 'A D  Virar    ·    W S  Subir e descer    ·    Shift  Acelerar'
     if (j.tracas.some(q => q.estado!=='cai')) return 'Segure F ou o botão do mouse para lançar rolhas'
     return ''
   }
