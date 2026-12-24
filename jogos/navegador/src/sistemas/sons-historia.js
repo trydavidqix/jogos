@@ -5,16 +5,8 @@
 // - Cada momento toca uma vez por sessão, nunca durante um aviso, um ataque ou com H.
 // - Na primeira vitória `audio.js` já toca `conclusao`: o nó só soa ao repetir a rota.
 //
-// Como ligar em `src/mundo.js`, no fim de `quadro(dt)`, depois de `textos.historia`:
-//   const sonsHistoria = new SonsHistoria()
-//   const som = sonsHistoria.passo({
-//     abertura: folha.abertura, vitorias: expedicao.vitorias, cartao: fala ?? ilha,
-//     final: folha.final, inimigos: (expedicao.jogo ?? noturnos)?.todos,
-//     perigo: mov.emRecuo || expedicao.jogo?.queimadura > 0,
-//     oculto: document.body.classList.contains('limpo'),
-//   })
-//   if (som) audio.tocar(som)
-// `resumoFinal(dt)` também vira a folha: chamar lá com a mesma informação.
+// A arena e o resumo passam pela mesma instância em apresentarHistoria.
+// Confronto.feita indica se esta visita começou com a rota já vencida.
 
 export const SONS_HISTORIA = Object.freeze({
   papelNovo: 'interacao',
@@ -31,8 +23,8 @@ export class SonsHistoria {
   vitorias = null
 
   // Devolve o som a tocar neste quadro, ou null.
-  passo({ abertura, vitorias = 0, cartao, final, inimigos, perigo, oculto } = {}) {
-    const gestos = [...final?.gestos ?? []]
+  passo({ abertura, vitorias = 0, repetida, cartao, final, inimigos, perigo, oculto } = {}) {
+    const gestos = final?.gestos ?? []
     const no = cartao?.no === 'noAberto' && 'no:' + cartao.texto
     // O que já vinha feito no progresso guardado não toca ao abrir o jogo.
     if (this.vitorias === null) {
@@ -45,17 +37,18 @@ export class SonsHistoria {
       this.vitorias = vitorias
       this.calado = true
     }
-    if (no && this.calado) {
-      this.tocados.add(no)
-      this.calado = false
-    }
+    // O efeito da primeira vitória não gasta a descoberta da próxima visita.
+    if (repetida !== undefined) this.calado = !repetida
     if (oculto || perigo || inimigos?.some(ameaca)) return null
 
     const imagem = final?.origem === 'verso' && final.indice < 3 && 'folha:' + final.indice
-    const gesto = gestos.map(g => 'gesto:' + g).find(g => !this.tocados.has(g))
+    let gesto
+    for (const g of gestos) {
+      if (!this.tocados.has('gesto:' + g)) { gesto = 'gesto:' + g; break }
+    }
     const momentos = [
       [final?.concluido && 'final', 'final'],
-      [no, 'noSolto'],
+      [no && !this.calado, 'noSolto'],
       [imagem, 'folhaVirando'],
       [gesto, 'gestoFinal'],
       [abertura && 'papelNovo', 'papelNovo'],

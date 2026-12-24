@@ -89,6 +89,11 @@ const avancarPassada=criarPassadas()
 document.addEventListener('click',e=>{
   if(e.target instanceof Element&&e.target.closest('button')&&!e.target.closest('#rotas'))clicar()
 },true)
+// O movimento ignora WASD enquanto um botão tem foco. Devolvê-lo ao jogo
+// depois de acenar (ou fechar o painel) permite dar o primeiro passo de P9.
+document.querySelector('#painel').addEventListener('click',e=>{
+  e.target.closest('.heroi-acao, .heroi-titulo[aria-expanded="false"]')?.blur()
+})
 function margem(){
   return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
 }
@@ -553,7 +558,7 @@ function apresentarHistoria(cartao,resumo,oculto){
   // Na arena o verso já está preparado, mas o cartão do nó ainda tem a vez.
   const esperando=folha.final.origem==='verso' && (!cartao || cartao!==folha.falaFinal)
   const som=sonsHistoria.passo({abertura:folha.abertura,vitorias:expedicao.vitorias,
-    cartao,final:folha.final,perigo,oculto:oculto||esperando})
+    repetida:jogo?.feita,cartao,final:folha.final,perigo,oculto:oculto||esperando})
   if(som && !(som==='ui' && cliqueNoQuadro))audio.tocar(som,true)
   cliqueNoQuadro=false
 }
