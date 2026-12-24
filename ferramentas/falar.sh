@@ -17,6 +17,8 @@ reg="$raiz/_downloads/conversas"; mkdir -p "$reg"
 id=""; [ $nova = 0 ] && [ -s "$reg/$quem.id" ] && id="$(cat "$reg/$quem.id")"
 regras="Mensagem do Claude, a pedido do David. Segue o AGENTS.md. Não faças commit, push nem mudes de ramo; não chames outros agentes de IA. Responde curto, em português do Brasil."
 [ $editar = 0 ] && regras="$regras Só leitura: não mudes ficheiros."
+# O agy termina a resposta ao primeiro comando recusado: dizer-lhe quais pode usar.
+[ "$quem" = agy ] && [ $editar = 1 ] && regras="$regras No terminal só podes usar, um de cada vez, sem ; | nem &&: git status, git diff, git log, npm --prefix jogos/navegador test, npm --prefix jogos/navegador run build, npx vitest run${PERMITE:+, $PERMITE}. Outro comando é recusado e encerra a tua vez. Para ver e listar ficheiros usa as tuas ferramentas de ficheiros."
 texto="$regras
 
 $msg"
@@ -34,7 +36,7 @@ else
   op=(--effort "${ESFORCO:-high}" --output-format json --print-timeout "${LIMITE:-25m}")
   # O agy escreve na pasta mesmo sem pedir: na leitura é preciso proibir.
   negar='"write_file(*)"'
-  if [ $editar = 1 ]; then negar=""; op+=(--mode accept-edits); ler="$ler,\"command(npm test)\",\"command(npm run build)\""; fi
+  if [ $editar = 1 ]; then negar=""; op+=(--mode accept-edits); ler="$ler,\"command(npm test)\",\"command(npm run build)\",\"command(npm --prefix)\",\"command(npx vitest run)\"${PERMITE:+,\"command($PERMITE)\"}"; fi
   op+=(--settings "{\"allowNonWorkspaceAccess\":false,\"permissions\":{\"allow\":[$ler],\"deny\":[$negar]}}")
   [ -n "$id" ] && op+=(--conversation "$id")
   agy -p "$texto" "${op[@]}" </dev/null >"$saida" 2>"$erro"; rc=$?

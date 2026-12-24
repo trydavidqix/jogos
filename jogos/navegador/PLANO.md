@@ -9,7 +9,7 @@ Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só in
 - [ ] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
 
 ## 2. Baixar os 103 modelos de uma vez (cerca de 906 MB)
-- [ ] Só depois da live, tudo junto: números 1 a 67 e armas 68 a 103, com `python ferramentas/baixa-modelos.py`. Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
+- [x] Baixados em 2026-12-24: números 1 a 67 e armas 68 a 103, com `python ferramentas/baixa-modelos.py`. Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
 - [ ] Reduzir com `ferramentas/reduz-modelo.mjs` e pôr no jogo por região, dentro dos tetos do `AGENTS.md`. Registar em `CREDITOS.md`.
 
 ## 3. Movimento no estilo Fortnite
