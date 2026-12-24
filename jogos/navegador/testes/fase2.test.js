@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 import * as P from '../src/fase2/plano.js'
 import { criarSonsFase2 } from '../src/fase2/hud.js'
 import { existsSync } from 'node:fs'
+import * as T from 'three'
+import { criarAgua } from '../src/fase2/agua.js'
 import { JogoFase2 } from '../src/fase2/jogo.js'
 
 // O percurso só enxerga o estado publicado e só envia teclas. A câmera não gira.
@@ -197,4 +199,18 @@ test('há saída a pé em 100 pontos de terra com semente fixa',()=>{
     }
     expect(saiu,`preso em ${x}, ${z}`).toBe(true)
   }
+})
+
+test('lagoa, poço, gruta e mar respeitam juntos o limite da água',()=>{
+  const a=criarAgua(T)
+  a.atualizar(2.5,new T.PerspectiveCamera())
+  let chamadas=0,triangulos=0
+  a.grupo.traverse(o=>{
+    if(!o.geometry) return
+    chamadas++
+    if(o.isMesh) triangulos+=(o.geometry.index??o.geometry.attributes.position).count*(o.count??1)/3
+  })
+  expect(chamadas).toBeGreaterThan(0)
+  expect(chamadas).toBeLessThanOrEqual(14)
+  expect(triangulos).toBeLessThanOrEqual(150000)
 })
