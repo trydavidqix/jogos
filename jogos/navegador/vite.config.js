@@ -23,5 +23,5 @@ const recursosDoJogo = {
 export default defineConfig({
   server: { port, strictPort: true },
   plugins: [recursosDoJogo],
-  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'mundo.html', 'fase1.html', 'fase2.html', 'fase3.html', 'fase4.html', 'animais.html'] } },
+  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'mundo.html', 'fase1.html', 'fase2.html', 'fase3.html', 'fase4.html', 'fase5.html', 'animais.html'] } },
 });

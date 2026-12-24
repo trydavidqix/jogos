@@ -88,6 +88,7 @@ export function altura(x, z) {
   const d = hypot(x - ILHOTA.x, (z - ILHOTA.z) * .92) + ruido(x * .12, z * .12) * 3
   y = mistura(y, ILHOTA.y + ondas(x * .16, z * .16) * .22 * suave(3, 7, abs(x)), suave(ILHOTA.r + 9, ILHOTA.r - 5, d))
   // rochedo do forte: acompanha a rampa e a muralha por baixo
+  if (z > -76 || x > 32) return y - trilha(x, z) * .07
   const f = pertoFuga(x, z), t = hypot(x - TORRE.x, z - TORRE.z)
   if (f.s > 298) { const topo = f.y - mistura(1.2, 5.5, suave(320, 385, f.s)), n = ruido(x * .16, z * .16); y = mistura(y, topo + n * 1.4, suave(13, 3.5, f.d + n * 2.5) * suave(300, 318, f.s)) }
   y = max(y, mistura(-5, TORRE.y - 5 + ruido(x * .2, z * .2), suave(21, 11, t)))
