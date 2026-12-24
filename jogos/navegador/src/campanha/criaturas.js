@@ -7,17 +7,19 @@ import {liberarVisao} from '../visual/materiais.js'
 
 // Modelos prontos (fontes em CREDITOS.md). `tamanho` é a maior dimensão em
 // metros já com a escala do inimigo. `golpe` é a fração do clipe de ataque em
-// que a pancada acerta. Os clipes são procurados pelo fim do nome.
+// que a pancada acerta. Os clipes são procurados pelo fim do nome. `sobe` afasta
+// do chão as asas de quem voa, `costas` vira um modelo feito ao contrário e
+// `tomba` é quanto roda de lado ao cair do ar.
 export const elenco={
-  cervo:{tamanho:3.9,eixo:'y',parado:'Stand_Breathing_01',andar:'Run',passada:2.6,morte:'Death_Stand_R01'},
+  cervo:{tamanho:3.9,eixo:'y',parado:'Stand_Breathing_01',andar:'Run',passada:2.6,quadrupede:true,morte:'Death_Stand_R01'},
   lobisomem:{tamanho:3.3,eixo:'y',parado:'Idle',andar:'Run',passada:3.4,ataque:'Attack',golpe:.36},
   lobo:{arquivo:'lobisomem',tamanho:1.35,eixo:'y',parado:'Idle',andar:'Run',passada:1.8,ataque:'Attack',golpe:.36},
   crocodilo:{tamanho:3.3,eixo:'y',parado:'Idle_g',andar:'Run1_g',passada:3.2,ataque:'Lunge_g',golpe:.16},
   sombra:{arquivo:'pesadelo',tamanho:1.5,eixo:'y',parado:'Rest',andar:'Run',passada:2,ataque:'Attak',golpe:.45,brilho:.35},
   cogumelo:{tamanho:1.15,eixo:'x',parado:'idle',andar:'walking',passada:.8},
-  dragao:{tamanho:8.4,eixo:'x',parado:'Flying',voa:true,brilho:.85},
-  leviata:{tamanho:4.6,eixo:'y',parado:'|Action',voa:true},
-  vespa:{tamanho:1.25,eixo:'x',parado:'Flying',voa:true,ritmo:2},
+  dragao:{tamanho:8.4,eixo:'x',parado:'Flying',voa:true,sobe:.9,brilho:.85},
+  leviata:{tamanho:4.6,eixo:'y',parado:'|ArmatureAction',voa:true,sobe:1.7,ritmo:2.5,tomba:1.4},
+  vespa:{tamanho:1.25,eixo:'x',parado:'Flying',voa:true,ritmo:2,costas:true},
   espirito:{tamanho:1.3,eixo:'y',parado:'Take 001',flutua:.16}
 }
 // Quem aparece em cada região: chefe, sentinelas e a vigia que atira de longe.
@@ -95,9 +97,11 @@ function montar(ficha,gltf,o){
   if(morte)morte.paused=true
   parado?.setEffectiveWeight(1).setEffectiveTimeScale(ficha.ritmo??1)
   mixer.update(0)
+  if(ficha.costas)modelo.rotation.y=Math.PI
   modelo.updateMatrixWorld(true)
   const caixa=new T.Box3().setFromObject(modelo,true),t=caixa.getSize(new T.Vector3()),c=caixa.getCenter(new T.Vector3())
   const escala=ficha.tamanho/t[ficha.eixo]
+  const fundo=t.z*escala/2,deitado=(ficha.tomba?t.x:t.y)*escala*.23
   const corpo=new T.Group()
   corpo.add(modelo);corpo.scale.setScalar(escala);g.add(corpo)
   // Os pés ficam no chão. Quem voa gira em torno do centro do corpo.
@@ -116,15 +120,18 @@ function montar(ficha,gltf,o){
     const vel=dt?Math.hypot(o.x-x,o.z-z)/dt:0
     x=o.x;z=o.z
     fim=o.vida?0:fim+dt
-    const duracao=morte?2.1:.34
+    const duracao=morte?2.1:1.7
     g.visible=fim<duracao
     if(!g.visible)return
     const solo=alturaRota(r,o.x,o.z)
-    g.position.set(o.x,ficha.voa?centroCorpo(o,r,t):solo+(ficha.flutua?ficha.flutua*(1.4+Math.sin(t*2.3+o.base.x)):0),o.z)
+    g.position.set(o.x,ficha.voa?centroCorpo(o,r,t)+(ficha.sobe??0):solo+(ficha.flutua&&o.vida?ficha.flutua*(1.4+Math.sin(t*2.3+o.base.x)):0),o.z)
     const giro=o.angulo-g.rotation.y
     if(o.vida)g.rotation.y+=Math.atan2(Math.sin(giro),Math.cos(giro))*(dt?1-Math.exp(-12*dt):1)
-    // Encolhe no fim: depressa sem clipe de queda, devagar depois de cair.
-    g.scale.setScalar(Math.max(.001,1-T.MathUtils.smoothstep(fim,morte?1.6:0,duracao)))
+    // Fica um momento caído e só depois encolhe.
+    g.scale.setScalar(Math.max(.001,1-T.MathUtils.smoothstep(fim,morte?1.6:1.2,duracao)))
+    // Sem clipe de queda, tomba de costas. Quem voa cai até ao chão.
+    const cai=morte?0:Math.min(1,fim/.42)**2
+    if(ficha.voa)g.position.y+=(solo+deitado-g.position.y)*cai
 
     const aviso=o.fase==='aviso',golpe=o.fase==='ataque',tonto=o.fase==='atordoado'
     const amortecer=T.MathUtils.damp
@@ -142,11 +149,14 @@ function montar(ficha,gltf,o){
     andar?.setEffectiveWeight(ritmo*solta*(1-queda)).setEffectiveTimeScale(T.MathUtils.clamp(vel/ficha.passada,.45,1.8))
     parado?.setEffectiveWeight((andar?1-ritmo:1)*solta*(1-queda)).setEffectiveTimeScale((ficha.ritmo??1)*(tonto?.35:1))
     if(morte){morte.setEffectiveWeight(queda);morte.time=Math.min(fim,morte.getClip().duration-.01)}
-    mixer.update(dt)
+    mixer.update(dt*(1-cai))
     // Sem clipe de ataque, o corpo recua no aviso e avança na pancada.
     const inclina=ataque?0:aviso?-.3:golpe?.34:0
-    corpo.rotation.x=amortecer(corpo.rotation.x,inclina+(ficha.voa?.12*ritmo:0),12,dt)
-    corpo.rotation.z=amortecer(corpo.rotation.z,tonto?.22:0,9,dt)
+    corpo.rotation.x=cai?-(ficha.voa?.25:1.45)*cai:amortecer(corpo.rotation.x,inclina+(ficha.voa?.12*ritmo:0),12,dt)
+    corpo.rotation.z=cai&&ficha.voa?(ficha.tomba??.5)*cai:amortecer(corpo.rotation.z,tonto?.22:0,9,dt)
+    // Inclinar roda pelo meio do corpo: sobe o que as patas ou as costas iam enterrar.
+    const seno=Math.sin(corpo.rotation.x)
+    corpo.position.y=ficha.voa?0:fundo*(cai?-seno*.8:ficha.quadrupede?(seno<0?-seno*.9:seno*.35):0)
     if(bacia){
       modelo.position.copy(livre)
       modelo.updateMatrixWorld(true)
