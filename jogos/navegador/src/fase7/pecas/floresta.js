@@ -164,14 +164,21 @@ export function prepararCogumelo(T, m7) {
     const rCh = idx === 1 ? 0.78 : (idx === 2 ? 0.88 : 0.84)
     const corC = COR_COG_CHAPEU[idx]
     // Parte superior abobadada + pintas suaves na cor do vértice
-    addSuperficieArco(bChap, q0, 22, 9, (u, v) => {
+    addSuperficieArco(bChap, q0, 72, 32, (u, v) => {
       const a = u * PI * 2, th = v * PI * 0.5
       const rr = rCh * cos(th) * (1 + 0.03 * sin(a * 5 + idx))
       const yy = sin(th) * 0.28 + (1 - v) * 0.02
       return [cos(a) * rr, yy, -sin(a) * rr]
     }, (u, v) => {
-      const pinta = idx === 0 && sin(u * 26 + v * 9) * cos(u * 17 - v * 11) > 0.62 && v > 0.2
-      return pinta ? COR_COG_PINTA : mistCor(corC, COR_COG_PINTA, (1 - v) * 0.18)
+      // Distância no plano da copa para não pinçar as manchas no polo.
+      const r = cos(v * PI * .5), a = u * 2 * PI
+      let d = r - .125
+      for (let i = 0; i < 10; i++) {
+        const b = i * 2.4, l = .46 + .32 * (i % 2)
+        d = Math.min(d, Math.hypot(r*cos(a) - l*cos(b), r*sin(a) - l*sin(b)) - .112)
+      }
+      const pinta = idx === 0 ? lim(.5 - d * 14) : 0
+      return mistCor(corC, COR_COG_PINTA, Math.max(pinta, (1 - v) * .18))
     }, { inverter: true })
     // Parte inferior com lâminas estriadas fechando até o caule (normal para baixo!)
     addSuperficieArco(bChap, q0, 22, 4, (u, v) => {

@@ -1,0 +1,100 @@
+.conforto{--jade:#145e57;--ouro:#ffd375;--papel:#fff2ce;--tinta:#253e3c;position:fixed;inset:0;pointer-events:none;z-index:6;color:var(--tinta);font:650 clamp(15px,1.08vw,21px)/1.24 system-ui,sans-serif}
+.conforto [hidden]{display:none!important}
+.conforto button,.conforto select{font:inherit;pointer-events:auto;color:inherit;cursor:pointer;background:#fff9e6;border:2px solid #bc975c66;border-radius:1em;padding:.6em 1em;box-shadow:0 .2em #95684444;display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.conforto button:hover:not(:disabled){background:#ffe5a0;color:#3c3631}
+.conforto button:focus-visible,.conforto select:focus-visible,.conforto input:focus-visible{outline:4px solid #d16626;outline-offset:3px}
+.conforto button:active{translate:0 2px}
+.conforto .principal,.conforto [aria-pressed=true]{background:var(--jade);color:#fffce3;border-color:#0f5145;box-shadow:0 .2em #093b36}
+.conforto svg{width:2.3em;height:2.3em;vertical-align:middle}
+.conforto .abrir,.conforto .rota,.conforto .fala{font-size:.92em;position:absolute;display:flex;align-items:center;gap:.45em;left:2%;border-radius:1.55em;padding:.3em .85em;background:#102e2be8;color:#fff4d5;box-shadow:0 .18em .5em #061b2b30;border:1px solid #f8d78e4f}
+.conforto .abrir{top:2.8%;padding:.52em 1em}
+.conforto .rota{top:9.4%;padding-right:.35em}
+.conforto .rota span{border-radius:50%;background:#ebe1cabb;padding:.08em}
+.conforto .rota svg{width:1.78em;height:1.78em}
+.conforto .rota .agora{background:var(--ouro);box-shadow:0 0 0 2px #fff3cd}
+.conforto .fala{left:50%;transform:translateX(-50%);top:12%;color:var(--tinta);background:#fff1ce}
+.conforto .fala:empty{display:none}
+.conforto[data-modo=correio] .abrir,.conforto[data-modo=correio] .rota,.conforto[data-modo=cervo] .abrir,.conforto[data-modo=cervo] .rota{left:auto;right:2%}
+.conforto[data-modo=batalha] .abrir{top:15%}
+.conforto[data-modo=batalha] .rota{top:22%}
+.conforto[data-modo=batalha] .fala{top:30%;left:2%;transform:none}
+.conforto .nevoa{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(ellipse at center,#15383245,#0d2525b0);overflow:auto;padding:2vh 0}
+.conforto .cartao{background:radial-gradient(ellipse at 18% 0,#fff9e6 0,transparent 58%),linear-gradient(130deg,#ffe6af,#fff3d4 54%,#f7d796);border:4px solid #fff4d8;box-shadow:inset 0 0 0 2px #c6955361,0 1.4em 5em #09101965;border-radius:2.2em;position:relative;text-align:center;padding:1.5em 2em;width:min(90vw,48em);max-height:96vh;overflow:auto;font-size:min(1em,2.1vh)}
+.conforto .cartao>svg{width:5.2em;height:5.2em}
+.conforto .cartao.inicio,.conforto .cartao.ajuda,.conforto .cartao.feito,.conforto .cartao.pausa{width:min(90vw,34em)}
+.conforto h2{color:#184b41;font:italic 700 2.25em/1.05 Georgia,serif;margin:.28em 0 .45em}
+.conforto h3{margin:1em 0 .56em}
+.conforto header,.conforto footer,.conforto .dupla,.conforto .escolhe,.conforto .ritmos,.conforto .caminhos,.conforto .opcoes,.conforto .resposta{display:flex;gap:.72em;align-items:center;justify-content:center;flex-wrap:wrap}
+.conforto header{justify-content:space-between;color:#804119}
+.conforto .miudo{font-size:.86em}
+.conforto footer{margin-top:1.16em}
+.conforto .ritmos button,.conforto .caminhos button{flex:1;flex-direction:column;min-width:6em;padding:.7em}
+.conforto .caminhos svg{width:6em;height:6em}
+.conforto .dupla{gap:2em}
+.conforto .dupla section{flex:1}
+.conforto .dupla h3{margin-top:.1em}
+.conforto .menu{width:min(95vw,55em)}
+.conforto .menu .ritmos{font-size:.92em}
+.conforto .menu .ritmos button{padding:.52em}
+.conforto .faixas{display:grid;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:.6em 2em;margin:1.6em 0}
+.conforto .faixas label{display:grid;grid-template-columns:9em 1fr 2em;text-align:left;align-items:center}
+.conforto input{width:100%;accent-color:var(--jade)}
+.conforto output{text-align:right}
+.conforto .achados{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;font-size:.92em}
+.conforto .achados button{display:flex;flex-direction:column;min-height:10em;color:#884d31;font-size:.91em}
+.conforto .achados strong{color:var(--tinta)}
+.conforto .achados svg{width:4em;height:4em}
+.conforto .achados button:disabled svg{filter:brightness(.15);opacity:.28}
+.conforto .tabua{background:linear-gradient(160deg,#185e56,#103a38);color:#fff1c0;padding:1em 2.7em .7em;border-radius:1.5em;position:relative;border:3px solid #b98547;box-shadow:inset 0 3px 14px #03262966}
+.conforto .tabua p{margin:.5em 0}
+.conforto .mostra{min-height:6em;display:flex;align-items:center;justify-content:center;gap:.32em;flex-wrap:wrap}
+.conforto .mostra>b{font-size:2em}
+.conforto .mostra svg{width:3.3em;height:3.3em}
+.conforto .mostra .padrao{width:100%}
+.conforto .mostra .padrao svg{width:2.36em;height:2.36em}
+.conforto .achado{position:absolute;background:transparent;border:none;box-shadow:none;padding:.2em;opacity:.65}
+.pos0,.pos4{top:5%;right:1%}.pos1,.pos5{bottom:7%;left:1%}.pos2,.pos6{bottom:5%;right:1%}.pos3{top:6%;left:1%}
+.conforto .opcoes{margin:1.3em 0;gap:.61em}
+.conforto .peca{position:relative;min-width:3.95em;min-height:4.7em;padding:.46em;flex-direction:column}
+.conforto .peca small{position:absolute;top:-.66em;left:.15em;background:#844727;color:white;width:1.55em;line-height:1.55em;border-radius:50%}
+.conforto .peca:disabled{opacity:.55;box-shadow:none}
+.conforto .peca.olhe{outline:5px solid #f9991c;background:#ffefa3}
+.conforto .peca.volta{transform:rotate(-9deg);background:#ffc492}
+.conforto .pontos{display:inline-grid;grid-template-columns:repeat(3,.63em);grid-auto-rows:.65em;gap:.17em;padding:.28em;background:#ffc36a;border-radius:.5em}
+.conforto .pontos i{background:#713c25;border-radius:50%}
+.conforto .peso{display:inline-grid;place-items:center;position:relative}
+.conforto .peso b{position:absolute;background:#fff1c8;color:#693f2c;padding:.08em .23em;border-radius:.3em}
+.conforto .balanca{display:flex;align-items:center;gap:1em;font-size:1.6em}
+.conforto .broto{display:grid;place-items:center}
+.conforto .broto svg{width:2.4em}
+.conforto .molhado{color:#9dfde9}
+.conforto .mapinha,.conforto .azulejo{display:inline-grid;grid-template-columns:repeat(var(--col,4),1fr);gap:.14em}
+.conforto .mapinha span,.conforto .azulejo i{width:3.2em;height:1.7em;background:#ffffff1a;border-radius:.4em;display:grid;place-items:center}
+.conforto .mapinha .livre{background:#95be87;color:#173c3d}
+.conforto .mapinha .aqui{background:#ffcf74}
+.conforto .mapinha svg{height:1.7em}
+.conforto .azulejo i{width:1.8em;height:1.8em;background:#619285}
+.conforto .azulejo i.pintado{background:#ffbf58}
+.conforto .peca .azulejo{font-size:.35em}
+.conforto .peca .azulejo i{border-radius:.1em}
+.conforto .resposta{min-height:2.4em}
+.conforto .cartao .lago{margin:1em 0;position:relative;overflow:hidden;border-radius:1.25em;color:white}
+.conforto .lago>svg{width:100%;height:auto;display:block}
+.conforto .circulo,.conforto .ar{position:absolute;top:38%;left:43%;transform:translate(-50%,-50%);font-size:1.12em}
+.conforto .circulo{width:10em;height:10em;border:3px solid #fff2bd;background:#1847498c;border-radius:50%;animation:encher 4s ease-in-out infinite alternate}
+.conforto .ar::after{content:'Encher';animation:ar 8s linear infinite}
+.conforto .peixinho{position:absolute;top:70%;left:74%;transform:scaleX(1.3);transition:translate 1s}
+.conforto .mordeu .peixinho{translate:-4em -1em}
+.conforto .mordeu circle:last-child{fill:#fff6a7}
+@keyframes encher{from{transform:translate(-50%,-50%) scale(.58)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes ar{0%,49.99%{content:'Encher'}50%,100%{content:'Esvaziar'}}
+.calmo .serie{font-size:.52em;transform:none}
+.calmo .centena{font-size:1em;background:#193d35ed;border-radius:2em}
+.calmo .combate *{transition:none!important;animation:none!important}
+.calmo .combate .golpes .pronta{box-shadow:none}
+@media(max-height:710px){.conforto .cartao{font-size:14px;padding:1em}}
+
+@keyframes devolver{0%,100%{translate:0 0}40%{translate:0 -.48em}65%{translate:0 .06em}}
+@media(prefers-reduced-motion:no-preference){body:not(.calmo) .peca.volta{animation:devolver .46s}}
+.conforto .cartao .opcoes:has(button:nth-child(9)){font-size:.94em}
+.conforto .cartao .tabua .achado{opacity:.83}
