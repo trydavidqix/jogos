@@ -28,8 +28,9 @@ Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), n
 | Salto de golfinho | Espaço a nadar depressa | Sai da água, faz arco e volta a entrar |
 | Sair da água | Espaço na margem | Sobe para a margem ou o cais num só gesto |
 
-- [x] Primeiro grupo feito em 2026-12-24, à espera do David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
+- [x] Primeiro grupo feito em 2026-12-24 e aprovado pelo David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
 - [x] Alcance do salto na idade 2: 2,35 m a correr e 3,36 m com arrancada.
+- [x] Segundo grupo feito em 2026-12-24, à espera do David: escalar beiradas (saltar e segurar Espaço contra a parede), passar por cima de pedras e muros baixos a correr, braçada forte (Shift na água), salto de golfinho (Shift + Espaço à tona) e subir da água para a margem alta.
 - [ ] Fazer pela ordem: correr e arrancada, deslizar, escalar e saltar obstáculo, água, rolar e parede. Mostrar ao David depois de cada grupo.
 - [ ] Animações novas para as 4 idades (skill `heroi-rig`), com e sem cana. Rosto, cabelo e roupas aprovados não mudam.
 - [ ] Câmara: abre na arrancada, baixa ao deslizar, amortece a aterragem. Pó, salpicos e sons nos pés.

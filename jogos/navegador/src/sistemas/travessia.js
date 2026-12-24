@@ -111,6 +111,8 @@ export class Travessia extends Movimento {
   }
   nadar(dt,alvo,direcao){
     const p=this.fisica
+    const forte=this.agil.nadar(this,dt,alvo,direcao,mar.superficie)
+    if(forte<0)return
     // O impulso de cada braçada alterna com o deslize. O arrasto é maior
     // na superfície e freia o movimento mesmo sem nova direção.
     const profundo=Math.min(1,this.imersao/.8)
@@ -119,7 +121,7 @@ export class Travessia extends Movimento {
     const frequencia=2.35+Math.min(3.9,Math.hypot(this.velocidade,this.vy))*1.36
     this.faseNado=(this.faseNado+dt*frequencia)%(2*Math.PI)
     const impulso=1+.14*Math.sin(this.faseNado*2)
-    const v=esforco*(rapido?3.76:2.16)*impulso*(1+.05*profundo)
+    const v=esforco*(forte||(rapido?3.76:2.16))*impulso*(1+.05*profundo)
     const arrasto=v?4.7:2.35+.73*this.velocidade-.45*profundo
     const k=1-Math.exp(-dt*arrasto)
     if(v){
@@ -283,7 +285,7 @@ export class Travessia extends Movimento {
     this.quique={...this.fisica,elemento,t:this.tempo}
   }
   atualizarSalto(dt){
-    if(this.nadando||this.saidaRocha)return
+    if(this.nadando||this.saidaRocha||this.agil.trajeto)return
     if(this.noChao) this.coyote=.12
     const forte=this.galeria?.forte
     if(this.coyote>0 && this.saltoPendente>0) this.iniciarSalto()
@@ -320,6 +322,8 @@ export class Travessia extends Movimento {
     this.tempo+=dt
     if(this.saidaRocha){this.afastarDaRocha(dt);return}
     if(this.nadando){this.nadar(dt,alvo,direcao);return}
+    if(this.agil.trajeto){this.agil.seguir(this,dt);return}
+    this.embaloAntes=this.velocidade
     if(this.plataforma && this.noChao)
       p.x+=centro(this.plataforma,this.tempo)-centro(this.plataforma,antes)
     if(!this.galeria)this.tabuleiros.passo(x,z,dt,this.noChao,this.carga,this.velocidade,this.tempo)
@@ -352,6 +356,12 @@ export class Travessia extends Movimento {
       return h!=null && h-y>limite
     }
     if(bloqueado(p.x,p.z)){
+      if(!this.galeria){
+        const {x:a,z:b}=p
+        p.x=x;p.z=z
+        if(this.agil.transpor(this,alvo,direcao))return
+        p.x=a;p.z=b
+      }
       if(Math.abs(p.z-z)>1e-8 && !bloqueado(x,p.z)){p.x=x;this.vx=0}
       else if(Math.abs(p.x-x)>1e-8 && !bloqueado(p.x,z)){p.z=z;this.vz=0}
       else {p.x=x;p.z=z;this.vx=this.vz=0}

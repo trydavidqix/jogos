@@ -13,7 +13,7 @@ export class Companheiro {
     this.angulo = this.velocidade = this.quieto = this.subida = this.tempo = 0
     this.estado = 'parado'; this.fracaoSalto = 0
     this.visivel = false; this.presenca = 0
-    this.sinal = 1
+    this.sinal = 1; this.aperto = 0
     this.rasto = []; this.base = null; this.ox = this.oz = 0
     this.salto = this.area = this.bordo = null
     this.apice = -Infinity; this.noAr = false
@@ -51,13 +51,13 @@ export class Companheiro {
 
   registar(m) {
     const chao = m.noChao || m.nadando
-    if (!chao) { this.noAr = true; this.apice = max(this.apice, m.pos.y); return }
+    if (!chao) { this.noAr = true; this.escala ||= !!m.agil?.trajeto; this.apice = max(this.apice, m.pos.y); return }
     const p = this.ponto(m), u = this.rasto.at(-1) ?? this.base
     const d = hypot(p.x - u.x, p.z - u.z)
-    if (d < PASSO && Math.abs(p.y - u.y) < .3) { this.noAr = false; this.apice = -Infinity; return }
-    p.salto = (this.noAr && d > .6) || Math.abs(p.y - u.y) > .3 || p.agua !== u.agua
+    if (d < PASSO && Math.abs(p.y - u.y) < .3) { this.noAr = this.escala = false; this.apice = -Infinity; return }
+    p.salto = this.escala || (this.noAr && d > .6) || Math.abs(p.y - u.y) > .3 || p.agua !== u.agua
     p.apice = this.apice
-    this.noAr = false; this.apice = -Infinity
+    this.noAr = this.escala = false; this.apice = -Infinity
     this.rasto.push(p)
   }
 
@@ -133,7 +133,9 @@ export class Companheiro {
   desviar(dt, m, dx, dz) {
     const b = this.base
     let ox = 0, oz = 0
-    if (dx || dz) for (const s of [this.sinal, -this.sinal]) {
+    // Depois de tocar numa parede, seguir um instante atrás dele, sem voltar a abrir.
+    this.aperto = max(0, this.aperto - dt)
+    if ((dx || dz) && !this.aperto) for (const s of [this.sinal, -this.sinal]) {
       const lx = dz * LADO * s, lz = -dx * LADO * s
       if (b.agua || this.livre(m, b.x + lx, b.z + lz, b.y) != null) { ox = lx; oz = lz; this.sinal = s; break }
     }
@@ -147,7 +149,7 @@ export class Companheiro {
       if (b.agua || this.livre(m, x + ux * e, z + uz * e, b.y) != null) { this.ox += ux * e; this.oz += uz * e; x += ux * e; z += uz * e }
     }
     let h = b.agua ? b.y : this.livre(m, x, z, b.y)
-    if (h == null) { this.ox *= 1 - k; this.oz *= 1 - k; x = b.x + this.ox; z = b.z + this.oz; h = this.livre(m, x, z, b.y) ?? b.y }
+    if (h == null) { this.aperto = .5; this.ox *= .8; this.oz *= .8; x = b.x + this.ox; z = b.z + this.oz; h = this.livre(m, x, z, b.y) ?? b.y }
     this.pos.x = x; this.pos.z = z
     this.pos.y += (h - this.pos.y) * (1 - exp(-dt * 18))
   }

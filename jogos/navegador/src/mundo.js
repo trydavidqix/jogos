@@ -284,7 +284,7 @@ function quadro(dt) {
     return
   }
   const campanha=expedicao.ativo
-  const nadava=mov.nadando
+  const molhado=()=>mov.nadando||mov.agil.modo==='golfinho', nadava=molhado()
   if(!campanha){
     if(entrada.pescar&&!passagem.ocupada&&!voo.ativo&&!pesca.fase&&marcos.usar()){audio.tocar('interacao');entrada.pescar=false}
     passagem.passo(dt,entrada,voo.ativo)
@@ -295,8 +295,8 @@ function quadro(dt) {
   if (e.x || e.z || e.saltar || e.acenar) { largarPesca(); forcado = null; if(gesto!=='travar' || !mov.derrapa) gesto=null; heroi.expressao(null); }
   const forca = passoPesca(dt);
   e.mergulhar=mergulhar
-  // A pé, correr é o normal e o Shift dá a arrancada. Na água, no ar e no Forte mantém o que fazia.
-  if(!voo.ativo&&!mov.nadando&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=true}
+  // A pé, correr é o normal e o Shift dá a arrancada. Na água é a braçada forte; no ar e no Forte mantém o que fazia.
+  if(!voo.ativo&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=!mov.nadando}
   const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
   const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
   if(voo.ativo) voo.passo(mov,e,dt)
@@ -304,9 +304,9 @@ function quadro(dt) {
   if(campanha)expedicao.passo(dt,e)
   if(mov.saltos!==antes.saltos) gesto=null
   const {x,y,z}=mov.pos
-  if(nadava!==mov.nadando){
+  if(nadava!==molhado()){
     largarPesca();gesto=forcado=null
-    heroi.cana(!mov.nadando);cana.mostrar(!mov.nadando)
+    heroi.cana(!molhado());cana.mostrar(!molhado())
     if(mov.nadando)mundo.campina.agua.set(x,z,mov.tempo,2)
   }
   materiais.pes.value.set(x,y,z)

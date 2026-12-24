@@ -8,21 +8,28 @@ const LIMITE=1.9                // o mais depressa que se desliza a descer
 const FOLEGO=4.2                // segundos de arrancada seguida
 const ROLAR=.52
 const QUEDA_ROLAR=7.4           // acima da aterragem de um salto no plano (6,8 m/s)
+const BRACO=1.2                 // até onde as mãos chegam acima dos pés, no ar
+const DEGRAU=.62                // o que se passa a correr, sem saltar
+const NADO=4.7                  // braçada forte, em m/s
 
-// Movimento solto do mapa aberto: arrancada com fôlego, deslize e rolamento.
+// Movimento solto do mapa aberto: arrancada com fôlego, deslize, rolamento, escalada,
+// passagem por cima de obstáculos, braçada forte e salto de golfinho.
 // Sem Three.js. Trabalha dentro do passo fixo da Travessia.
 export class Agil{
   constructor(){this.folego=1;this.reiniciar()}
   reiniciar(){
-    this.modo=null            // null, 'deslizar' ou 'rolar'
+    this.modo=null            // 'deslizar', 'rolar', 'trepar', 'passar' ou 'golfinho'
+    this.trajeto=null         // de onde até onde, em 'trepar' e 'passar'
+    this.pulo=false
     this.t=0
     this.descanso=0
     this.cansado=this.correndo=false
     this.arranque=this.deslizar=this.pedido=false
     this.lado=1
   }
-  get progresso(){return this.modo==='rolar'?min(1,this.t/ROLAR):0}
-  ler({arranque=false,deslizar=false}){
+  get progresso(){return this.modo==='rolar'?min(1,this.t/ROLAR):this.trajeto?min(1,this.t/this.trajeto.dura):0}
+  ler({arranque=false,deslizar=false,saltar=false}){
+    if(saltar)this.pulo=true
     this.arranque=!!arranque
     // Um toque vale um deslize: segurar a tecla não o repete.
     if(deslizar&&!this.deslizar)this.pedido=true
@@ -34,17 +41,22 @@ export class Agil{
     this.descanso=.55
     if(!this.folego)this.cansado=true
   }
+  recuperar(dt){
+    this.descanso=max(0,this.descanso-dt)
+    if(!this.descanso)this.folego=min(1,this.folego+dt/2.6)
+    if(this.folego>.3)this.cansado=false
+  }
   aterrar(m,impacto){
+    if(this.modo==='golfinho')this.modo=null
     if(!this.arranque||impacto<QUEDA_ROLAR||m.velocidade<m.andar)return
     this.modo='rolar'
     this.t=0
   }
   mover(m,dt,alvo,rumo,base,piso){
     this.t+=dt
-    if(!m.noChao)this.modo=null
-    this.descanso=max(0,this.descanso-dt)
-    if(!this.descanso)this.folego=min(1,this.folego+dt/2.6)
-    if(this.folego>.3)this.cansado=false
+    this.pulo=false
+    if(m.noChao===(this.modo==='golfinho'))this.modo=null
+    this.recuperar(dt)
     if(this.pedido&&m.noChao&&!this.modo&&m.velocidade>m.correr*.7){
       this.modo='deslizar'
       this.t=0
@@ -76,6 +88,135 @@ export class Agil{
     m.derrapa=false
     const meta=alvo*CORRIDA
     this.levar(m,dt,v<meta?min(meta,v+m.correr*3.4*dt):max(meta,v-m.correr*2*dt),rumo,7.5)
+  }
+  // Um topo só serve se couber lá o corpo: quase plano e sem nada em cima.
+  firme(m,x,z,h){
+    if(m.obstaculo(x,z))return false
+    for(const [a,b] of [[.16,0],[-.16,0],[0,.16],[0,-.16]]){
+      const v=m.piso(x+a,z+b)
+      if(v==null||Math.abs(v-h)>.17)return false
+    }
+    return true
+  }
+  // Primeiro apoio à frente entre `baixo` e `alto` acima de y.
+  beirada(m,rumo,y,baixo,alto,longe){
+    const {x,z}=m.fisica,dx=sin(rumo),dz=cos(rumo)
+    for(let d=.12;d<=longe;d+=.08){
+      const h=m.piso(x+dx*d,z+dz*d)
+      if(m.obstaculo(x+dx*d,z+dz*d)||h!=null&&h-y>alto)return null
+      if(h==null||h-y<baixo)continue
+      // A borda fica aqui; pousar um pouco para dentro.
+      for(const e of [.3,.2]){
+        const a=x+dx*(d+e),b=z+dz*(d+e),topo=m.piso(a,b)
+        if(topo!=null&&topo-y>=baixo&&topo-y<=alto&&this.firme(m,a,b,topo))return {x:a,y:topo,z:b,d:d+e}
+      }
+    }
+    return null
+  }
+  ir(m,modo,fim,rumo,pico,dura,v){
+    const {x,y,z}=m.fisica
+    this.modo=modo
+    this.t=0
+    this.trajeto={x,y,z,fim,rumo,pico,dura,v}
+    m.vx=m.vy=m.vz=0
+    m.velocidade=v
+    m.noChao=false
+    m.derrapa=false
+    m.plataforma=null
+    m.saltoPendente=m.coyote=0
+    return true
+  }
+  // Chamado quando uma parede trava o passo. Devolve true se o corpo passa a subir.
+  transpor(m,alvo,rumo){
+    if(!alvo||this.modo==='trepar'||this.modo==='passar')return false
+    const y=m.fisica.y
+    if(!m.noChao){
+      if(!m.subir||m.vy>2.6||this.modo==='golfinho')return false
+      const fim=this.beirada(m,rumo,y,.2,BRACO,.4)
+      return !!fim&&this.ir(m,'trepar',fim,rumo,fim.y,.3+.2*(fim.y-y),min(alvo,m.correr*.8))
+    }
+    const v=m.embaloAntes
+    if(v<m.correr*.72||cos(rumo-m.angulo)<.7)return false
+    // Se o chão volta logo atrás, passar por cima; senão, ficar no topo.
+    const {x,z}=m.fisica
+    let fim=null,alto=y
+    for(let d=.1;d<=1.75;d+=.08){
+      const a=x+sin(rumo)*d,b=z+cos(rumo)*d,h=m.piso(a,b)
+      if(h==null||h-y>DEGRAU||m.obstaculo(a,b))break
+      alto=max(alto,h)
+      if(alto-y<.1){if(d>.5)return false;continue}
+      if(h-y<.12&&h-y>-.5&&this.firme(m,a,b,h)){fim={x:a,y:h,z:b,d};break}
+    }
+    const topo=fim?null:this.beirada(m,rumo,y,.1,DEGRAU,.5)
+    if(topo){fim=topo;alto=topo.y}
+    if(!fim)return false
+    return this.ir(m,'passar',fim,rumo,alto+(fim===topo?.05:.1),max(.24,fim.d/max(v,m.andar)),v)
+  }
+  seguir(m,dt){
+    this.t+=dt
+    this.recuperar(dt)
+    const {x,y,z,fim,rumo,pico,dura,v}=this.trajeto
+    const q=min(1,this.t/dura),p=m.fisica
+    let k=q,altura
+    if(this.modo==='trepar'){
+      // Primeiro puxar o corpo para cima, depois entrar no topo.
+      const s=min(1,q/.72),e=max(0,(q-.5)/.5)
+      altura=y+(fim.y-y)*(s*s*(3-2*s))
+      k=e*e*(3-2*e)
+    }else{
+      const base=y+(fim.y-y)*q
+      altura=base+max(0,pico-(y+fim.y)/2)*4*q*(1-q)
+    }
+    p.x=x+(fim.x-x)*k;p.z=z+(fim.z-z)*k;p.y=altura
+    m.angulo=curva(m.angulo,rumo,16*dt)
+    m.fracaoSalto=.5
+    m.vy=0
+    if(q<1)return
+    this.modo=this.trajeto=null
+    m.noChao=true
+    m.coyote=.12
+    m.fracaoSalto=1
+    m.apice=0
+    m.vx=sin(rumo)*v;m.vz=cos(rumo)*v
+    m.velocidade=v
+  }
+  // Fôlego e saídas da água. Devolve a velocidade da braçada forte, ou 0.
+  nadar(m,dt,alvo,rumo,superficie){
+    const {pulo}=this
+    this.pulo=this.pedido=false
+    this.modo=null
+    this.recuperar(dt)
+    this.correndo=this.arranque&&!this.cansado&&alvo>0
+    if(this.correndo)this.gastar(dt/FOLEGO)
+    if(m.imersao<.3&&alvo){
+      const fim=pulo&&this.beirada(m,rumo,superficie,.1,1.45,1.15)
+      if(fim){
+        this.sair(m,superficie-.3)
+        this.ir(m,'trepar',fim,rumo,fim.y,.42+.16*fim.y,m.andar)
+        return -1
+      }
+      if(this.correndo&&m.velocidade>3.3&&(pulo||m.subir&&m.vy>1.7)){
+        this.sair(m,superficie+.02)
+        this.modo='golfinho'
+        this.t=0
+        this.gastar(.1)
+        m.vy=5.1
+        m.vx*=1.12;m.vz*=1.12
+        m.apice=m.fisica.y
+        m.fracaoSalto=.2
+        m.tempoMinimo=1
+        m.cortado=m.cortePendente=false
+        return -1
+      }
+    }
+    return this.correndo?NADO:0
+  }
+  sair(m,y){
+    m.salpico={x:m.fisica.x,z:m.fisica.z}
+    m.nadando=m.pertoRocha=m.noChao=false
+    m.imersao=0
+    m.fisica.y=y
+    m.coyote=m.saltoPendente=0
   }
   escorregar(m,dt,alvo,rumo,piso){
     const {x,z}=m.fisica,v=hypot(m.vx,m.vz)
