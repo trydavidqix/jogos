@@ -1,6 +1,7 @@
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
 import {carregarMateriais} from './visual/materiais.js'
+import {carregarAcervo} from './mapa/acervo.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -64,7 +65,8 @@ Object.assign(orbita, { enableDamping: true, enablePan: false, minDistance: 2, m
 
 const luz=criarLuz(cena)
 
-const materiais=await carregarMateriais(renderer)
+const [materiais,acervo]=await Promise.all([carregarMateriais(renderer),carregarAcervo()])
+materiais.acervo=acervo
 const mundo=criarMundo(cena,materiais)
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos()

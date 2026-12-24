@@ -2,6 +2,7 @@ import * as T from 'three'
 import {cavernas,perolas,santuario,pilares} from './lugares.js'
 import {secao,abobada,terreno} from './relevo.js'
 import {sementes,oficina} from './ornamentos.js'
+import {criarVisitantes} from './visitantes.js'
 import {criarPelagicos} from '../fauna/pelagicos.js'
 import {revestir} from '../visual/materiais.js'
 import {calcario} from '../fauna/recife.js'
@@ -138,6 +139,7 @@ export function criarAbismo(cena,mapas){
     grupo.traverse(m=>m.layers.set(2));cena.add(grupo)
     return {grupo,perola,c}
   })
+  const visitantes=mapas?.acervo?criarVisitantes(cena,mapas):null
   const animais=criarPelagicos(cena,tempo),sala=ruinas(cena,mapas,tempo)
   return (m,fase,abaixo)=>{
     tempo.value=m.tempo
@@ -167,6 +169,7 @@ export function criarAbismo(cena,mapas){
       entrada.position.set(santuario.x,santuario.y+1,santuario.z-2)
       entrada.intensity=(fase.tem('guardia')?88:42)+20*satPulso(fase.sinal(m.tempo))
     }
+    visitantes?.(m.pos,m.tempo,abaixo)
     if(abaixo)animais(m.pos,santuario,fase.tem('guardia'))
   }
 }

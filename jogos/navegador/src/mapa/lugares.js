@@ -24,6 +24,11 @@ export const cavernas=[
 ]
 // Na calha oeste, a onze metros da boca da Cripta.
 export const naufragio={x:-46,y:-10.3,z:-12,giro:-.16,inclinacao:.19}
+// Centros dos percursos em água livre, longe de portais e túneis.
+export const bancosMarinhos=[
+  {tartaruga:[-46,-5.1,-7],raia:[-50,-4.9,-12],golfinho:[-46,-2.9,-17],cardume:[-42,-6.1,-9]},
+  {tartaruga:[26,-2.65,7],raia:[33,-3.6,13],golfinho:[36,-2.2,20],cardume:[24,-3.5,6]}
+]
 export const portas=cavernas.map(c=>({x:c.x,z:c.inicio+3,profundidade:6.25}))
 export const perolas=cavernas.map(c=>({x:c.x,z:(c.inicio+c.fim)*.5,y:-6.85}))
 export const santuario={x:42,z:-42,y:-6.65}
