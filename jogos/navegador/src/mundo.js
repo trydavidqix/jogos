@@ -1,6 +1,6 @@
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
-import {carregarMateriais} from './visual/materiais.js'
+import {carregarMateriais,liberarVisao} from './visual/materiais.js'
 import {carregarAcervo} from './mapa/acervo.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -77,6 +77,11 @@ const luz=criarLuz(cena)
 const [materiais,acervo]=await Promise.all([carregarMateriais(renderer),carregarAcervo()])
 materiais.acervo=acervo
 const mundo=criarMundo(cena,materiais)
+// A saída das trilhas também passa por lajes da gruta. Reusar nelas o
+// mesmo recorte local da câmera que já protege a vista nas rochas.
+cena.traverse(o=>{
+  if(o.material?.customProgramCacheKey?.()==='ambar-gruta')liberarVisao(o.material,materiais)
+})
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos(clicar)
 const audio=criarAudio()
@@ -152,6 +157,7 @@ addEventListener('keydown',e=>{
     audio.tocar('ui')
   }
   if(e.code==='KeyQ')mergulhar=true
+  if(e.code==='KeyO'&&cameraLivre())seguimento.vista.centralizar(mov.angulo)
   if(e.code==='KeyR'&&conduz.ativo){garagem.frota.repor(conduz.id);conduz.levar(mov);conduz.rumo=mov.angulo;resumoDesvios.marcarReposicao()}
   if(e.code==='KeyR' && !passagem.ocupada && !voo.ativo && mov.nadando){
     mov.voltar();heroi.cana(true);cana.mostrar(true)
@@ -335,6 +341,10 @@ medir();
 
 const v = new THREE.Vector3();
 const vista=criarVista(cena,parametros.has('mapa'))
+const aPe=()=>!mov.galeria&&!voo.ativo&&!conduz.ativo&&!mov.nadando&&!mov.saidaRocha
+const cameraLivre=()=>aPe()&&!vista.aberta&&!passagem.ocupada&&!expedicao.ativo&&
+  !expedicao.transicao&&menuRotas.hidden&&!trocando
+seguimento.vista.ligar(renderer.domElement,cameraLivre)
 if(irGaleria)passagem.iniciar()
 let menuRotasAberto=!menuRotas.hidden
 function estadoAtualAudio(){
@@ -395,7 +405,8 @@ function quadro(dt) {
   e.mergulhar=mergulhar
   // A pé, correr é o normal e o Shift dá a arrancada. Na água é a braçada forte; no ar e no Forte mantém o que fazia.
   if(!voo.ativo&&!conduz.ativo&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=!mov.nadando}
-  const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
+  seguimento.entrada(e,dt,cameraLivre())
+  const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z),aPe())
   const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(conduz.ativo)conduz.passo(dt,mov,e)
@@ -427,8 +438,7 @@ function quadro(dt) {
   if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
   vista.marcar(x,y,z)
-  // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
-  // acompanhar a rotação que aparece na tela durante a curva.
+  // A bússola acompanha a vista inclusive quando o nado fixa o rumo.
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
   const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias,folha.final)
   const ali=conduz.perto(mov)
@@ -540,6 +550,7 @@ function quadro(dt) {
   }else mundo.campina.agua.w*=Math.exp(-dt*2)
   seguimento.atualizar(dt,conduz.ativo?conduz:voo,heroi,tam)
   const {lente}=seguimento
+  seguimento.liberarVisao(materiais.pes.value)
   marcos.enquadrar(lente)
   const abaixo=!vista.aberta && mov.nadando && lente.position.y<0
   ambiente.passo(dt,mov,abaixo)

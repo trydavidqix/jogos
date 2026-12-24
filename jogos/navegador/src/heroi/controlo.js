@@ -110,6 +110,14 @@ export function ligarEntradas(alvo = window) {
       acenar: acenar || (xis && !xAnterior),
       pescar: pescar || (y && !yAnterior),
     }
+    const [, , olharX = 0, olharY = 0] = controle?.axes ?? []
+    const alcance = Math.hypot(olharX, olharY)
+    if (alcance > zonaMorta) {
+      const ganho = ((Math.min(1, alcance) - zonaMorta) / (1 - zonaMorta)) ** 2 / alcance
+      entrada.olharX = olharX * ganho
+      entrada.olharY = olharY * ganho
+    }
+    if (apertado(11)) entrada.centralizar = true
     aAnterior = a
     xAnterior = xis
     yAnterior = y
