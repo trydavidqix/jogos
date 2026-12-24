@@ -29,3 +29,17 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
   - cogumelo: [Mushroom Creature](https://sketchfab.com/3d-models/mushroom-creature-e8bf595e106242e9b2e094f6f84402f0), de len.rocketdan.
   - espírito: [Servant of Spirits](https://sketchfab.com/3d-models/servant-of-spirits-07810783d2a644c1b09df1ed9c2fdff6), de gabriel.dutrafraga.
   - vespa: [Flying Hornet](https://sketchfab.com/3d-models/flying-hornet-7f095f24fa284cf1bb6be19c3ee800f4), de Ashley Aslett.
+- Armas e iscas em `jogos/navegador/public/armas` (reduzidas, orientadas e estilizadas por `jogos/navegador/ferramentas/armas/`):
+  - `cana_3.glb` (Cana Lendária) e `arpao_2.glb` (Arpão de Mergulho): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_autorais.py`.
+  - Modelos base do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (CC Attribution):
+    - `cana_1.glb`: [Bamboo Fishing Rod](https://sketchfab.com/3d-models/none-43d7c0540bb3468f837b23543882434e), de Total_Marginal.
+    - `cana_2.glb`: [Fishing Rod](https://sketchfab.com/3d-models/none-86c77e3d23d341cd90245c21402f68b9), de emelyarules.
+    - `arpao_1.glb`: [Harpoon](https://sketchfab.com/3d-models/none-1a423a25bc444c9eb2a104fbc6d5f280), de Sophie (com pega de corda e anéis adicionados por nós).
+    - `arpao_3.glb`: [Harpoon rifle](https://sketchfab.com/3d-models/none-5456adeff51947d5bf66a4563bb3821f), de Horizzon.
+    - `lanca_1.glb`: [Stylized Low-poly Spear](https://sketchfab.com/3d-models/none-ce73d01a55364da6b25a17caf67c05a8), de Rocco Giandomenico.
+    - `lanca_2.glb`: [Stylized Spear 2](https://sketchfab.com/3d-models/none-0289b47254b7410e985f1f2e8651323a), de Sir Erdees.
+    - `lanca_3.glb`: [Stylized Fantasy Spear - Hand-painted 3D Weapon](https://sketchfab.com/3d-models/none-8c34518db2544b1a896455aa4e06d5cc), de IGANIX_ART.
+    - `isca_minhoca.glb`: [Cartoon Worm](https://sketchfab.com/3d-models/none-49459cda658440d980507e960cf350a2), de TunDuo.
+    - `isca_colher.glb`: [Fishing Lures](https://sketchfab.com/3d-models/none-6257dfdbeacc459fb660f3ae7f84534f), de Mikhail Antonov.
+    - `isca_peixinho.glb`: [Fishing lure Chubby 38 #3](https://sketchfab.com/3d-models/none-209706089c414a73b4c2907f2d34024d), de Zverev Kirill.
+    - `isca_articulada.glb`: [Fishing Lures #2](https://sketchfab.com/3d-models/none-a778025e1a494cb1ade613d18cbe033e), de Mikhail Antonov (cortada em 3 partes e animada com o clipe `nadar` por nós).
