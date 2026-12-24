@@ -256,8 +256,8 @@ export async function carregarHeroi(renderer, idade = 2) {
     },
     /** Liga ou desliga o modo sem textura. */
     argila(sim) { emArgila = sim; roupa?.argila(sim ? barro : null); uni.argila.value = +sim; corpo.bumpScale = sim ? 0 : 0.5; for (const [o, m] of pecas) o.material = sim ? barro : m; },
-    /** Com a cana na mao direita (por omissao) ou de maos livres. */
-    cana(sim) { comCana = sim; for (const o of varas) o.visible = sim; },
+    /** Com a cana na mao direita (por omissao) ou de maos livres. `vara` false: a mao segura outra arma. */
+    cana(sim, vara = sim) { comCana = sim; for (const o of varas) o.visible = vara; },
     /** `denovo` recomeca a animacao, mesmo que ja seja a atual (salto logo a seguir a outro). */
     estado(nome, denovo = false) {
       if (!acoes[nome] || nome === atual && !denovo) return;

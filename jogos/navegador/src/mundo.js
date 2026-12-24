@@ -5,6 +5,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { carregarHeroi, VISUAL } from './heroi/heroi.js';
 import { criarCana } from './heroi/cana.js';
+import { criarArmaNaMao } from './heroi/arma-na-mao.js';
+import { criarPoseArma } from './heroi/pose-arma.js';
+import { criarArmas } from './sistemas/armas.js';
 import { carregarRaposa } from './companheiro/raposa.js';
 import { Evolucao, IDADES } from './heroi/evolucao.js';
 import { ligarEntradas } from './heroi/controlo.js';
@@ -77,7 +80,7 @@ function margem(){
 }
 
 const evo = new Evolucao();
-let heroi, cana, painel, nado, poseForte, poseAgil, trocando = false;
+let heroi, cana, painel, nado, poseForte, poseAgil, poseArma, naMao, trocando = false;
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
 const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
@@ -171,7 +174,7 @@ function passoPesca(dt) {
   if(evento)audio.tocar(evento)
   forcado = pesca.fase;
   if(xp>20 && Math.hypot(mov.pos.x,mov.pos.z)<15 && marcos.fase.marcar('prova0'))dizer('Medalha  ·  Pesca de precisão')
-  if (xp) { fazer('mostrar'); if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)} }
+  if (xp) { armas.porte.inv.adicionarRecursos({peixes:1}); fazer('mostrar'); if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)} }
   return forca;
 }
 
@@ -193,11 +196,13 @@ async function trocar(id) {
   if (heroi) largarPesca(); // o peixe da idade anterior nao conta para a nova
   try {
     const novo = await carregarHeroi(renderer, id);
-    if (heroi) { cana.desligar(); heroi.desligar(); cresce = 0; }
+    if (heroi) { naMao.desligar(); cana.desligar(); heroi.desligar(); cresce = 0; }
     heroi = novo; Object.assign(mov, VISUAL[id].anda); cena.add(heroi.modelo); cana = criarCana(cena, heroi);
     nado=criarNado(heroi)
     poseForte=criarPoseForte(heroi)
     poseAgil=criarPoseAgil(heroi)
+    naMao=criarArmaNaMao(heroi)
+    poseArma=criarPoseArma(heroi,naMao.eixo)
     heroi.modelo.traverse(o=>o.layers.enable(2))
     if(expedicao.ativo){expedicao.moverHeroi();cana.mostrar(false)}
     else if(mov.galeria)colocarHeroi()
@@ -221,10 +226,30 @@ function colocarHeroi(){
   heroi.cana(!dentro&&!mov.nadando);cana.mostrar(!dentro&&!mov.nadando)
   document.body.classList.toggle('templo',dentro)
 }
+const menuRotas=document.querySelector('#rotas')
 const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,heroi:()=>heroi,preparar(entrar){
   largarPesca();gesto=forcado=null;seguimento.focar(null)
   cana.mostrar(!entrar);rumo.ativo=false
 }})
+// Com que se pode lutar agora: a pé, fora do templo, do Forte e da pesca.
+const podeLutar=()=>!!heroi&&!trocando&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!pesca.fase&&!expedicao.transicao&&
+  menuRotas.hidden&&(mov.galeria?expedicao.ativo&&!mov.galeria.soPisada:true)
+const armas=criarArmas({tela:renderer.domElement,cena,livre:podeLutar,campanha:()=>expedicao.ativo})
+// No arquipélago a cana do herói é a de pescar. As outras armas ocupam o lugar dela.
+let prontas=''
+function empunhar(){
+  const {arma}=armas.porte
+  const pode=podeLutar()&&mov.agil.modo!=='golfinho'
+  const vara=!mov.nadando&&mov.agil.modo!=='golfinho'&&!mov.galeria&&(!pode||arma.tipo==='cana')
+  const outra=pode&&!vara
+  naMao.mostrar(outra&&!armas.guardada)
+  if(outra){
+    const {inv}=armas.porte,espacos=inv.espacos.join()
+    if(espacos!==prontas){prontas=espacos;naMao.preparar([0,1,2].map(i=>inv.armaNoEspaco(i)))}
+    naMao.usar(arma)
+  }
+  heroi.cana(vara||outra,vara);cana.mostrar(vara)
+}
 const chegaRaposa=carregarRaposa().catch(erro=>{console.error('A raposa não carregou.',erro);return null})
 await trocar(evo.idade);
 const raposa=await chegaRaposa
@@ -248,7 +273,6 @@ medir();
 const v = new THREE.Vector3();
 const vista=criarVista(cena,parametros.has('mapa'))
 if(irGaleria)passagem.iniciar()
-const menuRotas=document.querySelector('#rotas')
 let menuRotasAberto=!menuRotas.hidden
 function estadoAtualAudio(){
   const jogo=expedicao.jogo, fase=marcos.fase, inimigos=jogo?.todos??[]
@@ -302,6 +326,9 @@ function quadro(dt) {
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
   if(campanha)expedicao.passo(dt,e)
+  const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
+  armas.passo(dt,mov,campanha?mov.galeria:null,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos)
+  if(armas.golpe){gesto=forcado=null}
   if(mov.saltos!==antes.saltos) gesto=null
   const {x,y,z}=mov.pos
   if(nadava!==molhado()){
@@ -338,6 +365,7 @@ function quadro(dt) {
   if (mov.estado !== 'parado' || forcado || gesto || pesca.fase) quieto = 0;
   else if ((quieto += dt) > 7) fazer(Math.random() < 0.6 ? 'olhar' : 'espreguicar');
   if (gesto && (resta -= dt) <= 0) gesto = null;
+  poseArma.restaurar()
   nado.restaurar()
   poseForte.restaurar()
   poseAgil.restaurar()
@@ -353,6 +381,8 @@ function quadro(dt) {
   heroi.modelo.rotation.set(voo.ativo?.28:mole.inclinaX, mov.angulo, voo.ativo?-voo.banco*.68:mole.inclinaZ, 'YXZ')
   if(forte)poseForte.animar(mov,dt,giro,nome,aterrou)
   else if(!mov.galeria&&!mov.nadando&&!voo.ativo)poseAgil.animar(mov,dt)
+  poseArma.animar(armas.golpe,dt)
+  empunhar()
   poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo?0:aterrou,innerHeight*renderer.getPixelRatio()*.5)
   mostrarFolego(mov.agil,!mov.galeria)
   nado.animar(mov,dt,giro)
@@ -367,6 +397,7 @@ function quadro(dt) {
   const alarga = 1 - mole.achata * 0.5; heroi.modelo.scale.multiply(v.set(alarga, 1 + mole.achata, alarga));
   cana.atualizar(dt, forca);
   raposa?.atualizar(dt,mov,heroi,voo.ativo)
+  armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){expedicao.renderizar();return}
   mundo.campina.rastro.set(mov.vx,mov.vz,mov.nadando?1:0)
   if(mov.nadando){
@@ -407,7 +438,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.

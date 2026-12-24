@@ -188,6 +188,26 @@ export class Confronto{
     }
     this.ferir(o,m,o.fase==='atordoado'?2:1)
   }
+  // Acerto de uma arma de pescador. `dano` vem do catálogo (12 é o golpe mais fraco).
+  golpear(o,m,dano){
+    if(!this.alcancavel(o,m.pos))return false
+    this.alvo=o
+    if(o.chefe&&(o.fase==='aviso'||o.fase==='ataque')){
+      this.avisar('Couraça fechada  ·  Defenda!',.44)
+      return false
+    }
+    const forca=max(1,Math.round(2*Math.sqrt(dano/12))/2)
+    this.ferir(o,m,o.fase==='atordoado'?forca*2:forca)
+    return true
+  }
+  // Rede, âncora e puxões param os inimigos comuns. Os chefes só com a defesa.
+  prender(o,tempo){
+    if(!o.vida||o.chefe)return
+    if(o.fase!=='atordoado'||o.relogio<tempo){o.fase='atordoado';o.relogio=tempo}
+  }
+  alcancavel(o,p){
+    return !this.soPisada&&this.estado!==3&&o.vida>0&&(o.chefe?this.naArena(p):(o.base.z<-25)===(p.z<=-25))
+  }
   ferir(o,m,dano){
     o.brilho=.18
     o.vida=max(0,o.vida-dano)

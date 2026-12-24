@@ -113,7 +113,6 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     if(!e.repeat&&(e.code==='KeyB'||jogo&&e.code==='KeyM'))abrir=true
     if(!jogo)return
     if(jogo.forte&&e.code==='KeyQ'&&!e.repeat)teclas.add('arrancada')
-    if(e.code==='KeyJ')teclas.add(e.code)
     if(e.code==='KeyK'&&!e.repeat)defesa=true
     if(['KeyG','KeyM','KeyT','KeyC','KeyV','KeyQ','KeyR'].includes(e.code))e.stopImmediatePropagation()
   },true)
@@ -156,7 +155,8 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   }
   function passo(dt,e){
     const j=jogo,r=j.r,p=mov.pos
-    e.atacar=!j.soPisada&&(teclas.has('KeyJ')||e.acenar)
+    // Os ataques vêm das armas (`criarArmas`).
+    e.atacar=false
     e.defender=defesa;defesa=false
     const resultado=j.passo(mov,dt,e)
     if(!troca&&resultado==='seguir')transicao(r.i+1)
@@ -166,7 +166,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     batalha.hidden=!chefe
     const o=j.boss
     if(chefe){
-      texto(nome,r.chefe+'   ·   '+o.vida+'/'+o.max)
+      texto(nome,r.chefe+'   ·   '+Math.ceil(o.vida)+'/'+o.max)
       saude.style.transform='scaleX('+o.vida/o.max+')'
     }
     texto(tituloFase,r.nome)
@@ -183,7 +183,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     else if(j.lentidao>0)instrucao='Passos lentos  ·  Use K para se proteger'
     else if((v===r.baixa||v===r.alta)&&perto<2.25)instrucao=mov.noChao?'F   ·   '+objetivo:'Solte Espaço para pousar no disco'
     else if(j.pisada&&j.tempo-j.pisada.t<.55)instrucao=j.aviso
-    else if(preparando)instrucao=preparando.raio>=8?'Onda a caminho  ·  Salte ou defenda com K':'Salte sobre o inimigo ou defenda com K'
+    else if(preparando)instrucao=preparando.raio>=8?'Onda a caminho  ·  Salte ou defenda com K':jogo.soPisada?'Salte sobre o inimigo ou defenda com K':'Ataque, salte por cima ou defenda com K'
     else if(j.duracao>0)instrucao=j.aviso
     else if(j.estado===1&&p.z>=-25&&r.vao)instrucao='Shift + Espaço   ·   Salte na borda de cada ilha'
     else if(j.estado===1&&p.z>=-25)instrucao=j.gelo?'Ponte congelada  ·  Freie antes da borda':'Siga as lanternas da ponte'

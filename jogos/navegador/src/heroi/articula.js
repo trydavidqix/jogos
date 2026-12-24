@@ -2,13 +2,13 @@ import {Euler,Quaternion,Vector3} from 'three'
 
 // Ferramentas das poses que se somam ao mixer. Guardam a pose limpa e devolvem-na
 // antes do quadro seguinte: nada aqui passa para a animação, a física ou a câmera.
-export function criarArticulacao(heroi){
+export function criarArticulacao(heroi,rapidez=14){
   const modelo=heroi.modelo,lista=[]
   const pai=new Quaternion(),giro=new Quaternion(),angulos=new Euler()
   const atual=new Vector3(),alvo=new Vector3()
   function junta(nome){
     const osso=heroi.ossos(nome)
-    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:/^(coxa|perna|pe)/.test(nome)?19:14
+    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:/^(coxa|perna|pe)/.test(nome)?19:rapidez
     lista.push({osso,antes:new Quaternion(),anterior:new Quaternion(),limite})
     return osso
   }
@@ -24,7 +24,7 @@ export function criarArticulacao(heroi){
   }
   let ativo=false,anterior=false,alturaOriginal=0
   return {
-    ...coluna,lados,
+    ...coluna,lados,junta,
     guardar(){
       alturaOriginal=modelo.position.y
       for(const {osso,antes} of lista)antes.copy(osso.quaternion)
@@ -41,12 +41,14 @@ export function criarArticulacao(heroi){
       giro.setFromEuler(angulos.set(x,y,z,'YXZ')).multiply(pai).premultiply(pai.invert())
       osso.quaternion.premultiply(giro)
     },
-    // O eixo Y local aponta para a articulação seguinte. Só muda sua direção,
+    // O eixo Y local (ou `eixo`) aponta para a articulação seguinte. Só muda sua direção,
     // mantendo a torção do clipe e o comprimento dos membros em cada idade.
-    apontar(osso,x,y,z,peso,manga){
+    apontar(osso,x,y,z,peso,manga,eixo){
       if(peso<=0)return
       alvo.set(x,y,z).normalize().applyQuaternion(base(osso).invert())
-      atual.set(0,1,0).applyQuaternion(osso.quaternion)
+      if(eixo)atual.copy(eixo)
+      else atual.set(0,1,0)
+      atual.applyQuaternion(osso.quaternion)
       giro.setFromUnitVectors(atual,alvo)
       giro.slerp(pai.identity(),1-peso)
       osso.quaternion.premultiply(giro)
