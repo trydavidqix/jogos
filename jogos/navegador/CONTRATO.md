@@ -38,10 +38,13 @@ Na raiz de `src/` ficam só as entradas `main.js` (bancada) e `mundo.js` (mapa).
 | `heroi/` | as 4 idades; `roupas/` e `tecidos/` |
 | `bichos/` | raposa, inimigos e chefes |
 | `mapa/` | `materiais/` (texturas do chão e rochas) e `valdora/` |
-| `veiculos/`, `audio/` | modelos dos veículos; sons |
+| `veiculos/`, `audio/` | modelos dos veículos e acervo sonoro antigo |
+| `mapa/sons/`, `mapa/acoes/` | ambientes e efeitos originais do mapa. No build, `vite.config.js` omite de `audio/` os MP3 já substituídos em `mapa/acoes/`. Os originais continuam na pasta de desenvolvimento. |
 
 ## Divisão atual (2026-12-23)
 - **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi/heroi.js`, `src/heroi/rosto.js`, `src/heroi/molas.js`, `src/heroi/controlo.js`, `src/heroi/roupas/`, `ferramentas/heroi/`, `src/companheiro/raposa.js`, `src/companheiro/companheiro.js`, `ferramentas/raposa.py`, `public/bichos/raposa.glb`, `testes/companheiro.test.js`, `public/heroi/heroi*` e `public/heroi/roupas/`.
+- **Fase 1 (MVP, página separada):** `fase1.html`, `src/fase1/`, `public/fase1/`, `ferramentas/fase1/`. Claude: página, luz, câmera, mata, cristal e escalada. Codex: `jogo.js`, `hud.js`, `agua.js` e `testes/fase1.test.js`. Antigravity: `aldeia/`. Não muda o jogo atual.
+- **Fase 2:** `fase2.html` e `src/fase2/`; donos em `src/fase2/CONTRATO.md`.
 - **Antigravity (veículos):** `veiculos.html`, `src/veiculos/`, `ferramentas/veiculos/`, `public/veiculos/`, `testes/kart.test.js`.
 - **Copilot (som):** `src/sistemas/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` são dele, com o mínimo de linhas.
 - **Codex dos mapas:** `mundo.html`, `src/mundo.js`, `src/mapa/lugares.js`, `src/sistemas/camera.js`, `src/sistemas/vista.js`, `src/sistemas/pesca.js`, `src/sistemas/textos.js`, `src/visual/luz.js`, `src/sistemas/ritmo.js`, `src/mapa/arquipelago.js`, `src/mapa/relevo.js`, `src/mapa/geologia.js`, `src/mapa/paisagem.js`, `src/mapa/campina.js`, `src/mapa/vegetacao.js`, `src/mapa/arvores.js`, `src/mapa/cascatas.js`, `src/visual/reflexo.js`, `src/mapa/brisa.js`, `src/visual/materiais.js`, `src/visual/optica.js`, `src/sistemas/asa.js`, `src/sistemas/travessia.js`, `public/mapa/materiais/` e os testes deles, e qualquer ficheiro de `src/` que não esteja noutra linha desta lista. O que faz cada um: skill `mapa-mundo`.

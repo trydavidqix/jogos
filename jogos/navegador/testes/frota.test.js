@@ -48,6 +48,26 @@ describe('Frota — regras puras no mapa (sem Three.js)', () => {
     expect(PASSO).toBeCloseTo(1 / 120, 8)
   })
 
+  it('diz aos motores como está o veículo ativo, e só ele', () => {
+    const frota = new Frota({ piso: pisoReal, bloqueado: obstaculoMapa, onda: () => 0 })
+    expect(frota.som()).toBeNull()
+
+    frota.entrar('kart')
+    expect(frota.som()).toMatchObject({ velocidade: 0, velMax: 8.5, noChao: true, turbo: false })
+    rodar(frota, .4, { z: 1, correr: true })
+    expect(frota.som(1).velocidade).toBeGreaterThan(1)
+    expect(frota.som(1)).toMatchObject({ acelerar: 1, turbo: true })
+    frota.sair()
+
+    frota.entrar('nave')
+    expect(frota.som().pousada).toBe(true)
+    rodar(frota, 1, { z: 1, segurarSalto: true })
+    expect(frota.som(1)).toMatchObject({ pousada: false, noChao: false, velMax: 12.5 })
+
+    frota.entrar('barco')
+    expect(frota.som()).toMatchObject({ noMar: true, velMax: 7.2 })
+  })
+
   it('sair no mar aberto, a voar alto ou a alta velocidade devolve null', () => {
     // Barco em alto mar (longe da praia)
     const fMar = new Frota({ piso: () => null, bloqueado: () => false, onda: () => 0 })

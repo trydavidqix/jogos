@@ -2,9 +2,9 @@
 
 <img src="docs/imagens/capa.webp" alt="O herói de cartola no Porto das Velas, diante das pontes e cachoeiras" width="100%">
 
-# Mar de Âmbar
+# O Segredo das Oito Ilhas
 
-**Uma aventura 3D no navegador: um menino pescador que cresce, explora ilhas, mergulha e voa.**
+**Uma aventura 3D para PC no navegador. Um menino pescador e uma raposa exploram o Mar de Âmbar para desvendar o segredo das oito ilhas.**
 
 [![Navegador](https://github.com/trydavidqix/jogos/actions/workflows/navegador.yml/badge.svg)](https://github.com/trydavidqix/jogos/actions/workflows/navegador.yml)
 ![Three.js](https://img.shields.io/badge/Three.js-0.188-1f8a83)
@@ -15,7 +15,7 @@
 
 </div>
 
-> Projeto pessoal, em desenvolvimento. Não é publicado nem vendido.
+> Projeto pessoal, em desenvolvimento, sem fins comerciais. Parte dos sons: [elevenlabs.io](https://elevenlabs.io). Os modelos e sons de terceiros mantêm as suas licenças, listadas nos [créditos](CREDITOS.md): não os reutilize fora do jogo.
 
 ## Jogar
 
@@ -30,6 +30,11 @@ npm run dev
 | Página | Endereço | O que tem |
 |---|---|---|
 | **Mapa** | http://localhost:5180/mundo.html | O jogo: ilhas, mar, voo e pesca |
+| Fase 1 | http://localhost:5180/fase1.html | Porto das Velas |
+| Fase 2 | http://localhost:5180/fase2.html | Bosque de Âmbar |
+| Fase 3 | http://localhost:5180/fase3.html | Catedral de Nácar |
+| Fase 4 | http://localhost:5180/fase4.html | Alto do Moinho |
+| Fase 5 | http://localhost:5180/fase5.html | Forte da Ressaca |
 | Herói | http://localhost:5180/ | O personagem de perto, com roupas e idades |
 | Veículos | http://localhost:5180/veiculos.html | O kart de dois lugares, na pista de teste |
 
@@ -60,7 +65,7 @@ Ele tem quatro idades: 3, 7, 12 e 17 anos. O jogo começa aos 7, com cinco roupa
 <td width="50%"><img src="docs/imagens/kart.webp" alt="O kart de dois lugares na linha de largada"></td>
 </tr>
 <tr>
-<td align="center"><b>Voo</b> sobre as ilhas de Mar de Âmbar</td>
+<td align="center"><b>Voo</b> sobre as ilhas do Mar de Âmbar</td>
 <td align="center"><b>Kart</b> para dois jogadores, ainda fora do mapa</td>
 </tr>
 </table>
@@ -104,3 +109,13 @@ cd jogos/navegador
 npm test
 npm run build
 ```
+
+## Licença
+
+O **código** escrito para este projeto está sob a [licença MIT](LICENSE): `src`, `testes`, `ferramentas` e `scripts`, em cada jogo e na raiz.
+
+A MIT **não** cobre:
+
+- **O herói, a história e as imagens** (`public/heroi`, `HISTORIA.md`, `docs/imagens`): todos os direitos reservados.
+- **Modelos, texturas e sons** (`public`, `arte`, `sons`): cada um segue a licença indicada nos [créditos](CREDITOS.md). Sem licença indicada, todos os direitos reservados.
+- **Skills de terceiros** (`.claude/skills`, `.agents/skills`): mantêm as licenças dos seus autores, indicadas nos [créditos](CREDITOS.md).

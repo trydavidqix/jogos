@@ -3,6 +3,23 @@ import { existsSync } from 'node:fs'
 import { TIPOS_ARMA } from '../src/armas/catalogo.js'
 import { criarAudio, criarPassadas, eventosDeTransicao, sonsDasArmas } from '../src/sistemas/audio.js'
 
+it('o aviso corta a cauda do som narrativo, mas não corta um novo uso do mesmo efeito', () => {
+  const players = new Map()
+  const audio = criarAudio({ criarPlayer(url) {
+    const player = { play:vi.fn(), pause:vi.fn() }
+    players.set(url,player)
+    return player
+  }})
+  const papel = players.get('/audio/world-interaction.mp3')
+  audio.tocar('interacao',true)
+  audio.tocar('avisoCombate')
+  expect(papel.pause).toHaveBeenCalledOnce()
+  audio.tocar('interacao',true)
+  audio.tocar('interacao')
+  audio.pararHistoria()
+  expect(papel.pause).toHaveBeenCalledOnce()
+})
+
 describe('audio do jogo', () => {
   it('prepara e reproduz um player para cada efeito', () => {
     const players = new Map()

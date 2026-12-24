@@ -137,6 +137,7 @@ export function criarAudio({
   avisar = (evento, erro) => console.warn(`Não foi possível reproduzir o som de ${evento}.`, erro),
 } = {}) {
   const players = new Map()
+  let narrativa = null
   for (const [evento, url] of Object.entries(SONS)) {
     const player = criarPlayer(url)
     player.preload = 'auto'
@@ -144,14 +145,24 @@ export function criarAudio({
     players.set(evento, player)
   }
 
+  function pararHistoria() {
+    narrativa?.pause()
+    narrativa = null
+  }
   return {
-    tocar(evento) {
+    pararHistoria,
+    tocar(evento, historia = false) {
       const player = players.get(evento)
       if (!player) throw new RangeError(`Evento de áudio desconhecido: ${evento}`)
+      if (historia || evento === 'avisoCombate') pararHistoria()
+      if (historia) narrativa = player
+      else if (player === narrativa) narrativa = null
       player.currentTime = 0
       const reproducao = player.play()
       if (reproducao && typeof reproducao.catch === 'function') {
-        void reproducao.catch((erro) => avisar(evento, erro))
+        void reproducao.catch((erro) => {
+          if (erro.name !== 'AbortError') avisar(evento, erro)
+        })
       }
     },
   }

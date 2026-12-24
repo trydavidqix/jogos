@@ -1,9 +1,16 @@
 import { Movimento } from '../heroi/controlo.js'
 import { Agil } from '../heroi/agil.js'
 import { piso, apoio, centro, Tabuleiros, terreno, ponteEm, bloqueioMar,rochaMarinha } from '../mapa/relevo.js'
-import { paredeGruta, mar } from '../mapa/lugares.js'
+import { paredeGruta, gruta, mar, saltos, lanternas, aros, lancamento } from '../mapa/lugares.js'
 
 const contorno=[[0,0],[.44,0],[-.44,0],[0,.44],[0,-.44],[.32,.32],[.32,-.32],[-.32,.32],[-.32,-.32]]
+const provas=[...saltos.flat(),...lanternas.map(([x,z])=>({x,z})),...aros,lancamento]
+
+// Nem o teto das grutas nem os percursos de precisão dão apoio ao salto extra.
+function permiteImpulso(x,z){
+  return !ponteEm(x,z)&&!gruta(x,z)&&!paredeGruta(x,z)&&
+    !provas.some(p=>Math.hypot(x-p.x,z-p.z)<4)
+}
 
 // O eixo Y da física é absoluto. O controlador da bancada continua no plano original.
 export class Travessia extends Movimento {
@@ -29,6 +36,8 @@ export class Travessia extends Movimento {
     return this.galeria ? this.galeria.piso(x,z) : this.solo(x,z,this.tabuleiros)
   }
   passo(dt,e,az){
+    // Pousar de asa ou desembarcar também devolve o apoio.
+    if(this.noChao&&this.agil.impulso)this.agil.limparParede()
     if(this.galeria?.forte){
       this.galeria.forte.correndo=!!e.correr
       if(e.arrancada&&!this.emRecuo)this.galeria.forte.arrancada=true
@@ -103,6 +112,7 @@ export class Travessia extends Movimento {
       return
     }
     this.salpico={x:p.x,z:p.z}
+    this.agil.limparParede()
     this.agil.modo=null
     this.nadando=true
     this.vy=Math.max(-3.2,this.vy*.44)
@@ -243,6 +253,7 @@ export class Travessia extends Movimento {
   }
   iniciarSalto(duplo=false){
     super.iniciarSalto()
+    this.agil.pulo=false
     this.repique=false
     const altura=this.galeria?.alturaSalto?.(this.fisica)
     const forte=this.galeria?.forte
@@ -335,7 +346,13 @@ export class Travessia extends Movimento {
     if(forte&&!this.emRecuo)forte.mover(this,dt,passos,direcao)
     else if(desliza)super.mover(dt,this.velocidade*Math.exp(-dt*2.85),Math.atan2(this.vx,this.vz))
     else if(this.galeria)super.mover(dt,passos,direcao)
-    else this.agil.mover(this,dt,passos,direcao,this.andarBase,this.pisoBase)
+    else{
+      if(this.agil.pulo&&!this.noChao&&!this.emRecuo&&!this.agil.modo&&permiteImpulso(x,z)){
+        const face=this.agil.parede(this,alvo?direcao:null)
+        if(face)this.agil.impulsionar(this,face)
+      }
+      this.agil.mover(this,dt,passos,direcao,this.andarBase,this.pisoBase)
+    }
     // Projetar a passada na encosta mantém o comprimento do passo em três dimensões.
     if(this.noChao && !this.plataforma && alvo>0){
       const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz)
@@ -360,6 +377,10 @@ export class Travessia extends Movimento {
         const {x:a,z:b}=p
         p.x=x;p.z=z
         if(this.agil.transpor(this,alvo,direcao))return
+        if(alvo&&!this.emRecuo&&!this.agil.modo&&this.tempo>=this.agil.sondarEm){
+          this.agil.sondarEm=this.tempo+.16
+          if(permiteImpulso(x,z)&&this.agil.parede(this))this.agil.dicaAte=this.tempo+1.6
+        }
         p.x=a;p.z=b
       }
       if(Math.abs(p.z-z)>1e-8 && !bloqueado(x,p.z)){p.x=x;this.vx=0}

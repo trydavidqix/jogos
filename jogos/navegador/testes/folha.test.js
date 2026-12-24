@@ -20,8 +20,41 @@ test('o bilhete de abertura vem antes da primeira pista e só aparece uma vez', 
   p.proxima()
   expect(p.passo()).toMatch(/mordeu/)
   expect(JSON.parse(dados.valor)).toEqual({abertura:true,lidas:['boia'],primeiro:null,
-    primeiraConclusao:null,versoVisto:false,gestos:[],segundaPata:false})
+    primeiraConclusao:null,versoVisto:false,gestos:[],segundaPata:false,desvios:p.folha.desvios.estado()})
   expect(partida(['cristal1'], 0, dados).passo()).toBeUndefined()
+})
+
+test('a pesca junto do bilhete grava o desenho na hora, mas espera a vez de falar', () => {
+  let escritas = 0
+  const dados = { getItem(){return this.valor}, setItem(k,v){escritas++;this.valor=v} }
+  const {fase,folha} = partida([],0,dados)
+  folha.observar(.1,{fase})
+  fase.marcar('prova0')
+  fase.marcar('cristal1')
+  const bilhete = folha.passo(.1, {vitorias:0})
+  expect(bilhete.texto).toMatch(/Quem pescou/)
+  expect(folha.observar(10,{fase},bilhete)).toBe(bilhete)
+  expect(JSON.parse(dados.valor).desvios.feitos).toEqual(['s1'])
+  const antes = escritas
+  for (const motivo of ['menu','oculto','perigo','pescando']) {
+    expect(folha.observar(10,{fase,[motivo]:true})).toBeNull()
+  }
+  expect(folha.observar(.1,{fase}).texto).toMatch(/mordida/)
+  expect(folha.observar(10,{fase})).toBeNull()
+  expect(escritas).toBe(antes)
+  const volta = partida(['prova0'],0,dados)
+  expect(volta.folha.observar(.1,{fase:volta.fase})).toBeNull()
+  expect(volta.folha.desvios.tem('s1')).toBe(true)
+})
+
+test.each(['luz','nos'])('um primeiro órfão (%s) não escolhe o fundo da partida nova', primeiro => {
+  const dados = {getItem:()=>JSON.stringify({primeiro,primeiraConclusao:primeiro==='luz'?'farol':'nos'})}
+  const {fase,folha}=partida([],0,dados)
+  expect(folha.primeiro).toBeNull()
+  expect(folha.final.primeiraConclusao).toBeNull()
+  if(primeiro==='nos') fase.marcar('farol')
+  folha.passo(.1,{vitorias:primeiro==='luz'?8:0})
+  expect(folha.final.primeiraConclusao).toBe(primeiro==='nos'?'farol':'nos')
 })
 
 test('Bosque antes do Jardim, sem repetir o objetivo já alcançado', () => {
@@ -84,6 +117,14 @@ function lerVerso(p) {
   expect(p.proxima(c)).toMatch(/Porto/)
   expect(p.proxima(c)).toBeUndefined()
 }
+
+test('acender a luz antes de terminar de ler não traz pistas do altar para o Porto', () => {
+  const p = partida(tudo.slice(0,5))
+  for(const id of tudo) p.fase.marcar(id)
+  expect(p.passo()).toMatch(/sinal chegou/)
+  expect(p.proxima()).toMatch(/B abre/)
+  expect(p.proxima()).toBeUndefined()
+})
 
 test.each([0,8])('farol com %i vitórias, gravação bloqueada', v => {
   const p = partida(tudo.slice(0,7), v, { getItem(){throw Error()}, setItem(){throw Error()} })
@@ -154,4 +195,18 @@ test('pistas não passam por cima de menus, pesca ou combate', () => {
   }
   expect(p.passo()).toMatch(/unha torta/)
   expect(p.proxima()).toBeUndefined()
+})
+
+test('os desvios esperam no Porto até o encontro final e continuam fora dele', () => {
+  const dados = final => ({ getItem: () => JSON.stringify({abertura:true,lidas:['luz','rotas'],versoVisto:true,
+    gestos:final?['aceno']:[],segundaPata:final}), setItem() {} })
+  const falar = (final, pos) => {
+    const {fase,folha} = partida(tudo, 8, dados(final))
+    folha.observar(.1,{fase,pos})
+    fase.marcar('prova0')
+    return folha.observar(.1,{fase,pos})
+  }
+  expect(falar(false,{x:0,z:3})).toBeNull()
+  expect(falar(false,{x:40,z:3})).not.toBeNull()
+  expect(falar(true,{x:0,z:3})).not.toBeNull()
 })

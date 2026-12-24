@@ -172,8 +172,8 @@ function criarBarra(){
 }
 
 // Entradas, efeitos e barra. `livre()` diz se o jogador pode usar armas agora.
-export function criarArmas({tela,cena,livre,campanha}){
-  const porte=new Porte(),{combate}=porte,efeitos=criarEfeitos(cena,{mostrarNumeros:false})
+export function criarArmas({tela,cena,livre,campanha,storage}){
+  const porte=new Porte(new InventarioArmas({storage})),{combate}=porte,efeitos=criarEfeitos(cena,{mostrarNumeros:false})
   const grupo=cena.getObjectByName('efeitos_armas'),barra=criarBarra(),ponta=new Vector3()
   let aviso='',relogio=0,toque=null
   const dizer=s=>{aviso=s;relogio=1.6}

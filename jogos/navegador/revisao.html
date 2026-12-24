@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão do jogo • O Segredo das Oito Ilhas</title>
+<style>
+:root {
+  --papel: #f5ecd6;
+  --borda: #d6c59f;
+  --tinta: #23414a;
+  --suave: #45626b;
+  --ambar: #e08a2e;
+  --ambar-escuro: #b86614;
+  --aguada: #7aa9b2;
+  --verde: #2c7a5b;
+  --alerta: #9c3d28;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 22px 24px 28px;
+  background: radial-gradient(circle at top, #e4dac0, #d4c6a3);
+  color: var(--tinta);
+  font: 500 15px/1.45 system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+.pagina {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--borda);
+}
+h1 {
+  margin: 0;
+  font: italic 30px/1.15 Georgia, serif;
+}
+header p {
+  margin: 0;
+  color: var(--suave);
+  font-size: 14.5px;
+}
+.faixa {
+  background: radial-gradient(ellipse at 20% 20%, #fffaf0, var(--papel) 76%, #eadec1);
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 4px 14px rgba(35, 65, 74, .10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+.faixa.em-teste {
+  border-color: var(--ambar);
+  background: linear-gradient(135deg, #fff6e5, #f8e9cb);
+}
+.faixa.erro {
+  border-color: var(--alerta);
+  background: linear-gradient(135deg, #fff1ec, #f7dfd7);
+}
+.estado-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.etiqueta {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  background: #dfece8;
+  color: var(--verde);
+}
+.faixa.em-teste .etiqueta {
+  background: #fde5c4;
+  color: var(--ambar-escuro);
+}
+.faixa.erro .etiqueta {
+  background: #f5cfc5;
+  color: var(--alerta);
+}
+.estado-titulo {
+  margin: 0;
+  font: 700 20px/1.25 Georgia, serif;
+}
+.estado-detalhe {
+  margin: 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+.acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.aviso-abas {
+  background: #fff8e6;
+  border: 1.5px dashed var(--ambar);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #5c3a12;
+}
+.aviso-abas strong {
+  color: #3d2407;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.cartao {
+  background: radial-gradient(ellipse at 25% 20%, #fffaf0, var(--papel) 74%, #eadec1);
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 4px 14px rgba(35, 65, 74, .10), inset 0 0 22px rgba(176, 149, 102, .16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cartao.ativo {
+  border-color: var(--ambar);
+  box-shadow: 0 0 0 2px rgba(224, 138, 46, .28), 0 6px 16px rgba(35, 65, 74, .12);
+}
+.sessao-tag {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--suave);
+}
+.cartao h2 {
+  margin: 4px 0 6px;
+  font: 700 21px/1.2 Georgia, serif;
+}
+.cartao p {
+  margin: 0;
+  color: var(--suave);
+  font-size: 14.5px;
+}
+button, .link-botao {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font: 700 14.5px/1.2 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .08s ease, background-color .15s ease, opacity .15s ease;
+}
+button:active, .link-botao:active {
+  transform: translateY(1px);
+}
+button:focus-visible, .link-botao:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 2px;
+}
+.btn-primario {
+  width: 100%;
+  background: var(--tinta);
+  color: #fffaf0;
+}
+.btn-primario:hover:not(:disabled) {
+  background: #1a3138;
+}
+.btn-voltar {
+  background: var(--ambar);
+  color: #fffdf8;
+}
+.btn-voltar:hover:not(:disabled) {
+  background: var(--ambar-escuro);
+}
+.btn-secundario {
+  background: #e6dac0;
+  color: var(--tinta);
+  border: 1px solid var(--borda);
+}
+.btn-secundario:hover:not(:disabled) {
+  background: #dcd0b2;
+}
+button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--borda);
+  font-size: 13.5px;
+  color: var(--suave);
+}
+.mensagem {
+  min-height: 22px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--verde);
+}
+.mensagem.erro {
+  color: var(--alerta);
+}
+@media (max-width: 860px) {
+  .grade { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <h1>Revisão com a criança</h1>
+    <p>Escolha a sessão para jogar. O progresso da família fica guardado numa cópia antes de começar.</p>
+  </header>
+
+  <section id="faixa-estado" class="faixa" aria-live="polite">
+    <div class="estado-texto">
+      <span id="etiqueta-estado" class="etiqueta">Partida da família</span>
+      <h2 id="titulo-estado" class="estado-titulo">Ativa agora: Nossa partida</h2>
+      <p id="detalhe-estado" class="estado-detalhe">Nenhuma partida de teste está ativa.</p>
+    </div>
+    <div class="acoes-topo">
+      <button id="btn-repor" type="button" class="btn-voltar" disabled>Voltar à nossa partida</button>
+      <a id="link-jogo" class="link-botao btn-secundario" href="/mundo.html">Abrir o jogo</a>
+    </div>
+  </section>
+
+  <div class="aviso-abas" role="note">
+    <strong>Feche antes outras abas de O Segredo das Oito Ilhas.</strong>
+    Se o jogo estiver aberto em outra aba, ele pode gravar por cima da partida escolhida aqui.
+  </div>
+
+  <main id="grade" class="grade" aria-label="Partidas preparadas para a revisão"></main>
+
+  <footer class="rodape">
+    <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+    <span>Trocar de sessão sem clicar em "Voltar à nossa partida" mantém a cópia original intacta.</span>
+  </footer>
+</div>
+
+<script type="module">
+import { PARTIDAS, estadoPartidas, comecarPartida, reporCopia } from './src/sistemas/partidas.js'
+
+const faixa = document.getElementById('faixa-estado')
+const etiqueta = document.getElementById('etiqueta-estado')
+const titulo = document.getElementById('titulo-estado')
+const detalhe = document.getElementById('detalhe-estado')
+const btnRepor = document.getElementById('btn-repor')
+const linkJogo = document.getElementById('link-jogo')
+const grade = document.getElementById('grade')
+const mensagem = document.getElementById('mensagem')
+
+const botoesPartida = new Map()
+const cartoesPartida = new Map()
+
+for (const p of PARTIDAS) {
+  const card = document.createElement('article')
+  card.className = 'cartao'
+
+  const topo = document.createElement('div')
+  const tag = document.createElement('div')
+  tag.className = 'sessao-tag'
+  tag.textContent = p.sessao
+
+  const h2 = document.createElement('h2')
+  h2.textContent = p.nome
+
+  const desc = document.createElement('p')
+  desc.textContent = p.descricao
+
+  topo.append(tag, h2, desc)
+
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'btn-primario'
+  btn.textContent = `Abrir "${p.nome}"`
+  btn.addEventListener('click', () => abrirPartida(p.id))
+
+  card.append(topo, btn)
+  grade.append(card)
+  botoesPartida.set(p.id, btn)
+  cartoesPartida.set(p.id, card)
+}
+
+function mostrarMensagem(texto, erro = false) {
+  mensagem.textContent = texto
+  mensagem.classList.toggle('erro', erro)
+}
+
+function atualizar() {
+  const estado = estadoPartidas(storageSeguro())
+  faixa.classList.remove('em-teste', 'erro')
+
+  for (const [id, card] of cartoesPartida) {
+    card.classList.toggle('ativo', estado.partidaAtiva === id)
+  }
+
+  const bloqueado = !estado.disponivel || estado.copiaEstragada
+  for (const btn of botoesPartida.values()) btn.disabled = bloqueado
+
+  if (!estado.disponivel) {
+    faixa.classList.add('erro')
+    etiqueta.textContent = 'Armazenamento bloqueado'
+    titulo.textContent = 'Não foi possível ler o progresso do navegador'
+    detalhe.textContent = 'Nada foi alterado. Verifique se a janela permite gravar dados locais.'
+    btnRepor.disabled = true
+    linkJogo.textContent = 'Abrir o jogo'
+    return
+  }
+
+  if (estado.copiaEstragada) {
+    faixa.classList.add('erro')
+    etiqueta.textContent = 'Atenção'
+    titulo.textContent = 'A cópia guardada está corrompida'
+    detalhe.textContent = 'Nada foi apagado para proteger seus dados. Avise o Claude antes de continuar.'
+    btnRepor.disabled = true
+    linkJogo.textContent = 'Abrir o jogo'
+    return
+  }
+
+  if (estado.emTeste) {
+    faixa.classList.add('em-teste')
+    etiqueta.textContent = 'Partida de teste ativa'
+    titulo.textContent = `Ativa agora: ${estado.nomeAtiva}`
+    detalhe.textContent = 'A partida da família está guardada em segurança. Quando terminar, clique em "Voltar à nossa partida".'
+    btnRepor.disabled = false
+    linkJogo.textContent = 'Continuar no jogo'
+  } else {
+    etiqueta.textContent = 'Partida da família'
+    titulo.textContent = 'Ativa agora: Nossa partida'
+    detalhe.textContent = estado.temCopia
+      ? 'Existe uma cópia de segurança guardada. Você pode restaurar ou escolher uma sessão abaixo.'
+      : 'Nenhuma partida de teste está ativa. Ao escolher uma sessão abaixo, fazemos uma cópia antes.'
+    btnRepor.disabled = !estado.temCopia
+    linkJogo.textContent = 'Abrir nossa partida'
+  }
+}
+
+function storageSeguro() {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+function abrirPartida(id) {
+  mostrarMensagem('')
+  const res = comecarPartida(storageSeguro(), id)
+  atualizar()
+  if (!res.ok) {
+    const aviso = res.erro === 'copia_estragada'
+      ? 'A cópia guardada está corrompida. Nada foi alterado; avise o Claude.'
+      : 'Não foi possível guardar a cópia da partida da família. Nada foi alterado.'
+    mostrarMensagem(aviso, true)
+    return
+  }
+  mostrarMensagem(`Partida "${res.nome}" pronta. Abrindo o jogo…`)
+  window.location.href = '/mundo.html'
+}
+
+btnRepor.addEventListener('click', () => {
+  mostrarMensagem('')
+  const res = reporCopia(storageSeguro())
+  atualizar()
+  if (!res.ok) {
+    const aviso = res.erro === 'copia_estragada'
+      ? 'A cópia guardada está corrompida. Nada foi alterado; avise o Claude.'
+      : 'Não foi possível devolver a partida da família agora. A cópia continua guardada.'
+    mostrarMensagem(aviso, true)
+    return
+  }
+  mostrarMensagem('Pronto! Nossa partida voltou exatamente como estava.')
+})
+
+window.addEventListener('storage', atualizar)
+window.addEventListener('pageshow', atualizar)
+atualizar()
+</script>
+</body>
+</html>
