@@ -30,42 +30,42 @@ const COR_COURO = hexLin(0x643c20)
 export function prepararTrotinete(T, m9) {
   const q0 = criarQuadro(0, 0, 0)
 
-  // 1. Prancha de palito de gelado (1,48 m de comprimento, pontas arredondadas, topo em y = 0,24 m!)
+  // 1. Prancha de palito de gelado (z = -0,48..+0,48 m, topo em y = 0,24 m, livre das duas rodas em ±0,64 m!)
   const bPalito = new BancoCor()
-  addCaixaBoleada(bPalito, quadroEm(q0, 0, 0.20, -0.02), 0.36, 0.08, 1.14, 0.025,
+  addCaixaBoleada(bPalito, quadroEm(q0, 0, 0.20, 0), 0.34, 0.08, 0.62, 0.025,
     (nx, ny) => (ny > 0.3 ? COR_PALITO_A : COR_PALITO_B))
-  // Pontas semicirculares características do palito de gelado
+  // Pontas semicirculares características do palito de gelado (encerram em ±0,48 m, sem atravessar as tampas!)
   for (const sz of [-1, 1]) {
-    addTuboArcoCor(bPalito, quadroEm(q0, 0, 0.20, sz * 0.56), [[0, -0.04, 0], [0, 0.04, 0]], 0.18, 14, () => COR_PALITO_A)
+    addTuboArcoCor(bPalito, quadroEm(q0, 0, 0.20, sz * 0.31), [[0, -0.04, 0], [0, 0.04, 0]], 0.17, 14, () => COR_PALITO_A)
   }
-  // Eixo traseiro em arame dobrado ligando o palito à roda traseira (z = -0,62, y = 0,16)
   const geoPalito = bPalito.construirGeo(T)
 
   const bSuporte = new BancoCor()
   for (const sx of [-1, 1]) {
-    addTuboArcoCor(bSuporte, q0, [[sx * 0.14, 0.20, -0.44], [sx * 0.12, 0.16, -0.62]], 0.022, 6, () => COR_CLIPE)
-    // Abraçadeira frontal prendendo o clipe ao palito
-    addTuboArcoCor(bSuporte, q0, [[sx * 0.16, 0.16, 0.44], [sx * 0.16, 0.26, 0.44], [sx * 0.05, 0.27, 0.56]], 0.020, 6, () => COR_CLIPE)
+    // Garfo traseiro de arame ligando a ponta do palito ao eixo traseiro (z = -0,64, y = 0,15)
+    addTuboArcoCor(bSuporte, q0, [[sx * 0.12, 0.20, -0.38], [sx * 0.11, 0.15, -0.64]], 0.022, 6, () => COR_CLIPE)
+    // Abraçadeira frontal ligando a ponta dianteira do palito à coluna do clipe (z = +0,64)
+    addTuboArcoCor(bSuporte, q0, [[sx * 0.12, 0.20, 0.38], [sx * 0.06, 0.28, 0.58]], 0.020, 6, () => COR_CLIPE)
   }
-  addTuboArcoCor(bSuporte, q0, [[-0.14, 0.16, -0.62], [0.14, 0.16, -0.62]], 0.018, 6, () => COR_CLIPE)
+  addTuboArcoCor(bSuporte, q0, [[-0.12, 0.15, -0.64], [0.12, 0.15, -0.64]], 0.018, 6, () => COR_CLIPE)
   const geoSuporte = bSuporte.construirGeo(T)
 
-  // 2. Roda feita de duas tampas de garrafa serrilhadas costas-com-costas (raio = 0,16 m -> centro em y = 0,16 toca y = 0!)
+  // 2. Roda feita de duas tampas de garrafa serrilhadas costas-com-costas (raio = 0,15 m -> centro em y = 0,15 toca y = 0!)
   const bRoda = new BancoCor()
-  addTuboArcoCor(bRoda, quadroEm(q0, 0, 0, 0, 0, 0, PI * 0.5), [[0, -0.055, 0], [0, 0.055, 0]], 0.16, 18,
+  addTuboArcoCor(bRoda, quadroEm(q0, 0, 0, 0, 0, 0, PI * 0.5), [[0, -0.055, 0], [0, 0.055, 0]], 0.15, 18,
     () => COR_TAMPA_A, { estrias: 18, ampEstria: 0.06 })
-  addTuboArcoCor(bRoda, quadroEm(q0, 0, 0, 0, 0, 0, PI * 0.5), [[0, -0.062, 0], [0, 0.062, 0]], 0.11, 12, () => COR_TAMPA_C)
+  addTuboArcoCor(bRoda, quadroEm(q0, 0, 0, 0, 0, 0, PI * 0.5), [[0, -0.062, 0], [0, 0.062, 0]], 0.105, 12, () => COR_TAMPA_C)
   const geoRoda = bRoda.construirGeo(T)
 
   // 3. Travão traseiro feito de meia tampa dobrada articulada sobre a roda traseira!
   const bTravao = new BancoCor()
   addSuperficieArco(bTravao, q0, 8, 4, (u, v) => {
     const a = u * PI * 0.62
-    return [(v - 0.5) * 0.16, sin(a) * 0.21, -cos(a) * 0.21]
+    return [(v - 0.5) * 0.16, sin(a) * 0.20, -cos(a) * 0.20]
   }, () => COR_TAMPA_B, { inverter: true })
   addSuperficieArco(bTravao, q0, 8, 4, (u, v) => {
     const a = u * PI * 0.62
-    return [(v - 0.5) * 0.16, sin(a) * 0.19, -cos(a) * 0.19]
+    return [(v - 0.5) * 0.16, sin(a) * 0.18, -cos(a) * 0.18]
   }, () => COR_TAMPA_B, { inverter: false })
   const geoTravao = bTravao.construirGeo(T)
 
@@ -104,16 +104,16 @@ export function prepararTrotinete(T, m9) {
     corpo.add(malhaPeca(T, geoSuporte, m9.metal, 'trot-suporte'))
 
     const rodaTras = malhaPeca(T, geoRoda, m9.lata, 'trot-roda-tras')
-    rodaTras.position.set(0, 0.16, -0.62)
+    rodaTras.position.set(0, 0.15, -0.64)
     corpo.add(rodaTras)
 
     const travao = malhaPeca(T, geoTravao, m9.lata, 'trot-travao')
-    travao.position.set(0, 0.16, -0.62)
+    travao.position.set(0, 0.15, -0.64)
     corpo.add(travao)
 
     // Conjunto esterçante da frente (clipe + punhos + roda dianteira + pontos das mãos)
     const dir = new T.Group()
-    dir.position.set(0, 0.16, 0.62)
+    dir.position.set(0, 0.15, 0.64)
     dir.add(malhaPeca(T, geoClipe, m9.metal, 'trot-clipe'))
     dir.add(malhaPeca(T, geoPunhos, m9.la, 'trot-punhos'))
     const rodaFrente = malhaPeca(T, geoRoda, m9.lata, 'trot-roda-frente')
@@ -143,10 +143,10 @@ export function prepararTrotinete(T, m9) {
     grupo.add(corpo)
 
     function atualizar(_t = 0, _dt = 0, estado = undefined) {
-      const gui = lim(estado?.guiador ?? 0, -1, 1)
-      const rodaAng = estado?.roda ?? 0
-      const incl = estado?.inclina ?? 0
-      const trav = lim(estado?.travao ?? 0)
+      const gui = lim(Number.isFinite(estado?.guiador) ? estado.guiador : 0, -1, 1)
+      const rodaAng = Number.isFinite(estado?.roda) ? estado.roda : 0
+      const incl = Number.isFinite(estado?.inclina) ? estado.inclina : 0
+      const trav = lim(Number.isFinite(estado?.travao) ? estado.travao : 0)
 
       dir.rotation.y = -gui * 0.58
       rodaFrente.rotation.x = rodaAng
@@ -235,12 +235,13 @@ export function prepararHelicoptero(T, m9) {
   }
   const geoHelice = bHelice.construirGeo(T)
 
-  // Hélice de cauda (pivô em [0.16, 1.48, -2.22])
+  // Hélice de cauda com eixo encaixado na deriva (pivô em [0.09, 1.48, -2.20])
   const bCaudaH = new BancoCor()
+  addTuboArcoCor(bCaudaH, q0, [[-0.08, 0, 0], [0.02, 0, 0]], 0.032, 6, () => COR_ACO)
   addEsferaArcoCor(bCaudaH, q0, 0.06, 0.06, 0.06, () => COR_LATAO, 7, 5)
   for (let i = 0; i < 2; i++) {
     const a = i * PI
-    addCaixaBoleada(bCaudaH, criarQuadro(0, sin(a) * 0.22, cos(a) * 0.22, 0, a, 0), 0.03, 0.10, 0.44, 0.01, COR_HELI_B)
+    addCaixaBoleada(bCaudaH, criarQuadro(0.02, sin(a) * 0.22, cos(a) * 0.22, 0, a, 0), 0.03, 0.10, 0.44, 0.01, COR_HELI_B)
   }
   const geoCaudaH = bCaudaH.construirGeo(T)
 
@@ -271,7 +272,7 @@ export function prepararHelicoptero(T, m9) {
     corpo.add(heliceM)
 
     const heliceC = malhaPeca(T, geoCaudaH, m9.lata, 'heli-rotor-cauda')
-    heliceC.position.set(0.16, 1.48, -2.22)
+    heliceC.position.set(0.09, 1.48, -2.20)
     corpo.add(heliceC)
 
     const chave = malhaPeca(T, geoChave, m9.metal, 'heli-chave-corda')
@@ -290,20 +291,21 @@ export function prepararHelicoptero(T, m9) {
     grupo.add(corpo)
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
-      const hel = estado?.helice ?? 0
-      const corda = lim(estado?.corda ?? 0)
+      const tt = Number.isFinite(t) ? t : 0
+      const hel = Number.isFinite(estado?.helice) ? estado.helice : 0
+      const corda = lim(Number.isFinite(estado?.corda) ? estado.corda : 0)
       const incl = estado?.inclina ?? 0
 
       heliceM.rotation.y = hel
       heliceC.rotation.x = hel * 2.4
       chave.rotation.x = -corda * PI * 4.0
 
-      const pitch = typeof incl === 'object' ? (incl.x ?? 0) : incl
-      const roll = typeof incl === 'object' ? (incl.z ?? 0) : 0
+      const pitch = incl && typeof incl === 'object' ? (Number.isFinite(incl.x) ? incl.x : 0) : (Number.isFinite(incl) ? incl : 0)
+      const roll = incl && typeof incl === 'object' && Number.isFinite(incl.z) ? incl.z : 0
       corpo.rotation.x = pitch * 0.24
       corpo.rotation.z = roll * 0.24
       // Vibração mecânica bem leve quando a corda está tensa
-      corpo.position.y = corda * sin(t * 9.0) * 0.015
+      corpo.position.y = corda * sin(tt * 9.0) * 0.015
     }
 
     atualizar(0, 0, undefined)

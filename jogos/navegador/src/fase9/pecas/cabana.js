@@ -75,8 +75,8 @@ export function prepararCabana(T, m9) {
         }
       }
     } else if (nome === 'prateleira') {
-      // Parede de toras ao fundo (z = -4,8 m) + prateleira comprida em y topo = 5,40 m com mãos-francesas!
-      addCaixaBoleada(bMad, quadroEm(q0, 0, 3.60, -4.85), 11.2, 7.20, 0.50, 0.04, COR_TABUA_B)
+      // Parede de toras ao fundo (z = -4,85 m, largura 13,4 m fechando cantos com janela e lareira!) + prateleira em y = 5,40 m
+      addCaixaBoleada(bMad, quadroEm(q0, 0, 3.60, -4.85), 13.4, 7.20, 0.50, 0.04, COR_TABUA_B)
       addCaixaBoleada(bMad, quadroEm(q0, 0, 5.26, -3.72), 9.2, 0.28, 1.85, 0.04, COR_TABUA_CL)
       // 3 suportes triangulares firmes colados à parede e sob a prateleira
       for (const sx of [-3.6, 0, 3.6]) {
@@ -94,10 +94,10 @@ export function prepararCabana(T, m9) {
       addCaixaBoleada(bMad, quadroEm(q0, -6.10, 3.68, 0), 1.35, 0.24, 4.95, 0.04, COR_TABUA_CL)
       addCaixaBoleada(bMad, quadroEm(q0, -6.36, 5.02, 0), 0.20, 2.48, 0.16, 0.02, COR_TABUA_A)
       addCaixaBoleada(bMad, quadroEm(q0, -6.36, 5.02, 0), 0.20, 0.16, 4.65, 0.02, COR_TABUA_A)
-      // Vidraça com geada azulada + montinho de neve acumulado no canto do peitoril!
+      // Vidraça com geada azulada + montinho de neve assentado sobre a borda externa do peitoril!
       addCaixaBoleada(bVidro, quadroEm(q0, -6.48, 5.02, 0), 0.06, 2.40, 4.55, 0.01, COR_NEVE_J)
       for (const sz of [-1.45, 0, 1.45]) {
-        addEsferaArcoCor(bNeve, quadroEm(q0, -6.70, 3.86, sz), 0.34, 0.22, 0.72, () => COR_NEVE_J, 9, 6)
+        addEsferaArcoCor(bNeve, quadroEm(q0, -6.58, 3.84, sz), 0.22, 0.16, 0.68, () => COR_NEVE_J, 9, 6)
       }
     } else if (nome === 'lareira') {
       // Lareira de pedra ao fundo-direita (x = 6,4 m): base/soleira em y = 0,30 m, consolo superior em y = 4,80 m!
@@ -110,9 +110,9 @@ export function prepararCabana(T, m9) {
       addCaixaBoleada(bPedra, quadroEm(q0, 6.45, 5.95, 0), 1.45, 2.30, 3.40, 0.08, COR_PEDRA_A)
       // Prateleira/consolo de madeira maciça da lareira (topo exato em y = 4,80 m!)
       addCaixaBoleada(bMad, quadroEm(q0, 5.95, 4.64, 0), 2.25, 0.32, 5.45, 0.05, COR_TABUA_CL)
-      // Toras de lenha + brasas calmas no fundo da lareira
+      // Toras de lenha assentadas sobre a soleira (y = 0,30 m) + brasas calmas no fundo da lareira
       for (const [lz, ry] of [[-0.35, 0.25], [0.32, -0.32], [0, 0.05]]) {
-        addTuboArcoCor(bMad, quadroEm(q0, 6.20, 0.52, lz, ry, 0, PI * 0.5), [[0, -0.75, 0], [0, 0.75, 0]], 0.20, 8, () => COR_TABUA_B)
+        addTuboArcoCor(bMad, quadroEm(q0, 6.20, 0.46, lz, ry, 0, PI * 0.5), [[0, -0.75, 0], [0, 0.75, 0]], 0.18, 8, () => COR_TABUA_B)
       }
       for (const [bx, bz, br] of [[6.18, -0.45, 0.34], [6.22, 0.05, 0.42], [6.16, 0.52, 0.32]]) {
         addEsferaArcoCor(bBrasa, quadroEm(q0, bx, 0.44, bz), br, br * 0.52, br, () => COR_BRASA_L, 8, 5)
@@ -143,17 +143,18 @@ export function prepararCabana(T, m9) {
   }
 
   return function criarCabana(modulo = 'completo') {
+    const modo = modulo || 'completo'
     const grupo = new T.Group()
-    grupo.name = `peca-cabana-${modulo}`
+    grupo.name = `peca-cabana-${modo}`
 
     const matBrasa = new T.MeshStandardMaterial({
       color: 0x62240c, vertexColors: true, emissive: 0xe6681c,
       emissiveIntensity: 0.65 * m9.brilho, roughness: 0.48,
     })
 
-    const chaves = modulo === 'completo'
+    const chaves = modo === 'completo'
       ? ['mesa', 'prateleira', 'janela', 'lareira']
-      : (['mesa', 'prateleira', 'janela', 'lareira'].includes(modulo) ? [modulo] : ['mesa'])
+      : (['mesa', 'prateleira', 'janela', 'lareira'].includes(modo) ? [modo] : ['mesa'])
 
     const modulos = {}
     for (const k of chaves) {
@@ -171,8 +172,9 @@ export function prepararCabana(T, m9) {
     ]
 
     function atualizar(t = 0) {
+      const tt = Number.isFinite(t) ? t : 0
       // Respiração bem suave das brasas na lareira (sem cintilação rápida!)
-      matBrasa.emissiveIntensity = (0.58 + 0.12 * sin(t * 1.4)) * m9.brilho
+      matBrasa.emissiveIntensity = (0.58 + 0.12 * sin(tt * 1.4)) * m9.brilho
     }
 
     atualizar(0)
@@ -205,31 +207,31 @@ export function prepararObjeto(T, m9) {
       addCaixaBoleada(bA, quadroEm(q0, -1.24, 0.45, 0), 0.22, 0.90, 3.45, 0.06, COR_CAPA_LIV)
       addCaixaBoleada(bB, quadroEm(q0, 0.06, 0.45, 0), 2.42, 0.62, 3.24, 0.02, COR_PAGINA)
     } else if (tipo === 'caneca') {
-      // Caneca gigante esmaltada cheia de chocolate quente firme (altura = 2,00 m, diâmetro 2,10 m!)
+      // Caneca gigante esmaltada cheia de chocolate quente visível no topo (altura = 2,00 m, diâmetro 2,10 m!)
       matA = m9.ceramica; matB = m9.madeira
       altura = 2.00
       superficie = { largura: 2.1, comprimento: 2.1, altura, inclinada: false }
-      addTuboArcoCor(bA, q0, [[0, 0, 0], [0, 2.00, 0]], [1.02, 1.06], 20,
+      addTuboArcoCor(bA, q0, [[0, 0, 0], [0, 1.98, 0]], [1.02, 1.06], 20,
         (t) => (t > 0.90 ? COR_CANECA_B : COR_CANECA))
       // Alça curva lateral robusta (serve como degrau intermediário em y ~ 1,10 m!)
       addTuboArcoCor(bA, q0, [
         [0.98, 1.64, 0], [1.62, 1.56, 0], [1.74, 1.02, 0], [1.58, 0.48, 0], [0.98, 0.40, 0],
       ], 0.18, 8, () => COR_CANECA)
-      // Superfície interna plana do cacau quente no topo (evita buraco fundo!)
-      addTuboArcoCor(bB, q0, [[0, 1.90, 0], [0, 1.98, 0]], 0.94, 18, () => COR_CACAU)
+      // Superfície interna plana do cacau quente visível acima da tampa do cilindro (y = 2,00 m!)
+      addTuboArcoCor(bB, q0, [[0, 1.96, 0], [0, 2.005, 0]], 0.94, 18, () => COR_CACAU)
     } else if (tipo === 'lapis') {
-      // Lápis sextavado gigante deitado como ponte/viga (altura = 0,66 m, comprimento 5,4 m!)
+      // Lápis sextavado gigante deitado como ponte/viga (altura = 0,68 m, base firme em y = 0!)
       matA = m9.madeiraClara; matB = m9.metal
-      altura = 0.66
+      altura = 0.68
       superficie = { largura: 0.62, comprimento: 5.4, altura, inclinada: false }
-      // Corpo hexagonal de madeira amarela assentado com face plana em y = 0 e topo plano em y = 0,66 m!
-      addTuboArcoCor(bA, quadroEm(q0, 0, 0.33, -2.40, 0, PI * 0.5, 0), [[0, 0, 0], [0, 4.00, 0]], 0.38, 6, () => COR_LAPIS)
+      // Corpo hexagonal de madeira amarela assentado em y = 0 (centro y = 0,35, raio 0,35 -> sem vazar abaixo de 0!)
+      addTuboArcoCor(bA, quadroEm(q0, 0, 0.35, -2.40, 0, PI * 0.5, 0), [[0, 0, 0], [0, 4.00, 0]], 0.35, 6, () => COR_LAPIS)
       // Ponta apontada de madeira + grafite rombudo (+z)
-      addTuboArcoCor(bA, quadroEm(q0, 0, 0.33, 1.60, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.85, 0]], [0.36, 0.12], 8, () => COR_PALITO_A_OBJ)
-      addTuboArcoCor(bA, quadroEm(q0, 0, 0.33, 2.45, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.32, 0]], [0.12, 0.03], 8, () => COR_GRAFITE)
+      addTuboArcoCor(bA, quadroEm(q0, 0, 0.35, 1.60, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.85, 0]], [0.34, 0.12], 8, () => COR_PALITO_A_OBJ)
+      addTuboArcoCor(bA, quadroEm(q0, 0, 0.35, 2.45, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.32, 0]], [0.12, 0.03], 8, () => COR_GRAFITE)
       // Virola metálica + borracha atrás (-z)
-      addTuboArcoCor(bB, quadroEm(q0, 0, 0.33, -2.78, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.40, 0]], 0.37, 10, () => COR_CAPA_DET)
-      addTuboArcoCor(bA, quadroEm(q0, 0, 0.33, -3.16, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.40, 0]], 0.35, 10, () => COR_BORRACHA)
+      addTuboArcoCor(bB, quadroEm(q0, 0, 0.35, -2.78, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.40, 0]], 0.35, 10, () => COR_CAPA_DET)
+      addTuboArcoCor(bA, quadroEm(q0, 0, 0.35, -3.16, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.40, 0]], 0.33, 10, () => COR_BORRACHA)
     } else if (tipo === 'luva') {
       // Luva grossa de lã tricotada pousada macia (altura = 0,85 m)
       matA = m9.la; matB = m9.la
@@ -257,8 +259,8 @@ export function prepararObjeto(T, m9) {
         const w = u < 0.62 ? 0.46 + u * 0.24 : 0.62 + sin(((u - 0.62) / 0.38) * PI) * 0.66
         return [(v * 2 - 1) * w, Math.max(0.0, yRampa(u) - 0.14), -2.4 + u * 5.0]
       }, () => COR_COLHER, { inverter: false })
-      // Apoio traseiro sob a concha alta para ficar firme em y = 0 (nunca a flutuar!)
-      addEsferaArcoCor(bA, quadroEm(q0, 0, 0.62, 1.85), 0.72, 0.62, 0.92, () => COR_COLHER, 10, 7)
+      // Apoio traseiro sob a concha alta para ficar firme em y = 0 (tucked abaixo da concha em y = 1,02!)
+      addEsferaArcoCor(bA, quadroEm(q0, 0, 0.48, 1.85), 0.66, 0.48, 0.84, () => COR_COLHER, 10, 7)
     } else if (tipo === 'novelo') {
       // Novelo gigante de lã macia com fios cruzados e topo levemente achatado (altura = 1,85 m)
       matA = m9.la; matB = m9.la

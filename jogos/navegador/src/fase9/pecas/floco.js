@@ -73,7 +73,7 @@ export function prepararFloco(T, m9) {
     const bCorpo = new BancoCor()
 
     if (idx === 0) {
-      // Tipo 0 — Bolinha de gorro: corpo redondo com gorro de lã inclinado e pompom (~468 + 140 = 608 tris!)
+      // Tipo 0 — Bolinha de gorro: corpo redondo com gorro de lã inclinado e pompom (406 + 140 = 546 tris!)
       addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.175, 0), 0.175, 0.165, 0.175,
         (_u, v) => mistCor(COR_NEVE_CIMA, COR_NEVE_BAIXO, v * 0.85), 12, 8)
       for (const sx of [-1, 1]) {
@@ -95,7 +95,7 @@ export function prepararFloco(T, m9) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.105, 0.034, 0.02), 0.044, 0.034, 0.056, () => COR_NEVE_BAIXO, 6, 4)
       }
     } else {
-      // Tipo 2 — Pinguim-neve: corpo oval alto com duas asinhas laterais e cachecolzinho azul (~484 + 140 = 624 tris!)
+      // Tipo 2 — Pinguim-neve: corpo oval alto com duas asinhas laterais e cachecolzinho azul (448 + 140 = 588 tris!)
       addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.21, 0), 0.155, 0.205, 0.165,
         (_u, v) => mistCor(COR_NEVE_CIMA, COR_NEVE_BAIXO, v * 0.85), 12, 8)
       for (const sx of [-1, 1]) {
@@ -116,7 +116,7 @@ export function prepararFloco(T, m9) {
     cache[idx] = {
       geometrias: [geoCorpo, geoOlhos],
       materiais: [matCorpo, matOlhos],
-      atualizar(t = 0) { uTempo.value = t },
+      atualizar(t = 0) { uTempo.value = Number.isFinite(t) ? t : 0 },
     }
     return cache[idx]
   }

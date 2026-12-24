@@ -70,11 +70,12 @@ export function prepararSino(T, m9) {
         return [sin(a) * rr, -0.08 - u * sp.alt, cos(a) * rr]
       }, (u) => mistCor(COR_GELO_B, corSino, u), { inverter: inv })
     }
-    // Alça de topo + detalhes próprios (no tipo 4, dois pingentes laterais de gelo!)
+    // Alça de topo + detalhes próprios (no tipo 4, barra transversal de gelo ligando os dois pingentes laterais!)
     addEsferaArcoCor(bSino, quadroEm(q0, 0, -0.08, 0), sp.rBase * 0.34, 0.10, sp.rBase * 0.34, () => COR_GELO_CL, 8, 5)
     if (sp.tipo === 'carrilhao') {
+      addTuboArcoCor(bSino, q0, [[-0.38, -0.08, 0], [0.38, -0.08, 0]], 0.042, 6, () => COR_GELO_CL)
       for (const sx of [-1, 1]) {
-        addTuboArcoCor(bSino, q0, [[sx * 0.36, -0.06, 0], [sx * 0.36, -0.46, 0]], [0.06, 0.015], 6, () => COR_GELO_CL)
+        addTuboArcoCor(bSino, q0, [[sx * 0.36, -0.08, 0], [sx * 0.36, -0.46, 0]], [0.055, 0.015], 6, () => COR_GELO_CL)
       }
     }
 
@@ -110,10 +111,11 @@ export function prepararSino(T, m9) {
     grupo.add(pivoSino)
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
-      const toque = lim(estado?.toque ?? 0)
+      const tt = Number.isFinite(t) ? t : 0
+      const toque = lim(Number.isFinite(estado?.toque) ? estado.toque : 0)
       const freq = 5.2 + idx * 1.1
-      pivoSino.rotation.z = sin(t * freq) * toque * 0.34
-      badalo.rotation.z = sin(t * freq - 0.65) * toque * 0.42
+      pivoSino.rotation.z = sin(tt * freq) * toque * 0.34
+      badalo.rotation.z = sin(tt * freq - 0.65) * toque * 0.42
       // Brilho frio contido no toque, sem clarão estourado!
       matSino.emissiveIntensity = (0.12 + toque * 0.62) * m9.brilho
     }
@@ -179,14 +181,15 @@ export function prepararBraseiro(T, m9) {
     grupo.add(chama)
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
-      const aceso = lim(estado?.aceso ?? 0)
-      const resp = sin(t * 2.1) * 0.06
+      const tt = Number.isFinite(t) ? t : 0
+      const aceso = lim(Number.isFinite(estado?.aceso) ? estado.aceso : 0)
+      const resp = sin(tt * 2.1) * 0.06
       matBrasa.emissiveIntensity = (0.04 + aceso * (0.68 + resp)) * m9.brilho
       chama.visible = aceso > 0.02
       if (chama.visible) {
         const s = 0.25 + aceso * 0.85
-        chama.scale.set(s * (1 + sin(t * 2.6) * 0.05), s * (1 + cos(t * 2.2) * 0.08), s)
-        chama.rotation.y = sin(t * 1.4) * 0.14
+        chama.scale.set(s * (1 + sin(tt * 2.6) * 0.05), s * (1 + cos(tt * 2.2) * 0.08), s)
+        chama.rotation.y = sin(tt * 1.4) * 0.14
         matChama.emissiveIntensity = (0.28 + aceso * 0.62) * m9.brilho
         matChama.opacity = 0.35 + aceso * 0.52
       }
@@ -299,10 +302,11 @@ export function prepararCristal(T, m9) {
     grupo.add(pivo)
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
-      const ang = estado?.angulo ?? 0
-      const luz = lim(estado?.luz ?? 0)
+      const tt = Number.isFinite(t) ? t : 0
+      const ang = Number.isFinite(estado?.angulo) ? estado.angulo : 0
+      const luz = lim(Number.isFinite(estado?.luz) ? estado.luz : 0)
       pivo.rotation.y = ang
-      const pulso = sin(t * 2.0) * 0.06
+      const pulso = sin(tt * 2.0) * 0.06
       matCris.emissiveIntensity = (0.12 + luz * (0.72 + pulso)) * m9.brilho
       feixe.visible = luz > 0.03
       if (feixe.visible) {
@@ -397,8 +401,9 @@ export function prepararPegada(T, m9) {
     grupo.add(malhaPeca(T, g.geoMarca, matMarca, `pegada-${chave}-marca`, false))
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
-      const br = lim(estado?.brilho ?? 0)
-      matMarca.emissiveIntensity = (0.06 + br * (0.68 + sin(t * 2.0) * 0.06)) * m9.brilho
+      const tt = Number.isFinite(t) ? t : 0
+      const br = lim(Number.isFinite(estado?.brilho) ? estado.brilho : 0)
+      matMarca.emissiveIntensity = (0.06 + br * (0.68 + sin(tt * 2.0) * 0.06)) * m9.brilho
     }
 
     atualizar(0, 0, undefined)

@@ -239,18 +239,19 @@ export function prepararLobo(T, m9) {
     const _v = new T.Vector3(), _inv = new T.Matrix4()
 
     function atualizar(t = 0, dt = 0, estado = undefined) {
-      const d = dt || 0.016
+      const tt = Number.isFinite(t) ? t : 0
+      const d = Number.isFinite(dt) && dt > 0 ? dt : 0.016
       const fase = estado?.fase ?? 'descansa'
-      const u = lim(estado?.t ?? 0)
-      const pisadas = lim(estado?.pisadas ?? 0, 0, 3)
-      const solto = lim(estado?.solto ?? 0)
+      const u = lim(Number.isFinite(estado?.t) ? estado.t : 0)
+      const pisadas = lim(Number.isFinite(estado?.pisadas) ? estado.pisadas : 0, 0, 3)
+      const solto = lim(Number.isFinite(estado?.solto) ? estado.solto : 0)
       const foco = estado?.foco ?? null
 
       if (pisadas > pisAnt) susto = 1.0
       pisAnt = pisadas
       susto *= exp(-d * 5.8)
 
-      const resp = sin(t * 1.3)
+      const resp = sin(tt * 1.3)
       let corpoY = resp * 0.04, corpoPitch = 0, pataX = 0, pataY = 0, pataZ = 0, pescX = 0.04 * resp
 
       if (solto > 0.05) {
@@ -261,29 +262,29 @@ export function prepararLobo(T, m9) {
       } else if (fase === 'aviso') {
         const erg = suave(0, 0.74, u)
         corpoPitch = mistura(0, -0.12, erg)
-        pataX = mistura(0, -1.68, erg) + sin(t * 14) * 0.03 * suave(0.7, 1, u)
+        pataX = mistura(0, -1.68, erg) + sin(tt * 14) * 0.03 * suave(0.7, 1, u)
         pataY = mistura(0, 0.16, erg)
         pescX = mistura(0, -0.18, erg)
       } else if (fase === 'bate') {
         const queda = u * u
-        corpoY = mistura(0, -0.36, queda)
-        corpoPitch = mistura(-0.12, 0.18, queda)
-        pataX = mistura(-1.68, -0.92, queda)
+        corpoY = mistura(0, -0.34, queda)
+        corpoPitch = mistura(-0.12, 0.24, queda)
+        pataX = mistura(-1.68, -0.88, queda)
         pataZ = mistura(0, 0.18, queda)
         pescX = mistura(-0.18, 0.30, queda)
       } else if (fase === 'preso') {
-        // Pata dianteira direita estendida e colada no chão à frente (y ~ 0..0,65 m) para o menino pular!
-        const puxa = sin(t * 7.2) * 0.024 * (1 - u * 0.5)
-        corpoY = -0.36 - susto * 0.18
-        corpoPitch = 0.18 + susto * 0.06
-        pataX = -0.92 + puxa
+        // Pata dianteira direita assentada exatamente em y = 0 à frente (topo ~0,56 m) para o menino pular!
+        const puxa = sin(tt * 7.2) * 0.022 * (1 - u * 0.5)
+        corpoY = -0.34 - susto * 0.16
+        corpoPitch = 0.24 + susto * 0.05
+        pataX = -0.88 + puxa
         pataZ = 0.18
         pescX = 0.30 - puxa * 0.5
       } else if (fase === 'sobe') {
         const s = suave(0, 1, u)
-        corpoY = mistura(-0.36, 0, s)
-        corpoPitch = mistura(0.18, 0, s)
-        pataX = mistura(-0.92, 0, s)
+        corpoY = mistura(-0.34, 0, s)
+        corpoPitch = mistura(0.24, 0, s)
+        pataX = mistura(-0.88, 0, s)
         pataZ = mistura(0.18, 0, s)
         pescX = mistura(0.30, 0, s)
       }
@@ -299,20 +300,20 @@ export function prepararLobo(T, m9) {
       }
 
       // Cauda e pontas do cachecol balançam calmas
-      cauda.rotation.y = sin(t * (solto > 0.3 ? 3.4 : 1.5)) * (solto > 0.3 ? 0.32 : 0.14)
+      cauda.rotation.y = sin(tt * (solto > 0.3 ? 3.4 : 1.5)) * (solto > 0.3 ? 0.32 : 0.14)
       cauda.rotation.x = solto > 0.3 ? 0.16 : 0.04 * resp
-      pontasC[0].rotation.x = 0.10 + sin(t * 1.9) * 0.08 + corpoPitch * 0.5
-      pontasC[1].rotation.x = 0.16 + sin(t * 1.9 + 0.9) * 0.10 + corpoPitch * 0.5
+      pontasC[0].rotation.x = 0.10 + sin(tt * 1.9) * 0.08 + corpoPitch * 0.5
+      pontasC[1].rotation.x = 0.16 + sin(tt * 1.9 + 0.9) * 0.10 + corpoPitch * 0.5
 
       // Resina de âmbar encolhe nas 3 pisadas e desaparece quando solto
       const inteiro = max(0.001, (1 - pisadas * 0.28) * (1 - suave(0, 0.45, solto)))
       resina.scale.setScalar(inteiro)
       resina.visible = solto < 0.45 && pisadas < 3
-      matRes.emissiveIntensity = (0.14 + 0.04 * sin(t * 1.7)) * m9.brilho
+      matRes.emissiveIntensity = (0.14 + 0.04 * sin(tt * 1.7)) * m9.brilho
 
       // Olhos gentis e orelhas meio distraídas (uma ligeiramente mais tombada em descansa!)
       pisca -= d
-      if (pisca < 0) { pisca = 2.5 + (sin(t * 3.3) + 1) * 1.9; fPisca = 1 }
+      if (pisca < 0) { pisca = 2.5 + (sin(tt * 3.3) + 1) * 1.9; fPisca = 1 }
       fPisca = max(0, fPisca - d * 4.6)
       const fecha = max(sin(fPisca * PI), solto * 0.22)
       for (const { o, pl } of olhos) {
@@ -322,24 +323,25 @@ export function prepararLobo(T, m9) {
       for (const { or, sx } of orelhas) {
         const distraido = sx < 0 ? 0.16 : 0.0
         const alerta = fase === 'aviso' ? -0.10 : (fase === 'preso' ? 0.18 : 0)
-        or.rotation.z = -sx * (0.20 + distraido + alerta + sin(t * 1.4 + sx) * 0.04)
+        or.rotation.z = -sx * (0.20 + distraido + alerta + sin(tt * 1.4 + sx) * 0.04)
       }
 
-      if (foco && typeof foco.x === 'number' && fase !== 'preso') {
+      if (foco && Number.isFinite(foco.x) && Number.isFinite(foco.z) && fase !== 'preso') {
         grupo.updateMatrixWorld()
         _inv.copy(grupo.matrixWorld).invert()
-        _v.set(foco.x, foco.y ?? 1.5, foco.z).applyMatrix4(_inv)
+        const fy = Number.isFinite(foco.y) ? foco.y : 1.5
+        _v.set(foco.x, fy, foco.z).applyMatrix4(_inv)
         const angY = lim(atan2(_v.x, max(0.8, _v.z)), -0.58, 0.58)
         const angX = lim(-atan2(_v.y - 4.7, hypot(_v.x, _v.z)), -0.28, 0.36)
         pescoco.rotation.y += (angY * 0.42 - pescoco.rotation.y) * (1 - exp(-d * 4.2))
         cab.rotation.y += (angY * 0.58 - cab.rotation.y) * (1 - exp(-d * 5.0))
         cab.rotation.x += (angX - cab.rotation.x) * (1 - exp(-d * 5.0))
-        cab.rotation.z = sin(t * 0.85) * 0.07 // cabeça levemente tombada de quem conta passos!
+        cab.rotation.z = sin(tt * 0.85) * 0.07 // cabeça levemente tombada de quem conta passos!
       } else {
-        pescoco.rotation.y = sin(t * 0.65) * 0.08
-        cab.rotation.y = sin(t * 0.85) * 0.10
+        pescoco.rotation.y = sin(tt * 0.65) * 0.08
+        cab.rotation.y = sin(tt * 0.85) * 0.10
         cab.rotation.x = -corpoPitch * 0.35
-        cab.rotation.z = 0.06 * sin(t * 0.7)
+        cab.rotation.z = 0.06 * sin(tt * 0.7)
       }
     }
 
