@@ -11,6 +11,7 @@ const dist = (p,q) => hypot(p.x-q.x,p.z-q.z)
 const pista = s => TRECHOS.find(t => t.ate >= s) ?? TRECHOS.at(-1)
 const chegada = fuga(FIM)
 const inicio = fuga(0)
+const NASCE = {x:-17,z:-16}
 const gravidade = 18, impulso = 7.65
 const pe = .21
 export const apoio = s => VAOS.some(([a,b]) => a<s && s<b) ? null : fuga(s).y
@@ -175,10 +176,11 @@ export class JogoFase5 extends JogoFase4 {
     const t=this.cena,b=this.polvo
     if (t>=.85) { b.humor='acorda';this.marcar('acorda') }
     b.desperto=suave(.85,3.25,t)
-    const n=suave(1.2,5,t),a=fuga(0,-19)
-    b.x=mistura(BAIA.x,a.x,n);b.z=mistura(BAIA.z,a.z,n)
-    b.y=mistura(-2.6,onda(b.x,b.z,this.tempo),b.desperto)
-    b.rumo=atan2(a.x-BAIA.x,a.z-BAIA.z)
+    const n=suave(2.8,5,t),a=fuga(0,-19)
+    // Emerge já perto do cais: vem por baixo de água desde a baía.
+    b.x=mistura(NASCE.x,a.x,n);b.z=mistura(NASCE.z,a.z,n)
+    b.y=mistura(-7,onda(b.x,b.z,this.tempo),b.desperto)
+    b.rumo=atan2(-NASCE.x,MOLINETE.z-NASCE.z)
     if (t===5) this.iniciarCorrida(0)
   }
 
