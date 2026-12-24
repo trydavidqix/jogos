@@ -2,7 +2,7 @@ import { Movimento } from '../heroi/controlo.js'
 import { INICIO, MIRA, SINO, BANCA, ARCO, GRADE, ARENA, CENOURAS, ROTA, N,
   LARGADA, CAIXAS, casa, destinos, livre, perto, piso } from './plano.js'
 
-const { min, max, atan2, hypot, PI } = Math
+const { min, max, abs, atan2, hypot, PI } = Math
 const curva = t => t*t*(3-2*t)
 const fixar = (a,b) => Math.min(b,Math.max(0,a))
 
@@ -33,6 +33,9 @@ class Caminhada extends Movimento {
     super.mover(dt,v,a)
     if(this.bloqueado(p.x,z)) {p.x=x;this.vx=0}
     if(this.bloqueado(p.x,p.z)) {p.z=z;this.vz=0}
+    // sin(π) deixa um resíduo. Sem zerá-lo, o próximo passo o toma como rumo lateral.
+    if(abs(this.vx)<1e-8)this.vx=0
+    if(abs(this.vz)<1e-8)this.vz=0
     this.velocidade=hypot(this.vx,this.vz)
   }
 }
@@ -123,10 +126,12 @@ export class JogoFase6 {
       return
     }
     if(this.salto){
-      const s=this.salto,t=s.t=min(1,s.t+dt/.58),u=curva(t)
+      const s=this.salto,t=s.t=min(1,s.t+dt/.58)
       const a=casa(this.indice),b=casa(s.alvo)
-      m.pos.x=a.x+(b.x-a.x)*u
-      m.pos.z=a.z+(b.z-a.z)*u
+      const longo=curva(min(1,t/.72)),curto=curva(max(0,(t-.52)/.48))
+      const horizontal=abs(a.x-b.x)>abs(a.z-b.z)
+      m.pos.x=a.x+(b.x-a.x)*(horizontal?longo:curto)
+      m.pos.z=a.z+(b.z-a.z)*(horizontal?curto:longo)
       m.angulo=atan2(b.x-a.x,b.z-a.z)
       m.pos.y=1.96*4*t*(1-t)
       m.vy=1.96*4*(1-2*t)/.58
@@ -241,7 +246,7 @@ export class JogoFase6 {
         else mudar('recupera')
       } else if(b.t>4.8)mudar('recupera')
     } else if(b.fase==='recupera'){
-      const u=min(1,dt*3)
+      const u=b.t<.24?0:min(1,dt*3.8)
       b.x*=1-u;b.z+=(-24-b.z)*u
       if(b.t>1.3)mudar('espera')
     }

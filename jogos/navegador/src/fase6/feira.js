@@ -75,6 +75,11 @@ function tabuleiro(cena,f){
   }
 }
 function caixas(cena,f){
+  const coracao=new T.Shape()
+  coracao.moveTo(0,-.12)
+  coracao.bezierCurveTo(-.29,.08,-.09,.19,0,.074)
+  coracao.bezierCurveTo(.09,.19,.29,.08,0,-.12)
+  const geo=new T.ShapeGeometry(coracao)
   const partes=P.CAIXAS.map(({colunas:w,linhas:h,tamanhos})=>{
     const caixa=new T.Group();cena.add(caixa)
     caixa.position.copy(mesaGatos)
@@ -91,6 +96,11 @@ function caixas(cena,f){
       return bloco(caixa,p.x,-.036,p.z,GATO-.023,.07,GATO-.023,0xd19b63)
     })
     const gatos=tamanhos.map((n,i)=>por(caixa,f.gatos(n,'reta',P.PELOS[i]),{x:0,z:0},0,GATO*1.77))
+    const afeto=gatos.map(()=>{
+      const m=malha(caixa,geo,acesa(0xff4653))
+      m.rotation.x=-PI/2;m.castShadow=false
+      return m
+    })
     const borda=aro(caixa,.384,.057,0xffdb62)
     return (t,dt,j,c)=>{
       caixa.visible=!!c
@@ -108,11 +118,17 @@ function caixas(cena,f){
       gatos.forEach((o,i)=>{
         const g=c.gatos[i]??(i===c.ativo?previa:null)
         o.grupo.visible=!!g
+        const m=afeto[i]
+        m.visible=!!g&&j.festa>0
         if(!g)return
         const a=centro(g.pos),b=centro(g.celulas.at(-1))
         o.grupo.position.set((a.x+b.x)/2,i===c.ativo?.09:0,(a.z+b.z)/2)
         o.grupo.rotation.y=g.vertical?0:PI/2
-        o.atualizar(t,dt,{agarrado:i===c.ativo,festa:j.festa,olhar:true})
+        if(m.visible){
+          m.position.set(b.x-.19,1.42,b.z-.3+.22*j.festa)
+          m.scale.setScalar(min(1,j.festa*3))
+        }
+        o.atualizar(t,dt,{agarrado:i===c.ativo,festa:j.festa,olhar:true,deitado:!g.vertical})
       })
     }
   })
@@ -145,11 +161,35 @@ function guarda(cena,f){
     fita.scale.y=.56;fita.rotation.z=l*.45
   }
   const fases={aviso:'aviso',investida:'bate',ajoelhado:'preso',recupera:'sobe'}
-  let baixo=0
+  const onda=aro(cena,1,.045,0xffd758)
+  const faiscas=new T.InstancedMesh(new T.OctahedronGeometry(1),acesa(0xffdb65),24)
+  faiscas.frustumCulled=false
+  cena.add(faiscas)
+  const ponto=new T.Object3D()
+  let baixo=0,impacto=1
   return (t,dt,j)=>{
     const b=j.chefe,v=j.arco
     const ajoelha=b.fase==='ajoelhado'
-    baixo+=((ajoelha?1:0)-baixo)*(1-Math.exp(-dt*12))
+    // O elmo só volta a subir quando o menino já quicou e saiu da silhueta.
+    if(j.eventos.includes('pisada')){
+      impacto=0
+      onda.position.set(b.x,.09,b.z)
+    }
+    impacto=min(1,impacto+dt/.6)
+    const abaixado=ajoelha||impacto<.56
+    baixo+=((abaixado?1:0)-baixo)*(1-Math.exp(-dt*12))
+    onda.visible=faiscas.visible=impacto<1
+    if(onda.visible){
+      onda.scale.setScalar(.32+1.65*impacto)
+      for(let i=0;i<faiscas.count;i++){
+        const a=i*2.4,r=(1.1+i%5*.23)*impacto
+        ponto.position.set(onda.position.x+cos(a)*r,.37+sin(PI*impacto)*(1+i%4*.22),onda.position.z+sin(a)*r)
+        ponto.rotation.set(a,0,impacto*PI)
+        ponto.scale.set(.041,.107,.041).multiplyScalar(1-impacto)
+        ponto.updateMatrix();faiscas.setMatrixAt(i,ponto.matrix)
+      }
+      faiscas.instanceMatrix.needsUpdate=true
+    }
     perigo.visible=faixa.visible=b.fase==='aviso'||b.fase==='investida'
     pisar.visible=seta.visible=ajoelha
     if(perigo.visible){
@@ -167,11 +207,11 @@ function guarda(cena,f){
     o.rotation.y=b.rumo*(1-v)+v*.52
     o.scale.setScalar(.52-.29*max(baixo,v>0?1-volta:0))
     o.scale.y*=1-.32*baixo
-    cav.atualizar(t,dt,{fase:fases[b.fase],t:b.t/({aviso:1.35,investida:.44,ajoelhado:4.8,recupera:1.3}[b.fase]??1),pisadas:j.pisadas,solto:v,foco:j.mov.pos})
+    cav.atualizar(t,dt,{fase:abaixado?'preso':fases[b.fase],t:b.t/({aviso:1.35,investida:.44,ajoelhado:4.8,recupera:1.3}[b.fase]??1),pisadas:j.pisadas,solto:v,foco:j.mov.pos})
     botas.visible=v>.08;botas.scale.setScalar(min(1,v*3))
     laco.visible=j.pisadas<3||v<.55
     laco.rotation.y=o.rotation.y
-    const frente=.99-.35*baixo
+    const frente=.92-.33*baixo
     laco.position.set(o.position.x+sin(o.rotation.y)*frente,2.1-1.53*baixo+v*3,o.position.z+cos(o.rotation.y)*frente)
     laco.scale.setScalar(max(.001,1-1.86*v)*(1-.5*baixo))
     laco.children.forEach((f,i)=>f.position.x=(i?1:-1)*(.24+3*v))
