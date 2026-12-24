@@ -79,8 +79,8 @@ Melhorias:
 - Cada arma sobe com peixes, conchas e peças dos chefes, na bancada da caixa de pesca. Muda dano, alcance ou efeito, e também o aspeto.
 - Três armas de cada vez: teclas 1, 2 e 3 ou a roda do rato; clique ataca, segurar dá o golpe forte.
 - Sem sangue: os inimigos rebentam em água e bolhas.
-- [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). Falta ligar ao herói e ao mapa.
-- [ ] Animações novas por tipo de arma nas 4 idades (skill `heroi-rig`), com a pega certa na mão.
+- [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). 
+- [ ] Sete armas ligadas ao herói, com golpes nas 4 idades, e aos inimigos da campanha (`src/sistemas/armas.js`, `pose-arma.js`, `arma-na-mao.js`). Feito em 2026-12-24; falta o David aprovar.
 - [ ] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
