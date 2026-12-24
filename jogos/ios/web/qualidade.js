@@ -11,7 +11,10 @@
   }
 
   const ladoCurto = Math.min(window.innerWidth || 0, window.innerHeight || 0);
-  const teto = ladoCurto > 0 && ladoCurto < 500 ? 1.1 : 1;
+  const ecraPequeno = ladoCurto > 0 && ladoCurto < 500;
+  const teto = ecraPequeno ? 1.1 : 1;
+  // As fases 6 e 7 desenham no tamanho da vista. No iPad isso pesa; no iPhone já cabe.
+  window.__escalaIos = !ecraPequeno && /\/fase[67]\.html$/.test(location.pathname) ? 0.62 : 1;
   try {
     Object.defineProperty(window, 'devicePixelRatio', {
       configurable: true,

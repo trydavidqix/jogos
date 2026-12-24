@@ -31,6 +31,7 @@ cp "$IOS/web/inicio.html" "$WEB/inicio.html"
 
 python3 - "$WEB" <<'PY'
 from pathlib import Path
+import re
 import sys
 
 raiz = Path(sys.argv[1])
@@ -73,6 +74,22 @@ for ficheiro in (raiz / "assets").glob("*.js"):
     ):
         novo = novo.replace(antigo, "shadow.mapSize.set(1024,1024)")
     if novo != texto:
+        ficheiro.write_text(novo, encoding="utf-8")
+
+# Fases 6 e 7 medem o canvas pela vista, sem ler devicePixelRatio.
+# No iPad, qualidade.js pede uma escala menor só na cópia do app.
+medida = re.compile(
+    r"([\w$]+)=innerWidth,([\w$]+)=innerHeight,([\w$]+)\.setSize\(\1,\2,!1\)"
+)
+for ficheiro in (raiz / "assets").glob("fase*.js"):
+    texto = ficheiro.read_text(encoding="utf-8")
+    novo, n = medida.subn(
+        r"\1=Math.max(320,innerWidth*(window.__escalaIos||1)|0),"
+        r"\2=Math.max(200,innerHeight*(window.__escalaIos||1)|0),"
+        r"\3.setSize(\1,\2,!1)",
+        texto,
+    )
+    if n:
         ficheiro.write_text(novo, encoding="utf-8")
 PY
 
