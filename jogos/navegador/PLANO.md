@@ -123,7 +123,7 @@ Decisão do David em 2026-12-24: fazer o jogo inteiro assim, **fase por fase**. 
 Ordem proposta, pela `HISTORIA.md`:
 - [x] 1. Porto das Velas e Jardim das Marés.
 - [x] 2. Bosque de Âmbar e Gruta das Correntes. Aprovada pelo David em 2026-12-24.
-- [ ] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Pronta em `fase3.html` a 2026-12-24, à espera da aprovação do David. Falta ouvir os sons na página.
+- [x] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
 - [ ] 4. Alto do Moinho e Enseada da Lua, com o farol.
 - [ ] 5 em diante. As oito rotas dos guardiões, do Forte da Ressaca ao Abismo Esquecido, e o final no Porto.
 
