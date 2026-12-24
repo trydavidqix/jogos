@@ -12,7 +12,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | Minijogos extra | 8 | 1 de 4 • **25%** | ██░░░░░░░░ |
 | Coletar, casa e checkpoint | 10 | 2 de 6 • **33%** | ███░░░░░░░ |
 | Animais | 8 | 2 de 6 • **33%** | ███░░░░░░░ |
-| Cenários que mudam de estilo | 4 | 0 de 1 • **0%** | ░░░░░░░░░░ |
+| Cenários que mudam de estilo | 4 | 0 de 2 • **0%** | ░░░░░░░░░░ |
 | Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
 
 ## O que está feito e o que falta
@@ -73,6 +73,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 
 ### Cenários que mudam de estilo • 0%
 - [ ] Quadros que se atravessam e mudam o mundo
+- [ ] Trechos em que a câmera sobe e o caminho vira um mapa de brinquedo
 
 ### Juntar e acabar • 14%
 - [x] Ritmo, ajuda e modo calmo nas fases 1 a 9
