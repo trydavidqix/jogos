@@ -16,3 +16,9 @@ arte_origem/
 ferramentas/bin/
 *.bak-*
 debug.log
+
+# App iOS: o Web/ é gerado por jogos/ios/preparar.sh
+jogos/ios/MarDeAmbar/Web/
+jogos/ios/MarDeAmbar.xcodeproj/xcuserdata/
+jogos/ios/DerivedData/
+jogos/ios/build/
