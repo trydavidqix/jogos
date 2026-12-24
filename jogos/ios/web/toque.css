@@ -83,8 +83,8 @@
 #toque-atalhos {
   pointer-events: none;
   position: absolute;
-  right: calc(env(safe-area-inset-right, 0px) + 14px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
+  right: calc(env(safe-area-inset-right, 0px) + 188px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -125,6 +125,7 @@
 #toque-estado strong { display: block; font-size: 13px; }
 #toque-estado span { color: #ffd7a1; font-variant-numeric: tabular-nums; }
 #toque-mapa {
+  z-index: 2;
   position: absolute;
   right: calc(env(safe-area-inset-right, 0px) + 14px);
   top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -166,8 +167,27 @@ body.ios-toque #guia,
 body.ios-toque #guia-templo,
 body.ios-toque #expedicao footer,
 body.ios-toque .f1-teclas { display: none !important; }
-body.ios-toque #local { padding-top: calc(env(safe-area-inset-top, 0px) + 78px); }
-body.ios-toque #rumo { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+body.ios-toque #local {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 128px);
+  padding-left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+body.ios-toque #rumo {
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: calc(env(safe-area-inset-right, 0px) + 112px);
+  left: auto;
+  max-width: 42vw;
+}
+body.ios-toque #bilhete {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 158px);
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  width: min(280px, 42vw);
+}
+body.ios-toque .f1-papel {
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 162px);
+  width: min(280px, 46vw);
+}
 body.ios-toque .f1-rosa {
   left: auto;
   right: calc(env(safe-area-inset-right, 0px) + 10px);
@@ -185,7 +205,13 @@ body.ios-toque .f1-missao {
   gap: 2px;
 }
 body.ios-toque .f1-fio { display: none; }
-body.ios-toque #armas { bottom: 196px; right: 14px; width: min(300px, 72vw); }
+body.ios-toque #armas {
+  right: auto;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 168px);
+  width: min(240px, 40vw);
+}
+body.ios-toque #armas kbd { display: none; }
 body.ios-toque #dica { bottom: 168px; }
 body.ios-toque:has(#rotas:not([hidden])) #toque { display: none; }
 body.ios-toque #rotas:not([hidden]),
@@ -211,4 +237,5 @@ body.ios-toque #rotas button {
   #toque-acoes button[data-papel="correr"] { bottom: 70px; }
   #toque-acoes button[data-papel="interagir"] { right: 120px; bottom: 60px; }
   #toque-acoes button[data-papel="fase"] { right: 64px; bottom: 112px; }
+  #toque-atalhos { right: calc(env(safe-area-inset-right, 0px) + 210px); }
 }

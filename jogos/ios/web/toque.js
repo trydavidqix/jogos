@@ -394,6 +394,9 @@
     const marca = document.querySelector('.f1-fio b');
     const giro = marca && /rotate\(([-\d.]+)rad\)/.exec(marca.style.transform || '');
     if (giro) return Number(giro[1]);
+    const seta = document.getElementById('seta');
+    const giroMundo = seta && /rotate\(([-\d.]+)rad\)/.exec(seta.style.transform || '');
+    if (giroMundo) return Number(giroMundo[1]);
     return 0;
   }
 
