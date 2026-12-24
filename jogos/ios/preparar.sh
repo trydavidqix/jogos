@@ -3,6 +3,16 @@
 # Não altera jogos/navegador: só lê essa pasta e escreve em jogos/ios.
 set -eu
 
+# O Xcode aberto pelo Dock não herda o PATH do terminal. O Node do Homebrew
+# fica em /opt/homebrew/bin (Apple silicon) ou /usr/local/bin (Intel).
+PATH="/opt/homebrew/bin:/usr/local/bin:/opt/homebrew/sbin:/usr/local/sbin${PATH:+:$PATH}"
+export PATH
+
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  echo "Não encontrei o Node. Instale o Node (por exemplo com Homebrew) e compile de novo." >&2
+  exit 1
+fi
+
 IOS=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 NAV=$(CDPATH= cd -- "$IOS/../navegador" && pwd)
 WEB="$IOS/MarDeAmbar/Web"
