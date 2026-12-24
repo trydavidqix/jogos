@@ -3,8 +3,8 @@ import * as T from 'three'
 import * as PLANO from './plano.js'
 
 /** pinta(x, z, h, peso) muda [trilha, água, encosta, musgo] do ponto; sem ela, vale a fase 1. */
-export function criarChao(M, P = PLANO, pinta = null) {
-  const passo = .5, x0 = -62, x1 = 66, z0 = -80, z1 = 76, nx = (x1 - x0) / passo + 1, nz = (z1 - z0) / passo + 1
+export function criarChao(M, P = PLANO, pinta = null, { passo = .5, x0 = -62, x1 = 66, z0 = -80, z1 = 76 } = {}) {
+  const nx = (x1 - x0) / passo + 1, nz = (z1 - z0) / passo + 1
   const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), peso = new Float32Array(nx * nz * 4), H = new Float32Array(nx * nz)
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = P.altura(x0 + i * passo, z0 + j * passo)
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {

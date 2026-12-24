@@ -38,6 +38,25 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
   - urso: [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1), de WildMesh 3D.
   - falcão: [Stylized Falcon](https://sketchfab.com/3d-models/stylized-falcon-769f1d695bce4e1baed49747665cd995), de elysseeum.
   - golfinho: [Game-Ready dolphin (Swimming)](https://sketchfab.com/3d-models/game-ready-dolphin-swimming-b621ec8894734bc79c04338edff3cd0d), de Allie2k.
+- Montarias (`montarias.html`), em `jogos/navegador/public/montarias`, do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com malha, texturas e animações reduzidas por nós:
+  - tirano: [Animated Tyrannosaurus Rex Dinosaur Running Loop](https://sketchfab.com/3d-models/38007d947ae74dea83988cb0b08ee053), de LasquetiSpice.
+  - raptor: [PBR Velociraptor (Animated)](https://sketchfab.com/3d-models/8f1744af7b0847a2aabe3df90be802f0), de Ferocious Industries.
+  - estego: [PBR Stegasaurus (Animated)](https://sketchfab.com/3d-models/ec254ea1554941fe8a131f62db0faf3d), de Ferocious Industries.
+  - gigante: [Animated Argentinosaurus (Free)](https://sketchfab.com/3d-models/e5f130a58bb04eb18520bc25f9f01576), de Anees Animates.
+  - couraca: [Animated Sauropelta (Free)](https://sketchfab.com/3d-models/c6373f12f3954facb8d5fe48055c9161), de Anees Animates.
+  - pterano: [Male Pteranodon - Natural Locomotion Rig](https://sketchfab.com/3d-models/cfc9ae11a807447dbcaece3753ded59f), de Animal Animator (AnimalAnimator.com).
+  - pisto: [Pistosaur Animated](https://sketchfab.com/3d-models/773667575a264c7baa4ec404115a044b), de RickStikkelorum.
+  - mamute: [Cartoon Wooly Mammoth (animated)](https://sketchfab.com/3d-models/fa0fe76dea934feeb3254b4fb360b274), de Jungle Jim.
+  - arraia: [Cartoon Manta Ray (animated)](https://sketchfab.com/3d-models/3f56886ab5fe4c7b8b151ea0974bf5b3), de Jungle Jim.
+  - pegaso: [Pegasus](https://sketchfab.com/3d-models/62f6e4c9dcc4489b98729661e51cfadc), de Batuhan13.
+  - grifo: [Cragle](https://sketchfab.com/3d-models/595defc6c81e40ddbca435b78e0ae9f7), de ChamberSu.
+  - hipocampo: [Hippocampus Model](https://sketchfab.com/3d-models/c53735b8133849d7b9a0be5898411a03), de CaitlinRoseBlain.
+  - sagitario: [Centaur](https://sketchfab.com/3d-models/564621800fb24beaa6d49167034ae47c), de Grigorii Ischenko.
+  - dragao-longo: [Chinese dragon](https://sketchfab.com/3d-models/a5ad5ec06f43461f95bb93e95fe7553b), de MAXDESIGN-3D.
+  - dragao-bronze: [Prowler Dragon Variant Rig](https://sketchfab.com/3d-models/7ee71aaf323d426bbbdf28d73d55bbd9), de DM-913.
+  - riku: [Baby Dragon RIKU](https://sketchfab.com/3d-models/608f023dc57f46c89af93cb5a051b3f0), de BlueMesh.
+  - baleia-mitica: [Mythic Whale - Stylized Animated model](https://sketchfab.com/3d-models/124137f938ec4f5390ddde6dffd7c62e), de Meleagors.
+  - jubarte: [Ballena](https://sketchfab.com/3d-models/8554d9c0cea14e30a5ac1dc220cabf66), de pepetrincado.
 - Armas e iscas em `jogos/navegador/public/armas` (reduzidas, orientadas e estilizadas por `jogos/navegador/ferramentas/armas/`):
   - `cana_3.glb` (Cana Lendária) e `arpao_2.glb` (Arpão de Mergulho): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_autorais.py`.
   - `tridente_1.glb`, `rede_1.glb`, `rede_2.glb` e `estilingue_1.glb`: modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo2.py`.
