@@ -19,7 +19,8 @@ test('o bilhete de abertura vem antes da primeira pista e só aparece uma vez', 
   expect(p.proxima()).toMatch(/Mas ela/)
   p.proxima()
   expect(p.passo()).toMatch(/mordeu/)
-  expect(Object.keys(JSON.parse(dados.valor)).sort()).toEqual(['abertura','lidas','primeiro'])
+  expect(JSON.parse(dados.valor)).toEqual({abertura:true,lidas:['boia'],primeiro:null,
+    primeiraConclusao:null,versoVisto:false,gestos:[],segundaPata:false})
   expect(partida(['cristal1'], 0, dados).passo()).toBeUndefined()
 })
 
@@ -34,7 +35,10 @@ test('Bosque antes do Jardim, sem repetir o objetivo já alcançado', () => {
 })
 
 test('R8 antes das ilhas usa as substituições e não pede nova travessia', () => {
-  const p = partida([], 8)
+  const p = partida([], 8, {getItem:()=>JSON.stringify({versoVisto:true})})
+  expect(p.passo()).toMatch(/Enseada/)
+  expect(p.proxima()).toMatch(/siga a seta/)
+  p.proxima()
   p.fase.marcar('cristal1')
   expect(p.passo()).toMatch(/dentes dela/)
   p.fase.marcar('cristal0')
@@ -69,22 +73,45 @@ test('segundo puxão antes do primeiro, tentativa no altar e templo por último'
 })
 
 const tudo = selos.map(([id]) => id)
+function lerVerso(p) {
+  const c = {vitorias:8}
+  expect(p.passo(c)).toMatch(/três anos/)
+  expect(p.proxima(c)).toMatch(/era eu/)
+  expect(p.proxima(c)).toMatch(/Foi ela/)
+  expect(p.proxima(c)).toMatch(/terceiro puxão/)
+  expect(p.proxima(c)).toMatch(/recado chegou/)
+  expect(p.proxima(c)).toMatch(/linha tá solta/)
+  expect(p.proxima(c)).toMatch(/Porto/)
+  expect(p.proxima(c)).toBeUndefined()
+}
+
 test.each([0,8])('farol com %i vitórias, gravação bloqueada', v => {
   const p = partida(tudo.slice(0,7), v, { getItem(){throw Error()}, setItem(){throw Error()} })
+  if(v){
+    expect(p.passo()).toMatch(/três anos/)
+    for(let i=0;i<3;i++)p.proxima()
+    expect(p.proxima()).toMatch(/Falta mandar pelo farol/)
+    expect(p.proxima()).toMatch(/Enseada/)
+  }
   p.fase.marcar('farol')
   expect(p.passo()).toMatch(/sinal chegou/)
   expect(p.folha.primeiro).toBe(v ? 'nos' : 'luz')
-  if (!v) expect(p.proxima()).toMatch(/B abre/)
-  expect(p.proxima({ vitorias:8 })).toMatch(/linha tá solta/)
-  expect(p.proxima({ vitorias:8 })).toMatch(/Porto/)
-  expect(p.proxima({ vitorias:8 })).toBeUndefined()
+  if (!v) {
+    expect(p.proxima()).toMatch(/B abre/)
+    lerVerso(p)
+  }else{
+    p.proxima()
+    expect(p.passo()).toMatch(/linha tá solta/)
+    expect(p.proxima()).toMatch(/Porto/)
+    expect(p.proxima()).toBeUndefined()
+  }
   expect(p.folha.primeiro).toBe(v ? 'nos' : 'luz')
 })
 
-test('save antigo completo não inventa a ordem, não recomeça a história nem revela o verso', () => {
+test('save antigo completo não inventa a ordem e abre o verso pendente', () => {
   const p = partida(tudo, 8, { getItem(){return '{'} })
   expect(p.folha.primeiro).toBeNull()
-  expect(p.passo()).toBeUndefined()
+  lerVerso(p)
   expect(p.fase.objetivo({pos:{x:1,z:0}},8)[2]).toBe('porto')
 })
 
@@ -113,10 +140,10 @@ test('os oito nós só contam vitórias e o farol mantém a precedência após r
   const p = partida(tudo, 7, dados)
   expect(p.folha.primeiro).toBe('luz')
   expect(p.passo({campanha:true,vitorias:8})).toBeUndefined()
-  expect(p.passo({vitorias:8})).toMatch(/solta/)
+  lerVerso(p)
   const volta = partida(tudo,8,dados)
   expect(volta.folha.primeiro).toBe('luz')
-  expect(volta.passo()).toBeUndefined()
+  expect(volta.passo()).toMatch(/Hoje ele pode voltar/)
 })
 
 test('pistas não passam por cima de menus, pesca ou combate', () => {

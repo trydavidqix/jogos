@@ -93,7 +93,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(acao==='farol'){fim.hidden=false;ate=mov.tempo+7}
     return true
   }
-  function passo(voo,mapa,az,vitorias){
+  function passo(voo,mapa,az,vitorias,final){
     const p=mov.pos,t=mov.tempo
     const qtd=f.medalhas
     if(!mov.galeria){
@@ -104,7 +104,14 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(ate && t>ate)fim.hidden=true
     if(f.medalhas>qtd)dizer('Medalha conquistada  ·  '+f.medalhas+'/5')
     acao=f.acao(mov,voo)
-    const [texto,destino,alvo]=f.objetivo(mov,vitorias)
+    let [texto,destino,alvo]=f.objetivo(mov,vitorias)
+    if(alvo==='porto' && final?.concluido){
+      texto='Aventura livre'
+      destino=null
+    }else if(alvo==='porto' && !voo && mov.noChao && !mov.nadando && hypot(p.x,p.z)<15){
+      texto=final?.gestos.size?'Dê um passo com sua amiga':'Porto das Velas'
+      destino=null
+    }
     const titulo='FASE 1   /   '+(f.completa?'CONCLUÍDA':'LUZ DA ENSEADA')+'    '+f.selos+'/8'
     if(nome.textContent!==titulo)nome.textContent=titulo
     seta.hidden=!destino
@@ -118,11 +125,14 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(hud.hidden!==mapa)hud.hidden=mapa
     if(diario.hidden===mapa)diario.hidden=!mapa
     if(mapa){
-      const estado=[f.feitos.size,vitorias,alvo,texto].join('/')
+      const estado=[f.feitos.size,vitorias,alvo,texto,final?.concluido].join('/')
       if(anterior!==estado){
         anterior=estado
         const total=mundo.segredos.filter(l=>!l.m.visible).length+Number(f.tem('perola2'))
         montarDiario(diario,f,vitorias,alvo,texto,total+'/'+(mundo.segredos.length+1))
+        if(final?.concluido){
+          diario.querySelector('.pista span').textContent='A aventura continua. Explore as ilhas ou repita uma rota.'
+        }
       }
     }
     const ocultar=mapa||!(acao==='pulso'||f.mira)
