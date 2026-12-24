@@ -185,7 +185,7 @@ export function construirFarolEVigilia(ctx) {
 
   // Finaliza malhas estáticas do farol e vigília
   for (const [b, m, nome] of [
-    [bTorre, criarMatCal(T, mats, T.FrontSide, 0.25), 'farol-torre'],
+    [bTorre, criarMatCal(T, mats, T.FrontSide, 1, 0.42), 'farol-torre'],
     [bMad, criarMatMadeiraCor(T, mats, 0.4), 'farol-vigilia-madeira'],
     [bPano, criarMatPanoCor(T, mats), 'vigilia-manta'],
   ]) {

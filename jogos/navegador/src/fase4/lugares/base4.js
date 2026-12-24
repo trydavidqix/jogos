@@ -116,23 +116,31 @@ export function criarMatMadeiraCor(T, mats, escala = 0.25) {
   return envelhecer(new T.MeshStandardMaterial(opt), { manchas: 0.38, relevo: 0.28, escala: 0.35 })
 }
 
-/** Material de reboco/cal gasta para paredes da cozinha, torre do moinho e torre do farol. */
-export function criarMatCal(T, mats, side = T.FrontSide, escala = 0.22) {
-  const opt = { color: 0xffffff, vertexColors: true, roughness: 0.88, metalness: 0.0, side }
-  if (mats?.tx?.rocha) {
-    const mapa = mats.tx.rocha.clone()
-    mapa.repeat.setScalar(escala)
-    mapa.needsUpdate = true
-    opt.map = mapa
-    if (mats.tx.rochaN) {
-      const nor = mats.tx.rochaN.clone()
-      nor.repeat.setScalar(escala)
-      nor.needsUpdate = true
-      opt.normalMap = nor
-      opt.normalScale = new T.Vector2(0.65, 0.65)
-    }
+/** Cal pintada à mão, em metros do mundo: ondas da colher, escorridos de chuva e falhas que mostram a pedra. `tam` = 10 na cozinha gigante. */
+export function criarMatCal(T, mats, side = T.FrontSide, tam = 1, falhas = 0.5) {
+  const m = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, side })
+  const pedra = mats?.tx?.rocha ?? null
+  m.customProgramCacheKey = () => `cal4-${tam}-${falhas}-${!!pedra}`
+  m.onBeforeCompile = (s) => {
+    s.uniforms.pedraC = { value: pedra }
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vCp, vCn;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCp=(modelMatrix*vec4(transformed,1.)).xyz; vCn=normalize(mat3(modelMatrix)*objectNormal);')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D pedraC; varying vec3 vCp, vCn; float calF=0.;
+      float ch(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+      float cr(vec3 p){ vec3 i=floor(p),q=fract(p); q=q*q*(3.-2.*q); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),q.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),q.x),q.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),q.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),q.x),q.y),q.z); }
+      float falha(vec3 p){ float n=cr(p*.62+3.)*.58+cr(p*1.9)*.27+cr(p*6.3)*.15; return smoothstep(${(0.80 - 0.24 * falhas).toFixed(3)},${(0.815 - 0.24 * falhas).toFixed(3)},n); }
+      float altoCal(vec3 p){ return cr(p*vec3(1.7,2.6,1.7))*.055+cr(p*5.1)*.018+cr(p*23.)*.0035; }
+      void main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 p=vCp/${tam.toFixed(2)}; vec3 a=pow(abs(vCn),vec3(4.)); a/=a.x+a.y+a.z; calF=falha(p);
+        float esc=cr(vec3(p.x*3.1,p.y*.28,p.z*3.1)), n=cr(p*1.1+9.);
+        vec3 cal=diffuseColor.rgb*(.80+.26*n)*mix(vec3(.80,.74,.62),vec3(1.),smoothstep(.22,.55,esc));
+        vec3 pd=texture2D(pedraC,p.zy*.55).rgb*a.x+texture2D(pedraC,p.xz*.55).rgb*a.y+texture2D(pedraC,p.xy*.55).rgb*a.z;
+        float borda=falha(p+vec3(0.,.035,0.))*(1.-calF); diffuseColor.rgb=mix(cal*(1.-.45*borda),pd*vec3(1.0,.86,.70)*1.15+.03,calF); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 p=vCp/${tam.toFixed(2)}; float e=.02, h0=altoCal(p); vec3 g=vec3(altoCal(p+vec3(e,0.,0.)),altoCal(p+vec3(0.,e,0.)),altoCal(p+vec3(0.,0.,e)))-h0; g=g/e*mix(1.,2.2,calF); vec3 nw=normalize(vCn); g-=nw*dot(g,nw); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*.9*faceDirection); }`)
   }
-  return envelhecer(new T.MeshStandardMaterial(opt), { manchas: 0.42, relevo: 0.35, escala: 0.28 })
+  return m
 }
 
 /** Material de cerâmica/azulejo vidrado com desgaste sutil (para azulejos, louça, frascos e queijo/pão). */

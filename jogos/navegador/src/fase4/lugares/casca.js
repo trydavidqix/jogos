@@ -47,7 +47,7 @@ export function construirCascaCozinha(ctx) {
   construirTocas(bMadeira, bReboco)
 
   // Sombra ligada nas paredes/teto (shadowSide DoubleSide garante sombra do sol vindo de fora pela janela!)
-  const matReboco = criarMatCal(T, mats, T.FrontSide, 0.08)
+  const matReboco = criarMatCal(T, mats, T.FrontSide, 10, 0.32)
   matReboco.shadowSide = T.DoubleSide
   const mReboco = bReboco.finalizar(T, matReboco, 'cozinha-paredes', { sombra: true, recebeSombra: true })
   const mMadeira = bMadeira.finalizar(T, criarMatMadeiraCor(T, mats, 0.14), 'cozinha-madeira-casca', { sombra: true, recebeSombra: true })

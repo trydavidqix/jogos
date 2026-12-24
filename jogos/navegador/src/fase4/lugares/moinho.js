@@ -142,7 +142,7 @@ export function construirMoinho(ctx) {
   construirEntornoMoinho(bTorre, bMad, bPano, bFerro, colisores, rng)
 
   // Finaliza malhas estáticas do moinho
-  const matCal = criarMatCal(T, mats, T.FrontSide, 0.28)
+  const matCal = criarMatCal(T, mats, T.FrontSide, 1, 0.5)
   const matMad = criarMatMadeiraCor(T, mats, 0.35)
   const matPano = criarMatPanoCor(T, mats)
   const matFerro = criarMatFerro(T)
