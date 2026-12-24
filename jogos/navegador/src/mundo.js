@@ -23,6 +23,7 @@ import {Travessia} from './sistemas/travessia.js'
 import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
 import {Pesca} from './sistemas/pesca.js'
 import {criarAudio,criarPassadas,eventosDeTransicao,sonsDasArmas} from './sistemas/audio.js'
+import {criarSonsMapa} from './sistemas/sons-mapa.js'
 import {SonsHistoria} from './sistemas/sons-historia.js'
 import {criarSeguimento,Rumo} from './sistemas/camera.js'
 import {criarTextos} from './sistemas/textos.js'
@@ -86,6 +87,7 @@ cena.traverse(o=>{
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos(clicar)
 const audio=criarAudio()
+const sonsMapa=criarSonsMapa()
 const sonsHistoria=new SonsHistoria()
 let cliqueNoQuadro=false
 function clicar(){
@@ -370,7 +372,13 @@ function estadoAtualAudio(){
 let audioAnterior=estadoAtualAudio()
 function atualizarAudio(){
   const atual=estadoAtualAudio()
-  for(const evento of eventosDeTransicao(audioAnterior,atual))audio.tocar(evento)
+  for(const evento of eventosDeTransicao(audioAnterior,atual)){
+    if(evento==='ui'&&atual.mapa!==audioAnterior.mapa){
+      sonsMapa.mapa(atual.mapa)
+      if(atual.mapa)continue
+    }
+    audio.tocar(evento)
+  }
   audioAnterior=atual
 }
 function quadro(dt) {
@@ -380,6 +388,7 @@ function quadro(dt) {
   if(rotaAberta!==menuRotasAberto){clicar();menuRotasAberto=rotaAberta}
   if(controle){
     motores.silenciar()
+    sonsMapa.companheira(raposa?.guia,mov,true)
     if(expedicao.resumo) resumoFinal(dt)
     else {textos.historia(folha,null);audio.pararHistoria();cliqueNoQuadro=false}
     avancarPassada(0,false)
@@ -421,7 +430,9 @@ function quadro(dt) {
   noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
   if((noturnos?.imunidade??0)>protegido)audio.tocar('danoJogador')
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
+  const saltoAnterior=armas.porte.salto
   const feitos=armas.passo(dt,mov,campanha?mov.galeria:noturnos,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos,mov.galeria?undefined:argolas)
+  sonsMapa.argola(saltoAnterior,armas.porte.salto)
   for(const som of sonsDasArmas(feitos))audio.tocar(som)
   // Na campanha estes dois sons vêm das vidas; de noite, dos lobos.
   if(!campanha&&feitos.some(a=>a.valeu))audio.tocar('golpe')
@@ -583,6 +594,7 @@ function apresentarHistoria(cartao,resumo,oculto){
   const perigo=mov.emRecuo || jogo?.queimadura>0 || marcos.acao==='pulso' ||
     inimigos?.some(o=>o.vida>0 && (o.fase==='aviso'||o.fase==='ataque'))
   if(perigo || oculto)audio.pararHistoria()
+  sonsMapa.companheira(raposa?.guia,mov,perigo||oculto||resumo||!!jogo||!!pesca.fase||!!armas.golpe)
   // Na arena o verso já está preparado, mas o cartão do nó ainda tem a vez.
   const esperando=folha.final.origem==='verso' && (!cartao || cartao!==folha.falaFinal)
   const som=sonsHistoria.passo({abertura:folha.abertura,vitorias:expedicao.vitorias,
