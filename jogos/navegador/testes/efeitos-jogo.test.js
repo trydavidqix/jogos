@@ -6,7 +6,7 @@ import {avancarPesca, criarEfeitosDoJogo, sonsDeCombate, transicoesDoJogo} from 
 import {CombateArmas} from '../src/armas/combate.js'
 import {TIPOS_ARMA} from '../src/armas/catalogo.js'
 
-describe('efeitos de Mar de Âmbar', () => {
+describe('efeitos de Ravi Gael: O Segredo das Oito Ilhas', () => {
   it('o catálogo inteiro usa os novos MP3, sem apontar para o pacote anterior', () => {
     const players = new Map()
     const som = criarEfeitosDoJogo(url => {
