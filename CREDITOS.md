@@ -92,3 +92,7 @@ Feitos por nós: relevo, árvores, cabanas, água, cristal, flores, samambaia, h
 ## Cordilheira de Cristal • Fase 9
 
 Cenário, peças, efeitos visuais e desenhos originais do projeto. Reutiliza os modelos do menino e da raposa, materiais e efeitos sonoros do acervo do jogo. Sem novos recursos externos.
+
+## Arquipélago Celestial • Fase 10
+
+Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reutiliza a vegetação, as texturas e os materiais já creditados, o menino, a raposa e os efeitos do acervo do jogo.
