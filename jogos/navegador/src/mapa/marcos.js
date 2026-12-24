@@ -115,8 +115,8 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
       d='   ·   '+Math.round(hypot(dx,dz))+' m'
     }
     if(rota.textContent!==texto+d)rota.textContent=texto+d
-    hud.hidden=mapa
-    diario.hidden=!mapa
+    if(hud.hidden!==mapa)hud.hidden=mapa
+    if(diario.hidden===mapa)diario.hidden=!mapa
     if(mapa){
       const estado=[f.feitos.size,vitorias,alvo,texto].join('/')
       if(anterior!==estado){
@@ -125,7 +125,8 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
         montarDiario(diario,f,vitorias,alvo,texto,total+'/'+(mundo.segredos.length+1))
       }
     }
-    barra.hidden=mapa||!(acao==='pulso'||f.mira)
+    const ocultar=mapa||!(acao==='pulso'||f.mira)
+    if(barra.hidden!==ocultar)barra.hidden=ocultar
     if(!barra.hidden){
       const sinal=f.sinal(t)
       ponteiro.style.left=(50+49*sinal)+'%'

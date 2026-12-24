@@ -87,3 +87,44 @@ test('save antigo completo não inventa a ordem, não recomeça a história nem 
   expect(p.passo()).toBeUndefined()
   expect(p.fase.objetivo({pos:{x:1,z:0}},8)[2]).toBe('porto')
 })
+
+test('o cartão da roda só entra uma vez e não concede o selo da travessia', () => {
+  const p = partida(['cristal1','cristal0'])
+  expect(p.passo({arco:true})).toMatch(/puxão/)
+  expect(p.proxima({arco:true})).toMatch(/terceiro/)
+  expect(p.proxima({roda:true})).toMatch(/madeira/)
+  expect(p.fase.tem('templo')).toBe(false)
+  expect(p.proxima({roda:true})).toBeUndefined()
+  p.fase.marcar('templo')
+  expect(p.proxima({roda:true})).toBeUndefined()
+})
+
+test('recebe o destino atual do diário mesmo se o jogador só lê depois do mergulho', () => {
+  const p = partida(['cristal0','cristal1','perola0','perola1','guardia'])
+  expect(p.passo({arco:true})).toMatch(/Agora eu sei/)
+  p.fase.marcar('templo')
+  expect(p.passo({oculto:true})).toBeUndefined()
+  expect(p.passo()).toMatch(/Travessia feita/)
+  expect(p.fase.objetivo({pos:{x:0,z:0}})[2]).toBe('cristal2')
+})
+
+test('os oito nós só contam vitórias e o farol mantém a precedência após reabrir', () => {
+  const dados = { getItem(){return this.valor}, setItem(k,v){this.valor=v} }
+  const p = partida(tudo, 7, dados)
+  expect(p.folha.primeiro).toBe('luz')
+  expect(p.passo({campanha:true,vitorias:8})).toBeUndefined()
+  expect(p.passo({vitorias:8})).toMatch(/solta/)
+  const volta = partida(tudo,8,dados)
+  expect(volta.folha.primeiro).toBe('luz')
+  expect(volta.passo()).toBeUndefined()
+})
+
+test('pistas não passam por cima de menus, pesca ou combate', () => {
+  const p = partida(['cristal1'])
+  p.fase.marcar('cristal2')
+  for (const pausa of [{oculto:true},{pescando:true},{inimigos:[{vida:2,fase:'ataque'}]}]) {
+    expect(p.proxima(pausa)).toBeUndefined()
+  }
+  expect(p.passo()).toMatch(/unha torta/)
+  expect(p.proxima()).toBeUndefined()
+})

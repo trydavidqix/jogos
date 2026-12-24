@@ -452,7 +452,7 @@ function quadro(dt) {
     oculto: document.body.classList.contains('limpo') || vista.aberta ||
       passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo,
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
-    arco: !mov.galeria && juntoAoArco(x,z),
+    arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
   }))
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())

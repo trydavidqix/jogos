@@ -241,8 +241,8 @@ export class Folha {
     if (this.total !== f.feitos.size || this.vitorias !== c.vitorias) this.descobrir(c.vitorias)
     if (this.visita && !c.campanha && f.completa && this.vitorias < 8) this.incluir('lembrar')
     this.visita = c.campanha
-    if (c.arco && !this.atravessou) this.incluir('sinal','arco')
-    if (c.roda && !this.atravessou) this.incluir('roda')
+    if (!this.atravessou && c.arco) this.incluir('sinal','arco')
+    if (!this.atravessou && c.roda) this.incluir('roda')
     if (c.acao === 'pulso') {
       this.incluir('ritmo')
       if (this.pulsos && !f.pulsos) this.incluir('erro')
@@ -258,9 +258,13 @@ export class Folha {
       }
       return cartao
     }
-    if (this.aposta.sequencia && !this.aposta.terminou) {
-      return this.aposta.passo(dt, c)
+    if (this.aposta) {
+      if (this.aposta.sequencia && !this.aposta.terminou && c.acao !== 'pulso' && !f.completa) {
+        return this.aposta.passo(dt, c)
+      }
+      this.aposta = null
     }
+    if (!this.atual && !this.fila.length) return null
     if (c.oculto || c.pescando || c.campanha || c.inimigos?.some(ameaca)) return null
     this.tempo += dt
     if (this.atual && (!this.vale(this.atual.id, c) || this.tempo >= this.atual.segundos)) {

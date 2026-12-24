@@ -81,17 +81,18 @@ body.templo.limpo #guia-templo{display:none}
 .provas li.ganha{color:#075858;font-weight:700}
 #atlas span.destino,#atlas span.submarino.destino{background:#ffdf87;color:#133b40;box-shadow:0 0 0 2px #754a20,0 3px 8px #18352b88;font-weight:bold}
 #atlas span.destino::before{content:'◆';color:#984611;margin-right:6px}
-#atlas [data-lugar="Cripta das Estrelas"]{min-width:0;translate:max(0px,calc(clamp(325px,min(26vw,53vh),470px) + 115px - 50vw + 33vh)) 0}
+#atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(clamp(325px,min(26vw,53vh),470px) + 115px - 50vw + 33vh)) 0}
 @media(max-aspect-ratio: 5/3),(max-width:1150px){
-  #atlas span,#atlas span.submarino{font-size:13px;padding:3px 6px}
+  #atlas span[data-lugar]{font-size:13px;padding:3px 6px}
   #atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(410px - 50vw + 33vh)) -1em}
-  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(407px - 50vw + 17vh)) 0}
+  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(416px - 50vw + 17vh)) 0}
+  #atlas [data-lugar="Recife do Coral"]{translate:-3em -2.6em}
 }
 @media(max-width:980px){
-  #atlas span,#atlas span.submarino{font-size:12px}
+  #atlas span[data-lugar]{font-size:12px}
   #atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(382px - 50vw + 33vh)) -2em}
-  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(381px - 50vw + 17vh)) 1.4em}
-  #atlas [data-lugar="Recife do Coral"]{translate:-3em -2.6em}
+  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(399px - 50vw + 17vh)) 2.2em}
+  #atlas [data-lugar="Recife do Coral"]{translate:-8em -2.6em}
 }
 @media(max-height:820px),(max-width:1300px){
   .folha{padding:.75em 1.1em 1.18em}
