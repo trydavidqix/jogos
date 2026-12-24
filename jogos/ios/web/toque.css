@@ -224,9 +224,10 @@ body.ios-toque #bilhete {
   width: min(280px, 42vw);
 }
 body.ios-toque .f1-papel {
-  left: calc(env(safe-area-inset-left, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 200px);
-  width: min(280px, 46vw);
+  left: auto;
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
+  width: min(250px, 34vw);
 }
 body.ios-toque .f1-rosa {
   left: auto;

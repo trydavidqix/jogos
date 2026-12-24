@@ -523,6 +523,11 @@
   }
 
   window.addEventListener('blur', soltarTudo);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) return;
+    soltarTudo();
+    window.dispatchEvent(new Event('pagehide'));
+  });
 
   function cartaoAberto() {
     const nevoa = document.querySelector('.conforto .nevoa');

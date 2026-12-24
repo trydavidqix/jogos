@@ -58,9 +58,21 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
         view.addSubview(web)
         view.bringSubviewToFront(aviso)
 
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(gravarPartida),
+            name: UIApplication.willResignActiveNotification,
+            object: nil
+        )
+
         if let url = URL(string: "\(ArquivosJogo.origem)/inicio.html") {
             web.load(URLRequest(url: url))
         }
+    }
+
+    /// O jogo grava a posição no evento pagehide. Fechar o app no iOS nem sempre dispara esse evento.
+    @objc private func gravarPartida() {
+        web?.evaluateJavaScript("window.dispatchEvent(new Event('pagehide'))", completionHandler: nil)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
