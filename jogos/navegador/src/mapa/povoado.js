@@ -24,6 +24,22 @@ export function moradias(cena,mapas){
     const {modelo,largura,altura,fundo,giro}=fachadas[i]
     const p=mapas.acervo[modelo]
     const casa=new T.Mesh(ajustar(p,largura,altura,fundo,giro),pintura(p,mapas,0xffeee0))
+    if(i===1){
+      // Só o vidro âmbar da pousada. Preserva a cruzeta e a moldura escuras.
+      const mat=casa.material,antes=mat.onBeforeCompile,chave=mat.customProgramCacheKey()
+      mat.customProgramCacheKey=()=>chave+'-vidro'
+      mat.onBeforeCompile=s=>{
+        antes.call(mat,s)
+        s.uniforms.hora={value:cena.userData.hora}
+        s.vertexShader='varying vec3 localCasa;\n'+s.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nlocalCasa=position;')
+        s.fragmentShader='varying vec3 localCasa;uniform vec3 hora;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+          #include <emissivemap_fragment>
+          float vidro=step(.48,localCasa.y)*step(localCasa.y,1.8)*step(.5,abs(localCasa.z))*step(abs(localCasa.x),.59)
+            *smoothstep(.05,.13,diffuseColor.g)*(1.-smoothstep(.3,.55,diffuseColor.b/max(.01,diffuseColor.g)));
+          totalEmissiveRadiance+=vec3(3.4,1.42,.27)*vidro*(hora.y+.27*hora.x+.18*hora.z);`)
+      }
+    }
     casa.name='Porto · '+modelo
     casa.position.set(x,y-.13,z)
     casa.castShadow=casa.receiveShadow=true

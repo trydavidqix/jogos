@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desenhos do Bilhete • Mar de Âmbar</title>
+<style>
+:root{
+  --papel:#f2ead5;
+  --papel-borda:#d8caa8;
+  --tinta:#23414a;
+  --ambar:#e08a2e;
+  --aguada:#7aa9b2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:28px 20px 56px;
+  background:radial-gradient(circle at top,#e4dac0,#d4c6a3);
+  color:var(--tinta);
+  font:500 14px/1.45 system-ui,sans-serif;
+}
+header{
+  max-width:1180px;
+  margin:0 auto 24px;
+  padding-bottom:14px;
+  border-bottom:2px dashed var(--papel-borda);
+}
+h1{margin:0 0 6px;font:italic 28px/1.15 Georgia,serif;color:var(--tinta)}
+header p{margin:0;color:#415f68}
+section{max-width:1180px;margin:28px auto 0}
+h2{margin:0 0 12px;font:italic 19px Georgia,serif;color:var(--tinta)}
+.grade{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:16px;
+}
+.grade.verso{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.cartao{
+  background:radial-gradient(ellipse at 25% 20%,#f8f2e2,var(--papel) 72%,#eadec1);
+  border:1.5px solid var(--papel-borda);
+  border-radius:14px;
+  padding:14px 16px 12px;
+  box-shadow:0 4px 14px rgba(35,65,74,.10),inset 0 0 24px rgba(176,149,102,.18);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.vistas{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px;
+}
+.grande{flex:1;display:flex;align-items:center;justify-content:center;min-height:140px}
+.grande svg{width:100%;max-width:280px;height:auto;display:block}
+.grade.verso .grande svg{max-width:340px}
+.no .grande svg{max-width:110px}
+.mini{
+  flex:0 0 96px;
+  width:96px;
+  padding:4px;
+  border:1px dashed var(--papel-borda);
+  border-radius:8px;
+  background:#f8f3e6a0;
+  text-align:center;
+}
+.mini svg{width:96px;max-width:100%;height:auto;display:block;margin:0 auto}
+.mini span{display:block;margin-top:3px;font-size:10px;color:#5a747c}
+.legenda{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  border-top:1px solid #dfd3b5;
+  padding-top:8px;
+}
+.legenda code{font:700 13px ui-monospace,Consolas,monospace;color:var(--tinta)}
+.legenda small{font-size:11px;color:#526e77;text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bilhete do Mar de Âmbar</h1>
+  <p>Todos os desenhos sobre papel, em tamanho grande e na redução de 96 px.</p>
+</header>
+<main id="lista"></main>
+<script type="module">
+import { desenhos } from './src/mapa/desenhos.js'
+
+const SECOES = [
+  { titulo: 'Pistas das ilhas', nomes: ['boia', 'remo', 'risco1', 'risco2', 'risco3', 'unha', 'farol', 'farolApagado'] },
+  { titulo: 'Nós da borda', classe: 'no', nomes: ['noApertado', 'noAberto'] },
+  { titulo: 'Pistas dos guardiões', nomes: ['ficha', 'botas', 'maos', 'porta', 'pegadas', 'astrolabio', 'espelho', 'pata'] },
+  { titulo: 'Verso — a revelação', classe: 'verso', nomes: ['verso1', 'verso2', 'verso3'] },
+  { titulo: 'Fim', nomes: ['maoEPata', 'biscoito'] },
+]
+
+const raiz = document.getElementById('lista')
+for (const sec of SECOES) {
+  const el = document.createElement('section')
+  const h2 = document.createElement('h2')
+  h2.textContent = sec.titulo
+  const grade = document.createElement('div')
+  grade.className = 'grade' + (sec.classe === 'verso' ? ' verso' : '')
+
+  for (const nome of sec.nomes) {
+    const svg = desenhos[nome] ?? ''
+    const tituloMatch = svg.match(/<title>([^<]+)<\/title>/)
+    const card = document.createElement('article')
+    card.className = 'cartao' + (sec.classe === 'no' ? ' no' : '')
+    card.innerHTML =
+      `<div class="vistas">` +
+        `<div class="grande">${svg}</div>` +
+        `<div class="mini">${svg}<span>96 px</span></div>` +
+      `</div>` +
+      `<div class="legenda"><code>${nome}</code><small>${tituloMatch ? tituloMatch[1] : ''}</small></div>`
+    grade.appendChild(card)
+  }
+
+  el.append(h2, grade)
+  raiz.appendChild(el)
+}
+</script>
+</body>
+</html>

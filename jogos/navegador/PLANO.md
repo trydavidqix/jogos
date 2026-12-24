@@ -4,7 +4,7 @@ Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só in
 
 ## 1. Conferir o que já está pronto (primeiro)
 - [x] Abrir as três páginas (herói, mapa, veículos) com as pastas novas: nada em falta, sem erros na consola.
-- [ ] Ver no jogo os inimigos novos: alce (corrida), crocodilo (ataque), dragão (parado no teste, brilho no escuro), leviatã.
+- [x] Inimigos vistos em ação nas fases 3, 5, 6, 7 e 8 em 2026-12-24. Corrigidos: vespa de costas, serpe e dragão baixos, patas do cervo enterradas e queda de quem não a tinha. Aprovado pelo David.
 - [x] Medir quadros por segundo: 81 a 158 em 2026-12-24.
 - [x] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
 
@@ -85,7 +85,9 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
-- [ ] Noite, com os inimigos só de noite.
+- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Etapa 2, A folha (diário com o bilhete), no jogo e aprovada em 24/12/2026. Etapa 3, Oito nós (conversas dos chefes e recibo da Mira), no jogo em 24/12/2026. Prontos e testados, por ligar: `src/mapa/verso.js` com `src/mapa/folhaVerso.js` (etapa 4) e `src/mapa/desvios.js` (etapa 5). Etapas 4 a 6 pendentes.
+- [x] Noite, com seis lobos só de noite. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
-- [ ] Argolas no mapa para o gancho puxar o herói.
-- [ ] Veículos no mapa.
+- [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.
+- [x] Kart, barco e nave no mapa. Feito em 2026-12-24. Aprovado pelo David. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
+- [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Aprovado pelo David em 2026-12-24.

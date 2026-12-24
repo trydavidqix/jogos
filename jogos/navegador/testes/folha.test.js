@@ -1,0 +1,130 @@
+import { test, expect } from 'vitest'
+import { Folha, selos } from '../src/mapa/historia.js'
+import { Fase } from '../src/campanha/fase.js'
+
+function partida(feitos = [], vitorias = 0, dados = {}) {
+  const fase = new Fase({ getItem: () => null, setItem() {} })
+  for (const id of feitos) fase.marcar(id)
+  const folha = new Folha(fase, vitorias, dados)
+  const passo = (c = {}, dt = .1) => folha.passo(dt, { vitorias, ...c })?.texto
+  const proxima = c => passo(c, 9)
+  return { fase, folha, passo, proxima }
+}
+
+test('o bilhete de abertura vem antes da primeira pista e só aparece uma vez', () => {
+  const dados = { getItem(){return this.valor}, setItem(k,v){this.valor=v} }
+  const p = partida([], 0, dados)
+  p.fase.marcar('cristal1')
+  expect(p.passo()).toMatch(/Quem pescou/)
+  expect(p.proxima()).toMatch(/Mas ela/)
+  p.proxima()
+  expect(p.passo()).toMatch(/mordeu/)
+  expect(Object.keys(JSON.parse(dados.valor)).sort()).toEqual(['abertura','lidas','primeiro'])
+  expect(partida(['cristal1'], 0, dados).passo()).toBeUndefined()
+})
+
+test('Bosque antes do Jardim, sem repetir o objetivo já alcançado', () => {
+  const p = partida(['perola0'])
+  p.fase.marcar('cristal0')
+  expect(p.passo()).toMatch(/Falta a boia/)
+  p.fase.marcar('cristal1')
+  expect(p.passo()).toMatch(/mordeu/)
+  expect(p.proxima()).toMatch(/cachoeira/)
+  expect(p.proxima()).toBeUndefined()
+})
+
+test('R8 antes das ilhas usa as substituições e não pede nova travessia', () => {
+  const p = partida([], 8)
+  p.fase.marcar('cristal1')
+  expect(p.passo()).toMatch(/dentes dela/)
+  p.fase.marcar('cristal0')
+  expect(p.proxima()).toMatch(/escuna/)
+  p.proxima()
+  expect(p.proxima({ arco:true })).toMatch(/vou até três/)
+  expect(p.proxima({ roda:true })).toMatch(/madeira/)
+  p.fase.marcar('cristal2')
+  expect(p.proxima()).toBe('A unha torta dela!')
+})
+
+test('segundo puxão antes do primeiro, tentativa no altar e templo por último', () => {
+  const p = partida(['cristal2'])
+  p.fase.marcar('perola1')
+  expect(p.passo()).toMatch(/Dois/)
+  p.fase.marcar('perola0')
+  expect(p.proxima()).toMatch(/Um/)
+  expect(p.proxima()).toMatch(/Procure a raia/)
+  const altar = { acao:'pulso' }
+  expect(p.passo(altar)).toMatch(/faixa dourada/)
+  p.fase.pulsos = 1
+  p.passo(altar)
+  p.fase.pulsos = 0
+  expect(p.proxima(altar)).toMatch(/começo de novo/)
+  p.fase.marcar('guardia')
+  expect(p.passo()).toBe('Três. Pode soltar.')
+  expect(p.proxima()).toMatch(/esqueci/)
+  expect(p.proxima({acao:'saida'})).toMatch(/subir/)
+  expect(p.passo({arco:true})).toMatch(/Agora eu sei/)
+  p.fase.marcar('templo')
+  expect(p.passo()).toMatch(/Travessia feita/)
+})
+
+const tudo = selos.map(([id]) => id)
+test.each([0,8])('farol com %i vitórias, gravação bloqueada', v => {
+  const p = partida(tudo.slice(0,7), v, { getItem(){throw Error()}, setItem(){throw Error()} })
+  p.fase.marcar('farol')
+  expect(p.passo()).toMatch(/sinal chegou/)
+  expect(p.folha.primeiro).toBe(v ? 'nos' : 'luz')
+  if (!v) expect(p.proxima()).toMatch(/B abre/)
+  expect(p.proxima({ vitorias:8 })).toMatch(/linha tá solta/)
+  expect(p.proxima({ vitorias:8 })).toMatch(/Porto/)
+  expect(p.proxima({ vitorias:8 })).toBeUndefined()
+  expect(p.folha.primeiro).toBe(v ? 'nos' : 'luz')
+})
+
+test('save antigo completo não inventa a ordem, não recomeça a história nem revela o verso', () => {
+  const p = partida(tudo, 8, { getItem(){return '{'} })
+  expect(p.folha.primeiro).toBeNull()
+  expect(p.passo()).toBeUndefined()
+  expect(p.fase.objetivo({pos:{x:1,z:0}},8)[2]).toBe('porto')
+})
+
+test('o cartão da roda só entra uma vez e não concede o selo da travessia', () => {
+  const p = partida(['cristal1','cristal0'])
+  expect(p.passo({arco:true})).toMatch(/puxão/)
+  expect(p.proxima({arco:true})).toMatch(/terceiro/)
+  expect(p.proxima({roda:true})).toMatch(/madeira/)
+  expect(p.fase.tem('templo')).toBe(false)
+  expect(p.proxima({roda:true})).toBeUndefined()
+  p.fase.marcar('templo')
+  expect(p.proxima({roda:true})).toBeUndefined()
+})
+
+test('recebe o destino atual do diário mesmo se o jogador só lê depois do mergulho', () => {
+  const p = partida(['cristal0','cristal1','perola0','perola1','guardia'])
+  expect(p.passo({arco:true})).toMatch(/Agora eu sei/)
+  p.fase.marcar('templo')
+  expect(p.passo({oculto:true})).toBeUndefined()
+  expect(p.passo()).toMatch(/Travessia feita/)
+  expect(p.fase.objetivo({pos:{x:0,z:0}})[2]).toBe('cristal2')
+})
+
+test('os oito nós só contam vitórias e o farol mantém a precedência após reabrir', () => {
+  const dados = { getItem(){return this.valor}, setItem(k,v){this.valor=v} }
+  const p = partida(tudo, 7, dados)
+  expect(p.folha.primeiro).toBe('luz')
+  expect(p.passo({campanha:true,vitorias:8})).toBeUndefined()
+  expect(p.passo({vitorias:8})).toMatch(/solta/)
+  const volta = partida(tudo,8,dados)
+  expect(volta.folha.primeiro).toBe('luz')
+  expect(volta.passo()).toBeUndefined()
+})
+
+test('pistas não passam por cima de menus, pesca ou combate', () => {
+  const p = partida(['cristal1'])
+  p.fase.marcar('cristal2')
+  for (const pausa of [{oculto:true},{pescando:true},{inimigos:[{vida:2,fase:'ataque'}]}]) {
+    expect(p.proxima(pausa)).toBeUndefined()
+  }
+  expect(p.passo()).toMatch(/unha torta/)
+  expect(p.proxima()).toBeUndefined()
+})

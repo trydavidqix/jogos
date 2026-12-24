@@ -1,6 +1,7 @@
 # Créditos
 
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`, incluindo `movement-footstep.mp3`: gerados com ElevenLabs CLI no plano Free para uso pessoal, local e não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. Atribuir “elevenlabs.io” se houver publicação. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
+- Sons `weapon-*`, `element-*`, `vehicle-*` e `movement-dash`, `-slide`, `-roll`, `-climb` e `-vault`: feitos por síntese em `jogos/navegador/ferramentas/sons.py`, originais do projeto.
 - Céu, texturas e modelos de `jogos/base3d/arte`: [Poly Haven](https://polyhaven.com), CC0. Lista exata em `ferramentas/assets.json`.
 - Skills: [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0), [blender-skills](https://github.com/arjun988/blender-skills) (MIT; nomes com prefixo `blender-`), [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT; `character-rigging`, `asset-qa`, `texture-baking`, `stylized-npr`, `facial-shapekeys`, `hair-grooming`), [sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0). Licenças das duas primeiras em `licencas/`.
 - Motor: [Godot](https://godotengine.org/license), MIT. Incluir o aviso de licença no ecrã de créditos do jogo.

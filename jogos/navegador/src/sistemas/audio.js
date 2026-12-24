@@ -26,7 +26,50 @@ const SONS = Object.freeze({
   superficie: '/audio/surface-emerge.mp3',
   avisoCombate: '/audio/combat-warning.mp3',
   aparo: '/audio/combat-parry.mp3',
+  golpeLeve: '/audio/weapon-swing.mp3',
+  golpePesado: '/audio/weapon-heavy-swing.mp3',
+  arremesso: '/audio/weapon-throw.mp3',
+  carretilha: '/audio/weapon-reel.mp3',
+  redeAberta: '/audio/weapon-net.mp3',
+  ancora: '/audio/weapon-anchor.mp3',
+  estilingue: '/audio/weapon-slingshot.mp3',
+  bolhas: '/audio/weapon-bubbles.mp3',
+  jatoAgua: '/audio/weapon-water.mp3',
+  baiacu: '/audio/weapon-puffer.mp3',
+  fogo: '/audio/element-fire.mp3',
+  gelo: '/audio/element-ice.mp3',
+  raio: '/audio/element-shock.mp3',
+  veneno: '/audio/element-poison.mp3',
+  arrancada: '/audio/movement-dash.mp3',
+  deslize: '/audio/movement-slide.mp3',
+  rolamento: '/audio/movement-roll.mp3',
+  escalada: '/audio/movement-climb.mp3',
+  transpor: '/audio/movement-vault.mp3',
+  veiculoLiga: '/audio/vehicle-start.mp3',
+  veiculoDesliga: '/audio/vehicle-stop.mp3',
 })
+
+const DISPAROS = {
+  cana: 'golpeLeve', arpao: 'arremesso', lanca: 'golpeLeve', tridente: 'golpeLeve', rede: 'redeAberta',
+  ancora: 'golpePesado', estilingue: 'estilingue', bolhas: 'bolhas', lanca_agua: 'jatoAgua', baiacu: 'arremesso',
+  remo: 'golpePesado', escudo: 'golpePesado', gancho: 'arremesso',
+}
+const DISPAROS_FORTES = { cana: 'arremesso', lanca: 'arremesso', tridente: 'golpePesado' }
+const ACOES_AGEIS = { deslizar: 'deslize', rolar: 'rolamento', trepar: 'escalada', passar: 'transpor' }
+
+// Sons do que o combate fez neste quadro. Cada som entra uma só vez, mesmo com vários alvos.
+export function sonsDasArmas(eventos) {
+  const sons = new Set()
+  for (const e of eventos) {
+    if (e.tipo === 'disparou') sons.add((e.modo === 'forte' && DISPAROS_FORTES[e.tipoArma]) || DISPAROS[e.tipoArma] || 'golpeLeve')
+    else if (e.tipo === 'impacto_pesado') sons.add('ancora')
+    else if (e.tipo === 'explosao_bolhas') sons.add('baiacu')
+    else if (e.tipo === 'puxou') sons.add('carretilha')
+    else if (e.tipo === 'bloqueou') sons.add('escudo')
+    else if (e.tipo === 'efeito_elemental' && ['fogo', 'gelo', 'raio', 'veneno'].includes(e.elemento)) sons.add(e.elemento)
+  }
+  return [...sons]
+}
 
 export function criarPassadas(distancia = 0.88) {
   if (!Number.isFinite(distancia) || distancia <= 0) {
@@ -53,6 +96,10 @@ export function eventosDeTransicao(antes, atual) {
   if (antes.quedas === atual.quedas && !antes.noChao && atual.noChao &&
     !antes.nadando && !atual.nadando) eventos.push('pouso')
   if (!antes.derrapa && atual.derrapa) eventos.push('derrapagem')
+  if (!antes.correndo && atual.correndo) eventos.push('arrancada')
+  if (antes.modo !== atual.modo && ACOES_AGEIS[atual.modo]) eventos.push(ACOES_AGEIS[atual.modo])
+  if (!antes.veiculo && atual.veiculo) eventos.push('veiculoLiga')
+  if (antes.veiculo && !atual.veiculo) eventos.push('veiculoDesliga')
   if (!antes.nadando && atual.nadando) eventos.push('aguaEntrada')
   if (antes.nadando && !atual.nadando) eventos.push('aguaSaida')
   if (!antes.submerso && atual.submerso) eventos.push('mergulho')
