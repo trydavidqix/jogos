@@ -92,3 +92,22 @@ Melhorias:
 - [x] Kart, barco e nave no mapa. Feito em 2026-12-24. Aprovado pelo David. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
 - [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Aprovado pelo David em 2026-12-24.
 - [x] Som contínuo do kart, barco e nave no mapa, e do vagonete em `veiculos.html` (`src/veiculos/motores.js`). Aprovado pelo David em 2026-12-24.
+
+## 7. Dois amigos, cinco formas
+Pedido do David em 2026-12-24. Inspiração: a troca de formas de Split Fiction e as habilidades diferentes por jogador de It Takes Two. Personagens, salas e regras são nossos.
+
+O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as outras não abrem.
+
+| Quem | Forma | Só ela consegue |
+|---|---|---|
+| Menino | Menino | Mexer em alavancas e manivelas; subir escadas |
+| Menino | Urso | Empurrar pedras, segurar portões pesados, partir muros rachados |
+| Menino | Golfinho | Nadar por túneis debaixo de água |
+| Raposa | Raposa | Passar em tocas baixas, cavar terra fofa |
+| Raposa | Falcão | Voar curto, subir em correntes de ar, soprar velas com as asas |
+
+- A um jogador, Tab troca de boneco; quem fica continua a fazer o que estava a fazer. A dois, cada um controla o seu, no mesmo teclado ou com comando.
+- Mudar de forma é livre e rápido, menos onde a nova forma não cabe.
+- Cair não castiga: volta-se logo ao último lugar seguro.
+- [ ] Primeira fase, com seis salas, em página própria (`animais.html`, ramo antigravity).
+- [ ] Levar ao mapa e à história, depois de o David jogar e aprovar.
