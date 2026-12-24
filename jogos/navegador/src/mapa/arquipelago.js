@@ -1,4 +1,5 @@
 import {esculpir} from './geologia.js'
+import {instalarEscuna} from './naufragio.js'
 import {moradias} from './povoado.js'
 import {criarColisao} from './colisao.js'
 import {sinais} from './brisa.js'
@@ -15,6 +16,8 @@ import {paisagem} from './paisagem.js'
 export {ilhas,pontes,piso}
 export function criarMundo(cena,mapas){
  const colisao=criarColisao()
+ const casco=mapas?.acervo?instalarEscuna(cena,mapas):null
+ const rocha=casco?(x,z,baixo,alto)=>casco(x,z,baixo,alto)||colisao.rocha(x,z,baixo,alto):colisao.rocha
  let seed=812
  const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
  const lotes=new Map(), bloqueios=[], luzes=[]
@@ -267,7 +270,7 @@ export function criarMundo(cena,mapas){
    return h
  }
  const livre=(x,z)=>piso(x,z)!=null && !obstaculo(x,z)
- return {campina,livre,copa,obstaculo,solo:colisao.solo,rocha:colisao.rocha,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
+ return {campina,livre,copa,obstaculo,solo:colisao.solo,rocha,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
    if(tab)for(const atualizar of deformar)atualizar(tab)
    brisa(x,z,t);animar(t);rotor.rotation.z=t*.65
    for(const [p,g] of flutuantes){

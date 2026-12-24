@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 // na exportação e não dependem da ordem dos objetos na cena.
 export async function carregarAcervo(){
   const loader=new GLTFLoader()
-  const nomes=['casas','sobrado','arcada']
+  const nomes=['casas','sobrado','arcada','escuna']
   const lotes=await Promise.all(nomes.map(async nome=>{
     const {scene}=await loader.loadAsync('/mapa/acervo/'+nome+'.glb')
     return scene.children.map(m=>[m.name,m])

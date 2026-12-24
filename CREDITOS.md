@@ -37,3 +37,4 @@ Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 - [Pirate building](https://sketchfab.com/3d-models/pirate-building-158b1c2284464854b1ae5c333e9b0544), de makcutka250. Sobrado do Porto das Velas.
 - [Casual Village Buildings Pack](https://sketchfab.com/3d-models/none-3c4999b06eb04e89bea65144302cebcb), de Kelni. Casa azul do Porto e forjas de Valdora.
 - [Temple Ruins Asset Pack](https://sketchfab.com/3d-models/none-d1e25cdbe51e467a87baf94ead0afa63), de Bl4ckGh0st. Arcos, cornijas e panos de muralha montados no aqueduto de Valdora.
+- [Stylized Pirate Ship](https://sketchfab.com/3d-models/none-1c62191534174bf7a67470fb02b97db1), de Maksim Batyrev. Escuna naufragada, sem o mar original, velame e canhões. Mastro quebrado e materiais reunidos em um atlas.

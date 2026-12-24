@@ -22,6 +22,8 @@ export const cavernas=[
   {nome:'Fenda das Medusas',x:42,inicio:-15,fim:-34,cor:0xff9a56},
   {nome:'Cripta das Estrelas',x:-46,inicio:-23,fim:-44,cor:0xaf8aff}
 ]
+// Na calha oeste, a onze metros da boca da Cripta.
+export const naufragio={x:-46,y:-10.3,z:-12,giro:-.16,inclinacao:.19}
 export const portas=cavernas.map(c=>({x:c.x,z:c.inicio+3,profundidade:6.25}))
 export const perolas=cavernas.map(c=>({x:c.x,z:(c.inicio+c.fim)*.5,y:-6.85}))
 export const santuario={x:42,z:-42,y:-6.65}
