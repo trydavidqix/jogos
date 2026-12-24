@@ -36,7 +36,7 @@ A graça depende de uma feira em funcionamento e de uma pesca em dupla ainda ine
 
 ## 2. A noite da porta
 
-**Estado do documento.** Roteiro proposto para PC, sobre a versão `7ec8980`. Os lugares, comandos e resultados de jogo indicados como atuais vêm do código. Bilhetes, falas, desenhos, interpretações e consequências narrativas são para implementar. Nenhum nome atual muda. O título da história é uma proposta. O protagonista continua sendo **o menino**.
+**Aprovado por David em 24/12/2026.** A aprovação inclui a premissa, a revelação e o título *A raposa que pescou um menino*. O roteiro original usa a versão `7ec8980` como referência. O protagonista continua sendo **o menino**. A etapa 1, *A aposta*, já está em `mundo.html`. As etapas 2 a 6 ficam para depois.
 
 ### O que aconteceu
 
@@ -347,11 +347,11 @@ O primeiro contato grava a folha e mostra só a primeira linha em hora segura. N
 
 ### 9.1. Ordem de produção
 
-A tabela segue a divisão atual do [CONTRATO.md](CONTRATO.md). Caminhos relativos a `jogos/navegador`. Nomes com **novo** são propostas. A entrega de hoje termina neste documento.
+A tabela segue a divisão atual do [CONTRATO.md](CONTRATO.md). Caminhos relativos a `jogos/navegador`.
 
 | Etapa | Arquivos e responsável | Fazer e conferir | Deixar para depois |
 |---|---|---|---|
-| 1 • A aposta | Codex • [mundo.html](mundo.html), [src/mundo.js](src/mundo.js), [src/sistemas/textos.js](src/sistemas/textos.js), **novo** `src/mapa/historia.js` e **novo** `testes/historia.test.js` | Na partida livre, mostrar a aposta. Ler a transição da guia para sentar, dar “Ganhei!” e o texto do bilhete. Alternativas no primeiro peixe, cristal ou entrada em rota. Uma vez por sessão. Usar um cartão de texto independente de `#dica`, oculto com H. Testar parado, correndo para a ponte e entrando direto por B. | Só texto. Sem desenho, gravação, câmera especial, som novo ou mudança da raposa. |
+| 1 • A aposta (implementada) | Codex • [mundo.html](mundo.html), [src/mundo.js](src/mundo.js), [src/sistemas/textos.js](src/sistemas/textos.js), [src/mapa/historia.js](src/mapa/historia.js) e [testes/historia.test.js](testes/historia.test.js) | Aposta, dica de andar, vitória ao sentar, bilhete e falas do menino. O primeiro peixe, cristal novo ou entrada em rota também pode revelar o papel. Cartão único em HTML, CSS e SVG, separado de `#dica`, oculto com H. Uma vez por partida. | Diário ilustrado e gravação a partir da etapa 2. |
 | 2 • A folha | Codex • [mundo.html](mundo.html), [src/mapa/marcos.js](src/mapa/marcos.js), [src/campanha/fase.js](src/campanha/fase.js), [src/mapa/templo.js](src/mapa/templo.js), `src/campanha/expedicao.js`, `src/mapa/historia.js` | Expor leitura do progresso das rotas. Projetar P0–P8 no diário M das ilhas. Incluir a sequência das duas pérolas, o lembrete do templo, o farol, a indicação de B e os dois desenhos que abrem o mistério. Testar as ordens inversas. | Não migrar progresso nem trocar a numeração. Não mexer em geometria, iluminação ou colisão. |
 | 3 • Oito nós | Codex • [src/campanha/expedicao.js](src/campanha/expedicao.js), [src/campanha/confronto.js](src/campanha/confronto.js), [src/campanha/guardioes.js](src/campanha/guardioes.js), [src/campanha/terras.js](src/campanha/terras.js), [src/mapa/lugares.js](src/mapa/lugares.js) | Disparar texto na entrada, discos, arena, vitória, encontro com Mira e arco. Usar os nomes existentes. Ler a queda como rendição. Ao zerar a barra, tirar o retrato de combate e mostrar o nó cedendo em desenho, sem sangue. Testar derrota, retomada, repetição e saída antes do arco. | Preservar vidas, dano, clipes e condições. Eventual nova animação para [src/campanha/criaturas.js](src/campanha/criaturas.js) fica com Claude. |
 | 4 • O verso e a volta | Codex • `src/mundo.js`, `src/mapa/historia.js`, `mundo.html`, `src/sistemas/textos.js`, [src/sistemas/pesca.js](src/sistemas/pesca.js) | Virar o bilhete e cruzar os dois progressos. Disponibilizar P9, aceno e pesca. Dar a segunda pata só uma vez. Testar carregamento com tudo feito, sem raposa e sem armazenamento. | Ler a API atual. [src/companheiro/raposa.js](src/companheiro/raposa.js), [src/companheiro/companheiro.js](src/companheiro/companheiro.js) e [src/heroi/heroi.js](src/heroi/heroi.js) são do Claude. Nenhuma troca de modelo. |
@@ -379,4 +379,4 @@ A tabela segue a divisão atual do [CONTRATO.md](CONTRATO.md). Caminhos relativo
 
 **Teste de aceite da história.** Na etapa 1, uma criança que não leu a aposta ainda deve descobrir que a raposa senta. Na etapa 4, quem pulou o texto deve conseguir apontar no papel quem estava na porta e quem mordeu a boia. Se só o adulto souber responder, refazer os três desenhos do verso. Conferir ainda as quatro idades, roupa original, pesca sem bônus, chefe por pisada, derrota e retorno, segundo ciclo noturno, atalhos, jogo salvo sem relíquias e vitória sem passar por Mira.
 
-**Orçamento.** Papel e carimbos em HTML e SVG simples, atualizados por mudança de estado. Nenhuma malha, luz, textura do mapa ou chamada de desenho WebGL adicional prevista. Revalidar no navegador de PC em 1920 × 905, meta mínima de 60 FPS, até 700 chamadas, 8,5 milhões de triângulos por quadro e 25 MB de texturas de mapa. Ao implementar, rodar testes, build e inspeção de console e WebGL. Esta entrega é apenas o roteiro.
+**Orçamento.** Papel e carimbos em HTML e SVG simples, atualizados por mudança de estado. Nenhuma malha, luz, textura do mapa ou chamada de desenho WebGL adicional prevista. Revalidar no navegador de PC em 1920 × 905, meta mínima de 60 FPS, até 700 chamadas, 8,5 milhões de triângulos por quadro e 25 MB de texturas de mapa. Ao implementar, rodar testes, build e inspeção de console e WebGL.
