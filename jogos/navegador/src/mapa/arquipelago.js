@@ -1,3 +1,4 @@
+import {instalarArgolas} from './argolas.js'
 import {iluminar} from './lampioes.js'
 import {esculpir} from './geologia.js'
 import {instalarEscuna} from './naufragio.js'
@@ -272,6 +273,7 @@ export function criarMundo(cena,mapas){
    m.receiveShadow=true;m.castShadow=!['folha','broto','escombro','recife','samambaia','hera'].includes(tipo);cena.add(m)
    }
  }
+ instalarArgolas(cena,bloqueios,mapas)
  const obstaculo=(x,z)=>bloqueios.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)
  const copa=(x,z)=>{
    let h=0
