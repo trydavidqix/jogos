@@ -88,3 +88,7 @@ Modelos e texturas do [Poly Haven](https://polyhaven.com), em domínio público 
 - Texturas: `japanese_cedar_bark`, `bark_brown_02`, `forest_leaves_03`, `mud_forest`, `stony_dirt_path`, `mossy_rock`, `river_small_rocks`, `thatch_roof_angled`, `wood_planks_dirt`.
 
 Feitos por nós: relevo, árvores, cabanas, água, cristal, flores, samambaia, hera, musgo, parede trançada e céu.
+
+## Cordilheira de Cristal • Fase 9
+
+Cenário, peças, efeitos visuais e desenhos originais do projeto. Reutiliza os modelos do menino e da raposa, materiais e efeitos sonoros do acervo do jogo. Sem novos recursos externos.
