@@ -24,7 +24,7 @@ export function criarTextos(){
       const {final, vitorias, fase} = folha
       const origem = cartao && cartao === folha.falaFinal ? final.origem : null
       const lendo = origem === 'verso'
-      const alvo = resumo ? luzes : lendo ? verso : null
+      const alvo = resumo && vitorias === 8 ? luzes : lendo ? verso : null
       if (folhaAberta !== alvo) {
         if (folhaAberta) folhaAberta.hidden = true
         anteriorVerso = null
@@ -53,8 +53,9 @@ export function criarTextos(){
       if (!cartao) return
       const solto = cartao.no === 'noAberto'
       papel.classList.toggle('pisada', !!cartao.pisada)
-      const arte = origem ? htmlGesto(origem, cartao) : desenho(cartao.desenho ?? cartao.no)
-      papel.dataset.cena = origem ?? ''
+      const facho = cartao.id === 'luz'
+      const arte = facho ? desenho('farol') : origem ? htmlGesto(origem, cartao) : desenho(cartao.desenho ?? cartao.no)
+      papel.dataset.cena = facho ? 'farol' : origem ?? ''
       papel.classList.toggle('com-no', !!arte)
       papel.classList.toggle('solto', solto)
       corda.hidden = !solto

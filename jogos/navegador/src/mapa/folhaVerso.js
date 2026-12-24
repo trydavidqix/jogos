@@ -173,7 +173,7 @@ export function htmlVerso(estado = {}) {
   ).join('')
 
   const assinatura = passo >= 2
-    ? `<span class="fv-assinatura fv-carimbo">${desenho('pata')}</span>`
+    ? `<span class="fv-assinatura fv-carimbo${p8 ? ' fv-acesa' : ''}">${desenho('pata')}</span>`
     : ''
 
   const resumo = estado.resumo || (estado.resumo !== false && passo === quadros.length - 1)

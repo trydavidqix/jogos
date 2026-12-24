@@ -736,6 +736,7 @@
 #pagina-final .fv-centro-final { flex-wrap:nowrap }
 #pagina-final .fv-gesto { width: min(7vw,100px) }
 .fv-primeira-pata { position:absolute; width:32%; top:1%; right:-4%; transform:rotate(12deg) }
+.fv-acesa { --tinta:#a45017; filter: drop-shadow(0 0 6px #ffbd34) }
 .fv-selo-final { position:relative }
 #bilhete[data-cena^="p9"] article { grid-template-columns:30% 1fr }
 #bilhete[data-cena^="p9"] .fv-gesto-rota { display:grid; transform:none }
@@ -743,7 +744,14 @@
 #bilhete[data-cena^="p9"] .fv-gesto-rota svg:first-child:not(:last-child) { width:58%; transform:translate(78%,-28%) }
 #bilhete[data-cena^="p9"] .fv-gesto-rota svg:last-child:not(:first-child) { width:88%; transform:translateY(15%) }
 @media (prefers-reduced-motion:no-preference) {
-  #bilhete[data-cena="duasPartes"] .fv-linha-svg { animation: fv-soltar 1.4s both }
+  #bilhete[data-cena="duasPartes"] .fv-linha-svg { animation: fv-deslizar 2.4s ease-in both }
+  #bilhete[data-cena="farol"] article::before {
+    content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:soft-light;
+    background:linear-gradient(100deg, transparent 34%, #fff8ac 46%, white 50%, transparent 65%);
+    animation:fv-facho 2s both;
+  }
+  @keyframes fv-facho { from { transform:translateX(-70%) } to { transform:translateX(70%) } }
+  @keyframes fv-deslizar { to { transform:translate(-120%,70px) rotate(-35deg) } }
   #bilhete[data-cena="p9Gesto"] .fv-gesto-svg { animation: convite .45s 4 alternate }
   #bilhete[data-cena="p9Gesto"] svg:first-child:not(.fv-gesto-svg) { animation: cair .75s both }
   #bilhete[data-cena="p9Gesto"] svg:last-child g:first-of-type { animation: aproximar 1.1s both }

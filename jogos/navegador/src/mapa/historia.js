@@ -141,8 +141,6 @@ export class Folha {
     }
     if (this.par) this.lidas.add('par')
     if (this.perolas) this.lidas.add('raia')
-    if (this.completa) this.lidas.add('livre').add('porto')
-    if (vitorias === 8) this.lidas.add('enseada').add('voltar')
     this.visita = false
     this.ordem()
   }
@@ -185,7 +183,7 @@ export class Folha {
       this.aposta = this.atual = null
       this.fila.length = 0
       // Jornada já gravou a vitória. A leitura ainda está pendente, mesmo com H.
-      this.salvar()
+      if (this.primeiro) this.salvar()
     }
     this.ordem()
     if (f.tem('cristal1')) this.incluir('boia')
@@ -234,7 +232,7 @@ export class Folha {
 
   ler(id) {
     const alternativo = falaSubstituta(depois[id], {vitorias:this.vitorias, p6:this.fase.tem('guardia')})?.texto
-    let texto = alternativo || textos[id]
+    const texto = alternativo || textos[id]
     const titulo = inscricoes.has(id) ? 'Inscrição'
       : guias.has(id) && !alternativo ? 'Guia' : 'O menino'
     this.lidas.add(id)

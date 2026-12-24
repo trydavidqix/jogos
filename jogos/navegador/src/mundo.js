@@ -464,7 +464,7 @@ function quadro(dt) {
     nadando:mov.nadando, voo:voo.ativo, veiculo:conduz.ativo, galeria:!!mov.galeria,
     perigo:mov.emRecuo || marcos.acao==='pulso' || marcos.fase.mira,
     acenar:mov.estado==='acenar', pescaRecompensa, margem:folha.completa && margem(),
-    interacaoPrioritaria:!!marcos.acao || !!passagem.dica() || (folha.completa && !!conduz.perto(mov)),
+    interacaoPrioritaria:folha.completa && (!!marcos.acao || !!passagem.dica() || !!conduz.perto(mov)),
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
