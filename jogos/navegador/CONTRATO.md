@@ -38,7 +38,8 @@ Na raiz de `src/` ficam só as entradas `main.js` (bancada) e `mundo.js` (mapa).
 | `heroi/` | as 4 idades; `roupas/` e `tecidos/` |
 | `bichos/` | raposa, inimigos e chefes |
 | `mapa/` | `materiais/` (texturas do chão e rochas) e `valdora/` |
-| `veiculos/`, `audio/` | modelos dos veículos; sons |
+| `veiculos/`, `audio/` | modelos dos veículos e acervo sonoro antigo |
+| `mapa/sons/`, `mapa/acoes/` | ambientes e efeitos originais do mapa. No build, `vite.config.js` omite de `audio/` os MP3 já substituídos em `mapa/acoes/`. Os originais continuam na pasta de desenvolvimento. |
 
 ## Divisão atual (2026-12-23)
 - **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi/heroi.js`, `src/heroi/rosto.js`, `src/heroi/molas.js`, `src/heroi/controlo.js`, `src/heroi/roupas/`, `ferramentas/heroi/`, `src/companheiro/raposa.js`, `src/companheiro/companheiro.js`, `ferramentas/raposa.py`, `public/bichos/raposa.glb`, `testes/companheiro.test.js`, `public/heroi/heroi*` e `public/heroi/roupas/`.

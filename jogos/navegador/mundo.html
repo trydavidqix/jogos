@@ -203,8 +203,13 @@ body.em-rota #bilhete{top:160px}
     <p id="nota-rotas"></p>
     <details id="recibo-mira" hidden><summary>Recibo de Mira · Um amuleto</summary></details>
     <details id="falas-guardadas" hidden><summary>Reler pistas das rotas</summary></details>
+    <nav id="ilhas-livres" aria-label="Ilhas, templo e mar"></nav>
+    <div id="ponto-livre" role="group" aria-label="Ponto de partida nas fases">
+      <strong>Começar a fase</strong>
+      <button>Início</button><button>Travessia</button><button>Arena do chefe</button>
+    </div>
     <div id="escolha"></div>
-    <footer><button id="voltar-rotas">Continuar no arquipélago</button><span>1 – 8 &nbsp; Escolher fase &nbsp; · &nbsp; Esc &nbsp; Fechar</span></footer>
+    <footer><button id="voltar-rotas">Continuar no arquipélago</button><a id="trocar-modo" href="?livre">Modo livre</a><span>1 – 8 &nbsp; Escolher fase &nbsp; · &nbsp; Esc &nbsp; Fechar</span></footer>
   </div>
 </section>
 <section id="expedicao" hidden>

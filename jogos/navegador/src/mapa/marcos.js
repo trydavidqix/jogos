@@ -69,8 +69,8 @@ const dicas={
   atalho:'F  ·  Pegar a corrente para o leste',saida:'F  ·  Subir para a Enseada da Lua',
   alvo:'F  ·  Arremesso ao alvo'
 }
-export function criarMarcos(cena,mundo,mov,seguimento,dizer){
-  const f=new Fase(),desenhar=cenografia(cena,mundo)
+export function criarMarcos(cena,mundo,mov,seguimento,dizer,dados){
+  const f=new Fase(dados),desenhar=cenografia(cena,mundo)
   const elem=id=>document.getElementById(id)
   const hud=elem('rumo'),rota=elem('rota'),seta=elem('seta'),nome=elem('capitulo')
   const barra=elem('pulso'),ponteiro=elem('agulha'),diario=elem('diario')
