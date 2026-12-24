@@ -1,0 +1,328 @@
+/* Painéis e HUD do Vale das Montarias (O Segredo das Oito Ilhas).
+ * Estética de madeira pintada, papel creme e corda (#7a4a2c, #f6e6c0, #3f6f96, #a8463c, #e8b64a).
+ * Nada tapa o centro da tela nem o canto superior esquerdo do Conforto (200 x 110 px). */
+
+.mp-raiz {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #3a2416;
+  user-select: none;
+  z-index: 28;
+}
+
+.mp-raiz *,
+.mp-raiz *::before,
+.mp-raiz *::after {
+  box-sizing: border-box;
+}
+
+.mp-raiz [hidden] {
+  display: none !important;
+}
+
+.mp-raiz button {
+  pointer-events: auto;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+.mp-raiz button:focus-visible {
+  outline: 4px solid #e8b64a;
+  outline-offset: 3px;
+}
+
+/* ==================== OBJETIVO NO TOPO-CENTRO (FORA DO CANTO 200x110) ==================== */
+
+.mp-objetivo {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(48vw, 520px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 12px;
+  background: #f6e6c0f2;
+  border: 3px solid #7a4a2c;
+  border-radius: 19px 14px 21px 15px / 14px 20px 15px 19px;
+  box-shadow: inset 0 0 0 2px #d8be88, 0 5px 18px rgba(26, 14, 6, 0.34);
+  font-size: clamp(16px, 1.7vw, 20px);
+  font-weight: 800;
+  color: #4f2f1a;
+}
+
+.mp-objetivo-ico {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.mp-objetivo-ico svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ==================== BALÃO DE PETISCO SOBRE O BICHO ==================== */
+
+.mp-balao {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  padding: 10px;
+  background: #fff4d8f6;
+  border: 3px solid #7a4a2c;
+  border-radius: 26px 22px 28px 24px / 24px 28px 22px 26px;
+  box-shadow: inset 0 0 0 2px #e6cc98, 0 6px 18px rgba(26, 14, 6, 0.36);
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -100%);
+  animation: mp-flutua 2.2s ease-in-out infinite;
+}
+
+.mp-balao::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #fff4d8;
+  border-right: 3px solid #7a4a2c;
+  border-bottom: 3px solid #7a4a2c;
+}
+
+.mp-balao svg {
+  width: 46px;
+  height: 46px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== MEDALHÃO DO DOM NO CANTO INFERIOR DIREITO ==================== */
+
+.mp-dom {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  background: #7a4a2ceb;
+  border: 3px solid #d5ba88;
+  border-radius: 20px 15px 22px 16px / 15px 21px 16px 20px;
+  box-shadow: 0 6px 20px rgba(20, 11, 5, 0.42);
+  color: #f6e6c0;
+  opacity: 0.72;
+  transition: transform 0.16s ease, border-color 0.16s ease, right 0.2s ease;
+}
+
+.mp-dom.pronto {
+  opacity: 1;
+  border-color: #e8b64a;
+  box-shadow: inset 0 0 0 2px rgba(232, 182, 74, 0.45), 0 8px 22px rgba(20, 11, 5, 0.48);
+}
+
+.mp-dom.desvia {
+  right: min(404px, 36vw);
+}
+
+.mp-dom-circ {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f6e6c0;
+  border: 2.5px solid #59331c;
+  display: grid;
+  place-items: center;
+}
+
+.mp-dom.pronto .mp-dom-circ {
+  background: #fff5d2;
+  border-color: #e8b64a;
+}
+
+.mp-dom-circ svg {
+  width: 32px;
+  height: 32px;
+}
+
+.mp-dom-nome {
+  font: italic 700 20px / 1.05 Georgia, serif;
+  color: #f6e6c0;
+}
+
+.mp-dom-estado {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e8b64a;
+  margin-top: 2px;
+}
+
+/* ==================== ÁLBUM DE AMIGOS (PAINEL LATERAL DIREITO — NUNCA TAPA O CENTRO!) ==================== */
+
+.mp-album {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: min(376px, 34vw);
+  min-width: 286px;
+  padding: 10px;
+  background: repeating-linear-gradient(
+      92deg,
+      rgba(56, 30, 14, 0.08) 0 12px,
+      rgba(255, 224, 178, 0.05) 12px 26px
+    ),
+    #7a4a2c;
+  border: 4px solid #4f2d18;
+  border-radius: 22px 16px 24px 18px / 17px 23px 16px 21px;
+  box-shadow: inset 0 0 0 2px #9a6540, 0 14px 36px rgba(16, 9, 4, 0.52);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.mp-album-papel {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 12px;
+  background: radial-gradient(ellipse at 20% 0, #fff4d8 0, transparent 58%), #f6e6c0;
+  border: 2px dashed #b98e54;
+  border-radius: 14px 11px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.mp-album-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.mp-album-tit {
+  margin: 0;
+  font: italic 700 22px / 1.05 Georgia, serif;
+  color: #5f341b;
+}
+
+.mp-album-cont {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #e8cfa0;
+  border: 2px solid #a97c47;
+  font-size: 15px;
+  font-weight: 800;
+  color: #4f2f1a;
+}
+
+.mp-fechar {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 15px 11px 16px 12px;
+  background: #a8463c;
+  border: 3px solid #6b2620;
+  box-shadow: 0 3px 0 #5b201b;
+  color: #f6e6c0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.mp-fechar:hover {
+  background: #be5449;
+}
+
+.mp-fechar svg {
+  width: 24px;
+  height: 24px;
+}
+
+.mp-album-grupos {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mp-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-grupo-tit {
+  font: italic 700 14px / 1 Georgia, serif;
+  color: #3f6f96;
+}
+
+.mp-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.mp-ficha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 3px;
+  border-radius: 11px 9px 12px 10px;
+  background: #e9d4a7;
+  border: 2px dashed #b18650;
+  text-align: center;
+  min-height: 52px;
+}
+
+.mp-ficha.amigo {
+  background: #fff6dc;
+  border-style: solid;
+  border-color: #3f6f96;
+}
+
+.mp-ficha svg {
+  width: 26px;
+  height: 26px;
+}
+
+.mp-ficha-nome {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #4f2f1a;
+  line-height: 1.05;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes mp-flutua {
+  0%, 100% { transform: translate(-50%, -100%); }
+  50% { transform: translate(-50%, calc(-100% - 6px)); }
+}
+
+body.calmo .mp-balao {
+  animation: none !important;
+}
+
+body.calmo .mp-dom {
+  transition: none;
+}
