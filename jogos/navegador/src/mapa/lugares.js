@@ -59,6 +59,15 @@ export const regioes=[
     marco:{x:arena.x,z:arena.z-7},vendedor:{x:-2,z:4}}
 })
 export const lanternas=[[-21,-15],[-23,-13],[-25,-15]]
+// Centros dos anéis de ferro e pousos livres na face interna de cada suporte.
+export const argolas=[
+  {x:-2.2,y:3.22,z:8.35,destino:{x:-1,z:7}},
+  {x:-22.3,y:3.7,z:-9.6,destino:{x:-21,z:-10.65}},
+  {x:24.8,y:2.87,z:-13.1,destino:{x:23.5,z:-13.35}},
+  {x:-2.55,y:8.89,z:-32.6,destino:{x:-1.3,z:-32}},
+  {x:-1.95,y:6.73,z:-49.25,destino:{x:-1.25,z:-50.5}},
+  {x:20,y:2.26,z:22.1,destino:{x:20.75,z:21.5}}
+]
 export const aros=[-39,-45,-51].map(z=>({x:0,y:12,z}))
 export const lancamento={x:0,z:-55}
 export const enseadaSegura={x:0,z:-54}

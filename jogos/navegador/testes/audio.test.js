@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { criarAudio, criarPassadas, eventosDeTransicao } from '../src/sistemas/audio.js'
+import { existsSync } from 'node:fs'
+import { TIPOS_ARMA } from '../src/armas/catalogo.js'
+import { criarAudio, criarPassadas, eventosDeTransicao, sonsDasArmas } from '../src/sistemas/audio.js'
 
 describe('audio do jogo', () => {
   it('prepara e reproduz um player para cada efeito', () => {
@@ -39,6 +41,27 @@ describe('audio do jogo', () => {
       '/audio/surface-emerge.mp3',
       '/audio/combat-warning.mp3',
       '/audio/combat-parry.mp3',
+      '/audio/weapon-swing.mp3',
+      '/audio/weapon-heavy-swing.mp3',
+      '/audio/weapon-throw.mp3',
+      '/audio/weapon-reel.mp3',
+      '/audio/weapon-net.mp3',
+      '/audio/weapon-anchor.mp3',
+      '/audio/weapon-slingshot.mp3',
+      '/audio/weapon-bubbles.mp3',
+      '/audio/weapon-water.mp3',
+      '/audio/weapon-puffer.mp3',
+      '/audio/element-fire.mp3',
+      '/audio/element-ice.mp3',
+      '/audio/element-shock.mp3',
+      '/audio/element-poison.mp3',
+      '/audio/movement-dash.mp3',
+      '/audio/movement-slide.mp3',
+      '/audio/movement-roll.mp3',
+      '/audio/movement-climb.mp3',
+      '/audio/movement-vault.mp3',
+      '/audio/vehicle-start.mp3',
+      '/audio/vehicle-stop.mp3',
     ])
     audio.tocar('lancamento')
     expect(players.get('/audio/fishing-cast.mp3').currentTime).toBe(0)
@@ -170,5 +193,31 @@ describe('transições de áudio do gameplay', () => {
     expect(eventosDeTransicao(estado(), estado({
       campanha: true, vidaInimigos: 9, inimigosDerrotados: 1, vida: 5, dano: 0.36,
     }))).toEqual([])
+  })
+})
+
+describe('sons das armas e dos movimentos novos', () => {
+  it('cada arma tem um som que existe em disco', () => {
+    const urls = []
+    const audio = criarAudio({ criarPlayer: (url) => (urls.push(url), { play() {} }) })
+    for (const url of urls) expect(existsSync(new URL('../public' + url, import.meta.url)), url).toBe(true)
+    for (const tipoArma of TIPOS_ARMA) for (const modo of ['normal', 'forte']) {
+      const sons = sonsDasArmas([{ tipo: 'disparou', tipoArma, modo }])
+      expect(sons).toHaveLength(1)
+      expect(() => audio.tocar(sons[0])).not.toThrow()
+    }
+  })
+  it('vários alvos no mesmo quadro tocam uma vez', () => {
+    const raio = { tipo: 'efeito_elemental', elemento: 'raio' }
+    expect(sonsDasArmas([raio, raio, { tipo: 'errou' }])).toEqual(['raio'])
+  })
+  it('arrancada, ações ágeis e veículos tocam só ao começar', () => {
+    const parado = { quedas: 0, saltos: 0, noChao: true, modo: null, correndo: false, veiculo: null }
+    const rola = { ...parado, modo: 'rolar' }
+    expect(eventosDeTransicao(parado, rola)).toEqual(['rolamento'])
+    expect(eventosDeTransicao(rola, rola)).toEqual([])
+    expect(eventosDeTransicao(parado, { ...parado, correndo: true })).toEqual(['arrancada'])
+    expect(eventosDeTransicao(parado, { ...parado, veiculo: 'kart' })).toEqual(['veiculoLiga'])
+    expect(eventosDeTransicao({ ...parado, veiculo: 'kart' }, parado)).toEqual(['veiculoDesliga'])
   })
 })

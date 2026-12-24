@@ -11,9 +11,22 @@ const limite=(v,a=-1,b=1)=>Number.isFinite(v)?min(b,max(a,v)):0
 const aproxima=(v,alvo,passo)=>abs(alvo-v)<=passo?alvo:v+sign(alvo-v)*passo
 
 export class Kart{
-  constructor({altura=()=>0,raio=Infinity,x=0,z=0,angulo=0}={}){
+  constructor({
+    altura=()=>0,raio=Infinity,x=0,z=0,angulo=0,
+    escala=1,velMax=14,velTurbo=20,velRe=5,acel=14,acelTurbo=24,giro=1.9,gravidade=G,
+  }={}){
     this.altura=(px,pz)=>{const h=altura(px,pz);return Number.isFinite(h)?h:0}
     this.raio=raio
+    this.escala=escala
+    this.entre=medidas.entre*escala
+    this.base=medidas.base*escala
+    this.velMax=velMax
+    this.velTurbo=velTurbo
+    this.velRe=velRe
+    this.acel=acel
+    this.acelTurbo=acelTurbo
+    this.giro=giro
+    this.gravidade=gravidade
     this.repor(x,z,angulo)
   }
 
@@ -34,7 +47,7 @@ export class Kart{
 
   // Plano das quatro rodas: altura média e inclinações (inclina + = nariz para cima, rola + = lado esquerdo mais alto).
   solo(x,z,a){
-    const {entre:e,base:b}=medidas
+    const e=this.entre,b=this.base
     const fx=sin(a),fz=cos(a),rx=-cos(a),rz=sin(a)
     const h=(lx,lz)=>this.altura(x+fx*lz+rx*lx,z+fz*lz+rz*lx)
     const fd=h(e/2,b/2),fe=h(-e/2,b/2),td=h(e/2,-b/2),te=h(-e/2,-b/2)
@@ -57,15 +70,15 @@ export class Kart{
     const a=this.angulo,fx=sin(a),fz=cos(a),rx=-cos(a),rz=sin(a)
     let vf=this.vx*fx+this.vz*fz,vl=this.vx*rx+this.vz*rz
     if(this.noChao){
-      const vmax=this.turbo?20:14,alvo=ac>0?ac*vmax:ac*5
+      const vmax=this.turbo?this.velTurbo:this.velMax,alvo=ac>0?ac*vmax:ac*this.velRe
       if(ac!==0){
         const freia=ac*vf<0
-        vf=aproxima(vf,alvo,(freia?26:abs(vf)>abs(alvo)?6:this.turbo?24:14)*dt)
+        vf=aproxima(vf,alvo,(freia?26:abs(vf)>abs(alvo)?6:this.turbo?this.acelTurbo:this.acel)*dt)
       }else vf=aproxima(vf,0,3.5*dt)
       if(trava)vf=aproxima(vf,0,10*dt)
       vl*=exp(-(trava?1.4:9)*dt)
       const ve=abs(vf)
-      if(ve>.05)this.angulo-=1.9*this.esterco*min(1,ve/3)/(1+ve*.08)*(trava?1.5:1)*sign(vf)*dt
+      if(ve>.05)this.angulo-=this.giro*this.esterco*min(1,ve/3)/(1+ve*.08)*(trava?1.5:1)*sign(vf)*dt
     }
     this.vx=fx*vf+rx*vl
     this.vz=fz*vf+rz*vl
@@ -81,13 +94,14 @@ export class Kart{
     }
 
     // Vertical: segue o chão enquanto a curva do terreno não for mais forte que a gravidade; senão voa.
+    const g=this.gravidade
     const s=this.solo(this.x,this.z,this.angulo)
-    const yb=this.y+this.vy*dt-.5*G*dt*dt
+    const yb=this.y+this.vy*dt-.5*g*dt*dt
     if(this.noChao&&yb<=s.g+1e-4){
       this.vy=limite((s.g-this.y)/dt,-30,30)
       this.y=s.g
     }else if(!this.noChao&&yb<=s.g){
-      const im=max(0,-(this.vy-G*dt))
+      const im=max(0,-(this.vy-g*dt))
       this.impacto=max(this.impacto,im)
       const k=1-min(.3,im*.02)
       this.vx*=k;this.vz*=k
@@ -95,7 +109,7 @@ export class Kart{
     }else{
       this.noChao=false
       this.y=yb
-      this.vy-=G*dt
+      this.vy-=g*dt
     }
     this.tempoAr=this.noChao?0:this.tempoAr+dt
 
