@@ -938,7 +938,7 @@ function construirNauticaCabana(ctx, q, perfilParede, hParede, p, rng) {
   const angVela = lado * rng.faixa(1.25, 1.55)
   const pfV = perfilParede(0.2, angVela)
   const qv = quadroEm(q, pfV.cx + sin(angVela) * (pfV.r + 0.30), 0.18, pfV.cz + cos(angVela) * (pfV.r + 0.30), angVela + PI * 0.5, 0, PI * 0.5)
-  addCilindroOrg(banco, 'pano', qv, { rBase: 0.17, rTopo: 0.15, y0: -0.95, y1: 0.95, lados: 9, aneis: 4, barriga: 0.03, rug: 0.08 })
+  addCilindroOrg(banco, 'palha', qv, { rBase: 0.17, rTopo: 0.15, y0: -0.95, y1: 0.95, lados: 9, aneis: 4, barriga: 0.03, rug: 0.08 })
   for (const ty of [-0.55, 0.55]) {
     addCilindroOrg(banco, 'corda', quadroEm(qv, 0, ty, 0), { rBase: 0.175, rTopo: 0.175, y0: -0.03, y1: 0.03, lados: 9, aneis: 1 })
   }

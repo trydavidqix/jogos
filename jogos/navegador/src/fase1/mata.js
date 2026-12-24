@@ -164,7 +164,7 @@ export async function criarMata(cena, M, renderer) {
   const cabe = (x, z, d) => !postos.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < d * d)
   for (let i = 0; i < 9000 && postos.length < 640; i++) {
     const x = mistura(-46, 66, R()), z = mistura(-80, 76, R()), fora = max(abs(z) - P.LIMITE, x - P.LIMITE + 14), y = P.altura(x, z); if (y < 1.1) continue
-    if (x < -26 && R() < .72) continue; if (z < 40 && z > -50 && voo(x, z) < 5.5) continue
+    if (x < -26 && R() < .72) continue; if (z < 40 && z > -50 && voo(x, z) < 6.5) continue
     if (fora < -7 && (R() > .10 || !livre(x, z, 3.2))) continue; if (fora < 2 && !livre(x, z, 2.4)) continue; if (!cabe(x, z, fora > 0 ? 2.7 : 3.6)) continue
     const k = R() < .16 ? 3 : R() * 3 | 0, s = mistura(.8, 1.22, R()); postos.push({ x, z }); ms[k].push(mt(x, y, z, V(s, s * mistura(.92, 1.12, R()), s), R() * 6.28, (R() - .5) * .05, (R() - .5) * .05)); if (fora < 6) colisores.push({ x, z, r: [.5, .4, .6, .22][k] * s, y0: y - 1, y1: y + 14 })
   }

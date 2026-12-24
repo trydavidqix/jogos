@@ -152,14 +152,38 @@ class Caminhada extends Movimento {
     }
   }
 
+  // Contorna pelo lado mais curto o tronco que está no caminho da asa.
+  desviar(direcao) {
+    const p=this.fisica,sx=sin(this.angulo),sz=cos(this.angulo)
+    let perto,menor=5
+    for (const c of this.volumes) {
+      if (c.y1<p.y-.3 || c.y0>p.y+corpo) continue
+      const dx=c.x-p.x,dz=c.z-p.z,frente=dx*sx+dz*sz,lado=dx*sz-dz*sx
+      if (frente<-.2 || abs(lado)>(c.r??hypot(c.hx,c.hz))+1.1) continue
+      const d=distancia(c,p.x,p.z)
+      if (d<menor) { menor=d;perto={dx,dz,lado,c} }
+    }
+    if (!perto) return direcao
+    const {dx,dz,lado,c}=perto,longe=max(.2,hypot(dx,dz))
+    const abre=Math.asin(min(1,((c.r??hypot(c.hx,c.hz))+1.15)/longe))
+    const livre=atan2(dx,dz)+(lado>0?-1:1)*abre
+    const falta=atan2(sin(livre-direcao),cos(livre-direcao))
+    // Só corrige se a direção pedida passa por dentro do tronco.
+    return (lado>0 ? falta<0 : falta>0) ? direcao+falta : direcao
+  }
+
   planar(dt,alvo,direcao) {
     const p=this.fisica
-    if (!alvo) {
-      // Soltar o direcional aponta para a praça. Desvie do tronco antes da corrente.
-      const tronco=GIGANTES.find(a=>a.z>=p.z && a.z<p.z+7 && abs(a.x-p.x)<a.r+1.6)
-      const alvoX=tronco ? tronco.x+Math.sign(p.x-tronco.x||1)*(tronco.r+1) : praca.x
-      direcao=this.decolou?atan2(alvoX-p.x,max(2,(tronco?.z??praca.z)-p.z)):this.angulo
+    // Do mirante, a rota é: próxima argola à frente e depois a praça. Soltar o direcional
+    // segue-a; com o direcional, só ajuda quem já vai quase para lá.
+    const meta=ARGOLAS.find((a,i)=>!this.jogo.argolas.has(i) && a.z>p.z+1) ?? praca
+    const rumo=atan2(meta.x-p.x,max(.5,meta.z-p.z))
+    if (!alvo) direcao=this.decolou?rumo:this.angulo
+    else if (this.decolou) {
+      const erro=atan2(sin(rumo-direcao),cos(rumo-direcao))
+      if (abs(erro)<1) direcao+=erro*.55
     }
+    direcao=this.desviar(direcao)
     this.angulo+=limitar(-3.4*dt,atan2(sin(direcao-this.angulo),cos(direcao-this.angulo)),3.4*dt)
     this.velocidade+=(5.85-this.velocidade)*(1-exp(-5*dt))
     this.vx=sin(this.angulo)*this.velocidade
@@ -172,6 +196,25 @@ class Caminhada extends Movimento {
         this.jogo.emitir('argola',{indice:i})
       }
     }
+  }
+
+  // Com o teclado só há oito direções: na descida, o salto puxa um pouco para a pedra seguinte.
+  ajudarPedra(dt) {
+    const p=this.fisica
+    if (this.noChao) {
+      this.apoio=PEDRAS.find(a=>dist(p,a)<a.r+raio && abs(p.y-a.y)<.1)
+      return
+    }
+    if (this.fracaoSalto<.3) return
+    let perto,menor=1.55
+    for (const a of PEDRAS) {
+      const d=dist(p,a)
+      if (a!==this.apoio && d<menor && (a.x-p.x)*this.vx+(a.z-p.z)*this.vz>0 && p.y>a.y-.05) { perto=a; menor=d }
+    }
+    if (!perto || menor<.15) return
+    const k=min(menor,2.4*dt)/menor
+    p.x+=(perto.x-p.x)*k
+    p.z+=(perto.z-p.z)*k
   }
 
   mover(dt,alvo,direcao) {
@@ -198,6 +241,7 @@ class Caminhada extends Movimento {
       }
       const ritmo = !this.noChao ? min(this.correr,alvo*1.38) : this.molhado ? alvo*.54 : alvo
       super.mover(dt,ritmo,direcao)
+      this.ajudarPedra(dt)
     }
 
     // Resolver a tangente antes de desistir do passo junto a postes e esquinas.
@@ -232,7 +276,7 @@ class Caminhada extends Movimento {
       if (this.asa) {
         this.impacto=-this.vy
         this.jogo.emitir('pouso')
-        if (this.decolou && dist(p,ALDEIA)<ALDEIA.r+4) this.jogo.voou=true
+        if (this.decolou) this.jogo.voou=true
       }
       this.asa=this.lancou=this.decolou=false
       this.sustentacao=0
@@ -251,6 +295,7 @@ const textos = {
   cristal:'Toque o cristal do Jardim das Marés',
   mirante:'Salte do mirante',
   planar:'Plane até a praça',
+  volta:'Volte à praça',
   fim:'Porto das Velas'
 }
 
@@ -324,7 +369,8 @@ export class JogoFase1 {
     }
     else if (!this.feitos.has('raizes')) { id='raizes'; alvo=RAIZES }
     else if (!this.feitos.has('cristal')) { id='cristal'; alvo=CRISTAL }
-    else if (this.voou || this.mov.decolou) { id='planar'; alvo=praca }
+    else if (this.mov.decolou) { id='planar'; alvo=praca }
+    else if (this.voou) { id='volta'; alvo=praca }
     else { id='mirante'; alvo=MIRANTE }
     return {id,texto:textos[id],x:alvo.x,y:alvo.y??altura(alvo.x,alvo.z),z:alvo.z}
   }
@@ -358,7 +404,7 @@ export class JogoFase1 {
       }
       for (const a of PEDRAS) if (dist(p,a)<a.r+.1 && p.y>=a.y-.04) this.pedras.add(a)
     }
-    if (dist(p,CRISTAL)<1.55 && abs(p.y-CRISTAL.y)<2.1) this.marcar('cristal')
+    if (dist(p,CRISTAL)<2.3 && abs(p.y-CRISTAL.y)<2.1) this.marcar('cristal')
     if (!this.terminada && this.voou && noLargo(p) && this.feitos.size===4) {
       this.terminada=true
       this.emitir('fim')
