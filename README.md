@@ -15,7 +15,7 @@
 
 </div>
 
-> Projeto pessoal, em desenvolvimento. Não é publicado nem vendido.
+> Projeto pessoal, em desenvolvimento, sem fins comerciais. Parte dos sons: [elevenlabs.io](https://elevenlabs.io). Os modelos e sons de terceiros mantêm as suas licenças, listadas nos [créditos](CREDITOS.md): não os reutilize fora do jogo.
 
 ## Jogar
 
