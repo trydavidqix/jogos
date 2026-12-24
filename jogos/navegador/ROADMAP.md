@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 24 de dezembro de 2026. **O jogo está a 58%.**
+Retrato de 24 de dezembro de 2026. **O jogo está a 61%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -9,9 +9,9 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | História, fase por fase | 40 | 10 de 14 • **71%** | ███████░░░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
-| Minijogos extra | 8 | 1 de 4 • **25%** | ██░░░░░░░░ |
+| Minijogos extra | 8 | 2 de 5 • **40%** | ████░░░░░░ |
 | Coletar, casa e checkpoint | 10 | 4 de 6 • **67%** | ███████░░░ |
-| Animais | 8 | 2 de 6 • **33%** | ███░░░░░░░ |
+| Animais | 8 | 4 de 6 • **67%** | ███████░░░ |
 | Cenários que mudam de estilo | 4 | 0 de 2 • **0%** | ░░░░░░░░░░ |
 | Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
 
@@ -49,8 +49,9 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Voo rasante no mapa
 - [ ] Formas de animal no mapa
 
-### Minijogos extra • 25%
+### Minijogos extra • 40%
 - [x] Batalha contra multidões
+- [x] Mar Aberto com barco à vela e quatro pescas (`mar.html`)
 - [ ] Luta de legumes (jogável, por aprovar)
 - [ ] A Minha Ilha: reino
 - [ ] A Minha Ilha: criador de mapas
@@ -63,12 +64,11 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Casa em cada ilha, que serve de checkpoint (1 de 8: Porto das Velas)
 - [x] Baú para guardar as coisas
 
-### Animais • 33%
+### Animais • 67%
 - [x] Jogar como urso, golfinho, raposa e falcão
 - [x] Ver pelos olhos da formiga
-- [ ] Montar animais e dragões (feito em `montarias.html`, por aprovar)
-- [ ] Nadar com a arraia e a baleia (feito em `montarias.html`, por aprovar)
-- [ ] Mar Aberto com barco à vela e quatro pescas (feito em `mar.html`, por aprovar)
+- [x] Montar animais e dragões (`montarias.html`)
+- [x] Nadar com a arraia e a baleia (`montarias.html`)
 - [ ] Olhos de bicho em várias fases
 - [ ] Bichos que brincam, rolam e descansam
 
@@ -90,7 +90,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 
 1. **Fechar o que está aberto.** Luta de legumes e o crédito em falta do modelo de Brasa.
 2. **Casa, mochila, comida e baú.** Primeiro uma casa no Porto das Velas; depois de aprovada, uma por ilha, cada uma com o seu aspeto.
-3. **Montar animais.** Primeiro um dragão e uma arraia, com animações vivas quando descansam.
+3. **Montar animais.** Feito: 18 montarias. Falta os bichos brincarem, rolarem e descansarem.
 4. **Fase 11, Deserto dos Ecos.** Caça ao tornado, já com casa e montaria.
 5. **Fase 12, Abismo Esquecido.** Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.**
