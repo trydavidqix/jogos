@@ -66,8 +66,9 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 ### Animais • 33%
 - [x] Jogar como urso, golfinho, raposa e falcão
 - [x] Ver pelos olhos da formiga
-- [ ] Montar animais e dragões
-- [ ] Nadar com a arraia e a baleia
+- [ ] Montar animais e dragões (feito em `montarias.html`, por aprovar)
+- [ ] Nadar com a arraia e a baleia (feito em `montarias.html`, por aprovar)
+- [ ] Mar Aberto com barco à vela e quatro pescas (feito em `mar.html`, por aprovar)
 - [ ] Olhos de bicho em várias fases
 - [ ] Bichos que brincam, rolam e descansam
 
