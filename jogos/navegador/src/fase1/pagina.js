@@ -18,8 +18,8 @@ import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
 import { criarAsa } from '../sistemas/asa.js'
 import { preferencias, ler } from '../conforto/regras.js'
-import { painel } from '../conforto/painel.js'
-import { Passeio, retomar, missao, especial, SAVE } from './ritmo.js'
+import { ligarGuia } from '../conforto/ligar.js'
+import { Passeio, retomar, SAVE } from './ritmo.js'
 
 const { min, max, exp, atan2, sin, cos, PI } = Math, IDADE = 2
 const abre = document.getElementById('abre'), diz = (t, p) => { performance.mark('f1 ' + t); document.getElementById('passo').textContent = t; abre.style.setProperty('--p', p + '%') }
@@ -50,9 +50,7 @@ let entradas = ligarEntradas(window), voltar = false, congelado = false
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) voltar = true })
 vista.por(jogo.mov.angulo + PI, .16)
 // abrir um cartão larga as teclas e devolve o rato
-const conforto = painel(passeio, tela, especial, missao, () => { entradas.desligar(); entradas = ligarEntradas(window); voltar = false; if (passeio.tela && document.pointerLockElement) document.exitPointerLock() })
-document.addEventListener('click', (e) => { if (!e.target.closest?.('[data-recomecar]')) return; if (!passeio.confirma) passeio.confirma = true; else { passeio.recomecar(); vista.por(P.INICIO.rumo + PI, .16); tela.focus() } })
-addEventListener('pagehide', () => passeio.salvar())
+const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); voltar = false }, () => vista.por(P.INICIO.rumo + PI, .16))
 
 let escala = 1, larg = 0, alt = 0
 function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h); if (congelado) imagem.desenhar(tempo, vista.dist) }
