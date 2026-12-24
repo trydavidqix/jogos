@@ -58,8 +58,20 @@ for nome in paginas:
 # Sombras menores só na cópia do app. O visual do PC continua no jogo de navegador.
 for ficheiro in (raiz / "assets").glob("*.js"):
     texto = ficheiro.read_text(encoding="utf-8")
-    novo = texto.replace("shadow.mapSize.set(4096,4096)", "shadow.mapSize.set(1024,1024)")
-    novo = novo.replace("shadow.mapSize.set(2560,2560)", "shadow.mapSize.set(1024,1024)")
+    novo = texto
+    for antigo in (
+        "shadow.mapSize.set(4096,4096)",
+        "shadow.mapSize.set(4096, 4096)",
+        "shadow.mapSize.set(3072,3072)",
+        "shadow.mapSize.set(3072, 3072)",
+        "shadow.mapSize.set(2560,2560)",
+        "shadow.mapSize.set(2560, 2560)",
+        "shadow.mapSize.set(2048,2048)",
+        "shadow.mapSize.set(2048, 2048)",
+        "shadow.mapSize.set(1536,1536)",
+        "shadow.mapSize.set(1536, 1536)",
+    ):
+        novo = novo.replace(antigo, "shadow.mapSize.set(1024,1024)")
     if novo != texto:
         ficheiro.write_text(novo, encoding="utf-8")
 PY
