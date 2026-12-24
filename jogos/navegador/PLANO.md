@@ -31,10 +31,10 @@ Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), n
 - [x] Primeiro grupo feito em 2026-12-24 e aprovado pelo David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
 - [x] Alcance do salto na idade 2: 2,35 m a correr e 3,36 m com arrancada.
 - [x] Segundo grupo feito e aprovado pelo David em 2026-12-24: escalar beiradas (saltar e segurar Espaço contra a parede), passar por cima de pedras e muros baixos a correr, braçada forte (Shift na água), salto de golfinho (Shift + Espaço à tona) e subir da água para a margem alta.
-- [ ] Fazer pela ordem: correr e arrancada, deslizar, escalar e saltar obstáculo, água, rolar e parede. Mostrar ao David depois de cada grupo.
-- [ ] Animações novas para as 4 idades (skill `heroi-rig`), com e sem cana. Rosto, cabelo e roupas aprovados não mudam.
-- [ ] Câmara: abre na arrancada, baixa ao deslizar, amortece a aterragem. Pó, salpicos e sons nos pés.
-- [ ] Barra de fôlego pequena, só visível quando se gasta.
+- [x] Movimento nas ilhas completo com o impulso na parede. No ar, aperte Espaço de novo junto à pedra. A beirada tem prioridade e cada face dá um impulso até o pouso. As rotas e o templo mantêm os próprios saltos.
+- [x] Animações nas quatro idades, com e sem cana. A pose de apoio e saída usa os ossos dos modelos existentes.
+- [x] A câmera abre na arrancada, baixa ao deslizar e amortece o pouso de quedas altas. Respeita a preferência por movimento reduzido. O impulso reutiliza o pó dos pés e o som de salto.
+- [x] Barra de fôlego pequena, visível enquanto se gasta e até se recuperar.
 
 Cuidados:
 - Não usar Ctrl para deslizar: Ctrl+W fecha o separador do navegador. A tecla C hoje muda o clima: passar o clima para outra tecla.

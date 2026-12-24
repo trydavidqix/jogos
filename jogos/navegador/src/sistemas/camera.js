@@ -20,10 +20,15 @@ export class Rumo {
 // Câmera do mapa: segue a pé, persegue em voo, mostra rosto ou corpo e desvia de rochas.
 // A órbita segue o rumo e mantém o zoom. A lente acompanha a órbita até o primeiro obstáculo.
 export function criarSeguimento(camera,orbita,mundo,mov){
+  // Ler a preferência só quando muda. Consultar a mídia depois de atualizar
+  // o HUD a cada quadro pode forçar o navegador a recalcular os estilos.
+  const media=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  let reduzir=!!media?.matches
+  media?.addEventListener('change',e=>{reduzir=e.matches})
   const lente=camera.clone()
   const ant=new THREE.Vector3(),agora=new THREE.Vector3(),v=new THREE.Vector3()
   const olho=new THREE.Vector3(),destino=new THREE.Vector3()
-  let elevacao=0
+  let elevacao=0,pouso=0
   let altura=mov.pos.y, curva=0, foco=null,automatico=false
   orbita.enableRotate=false
   orbita.enableZoom=false
@@ -103,7 +108,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     get altura(){return altura},
     focar(nome){foco=nome},
     chegar(interior){
-      foco=null;recuoInicial=elevacao=0
+      foco=null;recuoInicial=elevacao=pouso=0
       const {x,y,z}=mov.pos
       altura=y
       ant.set(x,y,z)
@@ -113,7 +118,14 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     },
     atualizar(dt,voo,heroi,tam){
       const {x,y,z}=mov.pos
-      altura+=((mov.noChao||voo.ativo||mov.nadando?y:y-.35)-altura)*(1-exp(-dt*10))
+      const aPe=!voo.ativo&&!mov.galeria&&!mov.nadando&&!mov.saidaRocha
+      const suave=aPe&&reduzir
+      // Na queda alta o alvo ainda vem de cima. Dissipar esse atraso sem
+      // afundar abaixo dos pés, deslocar o zoom ou simular uma segunda queda.
+      if(!aPe||suave||!mov.noChao)pouso=0
+      else if(mov.impacto>7.4)pouso=1
+      else if(pouso)pouso=pouso<.001?0:pouso*exp(-dt*9)
+      altura+=((mov.noChao||voo.ativo||mov.nadando?y:y-.35)-altura)*(1-exp(-dt*(10-6*pouso)))
       agora.set(x,altura,z)
       v.subVectors(agora,ant);ant.copy(agora)
       camera.position.add(v);orbita.target.add(v)
@@ -133,10 +145,12 @@ export function criarSeguimento(camera,orbita,mundo,mov){
         if(automatico && !foco){
           const atual=Math.atan2(camera.position.x-x,camera.position.z-z)
           const delta=mov.angulo+Math.PI-atual
-          const ang=atual+Math.atan2(sin(delta),cos(delta))*(1-exp(-dt*6.8))
+          // Não rodar 180 graus contra a pedra enquanto o menino troca de pé.
+          const giro=aPe&&mov.agil.impulso?THREE.MathUtils.smoothstep(mov.tempo-mov.agil.impulso.inicio,.22,.68):1
+          const ang=atual+Math.atan2(sin(delta),cos(delta))*(1-exp(-dt*6.8*giro))
           const r=Math.min(mov.galeria?4.3:8,Math.hypot(camera.position.x-x,camera.position.z-z))
           const fundo=mov.nadando?THREE.MathUtils.smoothstep(mov.imersao,.14,.94):0
-          const alvo=mov.nadando?.78-.48*fundo:mov.galeria?1.3:mov.agil.modo?.66:.96
+          const alvo=mov.nadando?.78-.48*fundo:mov.galeria?1.3:mov.agil.modo&&!suave?.66:.96
           orbita.target.y+=(altura+alvo-orbita.target.y)*(1-exp(-dt*9))
           const subida=mov.nadando?THREE.MathUtils.lerp(.47*r,.76-.086*mov.vy,fundo):
             mov.galeria?.91:Math.min(3.2,.39*r)
@@ -146,7 +160,8 @@ export function criarSeguimento(camera,orbita,mundo,mov){
         }
         orbita.update()
       }
-      camera.fov+=((voo.ativo?53+voo.velocidade*1.1:51+mov.velocidade*1.25)-camera.fov)*(1-exp(-dt*5))
+      const abertura=voo.ativo?53+voo.velocidade*1.1:suave?51:51+mov.velocidade*1.25
+      camera.fov+=(abertura-camera.fov)*(1-exp(-dt*5))
       camera.updateProjectionMatrix()
       desviar(voo.ativo&&!voo.chao,dt)
     }

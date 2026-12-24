@@ -5,7 +5,7 @@ import {VISUAL} from '../src/heroi/heroi.js'
 import {Agil} from '../src/heroi/agil.js'
 import {criarPoseAgil} from '../src/heroi/pose-agil.js'
 
-test.each([1,2,3,4])('arrancada, deslize e rolamento devolvem o esqueleto intacto %i',idade=>{
+test.each([1,2,3,4])('arrancada, deslize, impulso e rolamento devolvem o esqueleto intacto %i',idade=>{
   const b=readFileSync(new URL('../public/heroi/heroi'+idade+'.glb',import.meta.url))
   const {nodes}=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))
   const modelo=new Group()
@@ -31,6 +31,13 @@ test.each([1,2,3,4])('arrancada, deslize e rolamento devolvem o esqueleto intact
   agil.correndo=false;agil.modo='deslizar'
   for(let i=0;i<20;i++){quadro();if(i===19)expect(y('coxaE')).toBeLessThan(quadril*.75);fim()}
   agil.modo=null;for(let i=0;i<40;i++){quadro();fim()}
+  agil.impulso={inicio:0};m.noChao=false
+  for(let i=0;i<28;i++){
+    m.tempo=i/60;quadro()
+    if(i===6)expect(y('peD')).toBeGreaterThan(solo+(quadril-solo)*.1)
+    fim()
+  }
+  agil.impulso=null;m.noChao=true
   agil.modo='rolar'
   for(let i=0;i<=31;i++){
     agil.t=i/60;quadro()

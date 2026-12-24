@@ -19,7 +19,9 @@ export function criarPoseAgil(heroi){
     const rolo=modo==='rolar'?smoothstep(progresso,0,.2)*(1-smoothstep(progresso,.72,1)):0
     const sobe=modo==='trepar',passa=modo==='passar',peixe=modo==='golfinho'
     mergulho=peixe?Math.min(1,mergulho+dt/.09):0
-    if(corrida<.002&&deslize<.002&&!modo){
+    const tempo=m.agil.impulso?m.tempo-m.agil.impulso.inicio:1
+    const parede=!modo?smoothstep(tempo,0,.045)*(1-smoothstep(tempo,.21,.42)):0
+    if(corrida<.002&&deslize<.002&&!modo&&!parede){
       corpo.esquecer()
       return
     }
@@ -32,8 +34,19 @@ export function criarPoseAgil(heroi){
     if(passa)inclinar(tronco,.3*sin(PI*progresso),0,-.28*lado*sin(PI*progresso))
     inclinar(peito,.13*c-.2*d+.55*rolo,.05*c*passo+.12*d*lado)
     inclinar(pescoco,-.24*c+.46*d+.5*rolo,-.09*c*passo-.28*d*lado)
+    const sai=smoothstep(tempo,.045,.19)
+    if(parede)inclinar(tronco,lerp(-.22,.25,sai)*parede,0,.21*parede)
     const antes=corpo.altura(quadril),solo=apoio()
     for(const {s,braco,manga,cotovelo,coxa,joelho,pe} of lados){
+      if(parede){
+        // Um pé empurra e estende para trás no giro. O joelho oposto conduz a saída.
+        const empurra=s<0
+        apontar(coxa,s*.22,empurra?lerp(.05,-1,sai):-.26,empurra?1-1.6*sai:1,parede)
+        apontar(joelho,s*.12,-1,empurra?.18-.7*sai:-.7,parede)
+        apontar(pe,s*.08,empurra?-.6:-.15,1,parede)
+        apontar(braco,s*.8,empurra?.28:-.3,empurra?.68:-.72,parede,manga)
+        apontar(cotovelo,s*.15,empurra?.65:-.3,.75,parede)
+      }
       const b=s*passo
       apontar(braco,s*.42,-.8,-1.15*b,.55*c,manga)
       apontar(cotovelo,s*.02,.12-.85*b,1,.6*c)
