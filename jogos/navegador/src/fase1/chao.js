@@ -1,8 +1,9 @@
 // Chão da fase 1: malha que segue plano.js, com folhas, musgo, trilha de terra, lama à beira d'água e rocha nas encostas.
 import * as T from 'three'
-import * as P from './plano.js'
+import * as PLANO from './plano.js'
 
-export function criarChao(M) {
+/** pinta(x, z, h, peso) muda [trilha, água, encosta, musgo] do ponto; sem ela, vale a fase 1. */
+export function criarChao(M, P = PLANO, pinta = null) {
   const passo = .5, x0 = -62, x1 = 66, z0 = -80, z1 = 76, nx = (x1 - x0) / passo + 1, nz = (z1 - z0) / passo + 1
   const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), peso = new Float32Array(nx * nz * 4), H = new Float32Array(nx * nz)
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = P.altura(x0 + i * passo, z0 + j * passo)
@@ -10,6 +11,7 @@ export function criarChao(M) {
     const k = j * nx + i, x = x0 + i * passo, z = z0 + j * passo, h = H[k]
     const a = H[j * nx + Math.max(0, i - 1)] - H[j * nx + Math.min(nx - 1, i + 1)], c = H[Math.max(0, j - 1) * nx + i] - H[Math.min(nz - 1, j + 1) * nx + i], m = Math.hypot(a, 2 * passo, c)
     pos.set([x, h, z], k * 3); nor.set([a / m, 2 * passo / m, c / m], k * 3)
+    if (pinta) { peso.set(pinta(x, z, h, 2 * passo / m), k * 4); continue }
     const r = P.perto(P.RIACHO, x, z), perto = z > P.PLANALTO.z - 1 ? P.suave(P.larguraRiacho(r.t) + 1.5, P.larguraRiacho(r.t) - .2, r.d) : P.suave(P.CASCATA.largura * .5 + 1.4, P.CASCATA.largura * .5, Math.abs(x - P.CASCATA.x))
     const praia = P.suave(1.3, .2, h) * P.suave(-24, -34, x), ald = P.suave(P.ALDEIA.r * .62, P.ALDEIA.r * .3, Math.hypot(x - P.ALDEIA.x, z - P.ALDEIA.z))
     peso.set([Math.max(P.trilha(x, z), ald * .75), Math.max(perto, praia), P.suave(.80, .60, 2 * passo / m), P.suave(-.35, .45, P.ondas(x * .13 + 3, z * .13))], k * 4)
@@ -34,7 +36,7 @@ export function criarChao(M) {
       mist.w=smoothstep(.25,.62,vPe.z+(n-.5)*.5);                       // rocha
       vec3 c=mix(cf,cm,mist.x*.92); c=mix(c,ct,mist.y); c=mix(c,cs,mist.z); c=mix(c,mix(cr,cm*.8,smoothstep(.55,.75,n+vWn.y*.4)),mist.w);
       molhado=smoothstep(.05,.6,vPe.y); c*=mix(1.,.50,molhado); c*=.82+.36*ns(vW.xz*.11);
-      diffuseColor.rgb=c;`)
+      diffuseColor.rgb*=c;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.42,molhado*.8);')
       .replace('#include <normal_fragment_maps>', `
       vec3 tn=mix(texture2D(nF,a).xyz,texture2D(nM,vW.xz*.5).xyz,mist.x); tn=mix(tn,texture2D(nT,a*.9).xyz,max(mist.y,mist.z)); tn=tn*2.-1.;
