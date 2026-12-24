@@ -40,6 +40,8 @@ export function criarArmaNaMao(heroi){
       if(n!==pedido)return
       peca=nova
       peca.traverse(o=>{if(o.isMesh)o.castShadow=true;o.layers.enable(2)})
+      // O escudo segura-se de pé: a face fica virada para o inimigo.
+      if(arma.tipo==='escudo')peca.rotation.y=Math.PI/2
       suporte.add(peca)
     },
     // Carrega antes as armas dos três espaços, para a troca ser imediata.

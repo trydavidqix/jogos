@@ -77,10 +77,19 @@ export class Porte{
       e.valeu=jogo.golpear(o,m,e.dano)
       if(vida&&!o.vida)this.inv.adicionarRecursos(o.chefe?{pecasChefe:1}:{conchas:1})
     }
+    // Fogo e veneno das iscas gastam aos poucos.
+    for(const e of eventos)if(e.tipo==='dano_continuo'){
+      const {o}=this.alvos[e.alvoId]
+      if(!o.vida||!jogo.alcancavel(o,m.pos)||o.chefe&&(o.fase==='aviso'||o.fase==='ataque'))continue
+      jogo.ferir(o,m,.5)
+      if(!o.vida)this.inv.adicionarRecursos(o.chefe?{pecasChefe:1}:{conchas:1})
+    }
+    // Escudo levantado defende como a tecla K, enquanto houver fôlego.
+    if(jogo&&c.bloqueando)jogo.escudo=Math.max(jogo.escudo,.05)
     for(const a of this.alvos){
       const {o}=a
       if(!o.vida)continue
-      const tempo=Math.max(a.preso??0,a.atordoado??0)
+      const tempo=Math.max(a.preso??0,a.atordoado??0,a.bolha??0,a.congelado??0)
       if(tempo>0)jogo.prender(o,tempo)
       // O empurrão e o puxão só valem onde há chão livre.
       if(!o.chefe&&(a.x!==o.x||a.z!==o.z)&&!jogo.bloqueado(a.x,a.z)&&jogo.piso(a.x,a.z)!=null){o.x=a.x;o.z=a.z}
@@ -95,14 +104,15 @@ export class Porte{
       if(c.fase!==this.fase){this.fase=c.fase;this.t=0}
       this.t+=dt
       const cfg=this.arma[estado.modo]
-      const dura={preparacao:cfg.prep,acerto:cfg.acerto??.1,voo:.12,girando:cfg.duracaoGiro??.72}[c.fase]??cfg.rec??.2
+      const dura={preparacao:cfg.prep,acerto:cfg.acerto??.1,voo:.12,girando:cfg.duracaoGiro??.72,bloqueando:cfg.duracaoBloqueio??.9}[c.fase]??cfg.rec??.2
       this.golpe={tipo:this.arma.tipo,nivel:this.arma.nivel,modo:estado.modo,fase:c.fase,progresso:min(1,this.t/dura)}
     }else{this.golpe=null;this.fase='';this.t=0}
     return eventos
   }
 }
 
-const NOMES={cana:'Cana',arpao:'Arpão',lanca:'Lança',tridente:'Tridente',rede:'Rede',ancora:'Âncora',estilingue:'Estilingue'}
+const NOMES={cana:'Cana',arpao:'Arpão',lanca:'Lança',tridente:'Tridente',rede:'Rede',ancora:'Âncora',estilingue:'Estilingue',
+  bolhas:'Bolhas',lanca_agua:'Lança-água',baiacu:'Baiacu',remo:'Remo',escudo:'Escudo',gancho:'Gancho'}
 function criarBarra(){
   const caixa=document.createElement('div')
   caixa.id='armas'

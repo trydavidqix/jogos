@@ -63,9 +63,21 @@ describe('armas no confronto',()=>{
     porte.largar();m.angulo=0;porte.combate.atacar('normal');porte.passo(1/60,m,jogo,true)
     expect(Math.cos(m.angulo)).toBeGreaterThan(.9)
   })
+  it('o escudo levantado bloqueia e a bolha prende',()=>{
+    const e=luta('escudo');e.porte.combate.atacar('forte');e.andar(.3)
+    expect(e.jogo.escudo).toBeGreaterThan(0)
+    const vida=e.jogo.vida;e.jogo.imunidade=0;e.jogo.dano(e.m);expect(e.jogo.vida).toBe(vida)
+    const b=luta('bolhas');b.porte.combate.atacar('normal');b.andar(.7,false)
+    expect(b.o.fase).toBe('atordoado')
+  })
+  it('o veneno gasta a vida aos poucos',()=>{
+    const {porte,o,andar}=luta('lanca'),v=o.vida
+    porte.alvos[0].envenenado=1;andar(1)
+    expect(o.vida).toBe(v-.5)
+  })
   it('trocar a arma do espaço nunca repete uma das outras',()=>{
     const {porte}=luta()
-    for(let i=0;i<9;i++){porte.proxima();expect(new Set(porte.inv.espacos).size).toBe(3);expect(porte.arma.tipo).toBe(porte.inv.tipoAtual)}
+    for(let i=0;i<15;i++){porte.proxima();expect(new Set(porte.inv.espacos).size).toBe(3);expect(porte.arma.tipo).toBe(porte.inv.tipoAtual)}
   })
 })
 it.each([1,2,3,4])('os golpes apontam a arma para a frente e devolvem o esqueleto, idade %i',idade=>{
@@ -85,7 +97,7 @@ it.each([1,2,3,4])('os golpes apontam a arma para a frente e devolvem o esquelet
       modelo.updateMatrixWorld(true)
       d.copy(eixo).transformDirection(mao.matrixWorld)
       expect(Number.isFinite(d.x)).toBe(true)
-      if(fase==='voo'&&t>.17&&tipo!=='estilingue')expect(d.z,tipo+modo).toBeGreaterThan(.45)
+      if(fase==='voo'&&t>.17&&tipo!=='estilingue')expect(tipo==='escudo'?d.y:d.z,tipo+modo).toBeGreaterThan(.45)
       pose.restaurar()
     }
     ossos.forEach((o,i)=>expect(o.quaternion.toArray()).toEqual(antes[i].toArray()))

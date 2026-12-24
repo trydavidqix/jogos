@@ -12,12 +12,14 @@ const GOLPES={
   atirar:{armar:[[.6,.75,-.45],[.25,.9,-.5],[.1,.75,-.8]],bater:[[.15,.12,1],[0,.05,1],[0,.12,1]],torce:.5,curva:.2},
   mirar:{armar:[[.35,-.2,1],[.05,.1,1],[0,.04,1]],bater:[[.4,-.1,.85],[.1,.28,1],[0,.16,1]],torce:.18,curva:-.04},
   fisga:{armar:[[.3,-.05,1],[.05,.05,1],[0,1,.12]],bater:[[.3,-.05,1],[.05,.02,1],[0,1,.2]],torce:.35,curva:0},
+  escudar:{armar:[[.5,-.5,.35],[-.3,.1,1],[0,1,.1]],bater:[[.15,-.2,1],[-.45,.15,1],[0,1,.1]],torce:.2,curva:.12},
   girar:{armar:[[.8,.1,.2],[.7,.1,.5],[.6,.1,.8]],bater:[[.9,.1,.4],[.9,.1,.4],[.9,.1,.4]],torce:0,curva:.05},
 }
 const estilo=(tipo,modo,nivel)=>({
   cana:modo==='forte'?'atirar':'varrer',arpao:'mirar',lanca:modo==='forte'?'atirar':'estocada',
   tridente:'estocada',rede:modo==='forte'?'atirar':'varrer',
   ancora:modo==='forte'&&nivel>1?'girar':'martelo',estilingue:'fisga',
+  bolhas:'mirar',lanca_agua:'mirar',baiacu:'atirar',gancho:'atirar',remo:'varrer',escudo:'escudar',
 })[tipo]??'estocada'
 
 // Golpes das armas, somados à animação do herói. `golpe` vem de `criarArmas`.
