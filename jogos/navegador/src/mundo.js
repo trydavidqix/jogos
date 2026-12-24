@@ -426,7 +426,9 @@ function quadro(dt) {
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
   const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias,folha.final)
   const ali=conduz.perto(mov)
-  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':guia??(mov.nadando?mergulho:undefined))})
+  const parede=mov.tempo<mov.agil.dicaAte&&!voo.ativo&&!mov.nadando&&!textos.emAviso(mov.tempo)
+    ?'Pule na parede e aperte Espaço de novo!':undefined
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
   }else orbita.enabled=false
   atualizarAudio()
@@ -463,7 +465,13 @@ function quadro(dt) {
   poseArma.animar(armas.golpe,dt)
   if(conduz.ativo){naMao.mostrar(false);heroi.cana(false);cana.mostrar(false)}
   else empunhar()
-  poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo||conduz.ativo?0:aterrou,innerHeight*renderer.getPixelRatio()*.5)
+  // O contato é na parede, não no chão. Reusar as partículas dos pés no ponto
+  // de apoio. O contador de saltos já dispara o som uma vez em atualizarAudio.
+  const apoio=mov.agil.impulso
+  const po=innerHeight*renderer.getPixelRatio()*.5
+  if(apoio&&mov.saltos!==antes.saltos){
+    poeira.atualizar(dt,{pos:apoio,vx:mov.vx,vz:mov.vz,noChao:true,agil:mov.agil},false,8,po)
+  }else poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo||conduz.ativo?0:aterrou,po)
   mostrarFolego(mov.agil,!mov.galeria&&!conduz.ativo)
   nado.animar(mov,dt,giro)
   asa.visible=voo.ativo
