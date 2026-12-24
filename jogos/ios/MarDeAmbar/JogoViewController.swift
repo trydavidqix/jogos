@@ -1,0 +1,74 @@
+import UIKit
+import WebKit
+
+final class JogoViewController: UIViewController, WKNavigationDelegate {
+    private var web: WKWebView!
+    private let aviso = UILabel()
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .all }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.10, green: 0.22, blue: 0.28, alpha: 1)
+
+        guard let raiz = Bundle.main.url(forResource: "Web", withExtension: nil) else {
+            mostrarErro("A pasta Web do jogo não está no app. Rode jogos/ios/preparar.sh e compile de novo.")
+            return
+        }
+
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(ArquivosJogo(raiz: raiz), forURLScheme: ArquivosJogo.esquema)
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        config.defaultWebpagePreferences.allowsContentJavaScript = true
+
+        web = WKWebView(frame: view.bounds, configuration: config)
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.navigationDelegate = self
+        web.isOpaque = false
+        web.backgroundColor = view.backgroundColor
+        web.scrollView.bounces = false
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.isScrollEnabled = false
+        web.scrollView.showsVerticalScrollIndicator = false
+        web.scrollView.showsHorizontalScrollIndicator = false
+        view.addSubview(web)
+
+        aviso.translatesAutoresizingMaskIntoConstraints = false
+        aviso.textColor = .white
+        aviso.font = .systemFont(ofSize: 16, weight: .medium)
+        aviso.textAlignment = .center
+        aviso.numberOfLines = 0
+        aviso.text = "Preparando as ilhas…"
+        view.addSubview(aviso)
+        NSLayoutConstraint.activate([
+            aviso.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            aviso.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            aviso.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
+            aviso.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
+        ])
+
+        if let url = URL(string: "\(ArquivosJogo.origem)/mundo.html") {
+            web.load(URLRequest(url: url))
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        aviso.isHidden = true
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        mostrarErro(error.localizedDescription)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        mostrarErro(error.localizedDescription)
+    }
+
+    private func mostrarErro(_ texto: String) {
+        aviso.isHidden = false
+        aviso.text = texto
+    }
+}

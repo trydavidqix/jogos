@@ -1,0 +1,89 @@
+/* Controles de toque provisórios do app iOS. Não fazem parte do design final. */
+#toque-provisorio {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  font: 650 12px/1.2 system-ui, sans-serif;
+  color: #fff8df;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+#toque-provisorio * { box-sizing: border-box; }
+#toque-aviso {
+  pointer-events: none;
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 18px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 158px);
+  top: auto;
+  transform: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #0a2b3ad9;
+  border: 1px solid #ffe6a088;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+#toque-stick {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 18px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #0a2b3a99;
+  border: 2px solid #ffffff55;
+}
+#toque-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: #1f8a83e6;
+  border: 2px solid #ffe6b4;
+}
+#toque-acoes, #toque-mais {
+  pointer-events: auto;
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 46vw;
+}
+#toque-acoes { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+#toque-mais {
+  top: calc(env(safe-area-inset-top, 0px) + 40px);
+  max-width: 58vw;
+}
+#toque-provisorio button {
+  pointer-events: auto;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #ffffff55;
+  background: #0d4450e0;
+  color: inherit;
+  font: inherit;
+}
+#toque-provisorio button.premido { background: #1f8a83; border-color: #ffe6a0; }
+#toque-mais[hidden] { display: none; }
+body.ios-toque #ajuda,
+body.ios-toque #guia,
+body.ios-toque #guia-templo { display: none !important; }
+body.ios-toque #local { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+body.ios-toque #rumo { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+body.ios-toque #armas { bottom: 196px; right: 14px; width: min(300px, 72vw); }
+body.ios-toque #dica { bottom: 168px; }
+body.ios-toque #painel { bottom: calc(env(safe-area-inset-bottom, 0px) + 158px); }
+@media (min-width: 900px) {
+  #toque-stick { width: 156px; height: 156px; }
+  #toque-provisorio button { min-width: 72px; min-height: 50px; font-size: 14px; }
+}
