@@ -15,6 +15,7 @@ fase = {
   achados: [[nome, pergunta, desenho, som, (jogo, pos) => bool]], oito, o último é o peixe do lago
   estado(jogo), repor(jogo, dados) => bool
   quieto(jogo), cabe(jogo, pos)            opcionais: onde se pode parar (a nado, por exemplo) e onde se pode retomar
+  parte(jogo)                              opcional: pergunta a fazer antes de retomar uma parte que não espera
   andou(jogo)                              opcional: está a correr bem sem se aproximar do objetivo
 }
 */
@@ -92,7 +93,7 @@ export function retomar(v, d) {
   if (!p || ![p.x, p.y, p.z, p.rumo].every(Number.isFinite) || !lista(d.feitos, (x) => typeof x === 'string')) return false
   const cabe = f.cabe ? f.cabe(j, p) : !j.mov.bloqueado(p.x, p.z, p.y) && Math.abs(j.mov.piso(p.x, p.z, p.y) - p.y) <= .3
   if (!cabe || !f.repor(j, d)) return false
-  j.seguro = { ...p }; j.mov.colocar(p); j.eventos.length = 0; v.dizer('Ficamos aqui!')
+  j.seguro = { ...p }; j.mov.colocar(p); j.eventos.length = 0; v.dizer('Ficamos aqui!'); if (f.parte?.(j)) v.tela = 'retomada'
   return true
 }
 export function missao(v) {
@@ -100,6 +101,7 @@ export function missao(v) {
   return { passos: f.desenhos, i: id === 'fim' ? f.desenhos.length : f.passoDe(id, v.jogo), titulo: f.titulo, direcao: f.direcoes[id] ?? '' }
 }
 export const especial = {
+  retomada: (v) => `${svg('raposa')}<h2>${v.fase.parte(v.jogo)}</h2><footer><button data-acao="voltar" class="principal">Vamos!　↵</button></footer>`,
   caderno: (v) => `<h2>Caderno de descobertas</h2><div class="achados">${v.fase.achados.map(([nome, pergunta, desenho], i) => { const sim = v.segredos.includes(i); return `<button data-uso="${i}" ${sim ? '' : 'disabled'}>${svg(desenho)}<strong>${sim ? nome : '?'}</strong>${sim ? 'Você achou!' : pergunta}</button>` }).join('')}</div>
     <footer><button data-recomecar>${v.confirma ? 'Certeza? Começar de novo' : 'Começar a fase de novo'}</button></footer>`,
 }

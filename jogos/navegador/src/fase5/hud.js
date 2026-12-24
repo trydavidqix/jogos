@@ -1,5 +1,5 @@
 import { criarSonsFase4 } from '../fase4/hud.js'
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 import { CONCHINHAS, FIM, OBSTACULOS, TESOUROS, TRECHOS, VAOS, suave } from './plano.js'
 
 const { abs, atan2, cos, sin, hypot, min, max, PI, exp }=Math
@@ -69,7 +69,16 @@ const pinca=`<svg viewBox="0 0 64 60" width="56" aria-hidden="true">
     <path d="M17 25Q21 39 33 42" stroke="#ffb356" fill="none" stroke-linecap="round"/>
   </g></svg>`
 
-export function criarHud(raiz) {
+const acoes=['fall-return','expedition-complete']
+const preparar=['bronze','pinca','perola','pulo','areia','pedra','madeira','roda-corrente','ponte-baixar','pavio','cristal','gaivota',...acoes]
+// O rugido, a água e a madeira partida são sintetizados: seguem o mesmo volume dos outros efeitos.
+function sonsDaPagina(mistura,{ctx,nivel}) {
+  const fx=sintetizar(ctx)
+  return criarSonsFase5(mistura,{tocar(nome,volume,...resto){ const n=nivel('efeitos');if(n) fx.tocar(nome,volume*n,...resto) }})
+}
+
+/** conforto: preferências de src/conforto (volumes e limite de som), ou nada para o som original. */
+export function criarHud(raiz,conforto=null) {
   const el=document.createElement('div')
   el.className='f1-guia f5-guia'
   el.innerHTML=`<style>
@@ -108,7 +117,7 @@ export function criarHud(raiz) {
   const curso=$('.f5-curso'),rota=$('.f5-rota b'),[polvo,menino]=el.querySelectorAll('.f5-rota svg')
   const rosa=$('.f1-rosa'),agulha=$('.f1-fio b'),meta=$('strong'),metros=$('.f1-missao span')
   const seta=$('.f5-aviso'),dicas=$('.f1-teclas'),papel=$('.f1-papel'),fim=$('.f1-fim')
-  const sons=audioDaPagina()
+  const sons=audioDaPagina(conforto,sonsDaPagina,preparar,acoes)
   let atual,desligar,resta=0
   $('button').onclick=()=>atual.reiniciar()
   function mostrar({tipo}) {
@@ -131,6 +140,7 @@ export function criarHud(raiz) {
       rosa.hidden=j.modo!=='pe'||j.terminada
       const aviso=j.tentaculos.find(a=>a.fase==='aviso')
       apontar(seta,aviso,camera,c)
+      if(conforto?.calmo) seta.style.opacity=1
       if(corre) {
         rota.style.width=menino.style.left=100*c.s/FIM+'%'
         polvo.style.left=(100*c.s/FIM-5.8-j.polvo.distancia*.14)+'%'
@@ -152,6 +162,8 @@ export function criarHud(raiz) {
       fim.hidden=!j.terminada
       el.lastElementChild.style.opacity=suave(0,.19,min(j.retorno,.46-j.retorno))
     },
+    congelar(nome,lago){ sons.congelar(nome,lago) },
+    tocar(nome){ sons.tocar(nome) },
     desligar(){ desligar?.();sons.desligar();el.remove() }
   }
 }
@@ -271,31 +283,5 @@ export function criarSonsFase5(mistura,fx) {
       mistura.ajustar({porto:.46-.19*j.sol,ceu:.18+.32*vento-.1*j.sol})
     },
     desligar(){ desligar?.();passos.desligar();mistura.ajustar({}) }
-  }
-}
-
-function audioDaPagina() {
-  let ctx, sons, jogo
-  const ativar = () => {
-    if (!window.AudioContext || document.hidden) return
-    if (!ctx) {
-      try { ctx = new window.AudioContext() } catch { return }
-      const mistura = criarMistura(ctx,url => fetch(/(fall-return|expedition-complete)\.mp3$/.test(url) ? url.replace('/sons/','/acoes/') : url))
-      sons = criarSonsFase5(mistura,sintetizar(ctx))
-      if (jogo) sons.atualizar(jogo,0)
-      for (const nome of ['bronze','pinca','perola','pulo','areia','pedra','madeira','roda-corrente','ponte-baixar','pavio','cristal','gaivota','fall-return','expedition-complete']) mistura.carregar(nome)
-    }
-    if (ctx.state==='suspended') ctx.resume().catch(()=>{})
-  }
-  const visibilidade = () => { if (ctx) document.hidden ? ctx.suspend().catch(()=>{}) : ativar() }
-  window.addEventListener('keydown',ativar); window.addEventListener('pointerdown',ativar)
-  document.addEventListener('visibilitychange',visibilidade)
-  return {
-    atualizar(j,dt) { jogo = j; sons?.atualizar(j,dt) },
-    desligar() {
-      window.removeEventListener('keydown',ativar); window.removeEventListener('pointerdown',ativar)
-      document.removeEventListener('visibilitychange',visibilidade)
-      sons?.desligar(); ctx?.close().catch(()=>{})
-    }
   }
 }
