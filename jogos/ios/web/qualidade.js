@@ -11,7 +11,7 @@
   }
 
   const ladoCurto = Math.min(window.innerWidth || 0, window.innerHeight || 0);
-  const teto = ladoCurto > 0 && ladoCurto < 500 ? 1.1 : 1.25;
+  const teto = ladoCurto > 0 && ladoCurto < 500 ? 1.1 : 1;
   try {
     Object.defineProperty(window, 'devicePixelRatio', {
       configurable: true,
