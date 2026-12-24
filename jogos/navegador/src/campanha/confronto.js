@@ -114,7 +114,7 @@ export class Confronto{
     }
     this.vida=6
     m.seguro=this.estado===1?{x:this.r.colo,z:-14}:this.r.alta
-    this.avisar(['','Travessia liberada','Arena aberta  ·  Vida restaurada','Guardião vencido'][this.estado])
+    this.avisar(['','Travessia liberada','Arena aberta  ·  Vida restaurada','Nó solto  ·  O guardião pode descansar'][this.estado])
   }
   objetivo(p){
     const r=this.r
@@ -359,7 +359,7 @@ export class Confronto{
     if(!entrada.pescar||!m.noChao)return
     if(this.noMercado&&dist(p,r.vendedor)<2){
       this.pulso=1;this.mercador=true
-      this.avisar('Mira, a feirante  ·  Leve este amuleto. Ele bloqueia um golpe!',4)
+      this.avisar('◆ Amuleto recebido  ·  B para ler o recibo de Mira',4)
       return
     }
     if(this.estado===3&&dist(p,r.marco)<2.6)return r.i===7?'final':'seguir'

@@ -338,6 +338,7 @@ function quadro(dt) {
   const rotaAberta=!menuRotas.hidden
   if(rotaAberta!==menuRotasAberto){audio.tocar('ui');menuRotasAberto=rotaAberta}
   if(controle){
+    textos.bilhete(null)
     avancarPassada(0,false)
     audioAnterior=estadoAtualAudio()
     return
@@ -446,15 +447,19 @@ function quadro(dt) {
   poseSentado.animar(conduz.ativo?garagem.assento(conduz.id):null,dt,-e.x)
   cana.atualizar(dt, forca);
   raposa?.atualizar(dt,mov,heroi,voo.ativo||conduz.ativo)
-  textos.bilhete(folha.passo(dt, {
+  const oculto = document.body.classList.contains('limpo') || vista.aberta ||
+    passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo
+  const fala = campanha ? expedicao.cartao(dt, oculto) : null
+  // B direto ainda abre o bilhete original na primeira pausa segura da chegada.
+  const ilha = folha.passo(dt, {
     raposa, andando: mexe, noChao: mov.noChao, campanha, pescando: pesca.fase,
     vitorias: expedicao.vitorias, inimigos: (expedicao.jogo ?? noturnos)?.todos,
-    oculto: document.body.classList.contains('limpo') || vista.aberta ||
-      passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo,
+    oculto: oculto || !!fala || (campanha && !expedicao.inicioLivre),
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
-  }))
+  })
+  textos.bilhete(fala ?? ilha)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)

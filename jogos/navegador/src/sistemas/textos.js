@@ -1,10 +1,14 @@
 import {dicaDoLugar} from '../mapa/lugares.js'
+import {desenho} from '../mapa/desenhos.js'
 
 // Textos sobre a imagem: nome do lugar, contagem, dica, velocidade e teclas.
 export function criarTextos(){
   const [local,placar,dica,ajuda,visor,guia]=['#local strong','#placar','#dica','#ajuda','#velocidade','#guia'].map(s=>document.querySelector(s))
   let anterior='',aviso='',ate=0,voava=false
   const papel = document.querySelector('#bilhete')
+  const pista = papel.querySelector('.pista-rota')
+  const corda = papel.querySelector('.corda')
+  corda.querySelector('span').innerHTML = desenho('noApertado') + desenho('noAberto')
   let exibido = null
   addEventListener('keydown',e=>{
     if(e.code==='KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) document.body.classList.toggle('limpo')
@@ -16,6 +20,13 @@ export function criarTextos(){
       exibido = cartao
       papel.hidden = !cartao
       if (!cartao) return
+      const solto = cartao.no === 'noAberto'
+      papel.classList.toggle('pisada', !!cartao.pisada)
+      papel.classList.toggle('com-no', !!cartao.no)
+      papel.classList.toggle('solto', solto)
+      corda.hidden = !solto
+      pista.hidden = !cartao.no
+      pista.innerHTML = desenho(cartao.desenho ?? cartao.no)
       if (papel.dataset.tipo !== cartao.tipo) papel.dataset.tipo = cartao.tipo
       for (const [tag, texto] of [['strong', cartao.titulo], ['p', cartao.texto], ['small', cartao.dica ?? '']]) {
         const linha = papel.querySelector(tag)
