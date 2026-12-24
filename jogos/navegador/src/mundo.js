@@ -1,6 +1,6 @@
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
-import {carregarMateriais} from './visual/materiais.js'
+import {carregarMateriais,liberarVisao} from './visual/materiais.js'
 import {carregarAcervo} from './mapa/acervo.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -77,6 +77,11 @@ const luz=criarLuz(cena)
 const [materiais,acervo]=await Promise.all([carregarMateriais(renderer),carregarAcervo()])
 materiais.acervo=acervo
 const mundo=criarMundo(cena,materiais)
+// A saída das trilhas também passa por lajes da gruta. Reusar nelas o
+// mesmo recorte local da câmera que já protege a vista nas rochas.
+cena.traverse(o=>{
+  if(o.material?.customProgramCacheKey?.()==='ambar-gruta')liberarVisao(o.material,materiais)
+})
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos(clicar)
 const audio=criarAudio()
@@ -433,8 +438,7 @@ function quadro(dt) {
   if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
   vista.marcar(x,y,z)
-  // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
-  // acompanhar a rotação que aparece na tela durante a curva.
+  // A bússola acompanha a vista inclusive quando o nado fixa o rumo.
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
   const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias,folha.final)
   const ali=conduz.perto(mov)

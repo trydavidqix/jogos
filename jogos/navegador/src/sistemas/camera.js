@@ -141,7 +141,6 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       .multiplyScalar(d).add(agora).setY(y+(rosto?.05:.5*tam))
     const k=1-exp(-6*dt)
     camera.position.lerp(f,k);orbita.target.lerp(v.set(agora.x,y,agora.z),k)
-    // O painel mantém o enquadramento até o jogador andar ou girar a câmera.
   }
   function acompanhar(dt,suave,heroi){
     const alvo=orbita.target
@@ -188,7 +187,10 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     olho.y+=subidaLivre
     // Em uma quina, a linha inclinada pode entrar na parede. Recolher
     // somente a componente horizontal, preservando a direção do comando.
-    for(let tentativa=0;tentativa<5;tentativa++){
+    for(let tentativa=0;tentativa<6;tentativa++){
+      // Na última tentativa, quase vertical. Conservar uma projeção
+      // horizontal mínima para não perder o azimute em lookAt.
+      if(tentativa===5){olho.x*=.0001;olho.z*=.0001}
       const n=Math.ceil(olho.length()/.13)
       let i=1
       for(;i<=n;i++){
@@ -212,6 +214,12 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       destino.copy(alvo).addScaledVector(olho,d/comprimento)
       if(!pedra(destino.x,destino.y,destino.z)&&!mundo.obstaculo(destino.x,destino.z)){
         lente.position.copy(destino)
+        // Em uma trilha coberta, o arco da gruta pode ficar entre o
+        // exterior da rocha e o menino. Deixar o arco fora do primeiro plano.
+        if(gruta(destino.x,destino.z)){
+          lente.near=max(lente.near,d-2.4)
+          lente.updateProjectionMatrix()
+        }
         return
       }
     }
@@ -292,8 +300,6 @@ export function criarSeguimento(camera,orbita,mundo,mov){
   return {
     lente,
     vista,
-    // Estender a abertura já desenhada pelo material até atrás dos ombros
-    // quando o ponto da trilha está dentro da própria malha.
     liberarVisao(pes){
       if(recorte)pes.addScaledVector(lente.getWorldDirection(v),.85)
     },
