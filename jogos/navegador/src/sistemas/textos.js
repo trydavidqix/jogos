@@ -20,6 +20,7 @@ function criarLembrancas(){
   }
   function alternar(){
     livro.hidden=!livro.hidden
+    document.body.classList.toggle('lendo-lembrancas',!livro.hidden)
     botao.setAttribute('aria-expanded',String(!livro.hidden))
     botao.querySelector('span').textContent=livro.hidden?'Lembranças':'Voltar ao mapa'
     if(!livro.hidden)preencher()
