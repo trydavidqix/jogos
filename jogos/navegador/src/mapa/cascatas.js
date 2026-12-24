@@ -89,8 +89,8 @@ function veus(h,w,fase,uniforms){
         float desloca=.018*(campo(vec2(faixa*22.,fluxo*4.))-.5);
         float u=faixa+desloca*(.17+t);
         float onda=renda(vec2(u*19.,fluxo*4.8));
-        float sulco=renda(vec2(u*77.+onda,fluxo*9.4));
-        float detalhe=renda(vec2(u*194.+onda*1.7,fluxo*26.));
+        float sulco=renda(vec2(u*39.+onda,fluxo*6.4));
+        float detalhe=renda(vec2(u*81.+onda*1.7,fluxo*16.));
         float ar=campo(vec2(u*265.,fluxo*87.));
         float volume=campo(vec2(faixa*15.,fase+.12*tempo))*.59+onda*.41;
         float espuma=smoothstep(.22,.86,.27*onda+.39*sulco+.25*detalhe+.11*t*t+.105*ar);
@@ -109,9 +109,9 @@ function veus(h,w,fase,uniforms){
           alpha*=1.-.91*choque*(1.-smoothstep(.007,.082,canal));
           espuma+=.33*choque*(1.-smoothstep(.012,.068,abs(canal-.085)));
         }
-        vec3 sombra=vec3(.012,.116,.133);
-        vec3 aqua=mix(sombra,vec3(.092,.38,.42),volume);
-        vec3 luz=mix(vec3(.39,.73,.81),vec3(1.13,1.29,1.31),espuma);
+        vec3 sombra=vec3(.01,.21,.38);
+        vec3 aqua=mix(sombra,vec3(.067,.61,.8),volume);
+        vec3 luz=mix(vec3(.34,.86,1.11),vec3(1.13,1.29,1.31),espuma);
         vec3 cor=mix(aqua,luz,smoothstep(.09,.95,espuma+.18*v.z));
         float sombraLateral=smoothstep(.03,.24,borda+.09*onda);
         cor*=.42+.41*detalhe+.18*sulco+.09*ar+.14*sombraLateral;
@@ -218,7 +218,7 @@ function remanso(x,y,z,w,uniforms){
         float turbilhao=1.-smoothstep(.09,.83,d+.24*(f-.5));
         float rendaFina=smoothstep(.39,.82,bolha+.22*anel+.33*turbilhao);
         float alpha=(1.-smoothstep(.55,.94,d+.13*f))*(.32+.59*rendaFina);
-        vec3 cor=mix(vec3(.009,.17,.19),vec3(1.,1.21,1.27),rendaFina*(.65+.35*f));
+        vec3 cor=mix(vec3(.013,.39,.59),vec3(1.,1.21,1.27),rendaFina*(.65+.35*f));
         gl_FragColor=vec4(cor,alpha);
         `+finalizar+'}'
   }))

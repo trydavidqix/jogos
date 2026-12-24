@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {luzLocal,criarPaleta} from '../visual/paletas.js'
 import {sementes} from './ornamentos.js'
 import {gruta} from './lugares.js'
 
@@ -26,8 +27,8 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
   const calendario=new Calendario(indice<0?1:indice,parametros.get('clima')||'auto')
   const clima=mapas.clima.value
   const alvo=new T.Vector4()
-  const claro=new T.Color(0xd2dcd4),cinza=new T.Color(0x768a95),azul=new T.Color(0x095767)
-  const quente=new T.Color(0xffda90),frio=new T.Color(0xcbe3ff)
+  const claro=new T.Color(0x8ddafd),cinza=new T.Color(0x648cb2)
+  const quente=new T.Color(0xffe1ad),frio=new T.Color(0xcbe3ff)
   const rand=sementes(851),pos=[]
   for(let i=0;i<4200;i++)pos.push(rand()*24-12,rand()*17,rand()*24-12)
   const geo=new T.BufferGeometry()
@@ -56,6 +57,7 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     }`
   }))
   gotas.frustumCulled=false;gotas.layers.set(1);cena.add(gotas)
+  const paleta=mapas.paleta??criarPaleta(),horizonte=new T.Color()
   const nevoa=cena.fog
   function passo(dt,mov,submerso){
     calendario.segundos+=dt
@@ -66,14 +68,19 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     const {x,y,z}=mov.pos
     gotas.visible=clima.w>.01&&!submerso&&!gruta(x,z)
     gotas.position.set(x,y,z)
-    sol.intensity=(4.94-.84*clima.z-2.95*clima.w)*(submerso?.64:1)
-    sol.color.copy(quente).lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.74:0)))
-    nevoa.color.copy(claro).lerp(cinza,clima.w)
-    nevoa.density=.0152+.022*clima.w
+    sol.intensity=(4.52-.84*clima.z-2.95*clima.w)*(submerso?.91:1)
+    sol.color.copy(quente)
+    const exterior=luzLocal(paleta,sol.color,x,z,submerso,mov.galeria)
+    if(mapas.exterior)mapas.exterior.value=exterior
+    sol.color.lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.42:0)))
+    const faixa=paleta.horizonte.value
+    horizonte.setRGB(faixa.x,faixa.y,faixa.z)
+    nevoa.color.copy(claro).lerp(horizonte,faixa.w*.87).lerp(cinza,clima.w)
+    nevoa.density=.0104+.017*clima.w
     if(submerso){
       const fundo=T.MathUtils.smoothstep(-y,4,8)
-      nevoa.color.copy(azul).multiplyScalar(1-.72*fundo)
-      nevoa.density=.092+.027*fundo
+      nevoa.color.copy(horizonte).multiplyScalar(1-.36*fundo)
+      nevoa.density=.051+.015*fundo
     }
     campina.esfera.visible=!submerso
     campina.mostrarFundo(submerso)

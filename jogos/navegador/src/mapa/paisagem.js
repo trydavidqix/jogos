@@ -1,3 +1,4 @@
+import {criarPaleta,pigmento,horizonte} from '../visual/paletas.js'
 import {criarReflexo,superficieAgua} from '../visual/reflexo.js'
 import {revestir} from '../visual/materiais.js'
 import {criarCampina} from './campina.js'
@@ -23,38 +24,88 @@ const finalCor=`
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 `
-function atmosfera(cena,tempo,clima){
+// Uma única rajada de gotículas ao tocar a superfície. A origem fica no
+// ponto de entrada enquanto o nadador segue adiante e produz a esteira.
+function criarSalpico(cena,tempo){
+  const n=48,geo=new T.BufferGeometry()
+  const pontos=new Float32Array(3*n)
+  for(let i=0;i<n;i++){
+    pontos[3*i]=Math.cos(i*2.4)
+    pontos[3*i+1]=.5+.5*Math.sin(i*37.1)
+    pontos[3*i+2]=Math.sin(i*2.4)
+  }
+  geo.setAttribute('position',new T.BufferAttribute(pontos,3))
+  const inicio={value:-1}
+  const gotas=new T.Points(geo,new T.ShaderMaterial({
+    uniforms:{tempo,inicio},transparent:true,depthWrite:false,
+    vertexShader:`
+      uniform float tempo,inicio;
+      varying float brilho;
+      void main(){
+        float t=tempo-inicio;
+        float v=position.y;
+        vec3 p=vec3(0.,t*(1.64+2.17*v-4.905*t),0.);
+        p.xz=position.xz*(.19+t*(1.82-.89*v));
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=clamp((14.+17.*v)/max(.3,-mv.z),1.,21.);
+        brilho=smoothstep(.0,.08,p.y)*(.63+.37*v);
+      }`,
+    fragmentShader:`
+      varying float brilho;
+      void main(){
+        vec2 uv=gl_PointCoord-.5;
+        float alfa=1.-smoothstep(.26,.5,length(uv*vec2(1.34,1.)));
+        gl_FragColor=vec4(.76,1.29,1.36,alfa*brilho);
+        `+finalCor+'}'
+  }))
+  gotas.visible=false
+  gotas.layers.set(1)
+  cena.add(gotas)
+  return (entrando,x,z)=>{
+    if(entrando){
+      inicio.value=tempo.value
+      gotas.position.set(x,0,z)
+    }
+    gotas.visible=tempo.value-inicio.value<.79
+  }
+}
+
+function atmosfera(cena,tempo,clima,paleta){
   const esfera=new T.Mesh(new T.SphereGeometry(160,48,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{tempo,clima},
+    side:T.BackSide,depthWrite:false,uniforms:{tempo,clima,zenite:paleta.ceu,faixa:paleta.horizonte},
     vertexShader:`varying vec3 dir;
     void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position.z=gl_Position.w*.99999;}`,
     fragmentShader:ruido+`
-    varying vec3 dir;uniform float tempo;uniform vec4 clima;
+    varying vec3 dir;uniform vec4 zenite,faixa;uniform float tempo;uniform vec4 clima;
     void main(){
       vec3 d=normalize(dir);
       float y=max(.0,d.y);
-      vec3 cor=mix(vec3(1.31,1.1,.81),vec3(.088,.315,.56),pow(y,.57));
+      vec3 cor=mix(vec3(.41,.89,1.26),vec3(.034,.256,.95),pow(y,.45));
+      cor=mix(cor,mix(faixa.rgb,zenite.rgb,smoothstep(.0,.56,y)),zenite.a);
       float sol=clamp(dot(d,normalize(vec3(-.8,.68,-.79))),0.,1.);
       vec2 uv=d.xz/(y+.04)*1.3+tempo*.008;
       float c=fbm(uv+fbm(uv*1.6));
-      cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.42,.72,c)*smoothstep(0.,.17,y));
-      cor+=vec3(1.46,1.04,.59)*(pow(sol,9.)*.58+pow(sol,86.)*1.45+pow(sol,1400.)*4.);
+      cor=mix(cor,vec3(1.,1.04,1.04)*(.76+c*.66),smoothstep(.615,.71,c)*smoothstep(.055,.23,y));
+      cor+=vec3(1.46,1.04,.59)*(pow(sol,12.)*.15+pow(sol,142.)*1.25+pow(sol,1400.)*4.);
       cor=mix(cor,vec3(.14,.21,.28)*(.42+c*1.42),clima.w*.94);
-      vec3 horizonte=mix(vec3(.82,.92,.94),vec3(.19,.254,.30),clima.w);
+      vec3 horizonte=mix(vec3(.31,.77,1.25),vec3(.16,.29,.48),clima.w);
+      horizonte=mix(horizonte,faixa.rgb,faixa.a*(1.-clima.w));
       cor=mix(horizonte,cor,smoothstep(.0,.21,y));
       gl_FragColor=vec4(cor,1.);
       `+finalCor+'}'
   }))
   esfera.frustumCulled=false;esfera.renderOrder=-5;cena.add(esfera)
+  // Cota em metros de -10 a +2. Interpolar a altura antes de calcular a absorção.
   const dados=new Uint8Array(alturas.length)
-  for(let i=0;i<dados.length;i++) dados[i]=Math.round(255*suave(-1.9,.45,alturas[i]))
+  for(let i=0;i<dados.length;i++) dados[i]=Math.round(255*T.MathUtils.clamp((alturas[i]+10)/12,0,1))
   const fundo=new T.DataTexture(dados,lado,linhas,T.RedFormat)
   fundo.magFilter=fundo.minFilter=T.LinearFilter;fundo.needsUpdate=true
   const isca={value:new T.Vector4(0,0,-10,0)}
   const rastro={value:new T.Vector3()},atlas={value:false}
   const {uniformes,refletir}=criarReflexo()
   const mar=new T.Mesh(new T.PlaneGeometry(220,220,156,156).rotateX(-Math.PI/2),new T.ShaderMaterial({
-    uniforms:{tempo,clima,fundo:{value:fundo},isca,rastro,atlas,grade:{value:new T.Vector4(x0,z0,lado,linhas)},...uniformes},
+    uniforms:{tempo,clima,fundo:{value:fundo},isca,rastro,atlas,passo:{value:passo},grade:{value:new T.Vector4(x0,z0,lado,linhas)},...uniformes},
     side:T.DoubleSide,forceSinglePass:true,
     vertexShader:`varying vec3 p;uniform float tempo;uniform bool atlas;
       void main(){
@@ -89,13 +140,13 @@ function atmosfera(cena,tempo,clima){
         float n=smoothstep(.22+nivel*.076,.67+nivel*.052,dens);
         vec3 cor=mix(vec3(.21,.41,.54),vec3(1.15,1.28,1.29),dens+nivel*.07);
         float halo=pow(max(0.,dot(normalize(p-cameraPosition),normalize(vec3(-.8,.68,-.79)))),6.);
-        gl_FragColor=vec4(cor+vec3(.32,.23,.13)*halo,a*n*.76);
+        gl_FragColor=vec4(cor+vec3(.32,.23,.13)*halo,a*n*.27);
         `+finalCor+'}'
     }))
     g.position.set(0,1.4+i*1.37,-27)
     g.layers.set(1);cena.add(g)
   }
-  return {agua:isca.value,rastro:rastro.value,atlas,refletir,mar,esfera}
+  return {agua:isca.value,rastro:rastro.value,atlas,refletir,mar,esfera,salpicar:criarSalpico(cena,tempo)}
 }
 
 function superficie(cena,mapas,tempo){
@@ -136,7 +187,7 @@ function superficie(cena,mapas,tempo){
   return submerso=>geo.setDrawRange(0,submerso?Infinity:idx.length)
 }
 
-function prado(cena,rand,tempo){
+function prado(cena,rand,tempo,exterior){
   const pontos=[],cores=[],indices=[],tom=new T.Color()
   // Cada tufo tem raízes escuras, pontas que se curvam e movimento no vento.
   for(let i=0;i<148000;i++){
@@ -144,12 +195,12 @@ function prado(cena,rand,tempo){
     if(y<.48||gruta(x,z)||terreno(x,z,caminhos)<1+rand()*.36||
       Math.abs(terreno(x+.22,z)-y)>.22||Math.abs(terreno(x,z+.22)-y)>.22) continue
     const h=(.145+rand()*.28)*(.8+.24*Math.cos(x*2+z))
-    tom.set(x<-15&&z>-28?0xedb52e:rand()<.4?0xadc74a:0x71a849)
+    tom.set(x<-15&&z>-28?0xedb52e:rand()<.4?0x99cc43:0x4ca942)
     tom.multiplyScalar(.6+rand()*.6)
     for(let j=0;j<2;j++){
-      const a=rand()*6.28,dx=.026*Math.sin(a),dz=.026*Math.cos(a),n=pontos.length/3
+      const a=rand()*6.28,dx=.046*Math.sin(a),dz=.046*Math.cos(a),n=pontos.length/3
       if(leitoCachoeira(x,z))continue
-      pontos.push(x-dx,y-.035,z-dz,x+dx,y-.035,z+dz,x+dz*4,y+h,z-dx*4)
+      pontos.push(x-dx,y-.035,z-dz,x+dx,y-.035,z+dz,x+dz*2,y+h,z-dx*2)
       for(const k of [.28,.38,1.35]) cores.push(tom.r*k,tom.g*k,tom.b*k)
       indices.push(n,n+1,n+2)
     }
@@ -160,20 +211,24 @@ function prado(cena,rand,tempo){
   const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
   mat.onBeforeCompile=s=>{
     s.uniforms.tempo=tempo
-    s.vertexShader='uniform float tempo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    s.uniforms.exterior=exterior
+    s.vertexShader=horizonte('capim')+pigmento+'uniform float tempo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
+      vec4 tinta=distante(position.xz,vec4(0.));
+      vColor.rgb=pintar(vColor.rgb,tinta,.84);
       if(gl_VertexID%3==2){
         transformed.x+=.078*sin(position.x*.96-position.z*.43-tempo*2.2)+.18;
         transformed.y-=.034;
       }
-      transformed.y-=.49*(1.-smoothstep(8.,14.,distance(cameraPosition,position)));`)
+      transformed.y-=.49*(1.-smoothstep(7.,11.5,distance(cameraPosition,position)));`)
   }
   cena.add(new T.Mesh(geo,mat))
 }
 export function paisagem(cena,rand,tempo,mapas){
   const clima=mapas?.clima??{value:new T.Vector4()}
-  const oceano=atmosfera(cena,tempo,clima)
+  const paleta=mapas?.paleta??criarPaleta()
+  const oceano=atmosfera(cena,tempo,clima,paleta)
   const mostrarFundo=superficie(cena,mapas,tempo)
-  prado(cena,rand,tempo)
-  return {...criarCampina(cena,tempo,clima),...oceano,mostrarFundo}
+  prado(cena,rand,tempo,mapas?.exterior??{value:0})
+  return {...criarCampina(cena,tempo,clima,terreno,paleta.capim),...oceano,mostrarFundo}
 }

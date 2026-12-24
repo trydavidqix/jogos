@@ -51,7 +51,7 @@ export function oficina(pai,mapas,tempo){
           }
           geo.computeVertexNormals()
           mat.flatShading=true;mat.roughness=.12;mat.metalness=.32
-          mat.emissive.set(0x044255)
+          mat.emissive.setRGB(.025,.54,.74)
           mat.onBeforeCompile=shader=>{
             shader.vertexShader='varying vec3 mineral;\n'+shader.vertexShader.replace('#include <begin_vertex>',
               '#include <begin_vertex>\nmineral=position;')
@@ -60,7 +60,7 @@ export function oficina(pai,mapas,tempo){
               float veio=sin(mineral.x*36.+y*14.+sin(mineral.z*32.));
               float aro=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
               diffuseColor.rgb*=.21+.53*y+.17*veio;
-              totalEmissiveRadiance=vec3(.025,.54,.74)*(.1+y*y+.5*aro)
+              totalEmissiveRadiance=emissive*(.1+y*y+.5*aro)
                 +vec3(.43,.88,.79)*smoothstep(.65,1.11,y+.08*veio);
             `)
           }
@@ -72,6 +72,7 @@ export function oficina(pai,mapas,tempo){
       }
       if(['anel','disco','bronze'].includes(tipo)){mat.metalness=.61;mat.roughness=.32}
       const m=new T.InstancedMesh(geo,mat,itens.length)
+      m.userData.peca=tipo
       itens.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
       m.castShadow=tipo!=='luz' && tipo!=='folha' && tipo!=='calcada';m.receiveShadow=true
       pai.add(m)

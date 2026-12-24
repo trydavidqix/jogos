@@ -15,8 +15,8 @@ function brotos(distante=false){
     const a=2.4*i,r=.88+.16*sin(5*i),b=.09+i*.025
     const base=p.length/3,brilho=.83+.25*sin(8.7*i)
     function folha(u,w,h,tom){
-      const d=u*.209*r
-      ponto(d*cos(a)-w*sin(a),b+u*(.04+.058*cos(i))+h,d*sin(a)+w*cos(a),tom*brilho)
+      const d=u*.267*r
+      ponto(d*cos(a)-1.41*w*sin(a),b+u*(.04+.058*cos(i))+h,d*sin(a)+1.41*w*cos(a),tom*brilho)
     }
     folha(0,0,0,.4)
     folha(.38,-.052,.008,.75)
@@ -63,7 +63,7 @@ function copa(tempo){
         float incidencia=abs(dot(n,sol));
         float luz=getShadowMask();
         float transluz=pow(max(0.,dot(-sol,olho)),3.);
-        vec3 ceu=vec3(.19,.28,.31)+vec3(.18,.19,.075)*abs(n.y);
+        vec3 ceu=vec3(.27,.42,.49)+vec3(.16,.18,.11)*abs(n.y);
         vec3 direta=vec3(1.46,1.12,.59)*(.19+incidencia)*(1.+1.2*transluz);
         float verniz=pow(abs(dot(n,normalize(sol+olho))),23.)*.16;
         outgoingLight=diffuseColor.rgb*(ceu+luz*direta)+vec3(1.,.91,.54)*verniz*luz;
@@ -76,8 +76,8 @@ function copa(tempo){
 
 export function plantar(cena,arvores,tempo,mapas,altura=terreno){
   const casca=new T.MeshStandardMaterial(mapas?{
-    color:0xd9bf9f,map:mapas.casca0.value,normalMap:mapas.casca1.value,
-    roughnessMap:mapas.casca2.value,normalScale:new T.Vector2(1.18,1.18)
+    color:0xffedda,map:mapas.casca0.value,normalMap:mapas.casca1.value,
+    roughnessMap:mapas.casca2.value,normalScale:new T.Vector2(.68,.68)
   }:{color:0x735031})
   const folhas=brotos(),silhueta=brotos(true),{mat,sombra}=copa(tempo)
   liberarVisao(casca,mapas)

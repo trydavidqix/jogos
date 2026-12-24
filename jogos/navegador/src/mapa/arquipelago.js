@@ -1,6 +1,9 @@
 import {esculpir} from './geologia.js'
+import {instalarEscuna} from './naufragio.js'
+import {moradias} from './povoado.js'
 import {criarColisao} from './colisao.js'
 import {sinais} from './brisa.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {revestir,liberarVisao} from '../visual/materiais.js'
 import * as T from 'three'
@@ -13,6 +16,8 @@ import {paisagem} from './paisagem.js'
 export {ilhas,pontes,piso}
 export function criarMundo(cena,mapas){
  const colisao=criarColisao()
+ const casco=mapas?.acervo?instalarEscuna(cena,mapas):null
+ const rocha=casco?(x,z,baixo,alto)=>casco(x,z,baixo,alto)||colisao.rocha(x,z,baixo,alto):colisao.rocha
  let seed=812
  const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
  const lotes=new Map(), bloqueios=[], luzes=[]
@@ -53,8 +58,9 @@ export function criarMundo(cena,mapas){
        cordas[(s+1)/2].push(new T.Vector3(a,y+.66-.12*Math.sin(Math.PI*(i%6)/6),b))
      }
    }
-   for(const c of cordas){
-     const g=new T.TubeGeometry(new T.CatmullRomCurve3(c),n,.032,5)
+   // Um único lote para as duas cordas, com a mesma deformação do tabuleiro.
+   {
+     const g=mergeGeometries(cordas.map(c=>new T.TubeGeometry(new T.CatmullRomCurve3(c),n,.032,5)))
      const pos=g.attributes.position
      const repouso=pos.array.slice()
      const pesos=Array.from({length:pos.count},(_,i)=>perfil(p,(pos.getX(i)-p.x)*p.u+(pos.getZ(i)-p.z)*p.v))
@@ -80,15 +86,21 @@ export function criarMundo(cena,mapas){
    for(const s of [-1,1]) por('bloco',0x448699,x+s*1.1,y+1.45,z+1.11,.6,.68,.22,s*.7)
    if(!comPas) return
    rotor.position.set(x,y+4.4,z+2.42); cena.add(rotor)
-   for(let i=0;i<4;i++){
-     const pa=new T.Mesh(new T.BoxGeometry(.64,2.9,.12).translate(.22,1.86,0),new T.MeshStandardMaterial({color:branco}))
-     pa.rotation.z=i*Math.PI/2; rotor.add(pa)
-   }
+   const pas=new T.InstancedMesh(new T.BoxGeometry(.64,2.9,.12).translate(.22,1.86,0),
+     new T.MeshStandardMaterial({color:branco}),4)
+   for(let i=0;i<4;i++)pas.setMatrixAt(i,new T.Matrix4().makeRotationZ(i*Math.PI/2))
+   rotor.add(pas)
    por('bola',madeira,x,y+4.4,z+2.5,.9,.9,.7)
  }
 
  casa(moinho,true)
- for(const c of casas) casa(c,false)
+ if(mapas?.acervo){
+   moradias(cena,mapas)
+   for(const {x,y,z} of casas){
+     bloqueios.push([x,z,1.9])
+     por('disco',madeira,x,y-.39,z,3.16,.65,3.16)
+   }
+ }else for(const c of casas)casa(c,false)
  // Mercado dos pescadores. As bancas aproveitam os lotes de madeira do cais.
  for(const {x,y,z,cor} of mercado){
    bloqueios.push([x,z,1.47,y+3.45])
@@ -111,7 +123,7 @@ export function criarMundo(cena,mapas){
    }
    por('bola',0xffda73,x+frente*.87,y+1.67,z+.98,.31,.38,.31)
  }
- for(const {x,y,z,cor} of casas){
+ if(!mapas?.acervo)for(const {x,y,z,cor} of casas){
    por('disco',madeira,x,y+2.46,z,3.54,.16,3.54)
    por('disco',cor,x,y+.14,z,3.13,.25,3.13)
    for(const a of [-1,1]){
@@ -258,7 +270,7 @@ export function criarMundo(cena,mapas){
    return h
  }
  const livre=(x,z)=>piso(x,z)!=null && !obstaculo(x,z)
- return {campina,livre,copa,obstaculo,solo:colisao.solo,rocha:colisao.rocha,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
+ return {campina,livre,copa,obstaculo,solo:colisao.solo,rocha,luzes,segredos,atualizar(x,z,t,y=piso(x,z)??0,tab,cripta=false){
    if(tab)for(const atualizar of deformar)atualizar(tab)
    brisa(x,z,t);animar(t);rotor.rotation.z=t*.65
    for(const [p,g] of flutuantes){
