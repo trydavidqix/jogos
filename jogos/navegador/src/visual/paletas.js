@@ -63,9 +63,10 @@ const galerias=[
   cores(0xa34b89,0x744498,0xffaf92,0xff9178,0x3251b2,0x494799,0xffc7ea),
   cores(0x564ec6,0x7452b7,0xd78ade,0x8c73e4,0x1338aa,0x21478e,0xc3e6ff)
 ]
+const templo=cores(0x43968f,0x72966c,0xe7be86,0x269878,0x1e7698,0x137c91,0xffdc9e)
 const portal=cores(0x198c87,0x2da4bd,0xecce70,0x67fffa,0x0785ab,0x048296,0xffdfa1)
 
-export function luzLocal(paleta,sol,x,z,submerso=false){
+export function luzLocal(paleta,sol,x,z,submerso=false,galeria=false){
   for(const k in paleta)paleta[k].value.set(0,0,0,0)
   function zona(tom,dist,centro,limite){
     const peso=1-T.MathUtils.smoothstep(dist,centro,limite)
@@ -73,6 +74,10 @@ export function luzLocal(paleta,sol,x,z,submerso=false){
     tingir(paleta,tom,peso)
     sol.lerp(tom.sol,peso)
     return peso
+  }
+  if(galeria){
+    tingir(paleta,templo,1)
+    return 0
   }
   if(submerso){
     zona(mar,0,1,2)

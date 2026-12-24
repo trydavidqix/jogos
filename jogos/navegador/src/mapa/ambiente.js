@@ -70,8 +70,8 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     gotas.position.set(x,y,z)
     sol.intensity=(4.52-.84*clima.z-2.95*clima.w)*(submerso?.91:1)
     sol.color.copy(quente)
-    const exterior=luzLocal(paleta,sol.color,x,z,submerso)
-    if(mapas.exterior)mapas.exterior.value=mov.galeria?0:exterior
+    const exterior=luzLocal(paleta,sol.color,x,z,submerso,mov.galeria)
+    if(mapas.exterior)mapas.exterior.value=exterior
     sol.color.lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.42:0)))
     const faixa=paleta.horizonte.value
     horizonte.setRGB(faixa.x,faixa.y,faixa.z)

@@ -78,7 +78,7 @@ function reservatorio(cena,tempo){
       vec3 n=normalize(vec3(onda.x*.28,1.,onda.y*.28));
       vec3 r=reflect(normalize(v-cameraPosition),n);
       float luz=pow(max(0.,dot(r,normalize(vec3(.4,.6,-.6)))),32.);
-      vec3 cor=mix(vec3(.003,.051,.086),vec3(.018,.31,.32),c+.2*brilho);
+      vec3 cor=mix(vec3(.006,.069,.24),vec3(.015,.52,.52),c+.2*brilho);
       cor+=vec3(.17,.61,.68)*(espuma*brilho+espuma*.48+smoothstep(.72,.93,c)*.23);
       cor+=vec3(1.,.79,.44)*luz*(.32+c);
       cor*=.42+.58*smoothstep(0.,1.4,borda+smoothstep(3.,4.,abs(p.x)));
@@ -117,7 +117,7 @@ function brilhos(cena,rand,tempo){
 export function criarGaleria(mapas,ambiente){
   const cena=new T.Scene(),tempo={value:0},rand=sementes(7339)
   cena.background=new T.Color(0x578994)
-  cena.fog=new T.FogExp2(0x244854,.036)
+  cena.fog=new T.FogExp2(0x16677b,.026)
   cena.environment=ambiente;cena.environmentIntensity=.33
   const {peca:p,construir}=oficina(cena,mapas,tempo)
   const ponte=ponteMovel(cena,mapas,tempo),roda=rodaHidraulica(cena,mapas,tempo)
@@ -127,12 +127,12 @@ export function criarGaleria(mapas,ambiente){
     l.position.set(x,y,z);cena.add(l)
     return l
   }
-  const sol=new T.DirectionalLight(0xffe6ae,3.25)
+  const sol=new T.DirectionalLight(0xffdda3,3.54)
   sol.position.set(5,16,-14);sol.target.position.set(-2,0,-6)
   sol.castShadow=true;sol.shadow.mapSize.set(2048,2048)
   Object.assign(sol.shadow.camera,{left:-14,right:14,bottom:-14,top:14,near:.2,far:44})
   sol.shadow.normalBias=.018;sol.shadow.bias=-.00015;sol.shadow.radius=3
-  cena.add(sol,sol.target,new T.HemisphereLight(0xbde9ff,0x52cfca,.74))
+  cena.add(sol,sol.target,new T.HemisphereLight(0xfff2d3,0x74dceb,1.08))
   luz(-1.85,3.25,-2.36,0xffac50,6,5.6)
   luz(3,3,-4.5,0x38f5ff,16,6)
   luz(-2.75,3.4,-12,0x41eaff,22,7)
