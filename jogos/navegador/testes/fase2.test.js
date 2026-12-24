@@ -1,12 +1,20 @@
 import { expect, test } from 'vitest'
 import * as P from '../src/fase2/plano.js'
+import { criarSonsFase2 } from '../src/fase2/hud.js'
+import { existsSync } from 'node:fs'
 import { JogoFase2 } from '../src/fase2/jogo.js'
 
 // O percurso só enxerga o estado publicado e só envia teclas. A câmera não gira.
 function partida(opcoes,hz=60) {
   const j=new JogoFase2(opcoes),m=j.mov,p=m.pos
+  const sons=[],roda=[],audio=criarSonsFase2({
+    ajustar(niveis){roda.push(niveis['roda-corrente']>0)},
+    tocar(nome){ sons.push(nome) }
+  })
+  audio.atualizar(j,0)
   function tick(e={}) {
     j.passo(1/hz,e,0)
+    audio.atualizar(j,1/hz)
     if (m.bloqueado(p.x,p.z,p.y)) throw Error('Atravessou obstáculo em '+JSON.stringify(p))
   }
   function esperar(t,e){for(let i=0;i<Math.round(hz*t);i++)tick(e)}
@@ -30,11 +38,12 @@ function partida(opcoes,hz=60) {
     tick()
   }
   const total=id=>j.eventos.filter(e=>e.tipo===id).length
-  return {j,m,p,tick,esperar,ir,salto,acender,total}
+  return {j,m,p,tick,esperar,ir,salto,acender,total,sons,roda}
 }
 
 test.each([true,false])('oito direções do início à varanda, com resinas = %s',todas=>{
-  const {j,m,p,tick,esperar,ir,salto,acender,total}=partida()
+  const {j,m,p,tick,esperar,ir,salto,acender,total,sons,roda}=partida()
+  j.ouvir(()=>{ expect(j.objetivo.texto).toBeTruthy() })
   if(todas) {
     ir(-8,44);ir(8,33);acender(14,24)
     ir(19,17);acender(-3,13.5)
@@ -90,9 +99,11 @@ test.each([true,false])('oito direções do início à varanda, com resinas = %s
   ir(-5.5,-67.2,.9)
   esperar(1.3,{agir:true})
   expect(j.modo).toBe('agir')
+  expect(roda.at(-1)).toBe(true)
   const parcial=j.roda
   ir(-7,-64)
   expect(j.roda).toBe(parcial)
+  expect(roda.at(-1)).toBe(false)
   expect(j.modo).toBe('pe')
   if(todas) {
     // Tentativa de atravessar correndo antes de baixar a ponte.
@@ -121,6 +132,14 @@ test.each([true,false])('oito direções do início à varanda, com resinas = %s
   expect(j.terminada).toBe(true)
   for(const id of ['fim','roda','ponte','lanternas','cristal','cascata','lagoa']) expect(total(id)).toBe(1)
   expect(total('voltar')).toBe(todas?2:0)
+  for (const [nome,n] of Object.entries({pavio:3,nenufar:total('nenufar'),trampolim:3,
+    'ponte-baixar':1,cristal:1,resina:j.resinas.size,'expedition-complete':1})) {
+    expect(sons.filter(s=>s===nome).length,nome).toBe(n)
+  }
+  expect(sons).toContain('passo-gruta')
+  for(const nome of ['pavio','nenufar','trampolim','passo-gruta','roda-corrente','ponte-baixar','resina']) {
+    expect(existsSync(new URL('../public/mapa/sons/'+nome+'.mp3',import.meta.url))).toBe(true)
+  }
   j.reiniciar()
   expect(j.mov).toBe(m)
   expect([j.ponte,j.roda,j.feitos.size,j.lanternas.size,j.resinas.size,j.tempo]).toEqual([0,0,0,0,0,0])

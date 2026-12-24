@@ -311,7 +311,7 @@ export class JogoFase2 {
   get objetivo() {
     const p=this.mov.pos
     if (this.terminada) return alvo('fim','Mirante das Marés',MIRANTE)
-    const faltaLuz=!this.feitos.has('lanternas'), faltaLago=!this.feitos.has('lagoa')
+    const faltaLuz=this.lanternas.size<LANTERNAS.length, faltaLago=!this.feitos.has('lagoa')
     const faltaBosque=faltaLuz || faltaLago || !this.feitos.has('cristal')
     if (p.z<CASCATA.z && faltaBosque) {
       if (p.x<cabeceira.x && this.ponte===1)
@@ -320,7 +320,7 @@ export class JogoFase2 {
     }
     if (faltaLuz) {
       const apagadas=LANTERNAS.filter((_,i)=>!this.lanternas.has(i))
-      return alvo('lanternas',`Acenda as lanternas · ${this.lanternas.size}/3`,maisPerto(p,apagadas))
+      return alvo('lanternas',`Acenda as lanternas · ${this.lanternas.size}/${LANTERNAS.length}`,maisPerto(p,apagadas))
     }
     if (faltaLago) {
       const i=this.mov.folha
