@@ -1,3 +1,4 @@
+import { cp, readdir } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -5,8 +6,22 @@ import { defineConfig } from 'vite';
 const PORTAS = { claude: 5181, codex: 5182, copilot: 5183, antigravity: 5184 };
 const port = PORTAS[basename(resolve(import.meta.dirname, '../..'))] ?? 5180;
 
+// O acervo anterior fica disponível para comparação no desenvolvimento.
+// O filtro exclui só os MP3 com substituto, sem apagar os originais.
+const publico = resolve(import.meta.dirname, 'public');
+const recursosDoJogo = {
+  name: 'recursos-do-jogo',
+  apply: 'build',
+  async writeBundle({ dir }) {
+    const efeitos = await readdir(resolve(publico, 'mapa/acoes'));
+    const antigos = new Set(efeitos.filter(f => f.endsWith('.mp3')).map(f => resolve(publico, 'audio', f)));
+    await cp(publico, dir, { recursive: true, filter: origem => !antigos.has(origem) });
+  },
+};
+
 // Duas páginas: a bancada do herói e o mapa.
 export default defineConfig({
   server: { port, strictPort: true },
-  build: { rolldownOptions: { input: ['index.html', 'mundo.html'] } },
+  plugins: [recursosDoJogo],
+  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'mundo.html'] } },
 });
