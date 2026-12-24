@@ -66,7 +66,8 @@ export class Corrida{
   get lugar(){return 1+this.carros.slice(1).filter(o=>o.percurso>this.eu.percurso).length}
   passo(dt,e,eventos){
     if(this.fim)return
-    if(!this.tempo&&!(e.z>0))return
+    if((!this.tempo||this.aguarda)&&!(e.z>0))return
+    this.aguarda=false
     this.tempo+=dt
     this.media+=(this.eu.v-this.media)*dt*.24
     // Resolver primeiro quem vai à frente evita reposicionar quem vem atrás.

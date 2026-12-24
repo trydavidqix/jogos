@@ -44,6 +44,7 @@ export class Viagem{
   }
   get atual(){return this.mesas[this.id]}
   get mesa(){return this.atual?.m}
+  get rodadas(){return this.atual?.limite??lotes(this.mesa.n)}
   pronta(i){return !!this.mesas[i]?.fim}
   escolher(i){
     if(this.pronta(i))return
@@ -57,7 +58,7 @@ export class Viagem{
     const r=colocar(m,i)
     if(r==='espera')return
     if(r==='erro'){
-      this.ate=this.relogio+.95;this.erro=i;this.som='rolha'
+      this.ate=this.relogio+(m.erros>=2?1.8:.95);this.erro=i;this.som='rolha'
       this.dizer(m.pista)
       if(falhar(a))this.pedido=.05
     }else{
@@ -68,7 +69,7 @@ export class Viagem{
         if(m.id===1)t.plano.push(...m.feitas.map(k=>m.opcoes[k]))
         const prox=tentativa(this.p.pensamento,this.p.pistas.pensamento)
         if(prox.ritmo!==a.ritmo)Object.assign(a,{ritmo:prox.ritmo,degrau:prox.degrau})
-        if(m.rodada+1<lotes(a.degrau)){
+        if(m.rodada+1<(t.limite??lotes(a.degrau))){
           t.m=mesa(m.id,a.degrau,this.seed,m.rodada+1)
         }else{
           t.fim=true;this.tela='feito'
@@ -100,7 +101,14 @@ export class Viagem{
       const m=this.mesa
       m.nivel=Math.min(3,m.nivel+1)
       this.atual.a.ajudas++
-      if(m.nivel===3&&m.feitas.length+1<m.alvo.length&&this.relogio>=this.ate)this.jogar(opcoes(m)[0])
+      // Aceitar a oferta da raposa dispensa repetições da mesma tarefa.
+      // Mesmo a rodada mais curta dos trilhos tem duas bifurcações.
+      if(m.erros>=2&&!this.atual.limite)this.atual.limite=m.rodada+1
+      this.erro=-1
+      if(m.nivel===3&&!m.juntos&&m.feitas.length+1<m.alvo.length&&this.relogio>=this.ate){
+        m.juntos=true
+        this.jogar(opcoes(m)[0])
+      }
     }else{
       this.tela='';this.dica=Math.min(3,this.dica+1);this.rodada.ajudas++
       this.dizer(this.j.modo==='batalha'?'Qual besouro ficou para trás?':'Já viu o círculo ficar verde?')
@@ -165,7 +173,7 @@ export class Viagem{
         this.dizer({agua:'A água amoleceu as cascas!',vapor:'O vapor deixou todos lentos!',fole:'O fole encheu sua linha de luz!'}[ev])
       }
     }
-    if(j.modo==='corrida'&&j.rali.eu.v>.3){this.parado=0;this.sinal=false}
+    if(j.modo==='corrida'&&!j.rali.aguarda&&j.rali.eu.v>.3){this.parado=0;this.sinal=false}
     if(antes!==j.modo)this.salvar()
   }
   estado(){
@@ -192,6 +200,8 @@ export function retomar(v,d){
     const m=mesa(id,o.n,d.seed,o.rodada)
     for(const i of o.feitas)if(!opcoes(m).includes(i)||colocar(m,i)==='erro')return false
     m.nivel=faixa(o.nivel,0,3)?o.nivel:0
+    m.juntos=!!o.juntos
+    if(t.limite!=null&&!faixa(t.limite,1,7))return false
     m.tentadas=Array.isArray(o.tentadas)?o.tentadas.filter(i=>faixa(i,0,m.opcoes.length-1)&&!opcoes(m).includes(i)).slice(-8):[]
     m.erros=m.tentadas.length
     mesas[id]={...t,m,fim:completo(m)}
@@ -206,7 +216,7 @@ export function retomar(v,d){
   b.total=d.total||0
   if(j.modo==='corrida'){
     j.largada(mesas[1].plano,mesas[1].a.degrau)
-    Object.assign(j.rali,d.corrida)
+    Object.assign(j.rali,d.corrida,{aguarda:true})
   }else if(j.modo==='batalha'){
     b.iniciar({x:0,z:-34},d.vivos.length,d.meta,j.ritmo)
     b.bichos.forEach((o,i)=>o.ativo=!!d.vivos[i])
@@ -220,6 +230,6 @@ export function retomar(v,d){
     else v.escolher(v.id)
   }
   j.eventos.length=0;v.aplicar()
-  if(!v.tela)v.dizer('Ficamos aqui!')
+  if(!v.tela)v.dizer(j.modo==='corrida'?'Ficamos aqui! W para continuar.':'Ficamos aqui!')
   return true
 }

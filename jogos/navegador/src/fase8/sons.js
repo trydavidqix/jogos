@@ -49,7 +49,7 @@ export function criarSons(){
       return
     }
     const dirige=j.modo==='corrida'
-    mix.ajustar({vulcao:a*.22,riacho:j.modo==='arco'?.25*a:0,trem:dirige?.025*a*j.rali.eu.v:0})
+    mix.ajustar({vulcao:a*.22,riacho:j.modo==='arco'?.25*a:0,trem:dirige&&!j.rali.aguarda?.025*a*j.rali.eu.v:0})
     if(!f)return
     for(const e of j.eventos){
       if(efeitos[e])mix.tocar(efeitos[e],f*(e==='folhas'?.25:.52))

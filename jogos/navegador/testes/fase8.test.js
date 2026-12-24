@@ -8,9 +8,9 @@ import {padrao,preferencias} from '../src/conforto/regras.js'
 import {Viagem,retomar} from '../src/fase8/viagem.js'
 import {JogoFase8} from '../src/fase8/jogo.js'
 import {opcoes} from '../src/fase8/oficina.js'
-function simular(perfil){
+function simular(perfil,semente=84){
   let p=padrao(); p.iniciado=true
-  let v=new Viagem(new JogoFase8(),p,462010),seed=84,s=0,pico=0,voltou=false
+  let v=new Viagem(new JogoFase8(),p,462010),seed=semente,s=0,pico=0,voltou=false
   for(const id of [0,1,2,3]){
     v.escolher(id)
     for(let i=0;i<2000&&!v.pronta(id);i++){
@@ -39,10 +39,16 @@ function simular(perfil){
 }
 
 it('os quatro perfis chegam ao fim sem pular mesa',()=>{
-  const [a,b,c,d]=['acerta','repete','acaso','retoma'].map(simular)
+  const [a,b,c,d]=['acerta','repete','acaso','retoma'].map(perfil=>simular(perfil))
   expect(a.degrau).toBe(5);expect(b.degrau).toBe(1)
   expect(c.pico).toBeLessThanOrEqual(6)
-  expect(c.segundos).toBeGreaterThan(a.segundos);expect(d.voltou).toBe(true)
+  expect(c.segundos).toBeGreaterThan(Math.max(a.segundos,b.segundos))
+  expect(d.voltou).toBe(true)
+  for(let i=1;i<=100;i++){
+    const aleatorio=simular('acaso',i)
+    expect(aleatorio.segundos).toBeGreaterThan(Math.max(a.segundos,b.segundos))
+    expect(aleatorio.pico).toBeLessThanOrEqual(6)
+  }
 })
 it('os cinco graus têm saída para os dois caminhos e conservam as peças certas',()=>{
   for(let n=1;n<=5;n++)for(let id=0;id<4;id++)for(let seed=0;seed<25;seed++)for(let k=0;k<lotes(n);k++){
@@ -112,7 +118,9 @@ it.each(['passeio','aventura','desafio'])('arco a arco por entradas em %s',ritmo
   const d=JSON.parse(JSON.stringify(v.estado()))
   v=new Viagem(new JogoFase8(),p)
   expect(retomar(v,d)).toBe(true)
+  for(let i=0;i<120;i++)passo()
   expect(v.j.rali.eu.s).toBe(d.corrida.carros[0].s)
+  expect(v.j.rali.carros).toEqual(d.corrida.carros)
   for(let i=0;i<20000&&v.j.modo==='corrida';i++)passo({z:1})
   passo({agir:true});v.escolher(3);resolver()
   andar(-25.5)
@@ -143,4 +151,26 @@ it('nenhum rival troca de faixa num quadro ou atravessa outro carro',()=>{
     }
     expect(r.fim).toBe(true)
   }
+})
+
+it('preserva a rodada em andamento sem preencher a resposta nem perder peças',()=>{
+  const p=padrao();p.iniciado=true
+  const v=new Viagem(new JogoFase8(),p,982)
+  v.escolher(0)
+  v.jogar(opcoes(v.mesa)[0]);v.tempo(1)
+  const feitas=[...v.mesa.feitas]
+  const erro=v.mesa.opcoes.findIndex((_,i)=>!opcoes(v.mesa).includes(i))
+  v.jogar(erro);v.tempo(1);v.jogar(erro);v.tempo(2)
+  expect(v.tela).toBe('ajuda')
+  expect(v.mesa.pista).toBeTruthy()
+  v.ajuda()
+  expect(v.mesa.feitas).toEqual(feitas)
+  expect(v.rodadas).toBe(1)
+  const w=new Viagem(new JogoFase8(),p)
+  expect(retomar(w,JSON.parse(JSON.stringify(v.estado())))).toBe(true)
+  expect(w.rodadas).toBe(1)
+  expect(w.mesa.feitas).toEqual(feitas)
+  w.ajuda();w.ajuda()
+  expect(w.mesa.feitas.length).toBe(2)
+  expect(w.pronta(0)).toBe(false)
 })

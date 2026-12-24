@@ -1,6 +1,6 @@
 import {icone as svg} from '../conforto/arte.js'
 import {descansando} from '../conforto/ajuste.js'
-import {nomes,formas,lotes} from './oficina.js'
+import {nomes,formas} from './oficina.js'
 import {achados,efeitos} from './viagem.js'
 import {capitulos} from './plano.js'
 const selos=['sol','trilha','lua','caixa','sino','fruto','raposa','peixe']
@@ -49,12 +49,12 @@ function atividade(v){
   const m=v.mesa,id=m.id
   const op=m.opcoes.map((o,i)=>`<button data-peca="${i}" class="peca ${v.erro===i?'volta':''}" ${descansando(m,i)?'disabled':''}><small>${i+1}</small>${id===0?'⚙ '+o:id===1?['↰','↑','↱'][i]:id===2?molde(o):'● '+o}</button>`).join('')
   const outro=5-id
-  return `<header>${nomes[id]}　${m.rodada+1} / ${lotes(m.n)}<button class="miudo" data-acao="menu">Conforto · O</button></header>
+  return `<header>${nomes[id]}　${m.rodada+1} / ${v.rodadas}<button class="miudo" data-acao="menu">Conforto · O</button></header>
    <h2>${enunciados[id]}</h2><div class="tabua fundicao">${conteudo(m)}
    <button class="achado pos0" data-acao="achar" title="Examinar">${svg(v.segredos.includes(id)?'certo':selos[id])}</button></div>
    <p>${m.alvo.map((_,i)=>i<m.feitas.length?'●':i===m.feitas.length?'◉':'○').join('　')}</p>
    <div class="opcoes">${op}</div><div class="resposta">${svg('raposa')} ${v.erro>=0?m.pista:m.nivel>=2?pistas[id]:m.nivel?perguntas[id]:v.duracao>0?v.mensagem:'Escolha uma peça.'}</div>
-   <footer>${id>=2&&!v.pronta(outro)?`<button data-mesa="${outro}">⇄ ${nomes[outro]}</button>`:''}<button data-acao="dica">${m.nivel>=2?'Fazer juntos':'Pedir pista'}</button></footer>`
+   <footer>${id>=2&&!v.pronta(outro)?`<button data-mesa="${outro}">⇄ ${nomes[outro]}</button>`:''}<button data-acao="dica">${m.nivel>=2&&!m.juntos&&m.feitas.length+1<m.alvo.length?'Fazer juntos':'Pedir pista'}</button></footer>`
 }
 export const especial={
   mesa:atividade,

@@ -157,6 +157,11 @@ function prepararMateriais(){
   previa.modo='arco';previa.abertura=1;previa.etapa=2
   Object.assign(previa.cervo,{x:-2.8,z:-157,fase:'respira'})
   ver()
+  // Na cena da semente o broto fica fora do enquadramento. Prepare
+  // também a vista em que ele nasce (abertura > .35), antes do corte.
+  previa.etapa=.91;previa.abertura=.364
+  previa.mov.colocar({x:0,z:-151})
+  ver()
   previa.mov.colocar({x:0,z:-161})
   previa.modo='fim'
   ver()
