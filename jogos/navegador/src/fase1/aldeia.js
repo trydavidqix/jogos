@@ -84,6 +84,10 @@ export function criarAldeia(T, mats = {}, pecas = {}) {
 
   addInst(geoGalhoFino(T), 'galho', inst.galhos, 'parede-galhos')
   addInst(geoFeixePalha(T), 'palha', inst.palha, 'beiral-palha')
+  // folhas pequenas e muitas, em vez de poucas e enormes
+  let sorteFolha = 5
+  const azar = () => ((sorteFolha = Math.imul(sorteFolha, 1664525) + 1013904223 >>> 0) / 4294967296) - .5
+  inst.folhas = inst.folhas.flatMap((f) => [0, 1, 2].map((k) => ({ ...f, x: f.x + azar() * .16 * !!k, y: f.y + azar() * .20 * !!k, z: f.z + azar() * .16 * !!k, ry: f.ry + azar() * 2 * !!k, sx: f.sx * .48, sy: f.sy * .48, sz: f.sz * .48 })))
   addInst(geoFolhaTrepadeira(T), 'folha', inst.folhas, 'trepadeira-folhas')
   addInst(geoBoia(T), 'pano', inst.boias, 'boias-cortica')
   addInst(geoPeixe(T), 'pano', inst.peixes, 'barraca-peixes')

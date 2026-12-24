@@ -5,6 +5,7 @@ import { carregarMateriais, uni } from './materiais.js'
 import { criarChao } from './chao.js'
 import { criarMata } from './mata.js'
 import { criarAldeia } from './aldeia.js'
+import { cobrirTelhados } from './verde.js'
 import { criarAgua } from './agua.js'
 import { criarCristal } from './cristal.js'
 import { criarCamera } from './camera.js'
@@ -25,7 +26,7 @@ diz('Plantando as árvores', 12)
 const chegaHeroi = carregarHeroi(renderer, IDADE), chegaRaposa = carregarRaposa().catch((e) => { console.warn('raposa', e); return null })
 const M = await carregarMateriais(renderer); diz('Espalhando musgo e samambaia', 35); await new Promise((r) => setTimeout(r))
 cena.add(criarChao(M)); const mata = await criarMata(cena, M, renderer); diz('Acendendo as lanternas', 60); await new Promise((r) => setTimeout(r))
-const aldeia = criarAldeia(T, M, mata.pecas); cena.add(aldeia.grupo)
+const aldeia = criarAldeia(T, M, mata.pecas); cena.add(aldeia.grupo); cobrirTelhados(cena, aldeia, M)
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const cristal = criarCristal(cena, M); const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 const colisores = [...mata.colisores, ...aldeia.colisores], jogo = new JogoFase1({ colisores }), hud = criarHud(document.getElementById('hud'))

@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
-export const SOL = new T.Vector3(-.80, .47, -.37).normalize()
+export const SOL = new T.Vector3(-.74, .62, -.36).normalize()
 export const COR_SOL = new T.Color(1, .76, .46)
 export const COR_SOMBRA = new T.Color(.30, .42, .52)
 const f = (n) => Number(n).toFixed(5), v3 = (v) => `vec3(${f(v.x ?? v.r)},${f(v.y ?? v.g)},${f(v.z ?? v.b)})`
@@ -14,7 +14,7 @@ export const AR = /* glsl */`
 #define SOL_DIR ${v3(SOL)}
 vec3 corAr(vec3 d){
   float s = max(dot(normalize(vec3(d.x, d.y*.6, d.z)), SOL_DIR), 0.);
-  vec3 c = mix(vec3(.205,.285,.315), vec3(.40,.40,.33), .5+.5*dot(normalize(d.xz+1e-4), normalize(SOL_DIR.xz)));
+  vec3 c = mix(vec3(.25,.345,.36), vec3(.50,.50,.40), .5+.5*dot(normalize(d.xz+1e-4), normalize(SOL_DIR.xz)));
   return c + vec3(1.05,.66,.30)*pow(s,5.)*.42 + vec3(1.2,.80,.42)*pow(s,40.)*.7;
 }`
 const RUIDO = /* glsl */`
@@ -49,11 +49,11 @@ export function criarLuz(cena, renderer) {
     vertexShader: 'varying vec3 d0; void main(){ d0=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }', fragmentShader: CEU })
   const ceu = new T.Mesh(new T.SphereGeometry(10, 48, 24), matCeu); ceu.frustumCulled = false; ceu.renderOrder = -5
   const so = new T.Scene(); so.add(ceu.clone())
-  const pm = new T.PMREMGenerator(renderer); cena.environment = pm.fromScene(so, .02).texture; cena.environmentIntensity = .42; pm.dispose()
-  cena.add(ceu); cena.background = null; cena.fog = new T.FogExp2(0x808080, .0185)
+  const pm = new T.PMREMGenerator(renderer); cena.environment = pm.fromScene(so, .02).texture; cena.environmentIntensity = .85; pm.dispose()
+  cena.add(ceu); cena.background = null; cena.fog = new T.FogExp2(0x808080, .0150)
 
-  const hemi = new T.HemisphereLight(0x9fc0d8, 0x4b5228, .62)
-  const sol = new T.DirectionalLight(COR_SOL, 6.4); sol.castShadow = true
+  const hemi = new T.HemisphereLight(0xb4d0e0, 0x6a6a38, 1.35)
+  const sol = new T.DirectionalLight(COR_SOL, 7.6); sol.castShadow = true
   sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -.0004; sol.shadow.normalBias = .035; sol.shadow.radius = 2.2; sol.shadow.intensity = .97
   const L = 46; Object.assign(sol.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 5, far: 190 })
   cena.add(hemi, sol, sol.target)
@@ -108,7 +108,7 @@ export function criarImagem(renderer, cena, camera) {
       else { vec3 b=(texture2D(C,u+vec2(px.x,0.)).rgb+texture2D(C,u-vec2(px.x,0.)).rgb+texture2D(C,u+vec2(0.,px.y)).rgb+texture2D(C,u-vec2(0.,px.y)).rgb)*.25; c=max(vec3(0.),c+clamp(c-b,-.12,.12)*.38); }
       float ao=texture2D(A,u).r, longe=exp(-z*.022); c*=mix(vec3(1.),mix(vec3(.10,.13,.16),vec3(1.),ao),longe);
       c+=texture2D(G,u).rgb*vec3(1.,.90,.76)*.085; c+=texture2D(R,u).rgb*vec3(1.,.83,.58)*sol.z*.50;
-      c=filme(c*1.18);
+      c=filme(c*1.32);
       float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.10); c=mix(c,c*vec3(.93,1.0,1.07),(1.-smoothstep(0.,.42,l))*.55); c=mix(c,c*vec3(1.06,1.0,.92),smoothstep(.35,.9,l)*.6);
       vec2 q=u-.5; c*=1.-smoothstep(.32,.95,length(q*vec2(1.,.9)))*.62;
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));

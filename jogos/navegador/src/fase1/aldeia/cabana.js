@@ -66,13 +66,13 @@ function construirUmaCabana(ctx, c, p, idx) {
   }
 
   // 1. Parede interna escura (fundo atrás dos galhos trançados), enterrada 0.55 m
-  addCilindroOrg(banco, 'escuro', q, {
+  addCilindroOrg(banco, 'trama', q, {
     rBase: rBase * 1.03,
     rTopo: rTopo * 0.98,
     y0: -0.55,
     y1: hParede + 0.25,
-    lados: 20,
-    aneis: 6,
+    lados: 40,
+    aneis: 8,
     barriga,
     tortoX,
     tortoZ,
@@ -161,7 +161,7 @@ function construirUmaCabana(ctx, c, p, idx) {
 /** Preenche a parede com 450–560 galhos finos curvados trançados, respeitando porta e janelas. */
 function construirParedeTrancada(ctx, q, perfilParede, hParede, rPorta, yPorta, janelas, c, rng) {
   const { inst } = ctx
-  const nDiag = Math.round(135 + c.r * 16)
+  const nDiag = Math.round(190 + c.r * 22)
   const nHoriz = Math.round(105 + c.r * 14)
   const nVert = Math.round(52 + c.r * 8)
 
@@ -674,12 +674,22 @@ function construirCascoTelhado(ctx, q, c, p, hParede, tortoX, tortoZ, rng) {
 
   // E. Manta irregular de palha sob a borda do casco e remendo de palha num trecho do telhado
   for (const lado of [-1, 1]) {
-    addGrade(banco, 'palha', qc, 12, 2, (u01, v) => {
+    addGrade(banco, 'palha', qc, 24, 3, (u01, v) => {
       const u = u01 * 2 - 1
-      const pt = pontoCasco(u, 0.84 + v * 0.19, lado, 0.07 + v * 0.04)
-      pt[1] -= v * 0.20 + abs(sin(u * 14 + lado)) * 0.08 * v
+      const pt = pontoCasco(u, 0.90 + v * 0.12, lado, 0.07 + v * 0.05)
+      pt[1] -= v * 0.12 + abs(sin(u * 14 + lado) * sin(u * 31)) * 0.22 * v
       return pt
     }, { escalaU: comp, escalaV: 0.65, dupla: true, espessura: 0.06, inverter: lado === -1 })
+  }
+
+  // Popa fechada: painel de tábuas entre os dois flancos, com franja de palha
+  addGrade(banco, 'tabua', qc, 6, 8, (s, v) => {
+    const a = pontoCasco(-1, v, -1, 0.02), b = pontoCasco(-1, v, 1, 0.02)
+    return [a[0] - 0.10 * sin(s * PI), a[1], a[2] + (b[2] - a[2]) * s]
+  }, { escalaU: boca * 0.6, escalaV: alt, dupla: true, espessura: 0.06 })
+  for (let i = 0; i < 44; i++) {
+    const b = pontoCasco(-1, 1, 1), pm = qc(b[0] - 0.12, b[1] + rng.faixa(-0.05, 0.12), rng.faixa(-b[2], b[2])), pc = qc(0, b[1], 0)
+    inst.palha.push({ x: pm[0], y: pm[1], z: pm[2], rx: rng.faixa(0.1, 0.4), ry: atan2(pm[0] - pc[0], pm[2] - pc[2]) + rng.faixa(-0.3, 0.3), rz: rng.faixa(-0.2, 0.2), sx: 1.4, sy: rng.faixa(1, 1.7), sz: 1, cor: rng.item(TONS_PALHA) })
   }
 
   // F. ~210 feixes de palha desfiada (InstancedMesh) pendentes em toda a borda do casco e cumeeira

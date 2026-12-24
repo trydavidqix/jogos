@@ -72,7 +72,7 @@ sangrar(im).resize((256, 256), Image.LANCZOS).save(S + '/tex/folha.webp', qualit
 
 # musgo: milhares de pontinhas, repetição sem emenda
 L = 1024; alt = np.zeros((L, L), np.float32); rng = np.random.default_rng(3)
-yy, xx = np.mgrid[0:L, 0:L]; tufo = sum(np.sin((xx * a + yy * b) * 2 * np.pi / L + f) * p for a, b, f, p in [(3, 2, 1, .5), (-4, 5, 2, .5), (7, -3, .4, .35), (5, 9, 3, .3), (-11, 6, 1.3, .2), (13, 12, 5, .15)]); tufo = (tufo - tufo.min()) / (tufo.max() - tufo.min())
+tufo = sum((lambda q: (q - q.mean()) / q.std() * p)(cv2.GaussianBlur(np.pad(rng.random((L, L)).astype(np.float32), 200, mode='wrap'), (0, 0), s)[200:-200, 200:-200]) for s, p in ((55, .35), (26, .5), (11, .45), (5, .25))); tufo = (tufo - tufo.min()) / (tufo.max() - tufo.min())
 brilho = np.zeros_like(alt); ang = rng.uniform(0, 2 * np.pi, 90000); px = rng.integers(0, L, 90000); py = rng.integers(0, L, 90000); al = rng.uniform(.2, 1, 90000)
 for k in range(9):
     X = (px + np.cos(ang) * k).astype(int) % L; Y = (py + np.sin(ang) * k).astype(int) % L; h = al * (.45 + .55 * k / 8)
@@ -88,3 +88,19 @@ normal(alt * .6 + tufo * 2, 3.2).save(S + '/tex/musgo_nor.webp', quality=86)
 for n, f in {'cedro': 'japanese_cedar_bark', 'casca': 'bark_brown_02', 'folhas': 'forest_leaves_03', 'lama': 'mud_forest', 'trilha': 'stony_dirt_path', 'rocha': 'mossy_rock', 'seixos': 'river_small_rocks', 'palha': 'thatch_roof_angled', 'tabua': 'wood_planks_dirt'}.items():
     for s, q in (('cor', 82), ('nor', 84)): Image.open(f'{B}/ph/_tex/{f}_{s}.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS).save(f'{S}/tex/{n}_{s}.webp', quality=q)
 print('ok')
+
+# parede trançada das cabanas: galhos finos cruzados em camadas, 2 m de lado, sem emenda
+R = random.Random(21); L = 1024; G = L * 2; cor = Image.new('RGB', (G, G), (26, 17, 11)); alt = Image.new('L', (G, G), 0); dc, da = ImageDraw.Draw(cor), ImageDraw.Draw(alt); N = 1500
+for i in range(N):
+    k = i / N; a = R.choice((R.gauss(0, .16), R.gauss(.62, .22), R.gauss(-.62, .22), R.gauss(1.45, .14))); c = R.uniform(240, 760); w = R.uniform(7, 19) * (1 - .25 * k); x, y = R.uniform(0, G), R.uniform(0, G); cv = R.uniform(-.55, .55); g = (.34 + .66 * k) * R.uniform(.72, 1.18); b = R.choice(((150, 98, 58), (128, 84, 52), (172, 120, 74), (112, 78, 56)))
+    p = []
+    for j in range(13): t = j / 12 - .5; aa = a + cv * t; p.append((x + math.cos(aa) * c * t, y + math.sin(aa) * c * t + math.sin(t * 9 + i) * 5))
+    for ox in (-G, 0, G):
+        for oy in (-G, 0, G):
+            q = [(u + ox, v + oy) for u, v in p]
+            if max(u for u, _ in q) < -30 or min(u for u, _ in q) > G + 30 or max(v for _, v in q) < -30 or min(v for _, v in q) > G + 30: continue
+            dc.line([(u, v + w * .45) for u, v in q], fill=(14, 9, 6), width=int(w * 1.5), joint='curve')
+            for f, m, h in ((1, .52, .45), (.70, .82, .8), (.34, 1.12, 1)): dc.line([(u, v - w * (1 - f) * .22) for u, v in q], fill=tuple(int(min(255, z * g * m)) for z in b), width=max(1, int(w * f)), joint='curve'); da.line(q, fill=int(255 * (.25 + .75 * k) * h), width=max(1, int(w * f)), joint='curve')
+cor.resize((L, L), Image.LANCZOS).save(S + '/tex/trama_cor.webp', quality=84)
+normal(bl(np.asarray(alt.resize((L, L), Image.LANCZOS)).astype(np.float32) / 255, .8), 3.4).save(S + '/tex/trama_nor.webp', quality=86)
+print('trama')

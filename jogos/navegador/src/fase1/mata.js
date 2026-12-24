@@ -24,7 +24,7 @@ export function tubo(pts, raios, lados = 7, rugas = 0, R = Math.random) {
 }
 
 /** Cartões de folhagem: ramo dobrado que nasce em `o` e cresce na direção `d`. A normal aponta para fora da copa. */
-class Copa {
+export class Copa {
   constructor() { this.p = []; this.n = []; this.u = []; this.i = [] }
   ramo(o, d, tam, cel, centro, R, cai = .25, gira = 0) {
     const a = V(0, 1, 0).cross(d); if (a.lengthSq() < .01) a.set(1, 0, 0); a.normalize().applyAxisAngle(d, gira); const b = this.p.length / 3, larg = tam * .5, q = V(), nn = V()
@@ -45,7 +45,7 @@ function gigante({ x, z, r }, alt, R) {
     for (let j = 0; j <= lados; j++) {
       const a = j / lados * 2 * PI, raiz = max(0, cos(a * nr + f[0] + .5 * sin(a * 2 + f[1]))) ** 1.6
       const sulco = .055 * sin(a * 17 + f[1] + sin(h * .35) * .8) + .035 * sin(a * 31 + h * .3) + .05 * P.ruido(a * 3 + f[2], h * .5)
-      let q = r * .86 * (1 - .42 * t) * (1 + sulco) + r * raiz * (.62 * exp(-h / (.55 * r)) + .20 * exp(-h / (1.9 * r))) + r * .10 * exp(-h / (.8 * r))
+      let q = r * .86 * (1 - .80 * t ** 1.3) * (1 + sulco) + r * raiz * (.62 * exp(-h / (.55 * r)) + .20 * exp(-h / (1.9 * r))) + r * .10 * exp(-h / (.8 * r))
       const px = x + cos(a) * q + inc[0] * h * h * .05, pz = z + sin(a) * q + inc[1] * h * h * .05; const base = P.altura(px, pz) - .35
       pos.push(px, i ? mistura(base, y0, min(1, h / 1.6)) + h : base, pz); uv.push(j / lados * Math.round(r * 6.28), h)
     }
@@ -81,6 +81,16 @@ function samambaia(R, n, comp) { // folhas em roseta, arqueadas
     for (let k = 0; k < S; k++) for (let j = 0; j < 2; j++) { const e = b + k * 3 + j; idx.push(e, e + 1, e + 3, e + 1, e + 4, e + 3) }
   }
   return geo(pos, nor, uv, idx)
+}
+/** Tufo de erva leve: folhas finas curvas, para tapar o chão com poucos triângulos. */
+function erva(R, n, alt, larg) {
+  const pos = [], nor = [], cor = [], idx = [], A = new T.Color(0x2c4416), B = new T.Color(0x86a83e), c = new T.Color()
+  for (let i = 0; i < n; i++) {
+    const a = R() * 2 * PI, r = sqrt(R()) * .13, x0 = cos(a) * r, z0 = sin(a) * r, g = a + (R() - .5) * 1.8, h = alt * mistura(.55, 1.1, R()), cai = mistura(.25, .95, R()) * h, w = larg * mistura(.7, 1.2, R()), b = pos.length / 3, tom = mistura(.8, 1.15, R())
+    for (let k = 0; k <= 2; k++) { const t = k / 2, q = w * (1 - t * t * .75), x = x0 + cos(g) * cai * t * t, z = z0 + sin(g) * cai * t * t, y = h * t * (1 - .22 * t); for (const s of k < 2 ? [-1, 1] : [0]) { pos.push(x - sin(g) * s * q, y, z + cos(g) * s * q); nor.push(cos(g) * .25, 1, sin(g) * .25); c.copy(A).lerp(B, t).multiplyScalar(tom); cor.push(c.r, c.g, c.b) } }
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4)
+  }
+  const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new T.Float32BufferAttribute(cor, 3)); o.setIndex(idx); return o
 }
 /** Flores nossas em cor por vértice: margarida, tremoço roxo e papoila. */
 function flor(tipo, R) {
@@ -139,7 +149,7 @@ export async function criarMata(cena, M, renderer) {
   const troncos = [], copaG = new Copa(), heraG = new Copa()
   for (const g of P.GIGANTES) {
     const alt = 24 + g.r * 6, y = P.altura(g.x, g.z); troncos.push(gigante(g, alt, R)); const centro = V(g.x, y + alt * .62, g.z)
-    for (let i = 0; i < 46; i++) { const k = (i + R()) / 46, h = mistura(y + 8.5, y + alt, k ** .85), a = i * 2.399 + R(), e = mistura(4.6, 1.8, k) * mistura(.75, 1.2, R()), r = g.r * .8 * (1 - .42 * k); copaG.ramo(V(g.x + cos(a) * r, h, g.z + sin(a) * r), V(cos(a), mistura(.12, .6, k) - R() * .3, sin(a)).normalize(), e, 2, centro, R, .34, (R() - .5) * .9) }
+    for (let i = 0; i < 46; i++) { const k = (i + R()) / 46, h = mistura(y + 8.5, y + alt, k ** .85), a = i * 2.399 + R(), e = mistura(4.6, 1.8, k) * mistura(.75, 1.2, R()), r = g.r * .8 * (1 - .80 * k ** 1.5); copaG.ramo(V(g.x + cos(a) * r, h, g.z + sin(a) * r), V(cos(a), mistura(.12, .6, k) - R() * .3, sin(a)).normalize(), e, 2, centro, R, .34, (R() - .5) * .9) }
     for (let i = 0; i < 4; i++) { const a = R() * 2 * PI, h = y + mistura(5, 10, R()), r = g.r * .78, o = V(g.x + cos(a) * r, h, g.z + sin(a) * r), e = V(o.x + cos(a) * 3.6, h + 2.0, o.z + sin(a) * 3.6); troncos.push(tubo([o, o.clone().lerp(e, .5).add(V(0, .5, 0)), e], [g.r * .13, g.r * .08, .02], 6, .08, R)) }
     // hera agarrada ao tronco
     for (let i = 0; i < 5; i++) { const a = R() * 2 * PI, h = mistura(4, 8, R()), l = mistura(3, 5, R()), b = heraG.p.length / 3; for (let k = 0; k <= 5; k++) for (const s of [-1, 1]) { const yy = h - l * k / 5, q = g.r * (.95 + .35 * exp(-yy / g.r)) + .10, aa = a + s * .32 / g.r; heraG.p.push(g.x + cos(aa) * q, y + yy, g.z + sin(aa) * q); heraG.n.push(cos(aa), .3, sin(aa)); heraG.u.push(s * .5 + .5, 1 - k / 5) } for (let k = 0; k < 5; k++) { const e = b + k * 2; heraG.i.push(e, e + 1, e + 2, e + 1, e + 3, e + 2) } }
@@ -149,25 +159,27 @@ export async function criarMata(cena, M, renderer) {
   // ---- floresta: conífera em volta e dentro, longe do caminho
   const tipos = [conifera(R, 23, .42, .30, 74, 3.5), conifera(R, 18, .32, .20, 66, 2.9), conifera(R, 27, .52, .38, 78, 3.8), conifera(R, 9, .13, .05, 44, 1.9)], fol = [folhosa(R, 6.4, 1), folhosa(R, 7.6, 0), folhosa(R, 5.2, 1)], ms = tipos.map(() => []), mf = fol.map(() => []), postos = []
   const livre = (x, z, folga) => P.perto(P.TRILHA, x, z).d > folga && (z < P.PLANALTO.z - 1 ? abs(x - P.CASCATA.x) > 4.5 : P.perto(P.RIACHO, x, z).d > folga + 1.6) && hypot(x - P.ALDEIA.x, z - P.ALDEIA.z) > P.ALDEIA.r + 3.5 && hypot(x - P.JARDIM.x, z - P.JARDIM.z) > P.JARDIM.r && !P.GIGANTES.some((g) => hypot(g.x - x, g.z - z) < g.r + 2.4) && !P.CABANAS.some((c) => hypot(c.x - x, c.z - z) < c.r + 2.5) && !P.VENTO.some((v) => hypot(v.x - x, v.z - z) < v.r + 1.5) && !(abs(z - P.PLANALTO.z) < 2.2) && hypot(x - P.MIRANTE.x, z - P.MIRANTE.z) > 5 && !(x < -8 && x > -26 && z > -48 && z < -34)
+  const rota = [[P.MIRANTE.x, P.MIRANTE.z], ...P.ARGOLAS.map((a) => [a.x, a.z]), [P.PALCO.x, P.PALCO.z]], voo = (x, z) => P.perto(rota, x, z).d
   const cabe = (x, z, d) => !postos.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < d * d)
   for (let i = 0; i < 9000 && postos.length < 640; i++) {
     const x = mistura(-46, 66, R()), z = mistura(-80, 76, R()), fora = max(abs(z) - P.LIMITE, x - P.LIMITE + 14), y = P.altura(x, z); if (y < 1.1) continue
+    if (x < -26 && R() < .72) continue; if (z < 40 && z > -50 && voo(x, z) < 5.5) continue
     if (fora < -7 && (R() > .10 || !livre(x, z, 3.2))) continue; if (fora < 2 && !livre(x, z, 2.4)) continue; if (!cabe(x, z, fora > 0 ? 2.7 : 3.6)) continue
     const k = R() < .16 ? 3 : R() * 3 | 0, s = mistura(.8, 1.22, R()); postos.push({ x, z }); ms[k].push(mt(x, y, z, V(s, s * mistura(.92, 1.12, R()), s), R() * 6.28, (R() - .5) * .05, (R() - .5) * .05)); if (fora < 6) colisores.push({ x, z, r: [.5, .4, .6, .22][k] * s, y0: y - 1, y1: y + 14 })
   }
   tipos.forEach((t, i) => { inst(t.tronco, M.tronco, ms[i]); inst(t.copa, M.copa, ms[i]) })
   const arv = [[-9.5, 14.5], [7.5, 11], [3.2, 16.5], [-13.5, 1.5], [1.8, -5.5], [-3.5, -22.5], [-14.5, -19], [6.8, -28], [14.5, -41.5], [4.8, -42.5], [-27, -50], [-12, -61], [19, 27.5], [-19.5, 25], [-19, 46], [18.5, 50], [5.5, 54.5], [-6.5, 53], [-25, 12], [-22, -2], [17, 13], [20, -14], [-12, 50.5], [10.5, 14.5]]
-  arv.forEach(([x, z], i) => { const y = P.altura(x, z), s = mistura(.85, 1.2, R()); mf[i % 3].push(mt(x, y, z, s, R() * 6.28)); colisores.push({ x, z, r: .24 * s, y0: y - 1, y1: y + 5 }) })
+  arv.filter(([x, z]) => voo(x, z) > 3.2).forEach(([x, z], i) => { const y = P.altura(x, z), s = mistura(.85, 1.2, R()); mf[i % 3].push(mt(x, y, z, s, R() * 6.28)); colisores.push({ x, z, r: .24 * s, y0: y - 1, y1: y + 5 }) })
   fol.forEach((t, i) => { inst(t.tronco, M.tronco, mf[i]); inst(t.copa, M.copa, mf[i]) })
 
   // ---- pedras
   const pecas = {}; pd.scene.updateMatrixWorld(true); pd.scene.traverse((o) => { if (o.isMesh) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = o.parent && !o.parent.isScene && o.parent.name && o.parent !== pd.scene ? o.parent.name : o.name; (pecas[n] ??= []).push({ g, m: o.material }) } })
   const mr = Object.fromEntries(Object.keys(pecas).map((k) => [k, []])), rochas = Object.keys(pecas).filter((n) => n.startsWith('rocha')), lajes = Object.keys(pecas).filter((n) => n.startsWith('laje'))
   const pedra = (lista, x, z, s, enterra = .3, col = true, yy = null) => { const n = lista[R() * lista.length | 0], g = pecas[n][0].g; g.boundingBox ?? g.computeBoundingBox(); const b = g.boundingBox, h = (b.max.y - b.min.y) * s, y = (yy ?? P.altura(x, z)) - h * enterra; mr[n].push(mt(x, y, z, s, R() * 6.28, (R() - .5) * .35, (R() - .5) * .35)); if (col && h * (1 - enterra) > .28) colisores.push({ x, z, r: min(b.max.x - b.min.x, b.max.z - b.min.z) * s * .40, y0: y - 1, y1: y + h * .86 }) }
-  for (let k = 0; k < 2; k++) for (let t = .02; t < .86; t += .0125 * mistura(.8, 1.35, R())) { // margens do riacho
-    const n = P.RIACHO.length - 1, i = min(n - 1, t * n | 0), u = t * n - i, [ax, az] = P.RIACHO[i], [bx, bz] = P.RIACHO[i + 1], l = hypot(bx - ax, bz - az), lado = k ? 1 : -1, d = P.larguraRiacho(t) + mistura(-.35, .45, R()), x = ax + (bx - ax) * u - (bz - az) / l * lado * d, z = az + (bz - az) * u + (bx - ax) / l * lado * d
+  for (let k = 0; k < 2; k++) for (let t = .02; t < .86; t += .0085 * mistura(.8, 1.35, R())) { // margens do riacho
+    const n = P.RIACHO.length - 1, i = min(n - 1, t * n | 0), u = t * n - i, [ax, az] = P.RIACHO[i], [bx, bz] = P.RIACHO[i + 1], l = hypot(bx - ax, bz - az), lado = k ? 1 : -1, d = P.larguraRiacho(t) + mistura(-.75, .30, R()), x = ax + (bx - ax) * u - (bz - az) / l * lado * d, z = az + (bz - az) * u + (bx - ax) / l * lado * d
     if (P.perto(P.TRILHA, x, z).d < 1.9 || z < P.PLANALTO.z + 1.5) continue
-    pedra(R() < .7 ? lajes : rochas, x, z, mistura(.45, .95, R()), mistura(.30, .5, R())); if (R() < .6) pedra(lajes, x + R() - .5, z + R() - .5, mistura(.2, .42, R()), .4, false)
+    pedra(R() < .7 ? lajes : rochas, x, z, mistura(.45, 1.15, R()), mistura(.30, .5, R())); if (R() < .6) pedra(lajes, x + R() - .5, z + R() - .5, mistura(.2, .42, R()), .4, false)
   }
   for (let x = -40; x < 48; x += mistura(1.3, 2.1, R())) { // encosta do planalto
     if (abs(x - P.RAIZES.x) < P.RAIZES.largura * .5 + 1.3 || abs(x - P.CASCATA.x) < P.CASCATA.largura * .5 + .5) continue
@@ -184,7 +196,7 @@ export async function criarMata(cena, M, renderer) {
   // ---- parede de raízes, onde se escala
   const rz = [], W = P.RAIZES
   for (let i = 0; i < 26; i++) { const x = W.x + (i / 25 - .5) * (W.largura + 1.6) + (R() - .5) * .3, r = mistura(.06, .19, R() ** 1.6), pts = []; for (let k = 0; k <= 7; k++) { const t = k / 7, y = mistura(W.base - .5, W.topo + .25, t), z = P.PLANALTO.z + mistura(1.25, .1, P.suave(0, 1, t)) - (k === 7 ? 1.1 : 0) + (R() - .5) * .28; pts.push(V(x + sin(t * 4 + i) * .34 * (1 - t * .4) + (R() - .5) * .2, y, z)) } rz.push(tubo(pts, [r * 1.7, r * 1.1, r, r * .9, r * .75], 7, .12, R)) }
-  for (let i = 0; i < 9; i++) { const y = W.base + .35 + i * .47, z = P.PLANALTO.z + mistura(1.35, .42, i / 8), a = -W.largura * .5, b = W.largura * .5; rz.push(tubo([V(W.x + a, y + R() * .3, z), V(W.x + a * .3, y + (R() - .5) * .34, z + .12), V(W.x + b * .4, y + (R() - .5) * .34, z + .1), V(W.x + b, y + R() * .3, z)], [.05, .085, .07, .045], 6, .1, R)) }
+  for (let i = 0; i < 9; i++) { const y = W.base + .35 + i * .47, z = P.PLANALTO.z + mistura(1.35, .42, i / 8), a = -W.largura * mistura(.25, .6, R()), b = W.largura * mistura(.2, .6, R()), dy = (R() - .5) * 1.5; rz.push(tubo([V(W.x + a, y - dy, z), V(W.x + a * .3, y + (R() - .5) * .34, z + .12), V(W.x + b * .4, y + (R() - .5) * .34, z + .1), V(W.x + b, y + dy, z)], [.05, .085, .07, .045], 6, .1, R)) }
   junta(mergeGeometries(rz), M.cedro)
   // raízes que atravessam o chão junto às gigantes do caminho
   const rc = []; for (const g of P.GIGANTES) if (P.perto(P.TRILHA, g.x, g.z).d < 9) for (let i = 0; i < 6; i++) { const a = R() * 2 * PI, l = mistura(2.4, 4.6, R()), pts = []; for (let k = 0; k <= 5; k++) { const t = k / 5, d = g.r * .8 + t * l, aa = a + sin(t * 3 + i) * .28, x = g.x + cos(aa) * d, z = g.z + sin(aa) * d; pts.push(V(x, P.altura(x, z) + mistura(.10, -.12, t) + .03 * sin(k * 2), z)) } rc.push(tubo(pts, [g.r * .17, g.r * .10, .04], 7, .1, R)) }
@@ -202,10 +214,12 @@ export async function criarMata(cena, M, renderer) {
     for (const g of P.GIGANTES) if (hypot(x - g.x, z - g.z) < g.r * 1.05) return 0; return k }
   const cache = new Map(), S = (x, z) => { const k = Math.round(x * 3) * 4096 + Math.round(z * 3); let v = cache.get(k); if (v === undefined) cache.set(k, v = solo(x, z)); return v }
   const mancha = (x, z, f, d, a, b) => P.suave(a, b, Q(x * f + d, z * f - d)), beira = (x, z) => z > P.PLANALTO.z ? P.suave(4.5, 1.2, P.perto(P.RIACHO, x, z).d - 2.6) : 0
+  // canteiro à volta das cabanas, sem tapar a porta
+  const roda = (x, z) => { let k = 0; for (const c of P.CABANAS) { const dx = x - c.x, dz = z - c.z, d = hypot(dx, dz); if (d < c.r + 2 && d > c.r) { const a = atan2(dx, dz) - c.rumo; if (cos(a) < .82) k = max(k, P.suave(c.r + 2, c.r + .5, d)) } } return k }
   const g = (...n) => n.map((k) => pt[k]).filter(Boolean)
-  tap.tipo(g('trevo1', 'trevo2', 'trevo3', 'trevoflor'), verde('trevo1', { alto: .06, some: [9, 15], pe: .35 }), 15, 7.5, (x, z) => S(x, z) * mancha(x, z, .3, 2, -.5, .05), [2.0, 3.4], 1, { inclina: 1 })
-  tap.tipo(g('relva1', 'relva2'), verde('relva1', { alto: .17, some: [15, 24], vento: .02, cor: 0xd8f0b0 }), 24, 3.2, (x, z) => S(x, z) * (.35 + .65 * mancha(x, z, .22, 11, -.35, .25)), [1.1, 2.1], 2)
-  tap.tipo(g('capim1', 'capim2', 'capim3'), verde('capim1', { alto: .25, some: [17, 27], vento: .035, cor: 0xe0f0b8 }), 27, 1.5, (x, z) => S(x, z) * (.25 + .75 * mancha(x, z, .17, 31, -.1, .3)), [1.0, 1.7], 3)
+  tap.tipo(g('trevo1', 'trevo2', 'trevo3', 'trevoflor'), verde('trevo1', { alto: .06, some: [9, 15], pe: .35 }), 15, 5, (x, z) => S(x, z) * mancha(x, z, .3, 2, -.45, .1), [2.8, 4.8], 1, { inclina: 1 })
+  tap.tipo(g('relva1', 'relva2'), verde('relva1', { alto: .17, some: [15, 24], vento: .02, cor: 0xd8f0b0 }), 24, .5, (x, z) => S(x, z) * (.35 + .65 * mancha(x, z, .22, 11, -.35, .25)), [1.1, 2.1], 2)
+  tap.tipo(g('capim1', 'capim2'), verde('capim1', { alto: .25, some: [17, 27], vento: .035, cor: 0xe0f0b8 }), 27, .45, (x, z) => S(x, z) * (.25 + .75 * mancha(x, z, .17, 31, -.1, .3)), [1.0, 1.7], 3)
   tap.tipo(g('ficaria1', 'ficaria2'), verde('ficaria1', { alto: .16, some: [12, 19], vento: .008 }), 19, 1.7, (x, z) => S(x, z) * mancha(x, z, .26, 47, -.15, .25), [1.0, 1.8], 4)
   tap.tipo(g('mato1', 'mato2'), verde('mato1', { alto: .10, some: [13, 20] }), 20, 1.2, (x, z) => S(x, z) * (.3 + .7 * mancha(x, z, .2, 61, -.1, .3)), [1.2, 2.2], 5)
   tap.tipo(g('dente1', 'dente2'), verde('dente1', { alto: .16, some: [11, 17] }), 17, .30, (x, z) => S(x, z) * mancha(x, z, .15, 71, -.05, .3), [1, 1.6], 6)
@@ -214,7 +228,9 @@ export async function criarMata(cena, M, renderer) {
   tap.tipo(g('vinca1', 'vinca2'), verde('vinca1', { alto: .3, some: [16, 25], vento: .015 }), 25, .16, (x, z) => S(x, z) * mancha(x, z, .14, 97, .1, .35), [1.1, 1.7], 9)
   tap.tipo(g('urtiga1', 'urtiga2'), verde('urtiga1', { alto: .22, some: [16, 25], vento: .012 }), 25, .45, (x, z) => S(x, z) * mancha(x, z, .16, 107, 0, .3), [1.4, 2.6], 10)
   const Rs = sorte(5); M.samambaia.alphaToCoverage = M.copa.alphaToCoverage = M.hera.alphaToCoverage = true
-  tap.tipo([samambaia(Rs, 11, .62), samambaia(Rs, 9, .50), samambaia(Rs, 13, .78)], M.samambaia, 44, .62, (x, z) => S(x, z) * (hypot(x - P.ALDEIA.x, z - P.ALDEIA.z) < 9 ? .1 : .22 + .78 * mancha(x, z, .11, 5, -.30, .15)), [.8, 1.55], 11, { sombra: true })
+  tap.tipo([samambaia(Rs, 11, .62), samambaia(Rs, 9, .50), samambaia(Rs, 13, .78)], M.samambaia, 44, 1.25, (x, z) => S(x, z) * max(roda(x, z) * 1.6, beira(x, z) * .8, hypot(x - P.ALDEIA.x, z - P.ALDEIA.z) < 9 ? .1 : .22 + .78 * mancha(x, z, .11, 5, -.30, .15)), [.95, 1.9], 11, { sombra: true })
+  const mErva = vestir(new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: T.DoubleSide }), { luzPassa: .9, foge: true, alto: .26, some: [20, 32], vento: .035, pe: .45, varia: .8, cartao: true, raso: true })
+  tap.tipo([erva(Rs, 20, .26, .0065), erva(Rs, 16, .34, .0075), erva(Rs, 22, .18, .006)], mErva, 32, 16, (x, z) => S(x, z) * (.30 + .70 * mancha(x, z, .19, 23, -.35, .2)), [.8, 1.55], 15)
   const mFlor = vestir(new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: T.DoubleSide }), { luzPassa: .7, foge: true, alto: .5, some: [22, 34], vento: .03, raso: true })
   tap.tipo([flor('margarida', Rs), flor('margarida', Rs)], mFlor, 34, .34, (x, z) => S(x, z) * mancha(x, z, .13, 17, .02, .3), [.9, 1.4], 12)
   tap.tipo([flor('tremoco', Rs), flor('tremoco', Rs)], mFlor, 34, .26, (x, z) => S(x, z) * mancha(x, z, .10, 127, .08, .32), [.9, 1.45], 13)
@@ -225,6 +241,6 @@ export async function criarMata(cena, M, renderer) {
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3))
   const po = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, alt: { value: 900 } }, vertexShader: `uniform float t,alt; varying float a; void main(){ vec3 p=position+vec3(sin(t*.23+position.y*3.)*.6+t*.12,sin(t*.31+position.x)*.35,cos(t*.19+position.z)*.5); vec3 c=cameraPosition-vec3(12.,3.5,12.); p=c+mod(p-c,vec3(24.,9.,24.)); vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; a=smoothstep(12.,6.,-v.z)*smoothstep(.5,1.6,-v.z)*(.5+.5*sin(t*1.3+position.x*9.)); gl_PointSize=alt*.0085*(.5+fract(position.y*7.))/max(-v.z,.5)*2.2; }`, fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(1.3,.95,.5)*a*smoothstep(.5,.05,d)*.55,1.); }' })); po.frustumCulled = false; cena.add(po)
 
-  const prontas = {}; for (const n of ['lanterna', 'cesto', 'cestoAlto', 'barril', 'vaso', 'tronco', 'toco']) if (pecas[n]) { const o = new T.Group(); for (const { g: q, m } of pecas[n]) { const x = new T.Mesh(q, m); x.castShadow = x.receiveShadow = true; o.add(x) } prontas[n] = o }
+  const prontas = {}; for (const n of ['lanterna', 'cesto', 'cestoAlto', 'barril', 'vaso', 'tronco', 'toco']) if (pecas[n]) { const o = new T.Group(), k = { cesto: 2.1, cestoAlto: 2.1, vaso: 1.7 }[n] ?? 1; for (const { g: q0, m } of pecas[n === 'cesto' ? 'cestoAlto' : n]) { const q = k === 1 ? q0 : q0.clone().scale(k, k * (n === 'cestoAlto' ? 1.35 : 1), k); const x = new T.Mesh(q, m); x.castShadow = x.receiveShadow = true; o.add(x) } prontas[n] = o }
   return { grupo, colisores, pecas: prontas, tap, atualizar(t, camera, alt) { tap.atualizar(camera); po.material.uniforms.t.value = t; po.material.uniforms.alt.value = alt } }
 }
