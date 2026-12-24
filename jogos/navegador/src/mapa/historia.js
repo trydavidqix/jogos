@@ -1,4 +1,5 @@
 import {Final, falaSubstituta} from './verso.js'
+import {Desvios} from './desvios.js'
 
 // Uma partida, uma aposta. Só o cartão atual é entregue à interface.
 const aposta = { tipo: 'raposa', titulo: 'A aposta',
@@ -128,6 +129,7 @@ export class Folha {
     }
     this.abertura = dados?.abertura === true || fase.selos > 0 || vitorias > 0
     this.primeiro = ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
+    this.desvios = new Desvios(dados?.desvios)
     // Jornada e Fase autorizam cada metade. Um bilhete órfão não libera a cena.
     this.final = new Final({
       primeiraConclusao: this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao,
@@ -153,7 +155,7 @@ export class Folha {
     try {
       this.storage?.setItem(chave, JSON.stringify({
         abertura: this.abertura, lidas: [...this.lidas], primeiro: this.primeiro,
-        ...this.final.estado()
+        ...this.final.estado(), desvios:this.desvios.estado()
       }))
     } catch { this.storage = null }
   }
@@ -165,6 +167,16 @@ export class Folha {
       this.final.primeiraConclusao = this.primeiro === 'luz' ? 'farol' : 'nos'
       this.salvar()
     }
+  }
+
+  // Mesmo sem espaço para outra fala, registrar o que aconteceu neste quadro.
+  observar(dt, resumo, principal) {
+    const d = this.desvios, antes = d.revisao
+    // O carregamento da raposa pode deixar a aposta sem cartão por alguns quadros.
+    resumo.oculto ||= !!principal || !this.abertura
+    const extra = d.passo(dt, resumo)
+    if (antes !== d.revisao) this.salvar()
+    return principal ?? extra
   }
 
   incluir(...ids) {

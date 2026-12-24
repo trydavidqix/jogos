@@ -368,7 +368,7 @@ function normalizarSalvo(salvo) {
   }
   const lendasSalvas = new Set()
   if (Array.isArray(s.lendas)) {
-    for (const id of s.lendas) if (lendaPorId[id]) lendasSalvas.add(id)
+    for (const id of s.lendas) if (typeof id === 'string' && Object.hasOwn(lendaPorId,id)) lendasSalvas.add(id)
   }
   const idades = new Set()
   if (Array.isArray(s.idades)) {
@@ -411,6 +411,12 @@ export class Desvios {
     return this.feitos.has(id)
   }
 
+  // Todas essas coleções só crescem. Evita serializar o diário a cada quadro.
+  get revisao() {
+    return this.feitos.size + this.pousos.size + this.lendas.size + this.idades.size +
+      Number(this.casco) + Number(this.roupa) + Number(this.recomeco) + Number(this.terceiroGolpe)
+  }
+
   temLenda(id) {
     return this.lendas.has(id)
   }
@@ -434,9 +440,12 @@ export class Desvios {
 
   _mostrar(item) {
     if (!item) return
+    if (this.atual && this.tempo === 0) this.pendentes.push(this.atual)
     this.atual = item
     this.tempo = 0
   }
+
+  pendentes = []
 
   _marcarDesvio(id, item = null) {
     if (this.feitos.has(id)) return false
@@ -552,7 +561,7 @@ export class Desvios {
     }
 
     // 6. S12: melhoria de qualquer das 13 armas (reconhece melhoria anterior sem pedir gasto novo).
-    if (temMelhoriaArma(inventario)) {
+    if (!this.tem('s12') && temMelhoriaArma(inventario)) {
       this._marcarDesvio('s12')
     }
 
@@ -606,7 +615,7 @@ export class Desvios {
     if (this.atual) {
       this.tempo += passoDt
       if (this.tempo >= this.atual.segundos) {
-        this.atual = null
+        this.atual = this.pendentes.shift() ?? null
         this.tempo = 0
       }
     }
