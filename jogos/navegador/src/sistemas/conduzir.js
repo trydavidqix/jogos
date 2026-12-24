@@ -1,8 +1,9 @@
 // O herói ao volante. A Frota (src/veiculos) decide como cada veículo anda;
 // aqui só se entra, se sai e se leva a posição do veículo para a do herói.
 export class Conducao{
-  constructor(frota){
+  constructor(frota,noAr=()=>false){
     this.frota=frota
+    this.noAr=noAr
     this.rumo=0
     this.velocidade=0
     this.camera={distancia:5,altura:2.4,avanco:1}
@@ -52,13 +53,21 @@ export class Conducao{
     return true
   }
   passo(dt,m,e){
-    this.frota.passo(dt,e)
+    this.frota.passo(dt,this.id==='nave'&&e.z>.1&&this.paredeAdiante()?{...e,segurarSalto:true}:e)
     m.tempo+=dt
     m.tabuleiros.passo(m.pos.x,m.pos.z,dt,false,0,0,m.tempo)
     this.levar(m)
     const v=this.frota.ativo,d=v.angulo-this.rumo
     this.rumo+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*5))
     this.velocidade=Math.abs(v.velocidade)
+  }
+  // Diante de rocha, casa ou árvore a nave sobe sozinha.
+  paredeAdiante(){
+    const {x,y,z,angulo,velocidade}=this.frota.ativo
+    for(let d=1;d<3+velocidade*.55;d+=.8)
+      for(const l of [-.75,0,.75])
+        if(this.noAr(x+Math.sin(angulo)*d+Math.cos(angulo)*l,z+Math.cos(angulo)*d-Math.sin(angulo)*l,y-.3))return true
+    return false
   }
   levar(m){
     const v=this.frota.ativo

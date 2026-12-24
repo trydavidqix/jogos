@@ -236,8 +236,11 @@ function colocarHeroi(){
 }
 const menuRotas=document.querySelector('#rotas')
 // Kart, barco e nave: F entra e sai, R leva o veículo de volta ao lugar dele.
-const garagem=await criarFrota(cena,{piso:(x,z)=>mov.piso(x,z),bloqueado:(x,z)=>mundo.obstaculo(x,z)||paredeGruta(x,z),onda:()=>0})
-const conduz=new Conducao(garagem.frota)
+// No ar contam a rocha e a altura verdadeira de casas e árvores; no chão, o mesmo que trava o herói.
+const noAr=(x,z,y)=>mundo.rocha(x,z,y,y+1)||mundo.obstaculo(x,z)&&y<mundo.copa(x,z)+.3
+const garagem=await criarFrota(cena,{piso:(x,z)=>mov.piso(x,z),onda:()=>0,
+  bloqueado:(x,z,y=0)=>y-(mov.piso(x,z)??0)>.9?noAr(x,z,y):mundo.obstaculo(x,z)||paredeGruta(x,z)})
+const conduz=new Conducao(garagem.frota,noAr)
 mov.obstaculo=(x,z)=>mundo.obstaculo(x,z)||conduz.ocupa(x,z,mov)
 function subirOuDescer(){
   if(conduz.ativo){

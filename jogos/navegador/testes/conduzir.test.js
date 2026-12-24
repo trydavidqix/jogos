@@ -32,6 +32,15 @@ test('sem sítio seguro o herói fica no veículo, e longe dele não entra',()=>
   m.pos.x=1;m.pos.z=1;c.entrar(m)
   expect(c.sair(m)).toBe(false);expect(c.ativo).toBe(true)
 })
+test('a nave sobe sozinha diante de uma parede',()=>{
+  const f=frota(),m=new Travessia();let subiu=false
+  f.veiculos[0].id='nave';f.veiculos[0].angulo=0;f.perto=()=>'nave'
+  const passo=f.passo;f.passo=(dt,e)=>{subiu=!!e.segurarSalto;passo(dt,e)}
+  const c=new Conducao(f,(x,z,y)=>z>6&&y<5)
+  c.entrar(m);c.passo(.1,m,{x:0,z:1});expect(subiu).toBe(false)
+  f.veiculos[0].z=4;c.passo(.1,m,{x:0,z:1});expect(subiu).toBe(true)
+  f.veiculos[0].y=6;c.passo(.1,m,{x:0,z:1});expect(subiu).toBe(false)
+})
 test('a nado também se sobe para o barco',()=>{
   const c=new Conducao(frota()),m=new Travessia()
   m.pos.x=m.pos.z=1;m.nadando=true;m.imersao=.4
