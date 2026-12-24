@@ -30,7 +30,7 @@ final class ArquivosJogo: NSObject, WKURLSchemeHandler {
         var destino = arquivo
         var isDir: ObjCBool = false
         if FileManager.default.fileExists(atPath: destino.path, isDirectory: &isDir), isDir.boolValue {
-            destino = destino.appendingPathComponent("mundo.html")
+            destino = destino.appendingPathComponent("inicio.html")
         }
 
         guard let dados = try? Data(contentsOf: destino) else {
@@ -63,7 +63,7 @@ final class ArquivosJogo: NSObject, WKURLSchemeHandler {
 
     private func caminhoRelativo(_ url: URL) -> String {
         var path = url.path
-        if path.isEmpty || path == "/" { return "mundo.html" }
+        if path.isEmpty || path == "/" { return "inicio.html" }
         if path.hasPrefix("/") { path.removeFirst() }
         return path.removingPercentEncoding ?? path
     }

@@ -56,7 +56,7 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
         view.addSubview(web)
         view.bringSubviewToFront(aviso)
 
-        if let url = URL(string: "\(ArquivosJogo.origem)/mundo.html") {
+        if let url = URL(string: "\(ArquivosJogo.origem)/inicio.html") {
             web.load(URLRequest(url: url))
         }
     }

@@ -27,24 +27,30 @@ rm -rf "$WEB"
 mkdir -p "$WEB/ios"
 cp -R "$NAV/dist/." "$WEB/"
 cp "$IOS/web/toque.js" "$IOS/web/toque.css" "$WEB/ios/"
+cp "$IOS/web/inicio.html" "$WEB/inicio.html"
 
-python3 - "$WEB/mundo.html" <<'PY'
+python3 - "$WEB" <<'PY'
 from pathlib import Path
 import sys
 
-pagina = Path(sys.argv[1])
-html = pagina.read_text(encoding="utf-8")
-html = html.replace(
-    'content="width=device-width, initial-scale=1"',
-    'content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"',
-)
+raiz = Path(sys.argv[1])
+paginas = ["mundo.html", "fase1.html", "fase2.html", "fase3.html", "fase4.html", "fase5.html"]
 injecao = (
     '<link rel="stylesheet" href="/ios/toque.css">\n'
     '<script src="/ios/toque.js"></script>\n'
 )
-if "/ios/toque.js" not in html:
-    html = html.replace("</body>", injecao + "</body>")
-pagina.write_text(html, encoding="utf-8")
+for nome in paginas:
+    pagina = raiz / nome
+    if not pagina.is_file():
+        raise SystemExit(f"faltou {nome} no jogo compilado")
+    html = pagina.read_text(encoding="utf-8")
+    html = html.replace(
+        'content="width=device-width, initial-scale=1"',
+        'content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"',
+    )
+    if "/ios/toque.js" not in html:
+        html = html.replace("</body>", injecao + "</body>")
+    pagina.write_text(html, encoding="utf-8")
 PY
 
 # O Xcode às vezes não recopía a pasta Web se só o conteúdo mudou.
