@@ -22,11 +22,11 @@ export class Pesca {
     return null
   }
   // Devolve a força na linha (0..1) e, no passo em que o peixe sai, o XP ganho.
-  passo(dt,cana,angulo,alcance){
+  passo(dt,cana,angulo,alcance,agua=0){
     if(!this.fase) return {forca:0,xp:0}
     this.tempo+=dt
     if(this.fase==='lancar'){
-      if(this.tempo>.7 && cana.fase==='solta') cana.largar(angulo,alcance)
+      if(this.tempo>.7 && cana.fase==='solta') cana.largar(angulo,alcance,agua)
       if(this.tempo>1.3){this.fase='esperar';this.tempo=0;this.morde=1.6+Math.random()*1.8}
       return {forca:0,xp:0}
     }

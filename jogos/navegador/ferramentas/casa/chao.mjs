@@ -1,7 +1,7 @@
 // Tira de casa.glb a grelha de pisos onde o menino cabe em pé. Correr numa pasta com @gltf-transform/core:
 //   node chao.mjs casa.glb chao.bin
 // Cada coluna guarda até 4 pisos, em quartos de unidade do ficheiro + 1 (0 = sem piso).
-// No fim vai um byte por coluna: 1 = água pintada (azul na textura, baixo).
+// Depois, um byte por coluna: 1 = água pintada. No fim, 32 bits por coluna: o que está ocupado, de 2 em 2 unidades de altura.
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { writeFileSync } from 'node:fs'
@@ -31,8 +31,10 @@ for (const no of d.getRoot().listNodes()) {
     }
   }
 }
-const sai = new Uint8Array(NX * NZ * (CAMADAS + 1)); let usados = 0
+const sai = new Uint8Array(NX * NZ * (CAMADAS + 5)); let usados = 0
 for (let c = 0; c < NX * NZ; c++) {
+  let ocupa = 0; for (let y = 0; y < 64; y++) if (cheio[c * NY + y + 4]) ocupa |= 1 << (y >> 1)
+  new DataView(sai.buffer).setUint32(NX * NZ * (CAMADAS + 1) + c * 4, ocupa >>> 0, true)
   let n = 0; sai[NX * NZ * CAMADAS + c] = azul[c] > 0 ? 1 : 0
   for (let y = 0; y < NY - CORPO && n < CAMADAS; y++) {
     const k = c * NY + y; if (topo[k] < 0) continue
