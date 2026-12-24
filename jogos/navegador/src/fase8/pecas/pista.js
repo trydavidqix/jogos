@@ -47,6 +47,7 @@ export function prepararPista(T, m8) {
         addSuperficieArco(bMad, q0, 12, 2, (u, v) => [sx * MEIA, v * yEm(u), u * 4.0],
           (u) => (u > 0.72 ? COR_FERRO : COR_MAD_B), { inverter: sx < 0 })
       }
+      addCaixaBoleada(bMad,quadroEm(q0,0,.55,3.96),2.58,1.1,.08,.02,COR_MAD_B)
       // Cabeça pesada do martelo coroando a ponta alta (z = 3,35..4,0 m, sem tapar a pista!)
       for (const sx of [-1, 1]) {
         addCaixaBoleada(bMetal, quadroEm(q0, sx * (MEIA + 0.36), 0.62, 3.55), 0.72, 1.24, 0.92, 0.08, COR_FERRO)
@@ -83,7 +84,7 @@ export function prepararPista(T, m8) {
       addCaixaBoleada(bMad, quadroEm(q0, -(MEIA + 0.34), 0.24, 0.72), 0.22, 0.50, 0.52, 0.05, COR_MAD_B)
     } else if (tipo === 'looping') {
       // Mola gigante de aço forjado contínua: entrada (0, 0.14, 0) -> espira vertical de 360° -> saída (0, 0.14, 4)
-      const nS = 48
+      const nS = 90
       const ptMola = (u) => {
         if (u <= 0.2) {
           const t = u / 0.2
@@ -120,6 +121,8 @@ export function prepararPista(T, m8) {
           return [sx * (MEIA - dobra), v * yEm(u), u * 4.0]
         }, () => COR_COURO, { inverter: sx < 0 })
       }
+      addCaixaBoleada(bCouro,quadroEm(q0,0,.425,3.95),2.52,.85,.08,.025,COR_COURO)
+      for (let k=1;k<=4;k++)addCaixaBoleada(bCouro,quadroEm(q0,0,k*.175,4),2.44,.05,.04,.01,COR_MAD_B)
       // Bico de latão do fole saindo na base frontal (z = 4,0)
       addTuboArcoCor(bMetal, quadroEm(q0, 0, 0.24, 3.85, 0, PI * 0.5, 0), [[0, 0, 0], [0, 0.55, 0]], [0.24, 0.12], 8, () => COR_LATAO)
     } else {

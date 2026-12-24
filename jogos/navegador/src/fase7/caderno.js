@@ -1,3 +1,4 @@
+import { descansando } from '../conforto/ajuste.js'
 import {icone as svg} from '../conforto/arte.js'
 import {nomes,dicas,simbolos,preenchido,coluna,opcoes,etapas} from './trilhas.js'
 import {achados,efeitos,blocos} from './viagem.js'
@@ -37,7 +38,7 @@ export function atividade(v){
   const dica=m.nivel>=2?opcoes(m)[0]:-1
   const a=m.ver?'<button data-acao="virar" class="principal">Já vi • Enter</button>':m.opcoes.map((o,i)=>{
     const feito=[0,1,4,6].includes(id)&&m.feitas.includes(i)
-    return `<button data-peca="${i}" class="peca ${v.erro===i?'volta':''} ${dica===i?'olhe':''}" ${feito?'disabled':''}>
+    return `<button data-peca="${i}" class="peca ${v.erro===i?'volta':''} ${dica===i?'olhe':''}" ${feito||descansando(m,i)?'disabled':''}>
       <small>${i+1}</small>${feito?svg('certo'):opcao(m,o)}</button>`
   }).join('')
   return `<header><span>${nomes[id]}　${m.rodada+1} / ${etapas(m.n)}</span>
@@ -46,7 +47,7 @@ export function atividade(v){
     <div class="tabua">${conteudo(m)}
     <button class="achado pos${id}" data-acao="achar" title="${v.segredos.includes(id)?achados[id]:'Examinar'}">${svg(v.segredos.includes(id)?'certo':mapa[id])}</button></div>
     <div class="opcoes">${a}</div>
-    <div class="resposta">${svg('raposa')} ${v.erro>=0?'Opa! Essa voltou.':m.nivel===1?dicas[id][1]:m.nivel===2?'Olhe a borda dourada.':v.duracao>0?v.mensagem:v.sinal?'Aqui em cima está a pista ↑':'Escolha uma peça.'}</div>
+    <div class="resposta">${svg('raposa')} ${v.erro>=0?['Ainda há menos pintinhas.','Confira o peso que falta.','Procure grama na linha acima.','Onde a volta começa?','Dois brotos têm que beber.','Confira a ordem outra vez.','Vai sobrar um buraco!'][id]:m.nivel===1?dicas[id][1]:m.nivel===2?'Olhe a borda dourada.':v.duracao>0?v.mensagem:v.sinal?'Aqui em cima está a pista ↑':'Escolha uma peça.'}</div>
     <footer>${muda.map(k=>`<button data-mesa="${k}">⇄ ${nomes[k]}</button>`).join('')}
     ${id===5&&!m.ver?'<button data-acao="virar">Ver outra vez</button>':''}
     <button data-acao="dica">${m.nivel<2?'Pedir pista':'Fazer juntos'}</button></footer>`
