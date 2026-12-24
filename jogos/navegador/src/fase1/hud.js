@@ -1,5 +1,5 @@
 import './hud.css'
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 import { ALDEIA, ARGOLAS, CASCATA, COSTA, MIRANTE, PALCO, PEDRAS, PLANALTO, RAIZES,
   RIACHO, VENTO, altura, larguraRiacho, perto, suave, trilha } from './plano.js'
 
@@ -39,7 +39,8 @@ function dica(j,id,d) {
   return ''
 }
 
-export function criarHud(raiz) {
+/** conforto: preferências de src/conforto (volumes e limite de som), ou nada para o som original. */
+export function criarHud(raiz,conforto=null) {
   const el=document.createElement('div')
   el.className='f1-guia'
   el.innerHTML=`
@@ -53,7 +54,7 @@ export function criarHud(raiz) {
       <h2>De volta à praça</h2><p></p><button type="button">Jogar de novo</button>
     </section>`
   raiz.append(el)
-  const sons=audioDaPagina()
+  const sons=audioDaPagina(conforto,criarSonsFase1,preparar,acoes)
   const buscar=s=>el.querySelector(s)
   const fim=buscar('.f1-fim'), rosa=buscar('.f1-rosa'), papel=buscar('.f1-papel')
   const teclas=buscar('.f1-teclas'), meta=buscar('strong'), metros=buscar('span')
@@ -64,7 +65,7 @@ export function criarHud(raiz) {
   function repor(e) {
     if (!atual || e.code!=='KeyR' || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
     if (atual.terminada) repetir()
-    else atual.voltar()
+    else atual.voltar(true)
   }
   buscar('button').onclick=repetir
   window.addEventListener('keydown',repor)
@@ -110,6 +111,8 @@ export function criarHud(raiz) {
       teclas.hidden=j.terminada || !ajuda
       escrever(teclas,ajuda)
     },
+    congelar(nome,lago){ sons.congelar(nome,lago) },
+    tocar(nome){ sons.tocar(nome) },
     desligar(){ sons.desligar();window.removeEventListener('keydown',repor);el.remove() }
   }
 }
@@ -205,41 +208,5 @@ export function criarSonsFase1(mistura) {
       pe=m.noChao
     },
     desligar(){ desligar?.();mistura.ajustar({}) }
-  }
-}
-
-function audioDaPagina() {
-  let ctx,som,ultimo
-  function ativar() {
-    if(!window.AudioContext || document.hidden) return
-    if(!ctx) {
-      try { ctx=new AudioContext() } catch { return }
-      const mistura=criarMistura(ctx,url=>{
-        const nome=url.split('/').pop().slice(0,-4)
-        return fetch(acoes.includes(nome)?'/mapa/acoes/'+nome+'.mp3':url)
-      })
-      som=criarSonsFase1(mistura)
-      if(ultimo) som.atualizar(ultimo,0)
-      for(const nome of preparar) mistura.carregar(nome)
-    }
-    if(ctx.state==='suspended') ctx.resume().catch(()=>{})
-  }
-  function visibilidade() {
-    if(!ctx) return
-    if(document.hidden) ctx.suspend().catch(()=>{})
-    else ativar()
-  }
-  window.addEventListener('keydown',ativar)
-  window.addEventListener('pointerdown',ativar)
-  document.addEventListener('visibilitychange',visibilidade)
-  return {
-    atualizar(j,dt){ultimo=j;som?.atualizar(j,dt)},
-    desligar(){
-      window.removeEventListener('keydown',ativar)
-      window.removeEventListener('pointerdown',ativar)
-      document.removeEventListener('visibilitychange',visibilidade)
-      som?.desligar()
-      ctx?.close().catch(()=>{})
-    }
   }
 }

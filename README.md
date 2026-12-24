@@ -36,6 +36,7 @@ npm run dev
 | Fase 4 | http://localhost:5180/fase4.html | Alto do Moinho |
 | Fase 5 | http://localhost:5180/fase5.html | Forte da Ressaca |
 | Fase 6 | http://localhost:5180/fase6.html | Reino de Valdora |
+| Fase 7 | http://localhost:5180/fase7.html | Floresta dos Antigos |
 | Herói | http://localhost:5180/ | O personagem de perto, com roupas e idades |
 | Veículos | http://localhost:5180/veiculos.html | O kart de dois lugares, na pista de teste |
 
