@@ -1,4 +1,4 @@
-# Mar de Âmbar para iPhone e iPad
+# O Segredo das Oito Ilhas para iPhone e iPad
 
 App Xcode que corre o mesmo jogo de `jogos/navegador`. A versão de navegador fica intacta.
 

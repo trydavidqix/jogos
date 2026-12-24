@@ -21,7 +21,7 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
         aviso.font = .systemFont(ofSize: 16, weight: .medium)
         aviso.textAlignment = .center
         aviso.numberOfLines = 0
-        aviso.text = "Preparando as ilhas…"
+        aviso.text = "O Segredo das Oito Ilhas"
         view.addSubview(aviso)
         NSLayoutConstraint.activate([
             aviso.centerXAnchor.constraint(equalTo: view.centerXAnchor),
