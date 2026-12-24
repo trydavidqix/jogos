@@ -188,13 +188,13 @@ body.ios-toque #rumo { display: none; }
 body.ios-toque #toque-missao { width: min(148px, 36vw); }
 body.ios-toque #bilhete {
   top: auto;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 158px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
   left: calc(env(safe-area-inset-left, 0px) + 16px);
   width: min(280px, 42vw);
 }
 body.ios-toque .f1-papel {
   left: calc(env(safe-area-inset-left, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 162px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 200px);
   width: min(280px, 46vw);
 }
 body.ios-toque .f1-rosa {
