@@ -257,6 +257,7 @@ const textos = {
 export class JogoFase1 {
   constructor(opcoes={}) {
     this.opcoes=opcoes
+    this.ouvintes=new Set()
     this.reiniciar()
   }
 
@@ -276,7 +277,17 @@ export class JogoFase1 {
     this.emitir('inicio')
   }
 
-  emitir(tipo,dados={}) { this.eventos.push({tipo,...dados}) }
+  // A página continua dona da fila. O som acompanha o instante da ação.
+  ouvir(fn) {
+    this.ouvintes.add(fn)
+    return ()=>this.ouvintes.delete(fn)
+  }
+
+  emitir(tipo,dados={}) {
+    const evento={tipo,...dados}
+    this.eventos.push(evento)
+    for (const fn of this.ouvintes) fn(evento)
+  }
   marcar(id) {
     if (this.feitos.has(id)) return
     this.feitos.add(id)

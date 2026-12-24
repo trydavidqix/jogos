@@ -1,12 +1,25 @@
 import { expect, test } from 'vitest'
 import * as T from 'three'
 import { JogoFase1 } from '../src/fase1/jogo.js'
+import { criarSonsFase1 } from '../src/fase1/hud.js'
+import { existsSync } from 'node:fs'
 import { criarAgua } from '../src/fase1/agua.js'
 import { altura, TRILHA, MIRANTE, CRISTAL, PEDRAS, ARGOLAS, INICIO, PALCO, VENTO } from '../src/fase1/plano.js'
 
 function partida(opcoes) {
   const j=new JogoFase1(opcoes),m=j.mov,p=m.pos
-  function passo(e={}) { j.passo(1/60,{segurarSalto:!!e.saltar,...e},0) }
+  const toques=[], niveis={}
+  const sons=criarSonsFase1({
+    ajustar(volumes) {
+      for(const [nome,v] of Object.entries(volumes)) niveis[nome]=Math.max(niveis[nome]??0,v)
+    },
+    tocar(nome) { toques.push({nome,modo:j.modo}) }
+  })
+  sons.atualizar(j,0)
+  function passo(e={}) {
+    j.passo(1/60,{segurarSalto:!!e.saltar,...e},0)
+    sons.atualizar(j,1/60)
+  }
   function esperar(t,e) { for(let i=0;i<60*t;i++) passo(e) }
   function ir(x,z,saltar=false) {
     for(let i=0;i<720;i++) {
@@ -16,11 +29,11 @@ function partida(opcoes) {
     }
     throw Error(`Travou em ${p.x}, ${p.z} a caminho de ${x}, ${z}`)
   }
-  return {j,m,p,passo,esperar,ir}
+  return {j,m,p,passo,esperar,ir,sons,toques,niveis}
 }
 
 test.each([true,false])('do início ao fim só por entradas, praça primeiro = %s',praca=>{
-  const {j,m,p,passo,esperar,ir}=partida()
+  const {j,m,p,passo,esperar,ir,toques,niveis}=partida()
   expect(j.objetivo.id).toBe('raposa')
   if (praca) {
     // Desvio para olhar o mar.
@@ -68,6 +81,15 @@ test.each([true,false])('do início ao fim só por entradas, praça primeiro = %
   expect(j.terminada).toBe(true)
   expect(j.eventos.filter(e=>e.tipo==='fim')).toHaveLength(1)
   expect(j.eventos.some(e=>e.tipo==='voltar')).toBe(false)
+  const total=nome=>toques.filter(t=>t.nome===nome).length
+  for(const nome of ['cristal','raposa','asa','expedition-complete']) expect(total(nome),nome).toBe(1)
+  expect(total('aro')).toBe(ARGOLAS.length)
+  expect(total('raizes')).toBe(7)
+  expect(total('pedra')).toBeGreaterThan(0)
+  expect(toques.every(t=>t.modo!=='planar'||['asa','aro'].includes(t.nome))).toBe(true)
+  if(praca) {
+    for(const nome of ['bosque','cachoeira','riacho','porto','ceu']) expect(niveis[nome],nome).toBeGreaterThan(.28)
+  }
   j.reiniciar()
   expect(j.mov).toBe(m)
   expect(m.pos).toMatchObject({x:INICIO.x,z:INICIO.z})
@@ -161,4 +183,29 @@ test('água respeita o orçamento incluindo as instâncias do leito',()=>{
   })
   expect(chamadas).toBeLessThanOrEqual(12)
   expect(triangulos).toBeLessThanOrEqual(150000)
+})
+
+test('terra, folhas, água rasa e madeira mudam com o chão e param junto com o menino',()=>{
+  const {m,j,toques,esperar,sons}=partida()
+  for (const [x,z,nome] of [[0,55,'terra'],[30,30,'folhas'],[-17,7.5,'poca'],[0,35,'madeira']]) {
+    m.colocar({x,z,y:m.piso(x,z)})
+    toques.length=0
+    esperar(.9,{x:1})
+    expect(toques.at(-1)?.nome).toBe(nome)
+    esperar(.5)
+    toques.length=0
+    esperar(2)
+    expect(toques).toEqual([])
+  }
+  j.voltar()
+  expect(toques.at(-1).nome).toBe('fall-return')
+  sons.desligar()
+  j.reiniciar()
+  expect(toques).toHaveLength(1)
+})
+
+test('os novos efeitos de som estão no pacote local',()=>{
+  for (const nome of ['terra','folhas','raizes','asa','riacho']) {
+    expect(existsSync(new URL('../public/mapa/sons/'+nome+'.mp3',import.meta.url))).toBe(true)
+  }
 })
