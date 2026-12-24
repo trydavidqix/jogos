@@ -131,48 +131,63 @@ export function criarHud(raiz) {
     desligar() { desligar?.(); sons.desligar(); el.remove() }
   }
 }
-// Ruído filtrado com pulsos mecânicos. Um segundo exato por volta dos loops.
-function sintetizar(ctx) {
-  const efeitos = {}, ativos = new Map()
-  let semente = 427
-  function gerar(nome,duracao,filtro,forma) {
-    const b = ctx.createBuffer(1,Math.round(ctx.sampleRate*duracao),ctx.sampleRate), dados = b.getChannelData(0)
-    let baixo = 0
-    for (let i=0;i<dados.length;i++) {
-      const t = i/ctx.sampleRate
-      semente = (Math.imul(semente,1664525)+1013904223)>>>0
-      const ruido = semente/2147483648-1
-      baixo += (ruido-baixo)*filtro
-      dados[i] = forma(t,baixo,ruido)*min(1,t*800,(duracao-t)*800)
-    }
-    efeitos[nome] = b
+// A hélice e as rodas acompanham a velocidade sem reiniciar a amostra a cada quadro.
+function criarMotores(ctx, mistura) {
+  const buffers = new Map(), ativos = new Map()
+  for (const nome of ['helice','trem']) {
+    mistura.carregar(nome).then(b => { if (b) buffers.set(nome,b) })
   }
-  const pulso = (t,hz) => .5+.5*cos(t*hz*2*PI)
-  gerar('helice',1,.065,(t,b) => b*(.18+.8*pulso(t,32)**3)+.09*sin(2*PI*64*t))
-  gerar('trem',1,.16,(t,b,r) => (b*.8+r*.12)*(pulso(t,6)**7+.45*pulso(t+.058,6)**12))
-  gerar('rolha',.17,.23,(t,b) => (.55*sin(2*PI*(510*t-1380*t*t))+b)*Math.exp(-29*t))
-  gerar('traca',.38,.33,(t,b,r) => (r-b)*.45*pulso(t,22)**3*Math.exp(-7*t))
-  gerar('cava',.24,.47,(t,b,r) => (b+.2*r)*sin(PI*t/.24)**2*(.35+.65*pulso(t,16)))
   return {
     tocar(nome,volume,ritmo=1,loop=false) {
+      if (!loop) return mistura.tocar(nome,volume,ritmo)
+      const buffer = buffers.get(nome)
+      if (!buffer) return
       let canal = ativos.get(nome)
-      if (!canal && volume>0) {
+      if (!canal) {
+        if (!volume) return
         const fonte = ctx.createBufferSource(), ganho = ctx.createGain()
-        fonte.buffer = efeitos[nome]; fonte.loop = loop; ganho.gain.value = loop ? 0 : volume
-        fonte.connect(ganho).connect(ctx.destination); fonte.start()
-        canal = { fonte,ganho }
-        if (loop) ativos.set(nome,canal)
+        fonte.buffer = buffer
+        fonte.loop = true
+        fonte.playbackRate.value = ritmo
+        ganho.gain.value = 0
+        fonte.connect(ganho).connect(ctx.destination)
+        fonte.start()
+        canal = { fonte, ganho }
+        ativos.set(nome,canal)
       }
-      if (!canal) return
-      canal.fonte.playbackRate.setTargetAtTime(ritmo,ctx.currentTime,.08)
-      canal.ganho.gain.setTargetAtTime(volume,ctx.currentTime,.09)
+      const agora = ctx.currentTime
+      if (volume === 0) {
+        canal.ganho.gain.setTargetAtTime(0,agora,.055)
+        canal.fonte.stop(agora+.4)
+        ativos.delete(nome)
+      } else {
+        canal.fonte.playbackRate.setTargetAtTime(ritmo,agora,.1)
+        canal.ganho.gain.setTargetAtTime(volume,agora,.12)
+      }
     },
-    desligar() { for (const c of ativos.values()) c.fonte.stop(); ativos.clear() }
+    desligar() {
+      for (const c of ativos.values()) c.fonte.stop()
+      ativos.clear()
+    }
   }
 }
 
-export function criarSonsFase4(mistura,sintese) {
-  let atual, desligar, cada = 0
+// A pá pode abrir um sulco seco. Só há correnteza quando a frente de água chega.
+function aguaPerto(j,p) {
+  if (!j.canais || !j.feitos.has('praia')) return 0
+  const c = j.canais
+  let nivel = suave(10,1,dist(p,NASCENTE))
+  for (let i=-3;i<=3;i++) for (let k=-3;k<=3;k++) {
+    const x = p.x+i, z = p.z+k
+    if (!c.dentro(x,z)) continue
+    const h = c.amostra(c.agua,x,z)
+    nivel = max(nivel, suave(.005,.15,h)*suave(4.4,.4,hypot(i,k)))
+  }
+  return nivel
+}
+
+export function criarSonsFase4(mistura,fx) {
+  let atual, desligar, cada = 0, disparo = 0, ultimaRolha = -1
   // Reaproveita a cadência dos passos, o salto, o retorno e a conclusão.
   const passos = criarSonsFase3({
     ajustar() {},
@@ -184,15 +199,21 @@ export function criarSonsFase4(mistura,sintese) {
   })
   function efeito({tipo,indice}) {
     switch (tipo) {
-      case 'inicio': cada = 0; break
-      case 'rolha': case 'traca': case 'cava':
-        if (sintese) sintese.tocar(tipo,tipo==='rolha' ? .23 : .38)
-        else mistura.tocar({rolha:'pavio',traca:'besouro',cava:'areia'}[tipo],.35)
+      case 'inicio': cada = disparo = 0; ultimaRolha = -1; break
+      case 'rolha': case 'traca': case 'cava': {
+        // O primeiro tiro se destaca. Segurar o botão não encobre as asas da traça.
+        const rajada = tipo==='rolha' && atual.tempo-ultimaRolha<.4
+        if (tipo==='rolha') ultimaRolha = atual.tempo
+        const volume = tipo==='rolha' ? (rajada ? .23 : .36) : tipo==='traca' ? .46 : .28
+        const ritmo = 1+.067*sin(++disparo*2.39)
+        if (fx) fx.tocar(tipo,volume,ritmo)
+        else mistura.tocar(tipo,volume,ritmo)
         break
-      case 'aviao': case 'roda': mistura.tocar('roda-corrente',.4); break
+      }
+      case 'aviao': case 'roda': mistura.tocar('roda-corrente',tipo==='roda' ? .23 : .4); break
       case 'entrega': mistura.tocar('bronze',.65,.85+.07*indice); break
-      case 'concha': mistura.tocar('perola',.76,1+indice*.06); break
-      case 'farol': mistura.tocar('lanterna',.65); mistura.tocar('cristal',.55,.72); break
+      case 'concha': mistura.tocar('concha',.61,1+indice*.06); break
+      case 'farol': mistura.tocar('farol',.6); break
       case 'pousou': case 'pa': mistura.tocar('madeira',.32); break
       case 'asa': mistura.tocar('asa',.42); break
       case 'argola': case 'catavento': mistura.tocar('aro',.46); break
@@ -206,15 +227,15 @@ export function criarSonsFase4(mistura,sintese) {
       if ((cada-=dt)>0) return
       cada = .08
       const trem = j.trem.velocidade, a = j.aviao
-      sintese?.tocar('helice',voa ? .31 : 0,.74+a.velocidade*.035,true)
-      sintese?.tocar('trem',voa && trem ? .12+.32*suave(40,4,dist(a,j.trem.carros[0])) : 0,.3+.8*trem,true)
+      fx?.tocar('helice',voa ? .25 : 0,.72+a.velocidade*.03,true)
+      fx?.tocar('trem',voa && trem ? .065+.36*suave(40,4,dist(a,j.trem.carros[0])) : 0,.35+.65*trem,true)
       mistura.ajustar(voa ? {} : {
         moinho:.54*j.pas*suave(30,5,dist(p,MOINHO)),
         ceu:j.mov.asa ? .5 : .14*(1-j.noite), noite:.25*j.noite,
-        riacho:.42*max(suave(17,1,dist(p,NASCENTE)),j.mov.molhado ? 1 : j.feitos.has('pa') ? .38 : 0)
+        canal:.46*aguaPerto(j,p)
       })
     },
-    desligar() { desligar?.(); passos.desligar(); sintese?.desligar() }
+    desligar() { desligar?.(); passos.desligar(); fx?.desligar() }
   }
 }
 
@@ -225,9 +246,9 @@ function audioDaPagina() {
     if (!ctx) {
       try { ctx = new window.AudioContext() } catch { return }
       const mistura = criarMistura(ctx,url => fetch(/(fall-return|expedition-complete)\.mp3$/.test(url) ? url.replace('/sons/','/acoes/') : url))
-      sons = criarSonsFase4(mistura,sintetizar(ctx))
+      sons = criarSonsFase4(mistura,criarMotores(ctx,mistura))
       if (jogo) sons.atualizar(jogo,0)
-      for (const nome of ['bronze','aro','perola','pulo','areia','asa','madeira','roda-corrente','lanterna','cristal','grama','poca','fall-return','expedition-complete']) mistura.carregar(nome)
+      for (const nome of ['bronze','aro','concha','canal','rolha','traca','cava','farol','pulo','areia','asa','madeira','roda-corrente','grama','poca','fall-return','expedition-complete']) mistura.carregar(nome)
     }
     if (ctx.state==='suspended') ctx.resume().catch(()=>{})
   }

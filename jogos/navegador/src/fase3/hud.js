@@ -56,22 +56,87 @@ export function criarHud(raiz) {
   }
 }
 
-const acoes = ['expedition-complete', 'fall-return', 'ui-click', 'underwater-dive', 'surface-emerge', 'water-entry', 'weapon-water', 'weapon-bubbles', 'discovery', 'medal-award'], preparar = ['mergulho', 'abismo', 'templo', 'riacho', 'bracada', 'perola', 'medusa', 'bronze', 'cristal', 'raia', 'pedra', 'pulo', 'resina', ...acoes]
+const acoes = ['expedition-complete', 'fall-return', 'ui-click', 'underwater-dive', 'surface-emerge', 'water-entry']
+const preparar = ['mergulho', 'abismo', 'templo', 'riacho', 'bracada', 'perola', 'medusa', 'bronze', 'pedra', 'pulo',
+  'jato', 'lodo', 'mosaico', 'portao', 'bolhas', 'raia-altar', ...acoes]
+
 export function criarSonsFase3(mistura) {
   let atual, desligar, braco = 0, passo = 0, lado = 1, cada = 0, saltos = 0
+  let jorrando = false, alvo = -1, removido = 0, espera = 0, sopro = 0, vez = 0
+  const limpo = []
+  function bolhas(volume) {
+    mistura.tocar('bolhas', volume, .92 + .07 * (vez++ % 4))
+    sopro = 2.8 + .6 * (vez % 3)
+  }
   function efeito({ tipo, indice, certo }) {
     switch (tipo) {
-      case 'inicio': mistura.tocar('underwater-dive', .5); break; case 'nacar': mistura.tocar('perola', .8); break; case 'fogo': mistura.tocar('perola', .8, .82); break
-      case 'medusa': mistura.tocar('medusa', .5, 1 + (indice % 3) * .08); break; case 'portao': mistura.tocar('bronze', .75, .8); break; case 'ar': mistura.tocar('surface-emerge', .5); break; case 'agua': mistura.tocar('water-entry', .45); break
-      case 'bomba': mistura.tocar('ui-click', .4); mistura.tocar('weapon-bubbles', .35); break; case 'mosaico': mistura.tocar('cristal', .85, 1 + indice * .06); break; case 'raia': mistura.tocar('raia', .8); break
-      case 'pulso': certo ? mistura.tocar('bronze', .5, 1 + indice * .12) : mistura.tocar('pedra', .35, .8); break; case 'miuda': mistura.tocar('resina', .5, 1.1 + (indice % 4) * .06); break; case 'voltar': mistura.tocar('fall-return', .36); break; case 'fim': mistura.tocar('expedition-complete', .5); break
+      case 'inicio':
+        braco = passo = cada = saltos = removido = espera = vez = 0
+        limpo.length = 0
+        alvo = -1
+        sopro = 1.3
+        mistura.tocar('underwater-dive', .5)
+        break
+      case 'nacar': mistura.tocar('perola', .8); break
+      case 'fogo': mistura.tocar('perola', .8, .82); break
+      case 'medusa': mistura.tocar('medusa', .5, 1 + (indice % 3) * .08); bolhas(.21); break
+      case 'portao': mistura.tocar('portao', .63); break
+      case 'ar': mistura.tocar('surface-emerge', .5); break
+      case 'agua': mistura.tocar('water-entry', .45); bolhas(.29); break
+      case 'bomba': mistura.tocar('ui-click', .32); bolhas(.31); break
+      case 'mosaico': mistura.tocar('mosaico', .62, .96 + indice * .06); break
+      case 'raia': mistura.tocar('raia-altar', .64); break
+      case 'pulso': certo ? mistura.tocar('bronze', .5, 1 + indice * .12) : mistura.tocar('pedra', .35, .8); break
+      case 'miuda': bolhas(.4); mistura.tocar('perola', .33, 1.1 + (indice % 4) * .06); break
+      case 'voltar': mistura.tocar('fall-return', .36); break
+      case 'fim': mistura.tocar('expedition-complete', .5); break
     }
   }
+
+  // Só a área nova faz barulho. Acertar uma parte limpa mantém apenas a água.
+  function lavar(j, dt) {
+    espera = max(0, espera - dt)
+    const i = j.jato?.mosaico ?? -1
+    if (i !== alvo) { alvo = i; removido = 0 }
+    if (i < 0) return
+    const agora = j.mascaras[i].progresso
+    const saiu = agora - (limpo[i] ?? 0)
+    removido += max(0, saiu)
+    limpo[i] = agora
+    if (saiu > 0 && agora < 1 && removido >= .043 && !espera) {
+      mistura.tocar('lodo', .43, .9 + .08 * (vez++ % 4), ((j.jato.u ?? .5) - .5) * .5)
+      removido = 0
+      espera = .32
+    }
+  }
+
   return {
     atualizar(j, dt) {
-      const m = j.mov, p = m.pos; if (atual !== j) { desligar?.(); atual = j; desligar = j.ouvir(efeito); cada = 0; efeito({ tipo: 'inicio' }) }
-      if ((cada -= dt) <= 0) { cada = .09; const seco = p.z < SALA.z0 ? 1 : 0, fenda = suave(6, -8, p.z) * (1 - seco); mistura.ajustar({ mergulho: m.nadando ? .5 * (1 - .7 * fenda) : 0, abismo: .42 * fenda, templo: .4 * seco, riacho: j.jato ? .85 : .12 * seco }) }
-      if (m.nadando) { braco += min(.05, dt) * (m.velocidade > .5 ? .35 + m.velocidade * .17 : 0); if (braco > 1) { braco = 0; mistura.tocar('bracada', .26, .92 + .1 * Math.random()) } } else if (m.noChao) { if (m.saltos > saltos) mistura.tocar('pulo', .35); passo = m.velocidade < .12 ? 0 : passo + min(.05, dt) * m.velocidade / (.5 + .105 * m.velocidade); if (passo >= 1) { passo = 0; lado = -lado; mistura.tocar('pedra', .28, 1 + .04 * lado, lado * .08) } }
+      const m = j.mov, p = m.pos
+      if (atual !== j) {
+        desligar?.(); atual = j; desligar = j.ouvir(efeito)
+        efeito({ tipo: 'inicio' })
+      }
+      lavar(j, dt)
+      const aberto = !!j.jato
+      if ((cada -= dt) <= 0 || aberto !== jorrando) {
+        cada = .09
+        const seco = p.z < SALA.z0 ? 1 : 0, fenda = suave(6, -8, p.z) * (1 - seco)
+        mistura.ajustar({
+          mergulho: m.nadando ? .5 * (1 - .7 * fenda) : 0, abismo: .42 * fenda,
+          templo: .4 * seco, riacho: .12 * seco, jato: aberto ? .45 : 0
+        }, aberto !== jorrando)
+        jorrando = aberto
+      }
+      if (m.nadando) {
+        if (!j.retorno && (sopro -= dt * (m.velocidade > 3.6 ? 1.6 : 1)) <= 0) bolhas(.14)
+        braco += min(.05, dt) * (m.velocidade > .5 ? .35 + m.velocidade * .17 : 0)
+        if (braco > 1) { braco = 0; mistura.tocar('bracada', .26, .92 + .1 * Math.random()) }
+      } else if (m.noChao) {
+        if (m.saltos > saltos) mistura.tocar('pulo', .35)
+        passo = m.velocidade < .12 ? 0 : passo + min(.05, dt) * m.velocidade / (.5 + .105 * m.velocidade)
+        if (passo >= 1) { passo = 0; lado = -lado; mistura.tocar('pedra', .28, 1 + .04 * lado, lado * .08) }
+      }
       saltos = m.saltos
     },
     desligar() { desligar?.(); mistura.ajustar({}) },
