@@ -1,4 +1,4 @@
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 
 const sons={
   mesa:['madeira',.39],salto:['pulo',.42],cenoura:['concha',.54],empurrou:['rolha',.51],
@@ -10,36 +10,22 @@ const sons={
   carinho:['patas',.32,.82],escolheu:['rolha',.26],invalida:['rolha',.28,.75],
   apertado:['rolha',.3,.8]
 }
-export function criarSons(){
-  let ctx,mix,passada=0,modo=''
-  function iniciar(){
-    if(!window.AudioContext)return
-    if(!ctx){
-      ctx=new AudioContext()
-      mix=criarMistura(ctx)
-      for(const [nome] of Object.values(sons))mix.carregar(nome)
-      mix.carregar('valdora')
-    }
-    if(ctx.state==='suspended')ctx.resume()
+/** conforto: preferências de src/conforto (volumes e limite de som). */
+export const criarSons=conforto=>audioDaPagina(conforto,sonsDaFeira,[...new Set(Object.values(sons).map(([nome])=>nome)),'pedra','valdora'],[])
+export function sonsDaFeira(mix){
+  let passada=0
+  return {
+    atualizar(j,dt){
+      mix.ajustar({valdora:j.modo==='luta'?.1:.26})
+      for(const ev of j.eventos){
+        if(ev==='encaixou'&&j.eventos.includes('cheia'))continue
+        if(sons[ev])mix.tocar(...sons[ev])
+      }
+      if(j.mov.noChao&&(j.modo==='rua'||j.modo==='luta')){
+        passada+=dt*j.mov.velocidade
+        if(passada>.94){mix.tocar('pedra',.22,.91+Math.random()*.18);passada=0}
+      }
+    },
+    desligar(){}
   }
-  for(const ev of ['keydown','pointerdown'])addEventListener(ev,iniciar)
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)ctx?.suspend()
-    else ctx?.resume()
-  })
-  return {atualizar(j,dt){
-    if(!mix)return
-    if(modo!==j.modo){
-      modo=j.modo
-      mix.ajustar({valdora:modo==='luta'?.1:.26})
-    }
-    for(const ev of j.eventos){
-      if(ev==='encaixou'&&j.eventos.includes('cheia'))continue
-      if(sons[ev])mix.tocar(...sons[ev])
-    }
-    if(j.mov.noChao&&(modo==='rua'||modo==='luta')){
-      passada+=dt*j.mov.velocidade
-      if(passada>.94){mix.tocar('pedra',.22,.91+Math.random()*.18);passada=0}
-    }
-  }}
 }

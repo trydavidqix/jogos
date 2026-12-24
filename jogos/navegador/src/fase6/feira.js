@@ -41,7 +41,7 @@ function tabuleiro(cena,f){
     cursor.visible=!!mesa
     if(mesa){
       indicar(cursor,j.cursor)
-      cursor.scale.setScalar(1+.055*sin(6*t))
+      cursor.scale.setScalar(1+(j.calmo?0:.055*sin(6*t)))
     }
     const a=P.casa(j.indice),b=P.casa(j.cursor)
     guia.forEach((g,i)=>{
@@ -178,7 +178,7 @@ function guarda(cena,f){
     impacto=min(1,impacto+dt/.6)
     const abaixado=ajoelha||impacto<.56
     baixo+=((abaixado?1:0)-baixo)*(1-Math.exp(-dt*12))
-    onda.visible=faiscas.visible=impacto<1
+    onda.visible=faiscas.visible=impacto<1&&!j.calmo
     if(onda.visible){
       onda.scale.setScalar(.32+1.65*impacto)
       for(let i=0;i<faiscas.count;i++){
@@ -194,20 +194,21 @@ function guarda(cena,f){
     pisar.visible=seta.visible=ajoelha
     if(perigo.visible){
       perigo.position.set(b.alvo.x,.046,b.alvo.z)
-      perigo.scale.setScalar(1+.07*sin(12*t))
+      perigo.scale.setScalar(1+(j.calmo?0:.07*sin(12*t)))
       faixa.position.set((b.x+b.alvo.x)/2,.047,(b.z+b.alvo.z)/2)
       faixa.rotation.y=b.rumo
       faixa.scale.z=Math.hypot(b.x-b.alvo.x,b.z-b.alvo.z)
     }
     pisar.position.set(b.x,.045,b.z)
-    seta.position.set(b.x,1.84+.13*sin(6*t),b.z)
+    pisar.scale.setScalar(j.ritmo.pisa/1.24)
+    seta.position.set(b.x,1.84+(j.calmo?0:.13*sin(6*t)),b.z)
     const o=cav.grupo
     const volta=min(1,v*3.1)
     o.position.set(b.x+(-2.2-b.x)*volta,0,b.z+(-26-b.z)*volta)
     o.rotation.y=b.rumo*(1-v)+v*.52
     o.scale.setScalar(.52-.29*max(baixo,v>0?1-volta:0))
     o.scale.y*=1-.32*baixo
-    cav.atualizar(t,dt,{fase:abaixado?'preso':fases[b.fase],t:b.t/({aviso:1.35,investida:.44,ajoelhado:4.8,recupera:1.3}[b.fase]??1),pisadas:j.pisadas,solto:v,foco:j.mov.pos})
+    cav.atualizar(t,dt,{fase:abaixado?'preso':fases[b.fase],t:b.t/({aviso:j.ritmo.aviso,investida:j.ritmo.investida,ajoelhado:j.ritmo.joelho,recupera:1.3}[b.fase]??1),pisadas:j.pisadas,solto:v,foco:j.mov.pos})
     botas.visible=v>.08;botas.scale.setScalar(min(1,v*3))
     laco.visible=j.pisadas<3||v<.55
     laco.rotation.y=o.rotation.y
@@ -238,7 +239,7 @@ export async function criarFeira(cena,M){
     grade.position.set(0,6.6*j.grade,-13)
     grade.visible=j.grade<1
     borda.visible=portal.visible=j.arco>0
-    portal.material.opacity=j.arco*(.26+.1*sin(3*t))
+    portal.material.opacity=j.arco*(.26+(j.calmo?0:.1*sin(3*t)))
     portal.scale.setScalar(max(.01,j.arco))
     borda.scale.setScalar(max(.01,j.arco))
     barracas.forEach(p=>p.atualizar(t,dt))

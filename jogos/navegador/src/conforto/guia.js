@@ -65,7 +65,8 @@ export class Guia {
     if (d < this.menor - 1 || f.andou?.(j)) { this.menor = d; this.parado = 0; this.sinal = false } else if ((this.parado += dt) > 30) this.sinal = true
     if (f.desafio(j)) this.rodada.tempo += dt
     if (f.errou(this, j)) { this.caidas++; falhar(this.rodada); if (this.caidas % 2 === 0) this.pedido = .5 }
-    for (const { tipo } of j.eventos) {
+    for (const e of j.eventos) {
+      const tipo = e.tipo ?? e // a fase 6 usa só o nome
       if (tipo === 'inicio') { this.zerar(); this.aplicar(); this.salvar() }
       if (tipo === 'fim') this.salvar()
       if (!f.elogios[tipo] || f.cala?.(tipo, j)) continue
