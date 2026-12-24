@@ -157,22 +157,22 @@ function criarAlvos() {
     {
       id: 'alvo_leve', nome: 'Alvo Leve', peso: 'leve', raio: 0.52,
       origemX: -3.2, origemZ: 3.4, x: -3.2, y: 0, z: 3.4, vivo: true,
-      atordoado: 0, distraido: 0, flash: 0, malha: fazerMalha('leve', matLeve),
+      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('leve', matLeve),
     },
     {
       id: 'alvo_pesado', nome: 'Alvo Pesado', peso: 'pesado', raio: 0.75,
       origemX: 3.6, origemZ: 3.8, x: 3.6, y: 0, z: 3.8, vivo: true,
-      atordoado: 0, distraido: 0, flash: 0, malha: fazerMalha('pesado', matPesado),
+      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('pesado', matPesado),
     },
     {
       id: 'alvo_movel', nome: 'Alvo Móvel', peso: 'leve', raio: 0.55,
       origemX: 0, origemZ: 6.4, x: 0, y: 0, z: 6.4, vivo: true,
-      patrulhaT: 0, atordoado: 0, distraido: 0, flash: 0, malha: fazerMalha('movel', matMovel),
+      patrulhaT: 0, atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('movel', matMovel),
     },
     {
       id: 'argola_cais', nome: 'Argola', peso: 'argola', raio: 0.55,
       origemX: 0, origemZ: -6.8, x: 0, y: 0, z: -6.8, vivo: true,
-      atordoado: 0, distraido: 0, flash: 0, malha: fazerMalha('argola', matOuro),
+      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('argola', matOuro),
     },
   ];
 }
@@ -231,7 +231,8 @@ const hud = {
   barraCarga: document.getElementById('barraCarga'),
   registro: document.getElementById('registro'),
   recursos: document.getElementById('recursos'),
-  btnArmas: [...document.querySelectorAll('#grupoArmas button')],
+  btnEspacos: [...document.querySelectorAll('#grupoEspacos button')],
+  btnArsenal: [...document.querySelectorAll('#grupoArsenal button')],
   btnNiveis: [...document.querySelectorAll('#grupoNiveis button')],
   btnIscas: [...document.querySelectorAll('#grupoIscas button')],
   btnMelhorar: document.getElementById('btnMelhorar'),
@@ -240,29 +241,44 @@ const hud = {
   btnNumeros: document.getElementById('btnNumeros'),
 };
 
+const ROTULO_TIPO = {
+  cana: 'Cana', arpao: 'Arpão', lanca: 'Lança',
+  tridente: 'Tridente', rede: 'Rede', ancora: 'Âncora', estilingue: 'Estilingue',
+};
+
 let totalAcertos = 0;
 
 function sincronizarHud() {
   const arma = inv.armaAtual();
   const isca = inv.iscaInfo();
+  const maxN = inv.nivelMaximo(arma.tipo);
   combate.equipar(arma, inv.iscaAtual);
   carregarModeloArma(arma);
 
   hud.nome.textContent = arma.nome;
-  hud.sub.textContent = `Nível ${arma.nivel} · Isca: ${isca.nome} (${isca.efeito})`;
+  hud.sub.textContent = `Nível ${arma.nivel}/${maxN} · Isca: ${isca.nome} (${isca.efeito})`;
   hud.desc.textContent = arma.descricao;
   hud.dano.textContent = String(arma.dano);
   hud.alcance.textContent = `${arma.alcance.toFixed(1)} m`;
 
-  hud.btnArmas.forEach((b, i) => b.classList.toggle('ativo', i === inv.espaco));
-  hud.btnNiveis.forEach((b) => b.classList.toggle('ativo', Number(b.dataset.n) === arma.nivel));
+  const slots = inv.espacos;
+  hud.btnEspacos.forEach((b, i) => {
+    b.classList.toggle('ativo', i === inv.espaco);
+    b.textContent = `${i + 1} · ${ROTULO_TIPO[slots[i]] ?? slots[i]}`;
+  });
+  hud.btnArsenal.forEach((b) => b.classList.toggle('ativo', b.dataset.tipo === arma.tipo));
+  hud.btnNiveis.forEach((b) => {
+    const n = Number(b.dataset.n);
+    b.disabled = n > maxN;
+    b.classList.toggle('ativo', n === arma.nivel);
+  });
   hud.btnIscas.forEach((b) => b.classList.toggle('ativo', b.dataset.isca === inv.iscaAtual));
 
   const r = inv.recursos;
   const custo = inv.custoMelhoria();
   hud.recursos.textContent = `Peixes: ${r.peixes} · Conchas: ${r.conchas} · Chefe: ${r.pecasChefe}`;
   if (!custo) {
-    hud.btnMelhorar.textContent = 'Nível máximo (3)';
+    hud.btnMelhorar.textContent = `Nível máximo (${maxN})`;
     hud.btnMelhorar.disabled = true;
   } else {
     hud.btnMelhorar.textContent = `Melhorar (${custo.peixes}P ${custo.conchas}C ${custo.pecasChefe}★)`;
@@ -270,7 +286,8 @@ function sincronizarHud() {
   }
 }
 
-hud.btnArmas.forEach((b, i) => b.addEventListener('click', () => { b.blur(); inv.selecionarEspaco(i); sincronizarHud(); }));
+hud.btnEspacos.forEach((b, i) => b.addEventListener('click', () => { b.blur(); inv.selecionarEspaco(i); sincronizarHud(); }));
+hud.btnArsenal.forEach((b) => b.addEventListener('click', () => { b.blur(); inv.equiparNoEspaco(inv.espaco, b.dataset.tipo); sincronizarHud(); }));
 hud.btnNiveis.forEach((b) => b.addEventListener('click', () => { b.blur(); inv.definirNivel(inv.tipoAtual, Number(b.dataset.n)); sincronizarHud(); }));
 hud.btnIscas.forEach((b) => b.addEventListener('click', () => { b.blur(); inv.selecionarIsca(b.dataset.isca); sincronizarHud(); }));
 hud.btnMelhorar.addEventListener('click', () => { hud.btnMelhorar.blur(); inv.melhorar(); sincronizarHud(); });
@@ -286,7 +303,7 @@ function reporTreino() {
   heroi.x = 0; heroi.z = -1.8; heroi.angulo = 0;
   for (const a of alvos) {
     a.x = a.origemX; a.z = a.origemZ;
-    a.atordoado = 0; a.distraido = 0; a.flash = 0; a.focoIsca = null;
+    a.atordoado = 0; a.distraido = 0; a.preso = 0; a.flash = 0; a.focoIsca = null;
   }
   combate.repor();
   efeitos.limpar();
@@ -308,9 +325,18 @@ addEventListener('keydown', (e) => {
   if (e.target?.tagName === 'BUTTON') return;
   teclas.add(e.code);
   if (e.code === 'KeyN') {
-    const prox = (inv.armaAtual().nivel % 3) + 1;
+    const maxN = inv.nivelMaximo(inv.tipoAtual);
+    const prox = (inv.armaAtual().nivel % maxN) + 1;
     inv.definirNivel(inv.tipoAtual, prox);
     sincronizarHud();
+  } else if (e.code === 'Digit4') {
+    inv.equiparNoEspaco(inv.espaco, 'tridente'); sincronizarHud();
+  } else if (e.code === 'Digit5') {
+    inv.equiparNoEspaco(inv.espaco, 'rede'); sincronizarHud();
+  } else if (e.code === 'Digit6') {
+    inv.equiparNoEspaco(inv.espaco, 'ancora'); sincronizarHud();
+  } else if (e.code === 'Digit7') {
+    inv.equiparNoEspaco(inv.espaco, 'estilingue'); sincronizarHud();
   } else if (e.code === 'KeyQ') {
     inv.proximaIsca(1);
     sincronizarHud();
@@ -384,9 +410,9 @@ function laco(agora) {
     heroi.z *= (RAIO_ARENA - 0.6) / distH;
   }
 
-  // Patrulha do alvo móvel (pára ou desvia quando atordoado ou distraído por isca)
+  // Patrulha do alvo móvel (pára quando preso na rede, atordoado ou distraído por isca)
   const movel = alvos[2];
-  if (movel.atordoado <= 0 && movel.distraido <= 0) {
+  if (movel.atordoado <= 0 && movel.distraido <= 0 && movel.preso <= 0) {
     movel.patrulhaT += dt * 1.15;
     const alvoX = sin(movel.patrulhaT) * 4.4;
     const alvoZ = 6.2 + cos(movel.patrulhaT * 0.7) * 1.1;
@@ -406,7 +432,13 @@ function laco(agora) {
       if (alvo) alvo.flash = 0.2;
       hud.registro.textContent = `Acertou ${alvo?.nome ?? ev.alvoId}: ${ev.dano} de dano${ev.atordoa ? ' (atordoado!)' : ''}`;
     } else if (ev.tipo === 'prendeu') {
-      hud.registro.textContent = `Prendeu em ${ev.alvoId} (${ev.peso ?? 'alvo'})!`;
+      hud.registro.textContent = ev.tipoArma === 'rede'
+        ? `Rede prendeu ${ev.alvoId} por ${ev.duracao.toFixed(1)} s!`
+        : `Prendeu em ${ev.alvoId} (${ev.peso ?? 'alvo'})!`;
+    } else if (ev.tipo === 'impacto_pesado') {
+      hud.registro.textContent = 'Impacto pesado da âncora (parte pedras e atordoa)!';
+    } else if (ev.tipo === 'onda') {
+      hud.registro.textContent = 'Onda de água lançada à frente!';
     } else if (ev.tipo === 'puxou') {
       hud.registro.textContent = ev.quem === 'heroi' ? 'Corda puxou o herói até o alvo!' : 'Puxou o alvo para perto!';
     } else if (ev.tipo === 'distraiu') {
@@ -440,8 +472,11 @@ function laco(agora) {
 
   // Atualizar visual dos alvos
   for (const a of alvos) {
-    a.malha.position.set(a.x, a.atordoado > 0 ? Math.abs(sin(agora * 0.02)) * 0.1 : 0, a.z);
-    if (a.flash > 0) {
+    const tremor = a.atordoado > 0 ? Math.abs(sin(agora * 0.02)) * 0.1 : 0;
+    a.malha.position.set(a.x, tremor, a.z);
+    if (a.preso > 0) {
+      a.malha.scale.set(0.92 + sin(agora * 0.015) * 0.06, 0.85, 0.92 + sin(agora * 0.015) * 0.06);
+    } else if (a.flash > 0) {
       a.flash = max(0, a.flash - dt);
       a.malha.scale.setScalar(1 + a.flash * 0.55);
     } else {

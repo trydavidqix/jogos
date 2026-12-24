@@ -1,19 +1,20 @@
 /**
  * Regras puras de combate das armas de pescador (sem Three.js, passo fixo de 1/120 s).
+ * Suporta grupo 1 (cana, arpão, lança) e grupo 2 (tridente, rede, âncora, estilingue).
  *
  * Interface para o jogo (herói + mapa + efeitos + som):
  *   const combate = new CombateArmas({ arma: 'cana_1', isca: 'isca_minhoca' });
- *   combate.equipar(armaOuId, iscaId);        // troca arma (cana/arpao/lanca) ou isca
+ *   combate.equipar(armaOuId, iscaId);        // troca arma ou isca (cancela corda/ação ativa)
  *   combate.atacar('normal' | 'forte');       // inicia ataque direto (ou guarda em buffer curto)
  *   combate.segurar(true | false);            // clique curto = normal, segurar >= 0.28 s = forte
  *   const { eventos, deslocamentoHeroi, estado } = combate.passo(dt, heroi, alvos);
  *
  *   heroi: { x, y?, z, angulo }  (angulo 0 = virado para +Z, igual a controlo.js)
- *   alvos: [{ id, x, y?, z, raio?, peso: 'leve'|'pesado'|'argola', vivo? }]
+ *   alvos: [{ id, x, y?, z, raio?, peso: 'leve'|'pesado'|'argola', vivo?, preso?, atordoado? }]
  *   eventos (consumidos a cada passo por efeitos.js e audio.js):
  *     - { tipo: 'iniciou' | 'disparou' | 'acertou' | 'prendeu' | 'puxou' | 'puxou_heroi' |
- *               'onda' | 'explosao_bolhas' | 'retornou' | 'errou' | 'atraiu' | 'distraiu' |
- *               'sem_folego' | 'isca_fim', ... }
+ *               'onda' | 'explosao_bolhas' | 'impacto_pesado' | 'retornou' | 'errou' |
+ *               'atraiu' | 'distraiu' | 'sem_folego' | 'cancelou' | 'isca_fim', ... }
  */
 
 import { porId } from './catalogo.js';
@@ -60,8 +61,9 @@ export class CombateArmas {
     this._combo = 0;
     this._tempoCombo = 0;
 
-    // Estado da ação em curso
+    // Estado da ação em curso + projéteis livres (onda, rede lançada, tiros do estilingue)
     this._acao = null;
+    this._projeteis = [];
     this._iscasAtivas = [];
     this._eventos = [];
   }
@@ -73,6 +75,7 @@ export class CombateArmas {
   get combo() { return this._combo; }
   get eventos() { return this._eventos; }
   get iscasAtivas() { return this._iscasAtivas; }
+  get projeteis() { return this._projeteis; }
 
   equipar(armaOuId, iscaId = this.iscaId) {
     const nova = typeof armaOuId === 'string' ? porId(armaOuId) : armaOuId;
@@ -132,6 +135,7 @@ export class CombateArmas {
     this._combo = 0;
     this._tempoCombo = 0;
     this._acao = null;
+    this._projeteis = [];
     this._iscasAtivas = [];
     this._eventos = [];
   }
@@ -174,10 +178,11 @@ export class CombateArmas {
       tempo: 0,
       acertados: new Set(),
       acertadosVolta: new Set(),
+      presosQtd: 0,
       acertouAlgo: false,
       angulo: 0,
       anguloTravado: false,
-      // Projétil / corda
+      // Projétil / corda / giro
       px: 0, py: 0.9, pz: 0,
       dist: 0,
       preso: null,
@@ -248,10 +253,12 @@ export class CombateArmas {
       }
     }
 
-    // Atordoamento residual nos alvos
+    // Estados residuais nos alvos (atordoado, distraído, preso na rede)
     for (const a of alvos) {
-      if (a && a.atordoado > 0) a.atordoado = max(0, a.atordoado - dt);
-      if (a && a.distraido > 0) a.distraido = max(0, a.distraido - dt);
+      if (!a) continue;
+      if (a.atordoado > 0) a.atordoado = max(0, a.atordoado - dt);
+      if (a.distraido > 0) a.distraido = max(0, a.distraido - dt);
+      if (a.preso > 0) a.preso = max(0, a.preso - dt);
     }
 
     // Iscas ativas no mundo (colher brilhando ou articulada nadando em ziguezague)
@@ -261,6 +268,11 @@ export class CombateArmas {
     }
     if (this._iscasAtivas.length) {
       this._iscasAtivas = this._iscasAtivas.filter((i) => i.viva);
+    }
+
+    // Projéteis livres (onda do tridente, rede lançada, tiros do estilingue)
+    if (this._projeteis.length) {
+      this._passoProjeteis(dt, heroi, alvos);
     }
 
     const ac = this._acao;
@@ -275,27 +287,31 @@ export class CombateArmas {
     if (ac.tipoArma === 'cana') this._passoCana(ac, dt, heroi, alvos);
     else if (ac.tipoArma === 'arpao') this._passoArpao(ac, dt, heroi, alvos, deslocHeroi);
     else if (ac.tipoArma === 'lanca') this._passoLanca(ac, dt, heroi, alvos);
+    else if (ac.tipoArma === 'tridente') this._passoTridente(ac, dt, heroi, alvos);
+    else if (ac.tipoArma === 'rede') this._passoRede(ac, dt, heroi, alvos);
+    else if (ac.tipoArma === 'ancora') this._passoAncora(ac, dt, heroi, alvos);
+    else if (ac.tipoArma === 'estilingue') this._passoEstilingue(ac, dt, heroi);
   }
 
   _soltarIscaAtiva(ac, x, z) {
     if (ac.cfg.efeitoIsca !== 'atrair' && ac.cfg.efeitoIsca !== 'distrair') return;
     const nova = criarIscaNoMundo(ac.cfg.iscaId, { x, y: 0.25, z, angulo: ac.angulo });
     if (nova) {
-      // Manter no máximo 2 iscas ativas ao mesmo tempo
       if (this._iscasAtivas.length >= 2) this._iscasAtivas.shift();
       this._iscasAtivas.push(nova);
     }
   }
 
-  _aplicarAcerto(ac, alvo, dano, { empurrao = 0, atordoa = 0, extra = {} } = {}, heroi) {
-    ac.acertouAlgo = true;
+  _aplicarAcerto(ac, alvo, dano, { empurrao = 0, atordoa = 0, partePedra = false, extra = {} } = {}, heroi) {
+    if (ac) ac.acertouAlgo = true;
     if (atordoa > 0) alvo.atordoado = max(alvo.atordoado ?? 0, atordoa);
     if (empurrao > 0 && this.moverAlvos && alvo.peso !== 'pesado' && alvo.peso !== 'argola' && !alvo.imovel) {
       const dx = alvo.x - heroi.x;
       const dz = alvo.z - heroi.z;
       const d = hypot(dx, dz);
-      const nx = d > 1e-5 ? dx / d : sin(ac.angulo);
-      const nz = d > 1e-5 ? dz / d : cos(ac.angulo);
+      const angRef = ac?.angulo ?? heroi.angulo ?? 0;
+      const nx = d > 1e-5 ? dx / d : sin(angRef);
+      const nz = d > 1e-5 ? dz / d : cos(angRef);
       alvo.x += nx * empurrao * 0.22;
       alvo.z += nz * empurrao * 0.22;
     }
@@ -303,39 +319,151 @@ export class CombateArmas {
       tipo: 'acertou',
       alvoId: alvo.id,
       dano,
-      arma: ac.armaId,
-      tipoArma: ac.tipoArma,
-      modo: ac.modo,
-      golpe: ac.golpe,
+      arma: ac?.armaId ?? this.arma.id,
+      tipoArma: ac?.tipoArma ?? this.arma.tipo,
+      modo: ac?.modo ?? 'normal',
+      golpe: ac?.golpe ?? 1,
       atordoa,
+      partePedra: Boolean(partePedra),
       x: alvo.x,
       y: (alvo.y ?? 0) + 0.75,
       z: alvo.z,
-      cor: ac.cor,
+      cor: ac?.cor ?? this.arma.cor ?? '#5ce6de',
       ...extra,
     });
   }
 
-  _explosaoBolhas(ac, cx, cz, raio, danoArea, atordoa, heroi, alvos, excluirId = null) {
+  _explosaoBolhas(ac, cx, cz, raio, danoArea, atordoa, heroi, alvos, excluirId = null, partePedra = false) {
     this._emitir({
       tipo: 'explosao_bolhas',
       x: cx, y: 0.65, z: cz, raio,
-      arma: ac.armaId, cor: ac.cor,
+      arma: ac?.armaId ?? this.arma.id,
+      cor: ac?.cor ?? '#3de8df',
+      partePedra: Boolean(partePedra),
     });
     for (const a of alvos) {
       if (!a || a.vivo === false || a.peso === 'argola' || a.id === excluirId) continue;
       if (hypot(a.x - cx, a.z - cz) <= raio + (a.raio ?? 0.5)) {
-        this._aplicarAcerto(ac, a, Math.round(danoArea), { empurrao: 1.5, atordoa, extra: { area: true } }, heroi);
+        this._aplicarAcerto(ac, a, Math.round(danoArea), { empurrao: 1.8, atordoa, partePedra, extra: { area: true } }, heroi);
       }
     }
   }
 
-  // ---------------------------------------------------------------- CANA
+  _prenderNaRede(meta, cx, cz, raio, duracao, maxPresos, dano, heroi, alvos, agrupar = false) {
+    let presos = 0;
+    let acertou = false;
+    const candidatos = [];
+    for (const a of alvos) {
+      if (!a || a.vivo === false || a.peso === 'argola') continue;
+      const d = hypot(a.x - cx, a.z - cz);
+      if (d <= raio + (a.raio ?? 0.5)) candidatos.push({ a, d });
+    }
+    candidatos.sort((u, v) => u.d - v.d);
+    for (const { a } of candidatos) {
+      const pequeno = a.peso !== 'pesado';
+      if (pequeno && presos < maxPresos) {
+        a.preso = max(a.preso ?? 0, duracao);
+        presos += 1;
+        acertou = true;
+        if (agrupar && this.moverAlvos && !a.imovel) {
+          const dx = cx - a.x, dz = cz - a.z;
+          const d = hypot(dx, dz);
+          if (d > 0.3) {
+            a.x += (dx / d) * min(d * 0.45, 0.7);
+            a.z += (dz / d) * min(d * 0.45, 0.7);
+          }
+        }
+        this._emitir({
+          tipo: 'prendeu',
+          alvoId: a.id,
+          duracao,
+          arma: meta.armaId,
+          tipoArma: 'rede',
+          x: a.x, y: (a.y ?? 0) + 0.65, z: a.z,
+          cor: meta.cor,
+        });
+        this._aplicarAcerto(meta, a, dano, { atordoa: 0.2, extra: { rede: true } }, heroi);
+      } else if (!pequeno) {
+        // Inimigo pesado não fica preso na rede, mas sente o impacto leve
+        acertou = true;
+        this._aplicarAcerto(meta, a, Math.max(4, Math.round(dano * 0.5)), { atordoa: meta.nivel >= 2 ? 0.35 : 0, extra: { rede: true } }, heroi);
+      }
+    }
+    return { presos, acertou };
+  }
+
+  _passoProjeteis(dt, heroi, alvos) {
+    for (const p of this._projeteis) {
+      if (!p.vivo) continue;
+      const passo = p.vel * dt;
+      p.dist += passo;
+      p.x += sin(p.angulo) * passo;
+      p.z += cos(p.angulo) * passo;
+
+      if (p.tipo === 'onda_agua') {
+        const fx = sin(p.angulo), fz = cos(p.angulo);
+        const meiaLarg = p.largura * 0.5;
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola' || p.acertados.has(a.id)) continue;
+          const dx = a.x - p.x, dz = a.z - p.z;
+          const prof = abs(dx * fx + dz * fz);
+          const lat = abs(dx * fz - dz * fx);
+          if (prof <= 0.75 + (a.raio ?? 0.5) && lat <= meiaLarg + (a.raio ?? 0.5)) {
+            p.acertados.add(a.id);
+            p.acertou = true;
+            this._aplicarAcerto(p.meta, a, p.dano, { empurrao: p.empurrao, atordoa: p.atordoa, extra: { onda: true } }, heroi);
+          }
+        }
+        if (p.dist >= p.alcance) {
+          p.vivo = false;
+          if (p.raioExplosao > 0) {
+            this._explosaoBolhas(p.meta, p.x, p.z, p.raioExplosao, p.dano * 0.55, p.atordoa, heroi, alvos);
+          } else if (!p.acertou) {
+            this._emitir({ tipo: 'errou', arma: p.meta.armaId, tipoArma: 'tridente', modo: 'forte', x: p.x, y: p.y, z: p.z });
+          }
+        }
+      } else if (p.tipo === 'rede') {
+        let bateu = false;
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola') continue;
+          if (hypot(a.x - p.x, a.z - p.z) <= (a.raio ?? 0.55) + 0.55) {
+            bateu = true;
+            break;
+          }
+        }
+        if (bateu || p.dist >= p.alcance) {
+          p.vivo = false;
+          const { acertou } = this._prenderNaRede(
+            p.meta, p.x, p.z, p.raioRede, p.duracaoPrisao, p.maxPresos, p.dano, heroi, alvos, p.meta.nivel >= 2,
+          );
+          if (!acertou) {
+            this._emitir({ tipo: 'errou', arma: p.meta.armaId, tipoArma: 'rede', modo: 'forte', x: p.x, y: 0.35, z: p.z });
+          }
+        }
+      } else if (p.tipo === 'pedra') {
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola') continue;
+          if (hypot(a.x - p.x, a.z - p.z) <= (a.raio ?? 0.55) + 0.28) {
+            p.vivo = false;
+            p.acertou = true;
+            this._aplicarAcerto(p.meta, a, p.dano, { empurrao: p.empurrao, atordoa: p.atordoa, extra: { tiro: true } }, heroi);
+            break;
+          }
+        }
+        if (p.vivo && p.dist >= p.alcance) {
+          p.vivo = false;
+          this._emitir({ tipo: 'errou', arma: p.meta.armaId, tipoArma: 'estilingue', modo: p.meta.modo, x: p.x, y: p.y, z: p.z });
+        }
+      }
+    }
+    this._projeteis = this._projeteis.filter((p) => p.vivo);
+  }
+
+  // ---------------------------------------------------------------- CANA (GRUPO 1)
   _passoCana(ac, dt, heroi, alvos) {
     const cfg = ac.cfg;
     const hy = (heroi.y ?? 0) + 0.9;
 
-    // 1) Chicotada normal em arco à frente
     if (ac.modo === 'normal') {
       if (ac.fase === 'preparacao') {
         if (ac.tempo >= cfg.prep) {
@@ -359,7 +487,6 @@ export class CombateArmas {
             this._aplicarAcerto(ac, a, cfg.dano, { empurrao: cfg.empurrao, atordoa: cfg.atordoa ?? 0 }, heroi);
           }
         }
-        // Nível 3 (Cana Lendária): dispara onda turquesa extra à frente
         if (cfg.efeito === 'onda_turquesa' && !ac.ondaDisparada && ac.tempo >= cfg.acerto * 0.45) {
           ac.ondaDisparada = true;
           const fx = sin(ac.angulo), fz = cos(ac.angulo);
@@ -390,7 +517,6 @@ export class CombateArmas {
       return;
     }
 
-    // 2) Golpe forte da cana: lança a isca, prende e puxa o inimigo (ou solta isca ativa)
     const fx = sin(ac.angulo), fz = cos(ac.angulo);
     if (ac.fase === 'preparacao') {
       ac.px = heroi.x; ac.py = hy; ac.pz = heroi.z;
@@ -419,7 +545,6 @@ export class CombateArmas {
           this._emitir({ tipo: 'prendeu', alvoId: a.id, arma: ac.armaId, tipoArma: 'cana', x: a.x, y: 0.7, z: a.z });
           this._aplicarAcerto(ac, a, cfg.dano, { atordoa: cfg.atordoa ?? 0 }, heroi);
           this._soltarIscaAtiva(ac, a.x, a.z);
-          // N3 turbilhão: puxa inimigos vizinhos para perto do ponto de impacto
           if (cfg.raioExtra > 0) {
             this._explosaoBolhas(ac, a.x, a.z, cfg.raioExtra, cfg.dano * 0.45, cfg.atordoa * 0.6, heroi, alvos, a.id);
             for (const v of alvos) {
@@ -496,7 +621,7 @@ export class CombateArmas {
     }
   }
 
-  // ---------------------------------------------------------------- ARPÃO
+  // ---------------------------------------------------------------- ARPÃO (GRUPO 1)
   _passoArpao(ac, dt, heroi, alvos, deslocHeroi) {
     const cfg = ac.cfg;
     const hy = (heroi.y ?? 0) + 0.95;
@@ -529,7 +654,6 @@ export class CombateArmas {
             ac.acertouAlgo = true;
           }
 
-          // N3 perfurante: se acertou um leve e há outro alvo atrás, pode perfurar o primeiro e seguir até prender o último
           const haOutroAtras = cfg.perfuraLeves && a.peso === 'leve' && alvos.some((o) =>
             o && o.vivo !== false && !ac.acertados.has(o.id) &&
             ((o.x - ac.px) * fx + (o.z - ac.pz) * fz) > 0.2 &&
@@ -603,7 +727,6 @@ export class CombateArmas {
         }
         ac.px = a.x; ac.py = hy; ac.pz = a.z;
       } else {
-        // N2/N3 fisga dupla: dano extra + atordoamento quando o puxão conclui!
         if (!puxaHeroi && cfg.danoPuxao > 0) {
           this._aplicarAcerto(ac, a, cfg.danoPuxao, { atordoa: cfg.atordoa, extra: { fisga: true } }, heroi);
         } else if (cfg.atordoa > 0 && a.peso !== 'argola') {
@@ -639,13 +762,12 @@ export class CombateArmas {
     }
   }
 
-  // ---------------------------------------------------------------- LANÇA
+  // ---------------------------------------------------------------- LANÇA (GRUPO 1)
   _passoLanca(ac, dt, heroi, alvos) {
     const cfg = ac.cfg;
     const hy = (heroi.y ?? 0) + 0.92;
     const fx = sin(ac.angulo), fz = cos(ac.angulo);
 
-    // 1) Estocada longa e fina (combinação de 3 golpes)
     if (ac.modo === 'normal') {
       const mult = MULT_COMBO[ac.golpe - 1] ?? 1.0;
       const alcanceReal = cfg.alcance * (ac.golpe === 3 ? 1.25 : 1.0);
@@ -695,7 +817,6 @@ export class CombateArmas {
       return;
     }
 
-    // 2) Golpe forte da lança: arremessa à frente e volta à mão!
     if (ac.fase === 'preparacao') {
       ac.px = heroi.x; ac.py = hy; ac.pz = heroi.z;
       if (ac.tempo >= cfg.prep) {
@@ -718,7 +839,6 @@ export class CombateArmas {
           ac.acertados.add(a.id);
           this._aplicarAcerto(ac, a, cfg.dano, { empurrao: 1.8, atordoa: cfg.atordoa ?? 0 }, heroi);
           if (ac.nivel === 1) {
-            // N1 para no primeiro alvo e começa o retorno
             ac.fase = 'retorno';
             ac.tempo = 0;
             return;
@@ -753,7 +873,6 @@ export class CombateArmas {
       ac.px += (dx / d) * passo;
       ac.pz += (dz / d) * passo;
       ac.py = hy;
-      // N2 e N3 acertam novamente na volta!
       if (cfg.acertaVolta) {
         for (const a of alvos) {
           if (!a || a.vivo === false || a.peso === 'argola' || ac.acertadosVolta.has(a.id)) continue;
@@ -770,6 +889,305 @@ export class CombateArmas {
     }
   }
 
+  // ---------------------------------------------------------------- TRIDENTE (GRUPO 2)
+  _passoTridente(ac, dt, heroi, alvos) {
+    const cfg = ac.cfg;
+    const hy = (heroi.y ?? 0) + 0.92;
+    const fx = sin(ac.angulo), fz = cos(ac.angulo);
+
+    if (ac.modo === 'normal') {
+      if (ac.fase === 'preparacao') {
+        if (ac.tempo >= cfg.prep) {
+          ac.fase = 'acerto';
+          ac.tempo = 0;
+          this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'tridente', modo: 'normal', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        }
+        return;
+      }
+      if (ac.fase === 'acerto') {
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola' || ac.acertados.has(a.id)) continue;
+          const dx = a.x - heroi.x, dz = a.z - heroi.z;
+          const frente = dx * fx + dz * fz;
+          if (frente < -0.1 || frente > cfg.alcance + (a.raio ?? 0.5)) continue;
+          const lat = abs(dx * fz - dz * fx);
+          if (lat <= cfg.largura * 0.5 + (a.raio ?? 0.5)) {
+            ac.acertados.add(a.id);
+            this._aplicarAcerto(ac, a, cfg.dano, { empurrao: cfg.empurrao, atordoa: cfg.atordoa ?? 0 }, heroi);
+          }
+        }
+        if (ac.tempo >= cfg.acerto) {
+          if (!ac.acertouAlgo) {
+            this._emitir({ tipo: 'errou', arma: ac.armaId, tipoArma: 'tridente', modo: 'normal', x: heroi.x, y: hy, z: heroi.z });
+          }
+          ac.fase = 'recuperacao';
+          ac.tempo = 0;
+        }
+        return;
+      }
+      if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+      return;
+    }
+
+    // Golpe forte do tridente: onda de água que corre à frente
+    if (ac.fase === 'preparacao') {
+      if (ac.tempo >= cfg.prep) {
+        this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'tridente', modo: 'forte', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        this._emitir({ tipo: 'onda', arma: ac.armaId, x: heroi.x + fx * 0.8, y: 0.45, z: heroi.z + fz * 0.8, angulo: ac.angulo, raio: cfg.larguraOnda * 0.5, cor: ac.cor });
+        this._projeteis.push({
+          tipo: 'onda_agua',
+          vivo: true,
+          acertou: false,
+          x: heroi.x + fx * 0.6,
+          y: 0.45,
+          z: heroi.z + fz * 0.6,
+          angulo: ac.angulo,
+          dist: 0,
+          alcance: cfg.alcance,
+          vel: cfg.velProj,
+          largura: cfg.larguraOnda,
+          dano: cfg.dano,
+          empurrao: cfg.empurrao,
+          atordoa: cfg.atordoa,
+          raioExplosao: cfg.raioExplosao ?? 0,
+          cor: ac.cor,
+          acertados: new Set(),
+          meta: { armaId: ac.armaId, tipoArma: 'tridente', modo: 'forte', nivel: ac.nivel, golpe: 1, angulo: ac.angulo, cor: ac.cor },
+        });
+        ac.fase = 'recuperacao';
+        ac.tempo = 0;
+      }
+      return;
+    }
+    if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+  }
+
+  // ---------------------------------------------------------------- REDE (GRUPO 2)
+  _passoRede(ac, dt, heroi, alvos) {
+    const cfg = ac.cfg;
+    const hy = (heroi.y ?? 0) + 0.85;
+    const fx = sin(ac.angulo), fz = cos(ac.angulo);
+
+    if (ac.modo === 'normal') {
+      if (ac.fase === 'preparacao') {
+        if (ac.tempo >= cfg.prep) {
+          ac.fase = 'acerto';
+          ac.tempo = 0;
+          this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'rede', modo: 'normal', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        }
+        return;
+      }
+      if (ac.fase === 'acerto') {
+        const meiaAbertura = cfg.arco * 0.5;
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola' || ac.acertados.has(a.id)) continue;
+          const dx = a.x - heroi.x, dz = a.z - heroi.z;
+          const d = hypot(dx, dz);
+          if (d > cfg.alcance + (a.raio ?? 0.5)) continue;
+          if (abs(normalizarAngulo(atan2(dx, dz) - ac.angulo)) > meiaAbertura) continue;
+          ac.acertados.add(a.id);
+          if (a.peso !== 'pesado' && ac.presosQtd < cfg.maxPresos) {
+            a.preso = max(a.preso ?? 0, cfg.duracaoPrisao);
+            ac.presosQtd += 1;
+            this._emitir({ tipo: 'prendeu', alvoId: a.id, duracao: cfg.duracaoPrisao, arma: ac.armaId, tipoArma: 'rede', x: a.x, y: 0.65, z: a.z, cor: ac.cor });
+            this._aplicarAcerto(ac, a, cfg.dano, { atordoa: 0.15, extra: { rede: true } }, heroi);
+          } else {
+            this._aplicarAcerto(ac, a, Math.max(4, Math.round(cfg.dano * 0.6)), { extra: { rede: true } }, heroi);
+          }
+        }
+        if (ac.tempo >= cfg.acerto) {
+          if (!ac.acertouAlgo) {
+            this._emitir({ tipo: 'errou', arma: ac.armaId, tipoArma: 'rede', modo: 'normal', x: heroi.x, y: hy, z: heroi.z });
+          }
+          ac.fase = 'recuperacao';
+          ac.tempo = 0;
+        }
+        return;
+      }
+      if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+      return;
+    }
+
+    // Golpe forte da rede: lança a rede à frente e captura inimigos leves na área
+    if (ac.fase === 'preparacao') {
+      if (ac.tempo >= cfg.prep) {
+        this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'rede', modo: 'forte', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        this._projeteis.push({
+          tipo: 'rede',
+          vivo: true,
+          acertou: false,
+          x: heroi.x + fx * 0.5,
+          y: 0.75,
+          z: heroi.z + fz * 0.5,
+          angulo: ac.angulo,
+          dist: 0,
+          alcance: cfg.alcance,
+          vel: cfg.velProj,
+          raioRede: cfg.raioRede,
+          duracaoPrisao: cfg.duracaoPrisao,
+          maxPresos: cfg.maxPresos,
+          dano: cfg.dano,
+          cor: ac.cor,
+          meta: { armaId: ac.armaId, tipoArma: 'rede', modo: 'forte', nivel: ac.nivel, golpe: 1, angulo: ac.angulo, cor: ac.cor },
+        });
+        ac.fase = 'recuperacao';
+        ac.tempo = 0;
+      }
+      return;
+    }
+    if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+  }
+
+  // ---------------------------------------------------------------- ÂNCORA (GRUPO 2)
+  _passoAncora(ac, dt, heroi, alvos) {
+    const cfg = ac.cfg;
+    const hy = (heroi.y ?? 0) + 0.85;
+    const fx = sin(ac.angulo), fz = cos(ac.angulo);
+
+    // 1) Golpe normal: lento, pesado, atordoa e parte pedras
+    if (ac.modo === 'normal') {
+      if (ac.fase === 'preparacao') {
+        if (ac.tempo >= cfg.prep) {
+          ac.fase = 'acerto';
+          ac.tempo = 0;
+          this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'ancora', modo: 'normal', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+          this._emitir({ tipo: 'impacto_pesado', arma: ac.armaId, partePedra: true, x: heroi.x + fx * (cfg.alcance * 0.7), y: 0.35, z: heroi.z + fz * (cfg.alcance * 0.7), cor: ac.cor });
+        }
+        return;
+      }
+      if (ac.fase === 'acerto') {
+        const meiaAbertura = cfg.arco * 0.5;
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola' || ac.acertados.has(a.id)) continue;
+          const dx = a.x - heroi.x, dz = a.z - heroi.z;
+          const d = hypot(dx, dz);
+          if (d > cfg.alcance + (a.raio ?? 0.5)) continue;
+          if (abs(normalizarAngulo(atan2(dx, dz) - ac.angulo)) <= meiaAbertura) {
+            ac.acertados.add(a.id);
+            this._aplicarAcerto(ac, a, cfg.dano, { empurrao: cfg.empurrao, atordoa: cfg.atordoa, partePedra: true }, heroi);
+          }
+        }
+        if (ac.tempo >= cfg.acerto) {
+          if (!ac.acertouAlgo) {
+            this._emitir({ tipo: 'errou', arma: ac.armaId, tipoArma: 'ancora', modo: 'normal', x: heroi.x, y: hy, z: heroi.z });
+          }
+          ac.fase = 'recuperacao';
+          ac.tempo = 0;
+        }
+        return;
+      }
+      if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+      return;
+    }
+
+    // 2) Golpe forte da Âncora nível 2 (com corrente): gira 360° à volta do herói!
+    if (cfg.giraCorrente) {
+      if (ac.fase === 'preparacao') {
+        ac.px = heroi.x; ac.py = hy; ac.pz = heroi.z;
+        if (ac.tempo >= cfg.prep) {
+          ac.fase = 'girando';
+          ac.tempo = 0;
+          this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'ancora', modo: 'forte', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        }
+        return;
+      }
+      if (ac.fase === 'girando') {
+        const dur = max(0.1, cfg.duracaoGiro);
+        const frac = min(1, ac.tempo / dur);
+        const angGiro = ac.angulo + frac * (cfg.voltas ?? 2) * Math.PI * 2;
+        const raio = cfg.alcance;
+        ac.px = heroi.x + sin(angGiro) * raio;
+        ac.py = hy;
+        ac.pz = heroi.z + cos(angGiro) * raio;
+
+        for (const a of alvos) {
+          if (!a || a.vivo === false || a.peso === 'argola' || ac.acertados.has(a.id)) continue;
+          const dHeroi = hypot(a.x - heroi.x, a.z - heroi.z);
+          if (dHeroi <= raio + (a.raio ?? 0.55)) {
+            const angAlvo = atan2(a.x - heroi.x, a.z - heroi.z);
+            if (dHeroi < 0.9 || abs(normalizarAngulo(angAlvo - angGiro)) <= 0.65) {
+              ac.acertados.add(a.id);
+              this._aplicarAcerto(ac, a, cfg.dano, { empurrao: cfg.empurrao, atordoa: cfg.atordoa, partePedra: true, extra: { giro: true } }, heroi);
+            }
+          }
+        }
+        if (ac.tempo >= dur) {
+          if (!ac.acertouAlgo) {
+            this._emitir({ tipo: 'errou', arma: ac.armaId, tipoArma: 'ancora', modo: 'forte', x: heroi.x, y: hy, z: heroi.z });
+          }
+          this._emitir({ tipo: 'retornou', arma: ac.armaId, tipoArma: 'ancora', x: heroi.x, y: hy, z: heroi.z });
+          ac.fase = 'recuperacao';
+          ac.tempo = 0;
+        }
+        return;
+      }
+      if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+      return;
+    }
+
+    // 3) Golpe forte da Âncora nível 1: esmagamento frontal em área que parte pedras e atordoa
+    if (ac.fase === 'preparacao') {
+      if (ac.tempo >= cfg.prep) {
+        ac.fase = 'acerto';
+        ac.tempo = 0;
+        const ix = heroi.x + fx * (cfg.alcance * 0.78);
+        const iz = heroi.z + fz * (cfg.alcance * 0.78);
+        this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'ancora', modo: 'forte', x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        this._emitir({ tipo: 'impacto_pesado', arma: ac.armaId, partePedra: true, x: ix, y: 0.35, z: iz, raio: cfg.raioImpacto, cor: ac.cor });
+        this._explosaoBolhas(ac, ix, iz, cfg.raioImpacto, cfg.dano, cfg.atordoa, heroi, alvos, null, true);
+      }
+      return;
+    }
+    if (ac.fase === 'acerto' && ac.tempo >= cfg.acerto) {
+      if (!ac.acertouAlgo) {
+        this._emitir({ tipo: 'errou', arma: ac.armaId, tipoArma: 'ancora', modo: 'forte', x: heroi.x, y: hy, z: heroi.z });
+      }
+      ac.fase = 'recuperacao';
+      ac.tempo = 0;
+      return;
+    }
+    if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+  }
+
+  // ---------------------------------------------------------------- ESTILINGUE (GRUPO 2)
+  _passoEstilingue(ac, dt, heroi) {
+    const cfg = ac.cfg;
+    const hy = (heroi.y ?? 0) + 1.0;
+
+    if (ac.fase === 'preparacao') {
+      if (ac.tempo >= cfg.prep) {
+        const n = max(1, cfg.tiros ?? 1);
+        const leque = cfg.leque ?? 0;
+        this._emitir({ tipo: 'disparou', arma: ac.armaId, tipoArma: 'estilingue', modo: ac.modo, tiros: n, x: heroi.x, y: hy, z: heroi.z, angulo: ac.angulo });
+        for (let k = 0; k < n; k++) {
+          const offset = n === 1 ? 0 : (k / (n - 1) - 0.5) * leque;
+          const ang = ac.angulo + offset;
+          this._projeteis.push({
+            tipo: 'pedra',
+            vivo: true,
+            acertou: false,
+            x: heroi.x + sin(ang) * 0.45,
+            y: hy,
+            z: heroi.z + cos(ang) * 0.45,
+            angulo: ang,
+            dist: 0,
+            alcance: cfg.alcance,
+            vel: cfg.velProj,
+            dano: cfg.dano,
+            empurrao: cfg.empurrao ?? 1.0,
+            atordoa: cfg.atordoa ?? 0,
+            cor: ac.cor,
+            meta: { armaId: ac.armaId, tipoArma: 'estilingue', modo: ac.modo, nivel: ac.nivel, golpe: 1, angulo: ang, cor: ac.cor },
+          });
+        }
+        ac.fase = 'recuperacao';
+        ac.tempo = 0;
+      }
+      return;
+    }
+    if (ac.fase === 'recuperacao' && ac.tempo >= cfg.rec) this._acao = null;
+  }
+
   /** Instantâneo sem Three.js para efeitos.js, animação do herói e HUD. */
   estado(heroi = { x: 0, y: 0, z: 0, angulo: 0 }) {
     const ac = this._acao;
@@ -783,23 +1201,25 @@ export class CombateArmas {
     if (ac) {
       const temCorda = (ac.tipoArma === 'arpao' || (ac.tipoArma === 'cana' && ac.modo === 'forte'))
         && (ac.fase === 'voo' || ac.fase === 'puxando' || ac.fase === 'retorno');
+      const temCorrente = ac.tipoArma === 'ancora' && ac.fase === 'girando';
 
-      if (temCorda) {
+      if (temCorda || temCorrente) {
         corda = {
           ativa: true,
           x0: heroi.x, y0: hy, z0: heroi.z,
           x1: ac.px, y1: ac.py, z1: ac.pz,
-          tensao: ac.fase === 'puxando' ? 1 : 0.35,
-          cor: ac.tipoArma === 'arpao' ? '#f0d8a8' : '#e6f7ff',
+          tensao: temCorrente || ac.fase === 'puxando' ? 1 : 0.35,
+          cor: temCorrente ? '#c2a46c' : (ac.tipoArma === 'arpao' ? '#f0d8a8' : '#e6f7ff'),
         };
         projetil = {
           ativo: true,
-          tipo: ac.tipoArma === 'arpao' ? 'arpao' : 'isca',
+          tipo: temCorrente ? 'ancora' : (ac.tipoArma === 'arpao' ? 'arpao' : 'isca'),
           x: ac.px, y: ac.py, z: ac.pz,
-          angulo: ac.angulo,
+          angulo: temCorrente ? atan2(ac.px - heroi.x, ac.pz - heroi.z) : ac.angulo,
           voltando: ac.fase === 'retorno',
           cor: ac.cor,
         };
+        if (temCorrente) semArmaNaMao = true;
       }
 
       if (ac.tipoArma === 'lanca' && ac.modo === 'forte' && (ac.fase === 'voo' || ac.fase === 'retorno')) {
@@ -814,16 +1234,28 @@ export class CombateArmas {
         };
       }
 
-      if (ac.modo === 'normal' && ac.fase === 'acerto') {
+      if (ac.fase === 'acerto' && (ac.modo === 'normal' || ac.tipoArma === 'ancora')) {
         const dur = ac.cfg.acerto || 0.1;
+        const ehArco = ac.tipoArma === 'cana' || ac.tipoArma === 'rede' || ac.tipoArma === 'ancora';
         rasto = {
-          tipo: ac.tipoArma === 'cana' ? 'arco' : 'estocada',
+          tipo: ehArco ? 'arco' : 'estocada',
           x: heroi.x, y: hy, z: heroi.z,
           angulo: ac.angulo,
           alcance: ac.cfg.alcance * (ac.tipoArma === 'lanca' && ac.golpe === 3 ? 1.25 : 1.0),
-          arco: ac.cfg.arco ?? 0.35,
-          largura: ac.cfg.largura ?? 0.6,
-          progresso: min(1, ac.tempo / dur),
+          arco: ac.cfg.arco ?? 1.5,
+          largura: ac.cfg.largura ?? 0.65,
+          progresso: min(1, ac.tempo / max(1e-4, dur)),
+          cor: ac.cor,
+        };
+      } else if (temCorrente) {
+        rasto = {
+          tipo: 'arco',
+          x: heroi.x, y: hy, z: heroi.z,
+          angulo: atan2(ac.px - heroi.x, ac.pz - heroi.z),
+          alcance: ac.cfg.alcance,
+          arco: Math.PI * 1.6,
+          largura: 0.9,
+          progresso: min(1, ac.tempo / max(0.1, ac.cfg.duracaoGiro ?? 0.72)),
           cor: ac.cor,
         };
       }
@@ -844,6 +1276,10 @@ export class CombateArmas {
       semArmaNaMao,
       corda,
       projetil,
+      projeteis: this._projeteis.map((p) => ({
+        tipo: p.tipo, x: p.x, y: p.y, z: p.z, angulo: p.angulo,
+        largura: p.largura ?? 0.4, cor: p.cor,
+      })),
       rasto,
       iscasAtivas: this._iscasAtivas.map((i) => ({
         uid: i.uid, id: i.id, efeito: i.efeito, cor: i.cor,

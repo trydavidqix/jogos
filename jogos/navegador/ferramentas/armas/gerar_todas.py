@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import DIR_PREVIAS, limpar_cena
 from gerar_autorais import gerar_cana_3, gerar_arpao_2
 from gerar_importadas import MAPA_IMPORTADAS
+from gerar_grupo2 import MAPA_GRUPO2
 
 ORDEM = [
     ("cana_1", MAPA_IMPORTADAS["cana_1"]),
@@ -30,11 +31,19 @@ ORDEM = [
     ("isca_colher", MAPA_IMPORTADAS["isca_colher"]),
     ("isca_peixinho", MAPA_IMPORTADAS["isca_peixinho"]),
     ("isca_articulada", MAPA_IMPORTADAS["isca_articulada"]),
+    ("tridente_1", MAPA_GRUPO2["tridente_1"]),
+    ("tridente_2", MAPA_GRUPO2["tridente_2"]),
+    ("rede_1", MAPA_GRUPO2["rede_1"]),
+    ("rede_2", MAPA_GRUPO2["rede_2"]),
+    ("ancora_1", MAPA_GRUPO2["ancora_1"]),
+    ("ancora_2", MAPA_GRUPO2["ancora_2"]),
+    ("estilingue_1", MAPA_GRUPO2["estilingue_1"]),
+    ("estilingue_2", MAPA_GRUPO2["estilingue_2"]),
 ]
 
 
-def montar_prancha(nomes):
-    """Monta uma grade 4x4 reduzida com todas as previas geradas para visao de familia."""
+def montar_prancha(nomes, arquivo="_resumo.png"):
+    """Monta uma grade reduzida com as previas geradas para visao de familia."""
     arquivos = [os.path.join(DIR_PREVIAS, f"{n}.png") for n in nomes if os.path.exists(os.path.join(DIR_PREVIAS, f"{n}.png"))]
     if len(arquivos) < 2:
         return
@@ -52,7 +61,6 @@ def montar_prancha(nomes):
         tile = arr.reshape((th, tw, 4))
         r = idx // cols
         c = idx % cols
-        # No Blender y=0 fica embaixo: inverter ordem das linhas para a primeira arma ficar no topo
         y0 = (rows - 1 - r) * th
         x0 = c * tw
         grade[y0:y0 + th, x0:x0 + tw, :] = tile
@@ -61,7 +69,7 @@ def montar_prancha(nomes):
     out_im = bpy.data.images.new("prancha_armas", width=cols * tw, height=rows * th, alpha=False)
     out_im.colorspace_settings.name = "sRGB"
     out_im.pixels.foreach_set(np.clip(grade, 0.0, 1.0).ravel())
-    destino = os.path.join(DIR_PREVIAS, "_resumo.png")
+    destino = os.path.join(DIR_PREVIAS, arquivo)
     out_im.filepath_raw = destino
     out_im.file_format = "PNG"
     out_im.save()
@@ -80,7 +88,9 @@ def main():
     for nome in nomes_exec:
         print(f"\n--- Gerando {nome} ---")
         mapa[nome]()
-    montar_prancha([n for n, _ in ORDEM])
+    montar_prancha([n for n, _ in ORDEM], "_resumo.png")
+    if any(n in MAPA_GRUPO2 for n in nomes_exec):
+        montar_prancha(list(MAPA_GRUPO2.keys()), "_resumo_grupo2.png")
     print("\nConcluido: todas as pecas solicitadas foram geradas.")
 
 

@@ -69,11 +69,11 @@ kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px
 </div>
 <div class="hud" id="barra-baixo">
   <div class="linha-botoes">
-    <div class="grupo" id="grupoArmas">
-      <span class="etq">Arma</span>
-      <button type="button" class="ativo">1 · Cana</button>
-      <button type="button">2 · Arpão</button>
-      <button type="button">3 · Lança</button>
+    <div class="grupo" id="grupoEspacos">
+      <span class="etq">3 Espaços</span>
+      <button type="button" data-slot="0" class="ativo">1 · Cana</button>
+      <button type="button" data-slot="1">2 · Arpão</button>
+      <button type="button" data-slot="2">3 · Lança</button>
     </div>
     <div class="grupo" id="grupoNiveis">
       <span class="etq">Nível (N)</span>
@@ -89,7 +89,19 @@ kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px
       <button type="button" data-isca="isca_articulada">Articulada</button>
     </div>
   </div>
-  <div id="ajuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> anda · mouse mira · <kbd>Clique</kbd> ataque normal · <kbd>Segurar</kbd>/<kbd>Botão dir.</kbd>/<kbd>F</kbd> golpe forte · <kbd>1</kbd>-<kbd>3</kbd>/roda troca arma · alvos: coral (leve), cinza (pesado), verde (anda), argola (atrás)</div>
+  <div class="linha-botoes">
+    <div class="grupo" id="grupoArsenal">
+      <span class="etq">Equipar no espaço atual</span>
+      <button type="button" data-tipo="cana">Cana</button>
+      <button type="button" data-tipo="arpao">Arpão</button>
+      <button type="button" data-tipo="lanca">Lança</button>
+      <button type="button" data-tipo="tridente">Tridente</button>
+      <button type="button" data-tipo="rede">Rede</button>
+      <button type="button" data-tipo="ancora">Âncora</button>
+      <button type="button" data-tipo="estilingue">Estilingue</button>
+    </div>
+  </div>
+  <div id="ajuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> anda · mouse mira · <kbd>Clique</kbd> ataque normal · <kbd>Segurar</kbd>/<kbd>Botão dir.</kbd>/<kbd>F</kbd> golpe forte · <kbd>1</kbd>-<kbd>3</kbd>/roda troca entre os 3 espaços · <kbd>4</kbd>-<kbd>7</kbd> equipa grupo 2</div>
 </div>
 <script type="module" src="/src/armas/vitrine.js"></script>
 </body>

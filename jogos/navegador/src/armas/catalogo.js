@@ -1,4 +1,4 @@
-// Catálogo do primeiro grupo de armas e iscas de pescador (sem Three.js).
+// Catálogo das armas e iscas de pescador (grupos 1 e 2, sem Three.js).
 // Cada ficheiro mora em public/armas/<ficheiro> com pega em (0, 0, 0) e ponta em +Y.
 
 export const ORCAMENTO = Object.freeze({
@@ -10,7 +10,15 @@ export const TIPOS = Object.freeze([
   { id: 'cana', nome: 'Canas', altura: 1.3 },
   { id: 'arpao', nome: 'Arpões', altura: 1.2 },
   { id: 'lanca', nome: 'Lanças', altura: 1.2 },
+  { id: 'tridente', nome: 'Tridentes', altura: 1.3 },
+  { id: 'rede', nome: 'Redes', altura: 1.0 },
+  { id: 'ancora', nome: 'Âncoras', altura: 1.15 },
+  { id: 'estilingue', nome: 'Estilingues', altura: 0.4 },
   { id: 'isca', nome: 'Iscas', altura: 0.12 },
+]);
+
+export const TIPOS_ARMA = Object.freeze([
+  'cana', 'arpao', 'lanca', 'tridente', 'rede', 'ancora', 'estilingue',
 ]);
 
 export const CUSTO_MELHORIA = Object.freeze({
@@ -19,6 +27,7 @@ export const CUSTO_MELHORIA = Object.freeze({
 });
 
 export const ARMAS = Object.freeze([
+  // ==================== GRUPO 1 (APROVADO — NÃO ALTERAR NÚMEROS) ====================
   // Canas (1,3 m · nós "ponta" e "linha")
   {
     id: 'cana_1',
@@ -308,6 +317,223 @@ export const ARMAS = Object.freeze([
     cor: '#4fe068',
     descricao: 'Cortada em três partes com eixos; nada sozinha em ziguezague e distrai inimigos.',
   },
+
+  // ==================== GRUPO 2 (TRIDENTE, REDE, ÂNCORA, ESTILINGUE) ====================
+  // Tridentes (1,30–1,35 m · nó "ponta")
+  {
+    id: 'tridente_1',
+    nome: 'Tridente de Ferro',
+    tipo: 'tridente',
+    nivel: 1,
+    ficheiro: 'tridente_1.glb',
+    dano: 24,
+    alcance: 7.0,
+    altura: 1.3,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#52c8e8',
+    descricao: 'Três pontas largas de ferro; o golpe forte lança uma onda de água à frente.',
+    normal: {
+      dano: 24, alcance: 2.9, largura: 1.05,
+      prep: 0.11, acerto: 0.10, rec: 0.17,
+      folego: 10, empurrao: 1.8, perfura: true, atordoa: 0,
+      efeito: 'tres_pontas',
+    },
+    forte: {
+      dano: 34, alcance: 7.0, larguraOnda: 2.2, velProj: 14,
+      prep: 0.24, rec: 0.22, folego: 22,
+      empurrao: 3.2, atordoa: 0.45, raioExplosao: 0,
+      efeito: 'onda_agua',
+    },
+  },
+  {
+    id: 'tridente_2',
+    nome: 'Tridente Dourado',
+    tipo: 'tridente',
+    nivel: 2,
+    ficheiro: 'tridente_2.glb',
+    dano: 38,
+    alcance: 9.2,
+    altura: 1.35,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#f5c23b',
+    descricao: 'Tridente dourado real: onda larga que empurra longe e estoura em bolhas no final.',
+    normal: {
+      dano: 38, alcance: 3.4, largura: 1.25,
+      prep: 0.10, acerto: 0.10, rec: 0.16,
+      folego: 12, empurrao: 2.4, perfura: true, atordoa: 0.35,
+      efeito: 'tres_pontas_dourado',
+    },
+    forte: {
+      dano: 54, alcance: 9.2, larguraOnda: 3.2, velProj: 17,
+      prep: 0.22, rec: 0.20, folego: 24,
+      empurrao: 4.5, atordoa: 0.75, raioExplosao: 2.2,
+      efeito: 'mare_dourada',
+    },
+  },
+
+  // Redes (0,95–1,20 m · nó "ponta")
+  {
+    id: 'rede_1',
+    nome: 'Rede Pequena',
+    tipo: 'rede',
+    nivel: 1,
+    ficheiro: 'rede_1.glb',
+    dano: 8,
+    alcance: 5.5,
+    altura: 0.95,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#80e0c4',
+    descricao: 'Prende um inimigo pequeno por alguns segundos; golpe forte lança a rede à frente.',
+    normal: {
+      dano: 8, alcance: 2.5, arco: 1.4,
+      prep: 0.13, acerto: 0.11, rec: 0.20,
+      folego: 10, duracaoPrisao: 2.8, maxPresos: 1, raioRede: 1.0,
+      efeito: 'prende_pequeno',
+    },
+    forte: {
+      dano: 12, alcance: 5.5, velProj: 15,
+      prep: 0.22, rec: 0.24, folego: 18,
+      duracaoPrisao: 3.5, maxPresos: 1, raioRede: 1.25,
+      efeito: 'rede_lancada',
+    },
+  },
+  {
+    id: 'rede_2',
+    nome: 'Rede Grande',
+    tipo: 'rede',
+    nivel: 2,
+    ficheiro: 'rede_2.glb',
+    dano: 14,
+    alcance: 7.2,
+    altura: 1.2,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#3dd4a8',
+    descricao: 'Rede larga reforçada: apanha vários inimigos pequenos de uma vez e os agrupa.',
+    normal: {
+      dano: 14, alcance: 3.2, arco: 2.0,
+      prep: 0.12, acerto: 0.12, rec: 0.19,
+      folego: 12, duracaoPrisao: 4.0, maxPresos: 4, raioRede: 1.7,
+      efeito: 'rede_ampla',
+    },
+    forte: {
+      dano: 20, alcance: 7.2, velProj: 17,
+      prep: 0.20, rec: 0.22, folego: 20,
+      duracaoPrisao: 4.8, maxPresos: 5, raioRede: 2.3,
+      efeito: 'rede_multipla',
+    },
+  },
+
+  // Âncoras (1,10–1,20 m · nó "ponta")
+  {
+    id: 'ancora_1',
+    nome: 'Âncora Enferrujada',
+    tipo: 'ancora',
+    nivel: 1,
+    ficheiro: 'ancora_1.glb',
+    dano: 32,
+    alcance: 2.4,
+    altura: 1.1,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#d69554',
+    descricao: 'Lenta e pesada: atordoa inimigos e parte pedras no golpe normal e no impacto forte.',
+    normal: {
+      dano: 32, alcance: 2.4, arco: 1.55,
+      prep: 0.30, acerto: 0.12, rec: 0.34,
+      folego: 18, empurrao: 3.4, atordoa: 1.2, partePedra: true,
+      efeito: 'pesada',
+    },
+    forte: {
+      dano: 48, alcance: 2.6, raioImpacto: 2.1,
+      prep: 0.36, acerto: 0.14, rec: 0.38,
+      folego: 28, empurrao: 4.5, atordoa: 1.8, partePedra: true,
+      giraCorrente: false, efeito: 'esmagar_pedra',
+    },
+  },
+  {
+    id: 'ancora_2',
+    nome: 'Âncora com Corrente',
+    tipo: 'ancora',
+    nivel: 2,
+    ficheiro: 'ancora_2.glb',
+    dano: 46,
+    alcance: 3.2,
+    altura: 1.2,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#8fb4c9',
+    descricao: 'Âncora de batalha com corrente: no golpe forte gira à volta do herói varrendo 360°.',
+    normal: {
+      dano: 46, alcance: 2.9, arco: 1.85,
+      prep: 0.28, acerto: 0.12, rec: 0.32,
+      folego: 20, empurrao: 4.2, atordoa: 1.6, partePedra: true,
+      efeito: 'impacto_corrente',
+    },
+    forte: {
+      dano: 56, alcance: 3.2, raioImpacto: 3.2,
+      prep: 0.26, duracaoGiro: 0.72, voltas: 2, rec: 0.34,
+      folego: 30, empurrao: 5.0, atordoa: 1.9, partePedra: true,
+      giraCorrente: true, efeito: 'giro_corrente',
+    },
+  },
+
+  // Estilingues (0,38–0,42 m · nó "ponta")
+  {
+    id: 'estilingue_1',
+    nome: 'Estilingue de Madeira',
+    tipo: 'estilingue',
+    nivel: 1,
+    ficheiro: 'estilingue_1.glb',
+    dano: 14,
+    alcance: 12.0,
+    altura: 0.38,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#e0a962',
+    descricao: 'Tiro rápido de longe com pouco fôlego; golpe forte dispara pedra que atordoa.',
+    normal: {
+      dano: 14, alcance: 12.0, velProj: 28,
+      tiros: 1, leque: 0,
+      prep: 0.08, rec: 0.16, folego: 6,
+      empurrao: 0.8, atordoa: 0, efeito: 'tiro_rapido',
+    },
+    forte: {
+      dano: 26, alcance: 16.0, velProj: 35,
+      tiros: 1, leque: 0,
+      prep: 0.20, rec: 0.22, folego: 15,
+      empurrao: 2.2, atordoa: 0.55, efeito: 'pedra_forte',
+    },
+  },
+  {
+    id: 'estilingue_2',
+    nome: 'Estilingue Reforçado',
+    tipo: 'estilingue',
+    nivel: 2,
+    ficheiro: 'estilingue_2.glb',
+    dano: 16,
+    alcance: 14.5,
+    altura: 0.42,
+    nos: ['ponta'],
+    clipe: null,
+    cor: '#4ea8ff',
+    descricao: 'Estilingue reforçado com mira: dispara três tiros em leque a longa distância.',
+    normal: {
+      dano: 16, alcance: 14.5, velProj: 32,
+      tiros: 3, leque: 0.28,
+      prep: 0.08, rec: 0.18, folego: 9,
+      empurrao: 1.0, atordoa: 0.15, efeito: 'tiro_triplo',
+    },
+    forte: {
+      dano: 24, alcance: 18.0, velProj: 38,
+      tiros: 3, leque: 0.22,
+      prep: 0.20, rec: 0.22, folego: 18,
+      empurrao: 2.4, atordoa: 0.65, efeito: 'rajada_tripla',
+    },
+  },
 ]);
 
 export function porId(id) {
@@ -318,7 +544,13 @@ export function porTipo(tipo) {
   return ARMAS.filter((a) => a.tipo === tipo);
 }
 
+export function nivelMaximoDe(tipo) {
+  const lista = ARMAS.filter((a) => a.tipo === tipo);
+  return lista.length ? Math.max(...lista.map((a) => a.nivel)) : 1;
+}
+
 export function porTipoNivel(tipo, nivel) {
-  const n = Math.max(1, Math.min(3, Math.floor(Number(nivel) || 1)));
+  const maxN = nivelMaximoDe(tipo);
+  const n = Math.max(1, Math.min(maxN, Math.floor(Number(nivel) || 1)));
   return ARMAS.find((a) => a.tipo === tipo && a.nivel === n);
 }

@@ -61,13 +61,17 @@ function lerAccessorFloats(json, bin, accIdx) {
   return out;
 }
 
-test('catalogo.js lista as 13 peças do primeiro grupo sem depender do Three.js', () => {
+test('catalogo.js lista as 21 peças dos grupos 1 e 2 sem depender do Three.js', () => {
   const codigo = readFileSync(new URL('../src/armas/catalogo.js', import.meta.url), 'utf8');
   expect(codigo).not.toMatch(/from\s+['"]three/);
-  expect(ARMAS).toHaveLength(13);
+  expect(ARMAS).toHaveLength(21);
   expect(porTipo('cana')).toHaveLength(3);
   expect(porTipo('arpao')).toHaveLength(3);
   expect(porTipo('lanca')).toHaveLength(3);
+  expect(porTipo('tridente')).toHaveLength(2);
+  expect(porTipo('rede')).toHaveLength(2);
+  expect(porTipo('ancora')).toHaveLength(2);
+  expect(porTipo('estilingue')).toHaveLength(2);
   expect(porTipo('isca')).toHaveLength(4);
 
   const ids = new Set();
@@ -84,7 +88,7 @@ test('catalogo.js lista as 13 peças do primeiro grupo sem depender do Three.js'
   }
 });
 
-test('todos os 13 GLBs existem, respeitam orçamento de triângulos, texturas, altura e nós', () => {
+test('todos os 21 GLBs existem, respeitam orçamento de triângulos, texturas, altura e nós', () => {
   for (const a of ARMAS) {
     const url = caminhoGlb(a.ficheiro);
     expect(existsSync(url), `falta ${a.ficheiro}`).toBe(true);

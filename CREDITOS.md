@@ -31,6 +31,7 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
   - vespa: [Flying Hornet](https://sketchfab.com/3d-models/flying-hornet-7f095f24fa284cf1bb6be19c3ee800f4), de Ashley Aslett.
 - Armas e iscas em `jogos/navegador/public/armas` (reduzidas, orientadas e estilizadas por `jogos/navegador/ferramentas/armas/`):
   - `cana_3.glb` (Cana Lendária) e `arpao_2.glb` (Arpão de Mergulho): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_autorais.py`.
+  - `tridente_1.glb`, `rede_1.glb`, `rede_2.glb` e `estilingue_1.glb`: modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo2.py`.
   - Modelos base do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (CC Attribution):
     - `cana_1.glb`: [Bamboo Fishing Rod](https://sketchfab.com/3d-models/none-43d7c0540bb3468f837b23543882434e), de Total_Marginal.
     - `cana_2.glb`: [Fishing Rod](https://sketchfab.com/3d-models/none-86c77e3d23d341cd90245c21402f68b9), de emelyarules.
@@ -43,3 +44,7 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
     - `isca_colher.glb`: [Fishing Lures](https://sketchfab.com/3d-models/none-6257dfdbeacc459fb660f3ae7f84534f), de Mikhail Antonov.
     - `isca_peixinho.glb`: [Fishing lure Chubby 38 #3](https://sketchfab.com/3d-models/none-209706089c414a73b4c2907f2d34024d), de Zverev Kirill.
     - `isca_articulada.glb`: [Fishing Lures #2](https://sketchfab.com/3d-models/none-a778025e1a494cb1ade613d18cbe033e), de Mikhail Antonov (cortada em 3 partes e animada com o clipe `nadar` por nós).
+    - `tridente_2.glb`: [Stylized trident](https://sketchfab.com/3d-models/none-eb37a1a2d91744169721812d97c2507c), de Lisnik234.
+    - `estilingue_2.glb`: [Slingshot](https://sketchfab.com/3d-models/none-7c00a1667b2c4413b4dcb24500f05892), de justincrazyeyes.
+  - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
+    - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).

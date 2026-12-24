@@ -10,7 +10,7 @@ const SEG_CORDA = 16;
 const LADOS_CORDA = 4;
 const SEG_RASTO = 14;
 const MAX_BOLHAS = 96;
-const MAX_PROJ = 6;
+const MAX_PROJ = 24;
 const MAX_NUMEROS = 10;
 const MAX_QUADS_NUM = 32;
 const ATLAS_CHARS = '0123456789!';
@@ -238,8 +238,8 @@ export function criarEfeitos(cena, { mostrarNumeros = true } = {}) {
         salpicar(ev.x, ev.y ?? 0.7, ev.z, ev.golpe === 3 ? 20 : 13, ev.cor ?? '#4ef2ea', ev.golpe === 3 ? 4.0 : 3.0);
         mostrarNumero(ev.x, ev.y ?? 0.7, ev.z, ev.dano);
       } else if (ev.tipo === 'prendeu') {
-        salpicar(ev.x, ev.y ?? 0.7, ev.z, 10, '#fff0a6', 2.4);
-      } else if (ev.tipo === 'onda' || ev.tipo === 'explosao_bolhas') {
+        salpicar(ev.x, ev.y ?? 0.7, ev.z, ev.tipoArma === 'rede' ? 14 : 10, ev.tipoArma === 'rede' ? '#7ef0cc' : '#fff0a6', 2.4);
+      } else if (ev.tipo === 'onda' || ev.tipo === 'explosao_bolhas' || ev.tipo === 'impacto_pesado') {
         salpicar(ev.x, ev.y ?? 0.5, ev.z, 24, ev.cor ?? '#3de8df', 4.6);
       } else if (ev.tipo === 'atraiu' || ev.tipo === 'distraiu') {
         salpicar(ev.x, ev.y ?? 0.4, ev.z, 7, ev.tipo === 'atraiu' ? '#ffd257' : '#6cf082', 1.8);
@@ -396,12 +396,33 @@ export function criarEfeitos(cena, { mostrarNumeros = true } = {}) {
       tmpQuat.setFromEuler(tmpEuler);
       if (p.tipo === 'lanca') tmpEsc.set(0.65, 0.65, 3.2);
       else if (p.tipo === 'arpao') tmpEsc.set(0.75, 0.75, 1.5);
+      else if (p.tipo === 'ancora') tmpEsc.set(2.2, 2.2, 2.2);
       else tmpEsc.set(0.7, 0.7, 0.7);
       tmpM4.compose(tmpPos, tmpQuat, tmpEsc);
       malhaProj.setMatrixAt(n, tmpM4);
       tmpCor.set(p.cor ?? '#5ceeff');
       malhaProj.setColorAt(n, tmpCor);
       n++;
+    }
+
+    const livres = estado?.projeteis ?? LISTA_VAZIA;
+    for (let i = 0; i < livres.length && n < MAX_PROJ; i++) {
+      const lp = livres[i];
+      tmpPos.set(lp.x, lp.y, lp.z);
+      tmpEuler.set(0, lp.angulo ?? 0, 0);
+      tmpQuat.setFromEuler(tmpEuler);
+      if (lp.tipo === 'onda_agua') tmpEsc.set(max(4.0, (lp.largura ?? 2.0) * 3.8), 2.4, 2.2);
+      else if (lp.tipo === 'rede') tmpEsc.set(3.2, 1.2, 3.2);
+      else tmpEsc.set(0.85, 0.85, 1.0);
+      tmpM4.compose(tmpPos, tmpQuat, tmpEsc);
+      malhaProj.setMatrixAt(n, tmpM4);
+      tmpCor.set(lp.cor ?? '#5ceeff');
+      malhaProj.setColorAt(n, tmpCor);
+      n++;
+
+      if ((lp.tipo === 'onda_agua' || lp.tipo === 'rede') && random() < dt * 16) {
+        gerarBolha(lp.x, lp.y, lp.z, (random() - 0.5) * 1.4, 1.2, (random() - 0.5) * 1.4, 0.06, 0.35, 1, lp.cor ?? '#62f5ec');
+      }
     }
 
     const ativas = estado?.iscasAtivas ?? LISTA_VAZIA;

@@ -1,14 +1,17 @@
 // Inventário de armas e iscas do pescador (sem Three.js).
-// - Três espaços fixos: 0 = cana, 1 = arpao, 2 = lanca (teclas 1, 2, 3 ou roda do rato).
+// - Só TRÊS espaços equipados de cada vez (teclas 1, 2, 3 ou roda do rato), escolhidos entre
+//   todas as armas disponíveis (cana, arpão, lança, tridente, rede, âncora, estilingue).
 // - Troca de isca (Minhoca, Colher, Peixinho, Articulada).
 // - Melhoria com peixes, conchas e peças de chefe.
 // - Persistência em localStorage['armas-v1'], tolerando dados estragados ou storage bloqueado.
 
-import { CUSTO_MELHORIA, porTipoNivel } from './catalogo.js';
+import { CUSTO_MELHORIA, TIPOS_ARMA, nivelMaximoDe, porTipoNivel } from './catalogo.js';
 import { LISTA_ISCAS, obterIsca } from './iscas.js';
 
 export const CHAVE_STORAGE = 'armas-v1';
-export const ESPACOS = Object.freeze(['cana', 'arpao', 'lanca']);
+export const ESPACOS_PADRAO = Object.freeze(['cana', 'arpao', 'lanca']);
+export const ESPACOS = ESPACOS_PADRAO; // compatibilidade
+export const MAX_ESPACOS = 3;
 
 const inteiro = (v, min, max, padrao) => {
   const n = Math.floor(Number(v));
@@ -16,21 +19,52 @@ const inteiro = (v, min, max, padrao) => {
   return Math.max(min, Math.min(max, n));
 };
 
+function niveisPadrao() {
+  const out = {};
+  for (const t of TIPOS_ARMA) out[t] = 1;
+  return out;
+}
+
 function estadoPadrao() {
   return {
     espaco: 0,
-    niveis: { cana: 1, arpao: 1, lanca: 1 },
+    espacos: [...ESPACOS_PADRAO],
+    niveis: niveisPadrao(),
     isca: 'isca_minhoca',
     recursos: { peixes: 0, conchas: 0, pecasChefe: 0 },
   };
 }
 
+function normalizarEspacos(rawEspacos) {
+  const unicos = [];
+  if (Array.isArray(rawEspacos)) {
+    for (const t of rawEspacos) {
+      if (typeof t === 'string' && TIPOS_ARMA.includes(t) && !unicos.includes(t)) {
+        unicos.push(t);
+        if (unicos.length === MAX_ESPACOS) break;
+      }
+    }
+  }
+  for (const fallback of ESPACOS_PADRAO) {
+    if (unicos.length >= MAX_ESPACOS) break;
+    if (!unicos.includes(fallback)) unicos.push(fallback);
+  }
+  for (const t of TIPOS_ARMA) {
+    if (unicos.length >= MAX_ESPACOS) break;
+    if (!unicos.includes(t)) unicos.push(t);
+  }
+  return unicos.slice(0, MAX_ESPACOS);
+}
+
 function normalizar(raw) {
   const base = estadoPadrao();
   if (!raw || typeof raw !== 'object') return base;
-  base.espaco = inteiro(raw.espaco, 0, ESPACOS.length - 1, 0);
+  base.espacos = normalizarEspacos(raw.espacos);
+  base.espaco = inteiro(raw.espaco, 0, MAX_ESPACOS - 1, 0);
   if (raw.niveis && typeof raw.niveis === 'object') {
-    for (const t of ESPACOS) base.niveis[t] = inteiro(raw.niveis[t], 1, 3, 1);
+    for (const t of TIPOS_ARMA) {
+      base.niveis[t] = inteiro(raw.niveis[t], 1, nivelMaximoDe(t), 1);
+    }
   }
   if (typeof raw.isca === 'string' && LISTA_ISCAS.includes(raw.isca)) {
     base.isca = raw.isca;
@@ -60,13 +94,20 @@ export class InventarioArmas {
   }
 
   get espaco() { return this._dados.espaco; }
-  get tipoAtual() { return ESPACOS[this._dados.espaco]; }
+  get espacos() { return [...this._dados.espacos]; }
+  get tipoAtual() { return this._dados.espacos[this._dados.espaco]; }
   get iscaAtual() { return this._dados.isca; }
   get recursos() { return { ...this._dados.recursos }; }
   get niveis() { return { ...this._dados.niveis }; }
 
   armaAtual() {
     const tipo = this.tipoAtual;
+    return porTipoNivel(tipo, this._dados.niveis[tipo]);
+  }
+
+  armaNoEspaco(indice) {
+    const idx = inteiro(indice, 0, MAX_ESPACOS - 1, 0);
+    const tipo = this._dados.espacos[idx];
     return porTipoNivel(tipo, this._dados.niveis[tipo]);
   }
 
@@ -78,26 +119,50 @@ export class InventarioArmas {
     return this._dados.niveis[tipo] ?? 1;
   }
 
+  nivelMaximo(tipo = this.tipoAtual) {
+    return nivelMaximoDe(tipo);
+  }
+
   /** Seleciona espaço 0, 1 ou 2 (teclas 1, 2 e 3). */
   selecionarEspaco(indice) {
-    const idx = inteiro(indice, 0, ESPACOS.length - 1, this._dados.espaco);
+    const idx = inteiro(indice, 0, MAX_ESPACOS - 1, this._dados.espaco);
     const mudou = idx !== this._dados.espaco;
     this._dados.espaco = idx;
     if (mudou) this.salvar();
     return this.armaAtual();
   }
 
-  /** Roda do rato: delta > 0 avança, delta < 0 recua. */
+  /** Roda do rato: delta > 0 avança, delta < 0 recua entre os 3 espaços equipados. */
   rodarEspaco(delta) {
     const passo = delta >= 0 ? 1 : -1;
-    const prox = (this._dados.espaco + passo + ESPACOS.length) % ESPACOS.length;
+    const prox = (this._dados.espaco + passo + MAX_ESPACOS) % MAX_ESPACOS;
     return this.selecionarEspaco(prox);
   }
 
+  /** Coloca qualquer arma disponível num dos 3 espaços (permutando se já estiver noutro espaço). */
+  equiparNoEspaco(indice, tipo) {
+    if (!TIPOS_ARMA.includes(tipo)) return this.armaAtual();
+    const idx = inteiro(indice, 0, MAX_ESPACOS - 1, this._dados.espaco);
+    const jaEm = this._dados.espacos.indexOf(tipo);
+    if (jaEm === idx) return this.armaNoEspaco(idx);
+    if (jaEm >= 0) {
+      const anterior = this._dados.espacos[idx];
+      this._dados.espacos[idx] = tipo;
+      this._dados.espacos[jaEm] = anterior;
+    } else {
+      this._dados.espacos[idx] = tipo;
+    }
+    this.salvar();
+    return this.armaNoEspaco(idx);
+  }
+
+  /** Seleciona um tipo de arma: se já estiver nos 3 espaços vai para ele; senão equipa no espaço atual. */
   selecionarTipo(tipo) {
-    const idx = ESPACOS.indexOf(tipo);
-    if (idx < 0) return this.armaAtual();
-    return this.selecionarEspaco(idx);
+    if (!TIPOS_ARMA.includes(tipo)) return this.armaAtual();
+    const idx = this._dados.espacos.indexOf(tipo);
+    if (idx >= 0) return this.selecionarEspaco(idx);
+    this.equiparNoEspaco(this._dados.espaco, tipo);
+    return this.armaAtual();
   }
 
   selecionarIsca(id) {
@@ -125,9 +190,10 @@ export class InventarioArmas {
   }
 
   custoMelhoria(tipo = this.tipoAtual) {
-    if (!ESPACOS.includes(tipo)) return null;
+    if (!TIPOS_ARMA.includes(tipo)) return null;
     const atual = this._dados.niveis[tipo];
-    if (atual >= 3) return null;
+    const maxN = nivelMaximoDe(tipo);
+    if (atual >= maxN) return null;
     return { ...CUSTO_MELHORIA[atual + 1] };
   }
 
@@ -139,9 +205,10 @@ export class InventarioArmas {
   }
 
   melhorar(tipo = this.tipoAtual) {
-    if (!ESPACOS.includes(tipo)) return { ok: false, motivo: 'tipo_invalido' };
+    if (!TIPOS_ARMA.includes(tipo)) return { ok: false, motivo: 'tipo_invalido' };
+    const maxN = nivelMaximoDe(tipo);
     const custo = this.custoMelhoria(tipo);
-    if (!custo) return { ok: false, motivo: 'nivel_maximo', nivel: 3, arma: porTipoNivel(tipo, 3) };
+    if (!custo) return { ok: false, motivo: 'nivel_maximo', nivel: maxN, arma: porTipoNivel(tipo, maxN) };
     if (!this.podeMelhorar(tipo)) return { ok: false, motivo: 'recursos_insuficientes', custo };
 
     const r = this._dados.recursos;
@@ -156,8 +223,8 @@ export class InventarioArmas {
 
   /** Ajuste direto de nível (útil no campo de treino). */
   definirNivel(tipo, nivel) {
-    if (!ESPACOS.includes(tipo)) return 1;
-    this._dados.niveis[tipo] = inteiro(nivel, 1, 3, 1);
+    if (!TIPOS_ARMA.includes(tipo)) return 1;
+    this._dados.niveis[tipo] = inteiro(nivel, 1, nivelMaximoDe(tipo), 1);
     this.salvar();
     return this._dados.niveis[tipo];
   }
@@ -165,6 +232,7 @@ export class InventarioArmas {
   estado() {
     return {
       espaco: this._dados.espaco,
+      espacos: [...this._dados.espacos],
       niveis: { ...this._dados.niveis },
       isca: this._dados.isca,
       recursos: { ...this._dados.recursos },
@@ -206,7 +274,7 @@ export class InventarioArmas {
   }
 }
 
-/** Liga teclas 1, 2, 3 e roda do rato para trocar as três armas. */
+/** Liga teclas 1, 2, 3 e roda do rato para trocar entre as três armas equipadas. */
 export function ligarTrocaArmas(inventario, alvo = globalThis, aoMudar = null) {
   const onKey = (e) => {
     const tag = e.target?.tagName;
