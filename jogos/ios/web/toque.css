@@ -218,10 +218,11 @@ body.ios-toque #armas {
   display: none !important;
 }
 body.ios-toque .painel-heroi {
-  top: calc(env(safe-area-inset-top, 0px) + 188px);
+  top: auto;
   right: auto;
   left: calc(env(safe-area-inset-left, 0px) + 14px);
-  width: min(220px, 32vw);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 168px);
+  width: min(200px, 32vw);
 }
 body.ios-toque #armas kbd,
 body.ios-toque #armas small { display: none; }
@@ -262,6 +263,11 @@ body.ios-toque #rotas button {
   #toque-atalhos { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); gap: 6px; }
   #toque-atalhos button { min-width: 44px; padding: 0 8px; font-size: 11px; }
   #toque-itens button { min-width: 56px; max-width: 72px; font-size: 11px; }
+}
+@media (min-width: 700px) {
+  #toque-missao,
+  body.ios-toque #toque-missao,
+  body.ios-toque .f1-rosa { width: min(210px, 28vw); }
 }
 @media (min-width: 900px) {
   #toque-stick { width: 150px; height: 150px; }
