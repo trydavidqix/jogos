@@ -80,7 +80,7 @@ Melhorias:
 - Três armas de cada vez: teclas 1, 2 e 3 ou a roda do rato; clique ataca, segurar dá o golpe forte.
 - Sem sangue: os inimigos rebentam em água e bolhas.
 - [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). 
-- [ ] Sete armas ligadas ao herói, com golpes nas 4 idades, e aos inimigos da campanha (`src/sistemas/armas.js`, `pose-arma.js`, `arma-na-mao.js`). Feito em 2026-12-24; falta o David aprovar.
+- [x] Sete armas ligadas ao herói, com golpes nas 4 idades, e aos inimigos da campanha (`src/sistemas/armas.js`, `pose-arma.js`, `arma-na-mao.js`). Aprovado pelo David em 2026-12-24.
 - [ ] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
