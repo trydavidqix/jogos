@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dois Amigos, Cinco Formas • Mar de Âmbar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2323414a'/%3E%3Ccircle cx='16' cy='19' r='6' fill='%23e08a2e'/%3E%3Ccircle cx='9' cy='12' r='2.5' fill='%23f5ecd6'/%3E%3Ccircle cx='14' cy='9' r='2.5' fill='%23f5ecd6'/%3E%3Ccircle cx='19' cy='9' r='2.5' fill='%23f5ecd6'/%3E%3Ccircle cx='23' cy='12' r='2.5' fill='%23f5ecd6'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7ccae8;color:#fff;font:500 13px/1.35 system-ui,-apple-system,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;pointer-events:none;text-shadow:0 2px 5px #072230}
+#topo{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 18px;background:linear-gradient(#0a2a38b8,transparent)}
+#salaBox{max-width:440px}
+#salaNome{display:block;font:italic 22px/1.15 Georgia,serif;color:#fff8e6}
+#salaResumo{display:block;font-size:12.5px;color:#dff4fa;margin-top:2px}
+#pontosSalas{display:flex;gap:6px;margin-top:6px}
+#pontosSalas span{width:10px;height:10px;border-radius:50%;background:#ffffff42;border:1.5px solid #ffffff90}
+#pontosSalas span.atual{background:#ffd166;border-color:#fff;transform:scale(1.18)}
+#pontosSalas span.feita{background:#46e0b8;border-color:#e9fff8}
+#acoesTopo{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+button{cursor:pointer;font:650 13px system-ui,sans-serif;color:#effaff;background:#0e3444cc;border:1.5px solid #ffffff58;border-radius:999px;padding:7px 14px;backdrop-filter:blur(6px);transition:background .15s,border-color .15s}
+button:hover{border-color:#ffdc8a}
+button.ativo{background:#e08a2e;border-color:#fff8e6;color:#fff}
+button.desligado{background:#24353ec0;color:#b8cbd4}
+#aviso{top:68px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:#103242e0;border:1.5px solid #ffd166bb;color:#fff6dc;font-weight:650;font-size:13.5px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#festaBanner{top:104px;left:50%;transform:translateX(-50%);padding:22px 28px;border-radius:18px;background:#f5ecd6f2;color:#23414a;border:2.5px solid #e08a2e;box-shadow:0 12px 36px #07223080;text-align:center;text-shadow:none;pointer-events:auto;max-width:420px}
+#festaBanner h2{margin:0 0 6px;font:italic 26px/1.15 Georgia,serif;color:#23414a}
+#festaBanner p{margin:0 0 14px;color:#415f68;font-size:14px}
+#festaBanner button{background:#e08a2e;border-color:#b86614;color:#fff}
+#rodape{bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:stretch;max-width:96vw}
+.cartao{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:#0b2b39c8;border:2px solid #ffffff38;backdrop-filter:blur(6px);min-width:250px;transition:border-color .15s,transform .15s}
+.cartao.ativo{border-color:#ffd166;box-shadow:0 4px 16px #061c2880}
+#cardRaposa.ativo{border-color:#52e5d6}
+.icone{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:#ffffff1c;color:#ffd166}
+#cardRaposa .icone{color:#52e5d6}
+.icone svg{width:24px;height:24px}
+.dados{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dados strong{font-size:14px;color:#fff8e6}
+.dados small{font-size:11.5px;color:#cbe9f2}
+.trilha{width:140px;height:6px;margin-top:3px;border-radius:999px;background:#051822;overflow:hidden;border:1px solid #ffffff45}
+#barraFalcao{height:100%;width:100%;background:#52e5d6;transition:width .06s}
+kbd{font:650 11px system-ui;border:1px solid #ffffff80;border-radius:4px;padding:1px 5px;background:#1b3e50b0;margin:0 1px}
+@media (max-width:720px){
+  #rodape{flex-direction:column;gap:6px;bottom:8px}
+  .cartao{min-width:220px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  button,.cartao,#barraFalcao{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+
+<header class="hud" id="topo">
+  <div id="salaBox">
+    <strong id="salaNome">Sala 1 de 6 · Toca</strong>
+    <span id="salaResumo">Só a raposa passa por baixo e abre a porta.</span>
+    <div id="pontosSalas" aria-label="Progresso das seis salas"></div>
+  </div>
+  <div id="acoesTopo">
+    <button type="button" id="btnModo">1 jogador</button>
+    <button type="button" id="btnRecomecar">Recomeçar</button>
+    <button type="button" id="btnSom">Som: ligado</button>
+  </div>
+</header>
+
+<div class="hud" id="aviso" role="status" aria-live="polite" hidden></div>
+
+<div class="hud" id="festaBanner" hidden>
+  <h2>Os dois amigos venceram!</h2>
+  <p>As cinco formas passaram por todas as seis salas juntos.</p>
+  <button type="button" id="btnJogarNovo">Jogar de novo</button>
+</div>
+
+<footer class="hud" id="rodape">
+  <div class="cartao ativo" id="cardMenino">
+    <div class="icone" id="iconeMenino"></div>
+    <div class="dados">
+      <strong id="formaMenino">Menino</strong>
+      <small id="teclasMenino"><kbd>Q</kbd> forma · <kbd>F</kbd> poder · <kbd>Tab</kbd> trocar</small>
+    </div>
+  </div>
+  <div class="cartao" id="cardRaposa">
+    <div class="icone" id="iconeRaposa"></div>
+    <div class="dados">
+      <strong id="formaRaposa">Raposa</strong>
+      <small id="teclasRaposa">Aguardando · <kbd>Tab</kbd> controlar · <kbd>C</kbd> chamar</small>
+      <div class="trilha" id="trilhaFalcao" hidden><div id="barraFalcao"></div></div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/src/animais/pagina.js"></script>
+</body>
+</html>

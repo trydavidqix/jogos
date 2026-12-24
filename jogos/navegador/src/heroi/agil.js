@@ -11,12 +11,16 @@ const QUEDA_ROLAR=7.4           // acima da aterragem de um salto no plano (6,8 
 const BRACO=1.2                 // até onde as mãos chegam acima dos pés, no ar
 const DEGRAU=.62                // o que se passa a correr, sem saltar
 const NADO=4.7                  // braçada forte, em m/s
+// A pedra dá o mesmo empurrão nas quatro idades. Mesmo os passos curtos
+// da primeira idade precisam vencer a saliência abaixo da parede.
+const SAIDA=.18, VERTICAL=5.1, HORIZONTAL=3.2
+const sondas=Array.from({length:12},(_,i)=>[sin(i*Math.PI/6),cos(i*Math.PI/6)])
 
 // Movimento solto do mapa aberto: arrancada com fôlego, deslize, rolamento, escalada,
 // passagem por cima de obstáculos, braçada forte e salto de golfinho.
 // Sem Three.js. Trabalha dentro do passo fixo da Travessia.
 export class Agil{
-  constructor(){this.folego=1;this.reiniciar()}
+  constructor(){this.folego=1;this.faces=[];this.reiniciar()}
   reiniciar(){
     this.modo=null            // 'deslizar', 'rolar', 'trepar', 'passar' ou 'golfinho'
     this.trajeto=null         // de onde até onde, em 'trepar' e 'passar'
@@ -26,6 +30,8 @@ export class Agil{
     this.cansado=this.correndo=false
     this.arranque=this.deslizar=this.pedido=false
     this.lado=1
+    this.limparParede()
+    this.dicaAte=this.sondarEm=0
   }
   get progresso(){return this.modo==='rolar'?min(1,this.t/ROLAR):this.trajeto?min(1,this.t/this.trajeto.dura):0}
   ler({arranque=false,deslizar=false,saltar=false}){
@@ -46,11 +52,56 @@ export class Agil{
     if(!this.descanso)this.folego=min(1,this.folego+dt/2.6)
     if(this.folego>.3)this.cansado=false
   }
+  limparParede(){
+    this.faces.length=0
+    this.impulso=null
+  }
   aterrar(m,impacto){
+    this.limparParede()
     if(this.modo==='golfinho')this.modo=null
     if(!this.arranque||impacto<QUEDA_ROLAR||m.velocidade<m.andar)return
     this.modo='rolar'
     this.t=0
+  }
+  // A soma das amostras altas aponta para dentro, mesmo nas faces oblíquas.
+  // Usar o mesmo piso da colisão evita saltar em árvores e limites invisíveis.
+  parede(m,direcao){
+    const {x,y,z}=m.fisica
+    let a=0,b=0
+    for(const [u,v] of sondas){
+      if(m.piso(x+u*.28,z+v*.28)>y+.85){a+=u;b+=v}
+    }
+    const n=hypot(a,b)
+    if(n<1.6)return null
+    const dx=-a/n,dz=-b/n,rumo=atan2(a,b)
+    if(m.piso(x-dx*.28,z-dz*.28)<=y+.85||m.obstaculo(x-dx*.28,z-dz*.28))return null
+    if(this.beirada(m,rumo,y,.2,BRACO,.4)||
+      (direcao!=null&&this.beirada(m,direcao,y,.2,BRACO,.4)))return null
+    // A normal pode variar um pouco entre triângulos da mesma falésia.
+    if(this.faces.some(f=>f.dx*dx+f.dz*dz>.5 && Math.abs((x-f.x)*f.dx+(z-f.z)*f.dz)<.85))return null
+    if(m.obstaculo(x+dx*.32,z+dz*.32)||m.piso(x+dx*.32,z+dz*.32)>y+.05)return null
+    // Em trilhas o piso pode ignorar a malha para manter a passagem aberta.
+    // Não tomar esse recorte como parede nem lançar o corpo dentro da pedra.
+    if(m.rocha){
+      for(let i=0;i<=8;i++){
+        const t=SAIDA*i/8,d=t*HORIZONTAL,subida=t*(VERTICAL-8*t)
+        if(m.rocha(x+dx*d,z+dz*d,y+.12+subida,y+.9+subida))return null
+      }
+    }
+    return {x,y,z,dx,dz}
+  }
+  impulsionar(m,face){
+    const {dx,dz}=face
+    this.faces.push(face)
+    this.dicaAte=0
+    m.iniciarSalto()
+    this.impulso={...face,inicio:m.tempo,salto:m.saltos}
+    m.apice=face.y
+    m.tempoMinimo=SAIDA
+    m.vy=VERTICAL
+    m.velocidade=HORIZONTAL
+    m.vx=dx*HORIZONTAL
+    m.vz=dz*HORIZONTAL
   }
   mover(m,dt,alvo,rumo,base,piso){
     this.t+=dt
@@ -74,6 +125,12 @@ export class Agil{
     }
     const v=hypot(m.vx,m.vz),frente=v>.01&&cos(rumo-atan2(m.vx,m.vz))
     if(!m.noChao){
+      // Dar tempo para o pé sair da parede mesmo com o avanço ainda pressionado.
+      if(this.impulso&&m.tempo-this.impulso.inicio<SAIDA){
+        m.angulo=curva(m.angulo,atan2(m.vx,m.vz),17*dt)
+        base(dt,0,rumo)
+        return
+      }
       // No ar, o embalo só se perde se o jogador puxar para trás.
       if(this.correndo)alvo*=CORRIDA
       if(alvo&&frente>.3)alvo=max(alvo,min(v,m.correr*LIMITE))
@@ -173,6 +230,7 @@ export class Agil{
     m.vy=0
     if(q<1)return
     this.modo=this.trajeto=null
+    this.limparParede()
     m.noChao=true
     m.coyote=.12
     m.fracaoSalto=1

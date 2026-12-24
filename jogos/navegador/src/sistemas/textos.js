@@ -132,8 +132,9 @@ export function criarTextos(aoAlternarInterface){
       local.textContent=nome
       placar.textContent=progresso.join('   ·   ')
     },
-    atualizar({x,y,z,tempo,voo,travar,pesca,margem,acao}){
+    atualizar({x,y,z,tempo,voo,travar,pesca,margem,acao,conduzindo}){
       const mensagem=acao??(tempo<ate?aviso:
+        conduzindo?'F para sair do veículo':
         voo.ativo?(travar?'Pouse sobre uma trilha livre':voo.corrente>.22?'Corrente ascendente':''):
         situacao[pesca]??(margem?'F para pescar':dicaDoLugar(x,z)))
       if(dica.textContent!==mensagem)dica.textContent=mensagem

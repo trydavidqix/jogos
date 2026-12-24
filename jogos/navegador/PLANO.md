@@ -31,10 +31,10 @@ Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), n
 - [x] Primeiro grupo feito em 2026-12-24 e aprovado pelo David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
 - [x] Alcance do salto na idade 2: 2,35 m a correr e 3,36 m com arrancada.
 - [x] Segundo grupo feito e aprovado pelo David em 2026-12-24: escalar beiradas (saltar e segurar Espaço contra a parede), passar por cima de pedras e muros baixos a correr, braçada forte (Shift na água), salto de golfinho (Shift + Espaço à tona) e subir da água para a margem alta.
-- [ ] Fazer pela ordem: correr e arrancada, deslizar, escalar e saltar obstáculo, água, rolar e parede. Mostrar ao David depois de cada grupo.
-- [ ] Animações novas para as 4 idades (skill `heroi-rig`), com e sem cana. Rosto, cabelo e roupas aprovados não mudam.
-- [ ] Câmara: abre na arrancada, baixa ao deslizar, amortece a aterragem. Pó, salpicos e sons nos pés.
-- [ ] Barra de fôlego pequena, só visível quando se gasta.
+- [x] Movimento nas ilhas completo com o impulso na parede. No ar, aperte Espaço de novo junto à pedra. A beirada tem prioridade e cada face dá um impulso até o pouso. As rotas e o templo mantêm os próprios saltos.
+- [x] Animações nas quatro idades, com e sem cana. A pose de apoio e saída usa os ossos dos modelos existentes.
+- [x] A câmera abre na arrancada, baixa ao deslizar e amortece o pouso de quedas altas. Respeita a preferência por movimento reduzido. O impulso reutiliza o pó dos pés e o som de salto.
+- [x] Barra de fôlego pequena, visível enquanto se gasta e até se recuperar.
 
 Cuidados:
 - Não usar Ctrl para deslizar: Ctrl+W fecha o separador do navegador. A tecla C hoje muda o clima: passar o clima para outra tecla.
@@ -92,3 +92,29 @@ Melhorias:
 - [x] Kart, barco e nave no mapa. Feito em 2026-12-24. Aprovado pelo David. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
 - [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Aprovado pelo David em 2026-12-24.
 - [x] Som contínuo do kart, barco e nave no mapa, e do vagonete em `veiculos.html` (`src/veiculos/motores.js`). Aprovado pelo David em 2026-12-24.
+
+## 7. Dois amigos, cinco formas
+Pedido do David em 2026-12-24. Inspiração: a troca de formas de Split Fiction e as habilidades diferentes por jogador de It Takes Two. Personagens, salas e regras são nossos.
+
+O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as outras não abrem.
+
+| Quem | Forma | Só ela consegue |
+|---|---|---|
+| Menino | Menino | Mexer em alavancas e manivelas; subir escadas |
+| Menino | Urso | Empurrar pedras, segurar portões pesados, partir muros rachados |
+| Menino | Golfinho | Nadar por túneis debaixo de água |
+| Raposa | Raposa | Passar em tocas baixas, cavar terra fofa |
+| Raposa | Falcão | Voar curto, subir em correntes de ar, soprar velas com as asas |
+
+- A um jogador, Tab troca de boneco; quem fica continua a fazer o que estava a fazer. A dois, cada um controla o seu, no mesmo teclado ou com comando.
+- Mudar de forma é livre e rápido, menos onde a nova forma não cabe.
+- Cair não castiga: volta-se logo ao último lugar seguro.
+- [x] Primeira fase, com seis salas, em página própria (`animais.html`). Entrou na versão principal em 2026-12-24, a pedido do David.
+- [ ] Levar ao mapa e à história, depois de o David jogar e aprovar.
+
+## 8. Fase 1 no novo nível visual
+Pedido do David em 2026-12-24: chegar ao nível de imagem do CRITTERZ com arte nossa ou CC0. Página própria, `fase1.html`.
+- [x] Do Porto ao Jardim das Marés: aldeia, pedras do riacho, raízes, cristal, mirante e voo pelas argolas até à praça. Aprovada pelo David em 2026-12-24. É o padrão visual a repetir.
+- [ ] Ouvir os sons da fase na página montada.
+- [ ] Mais folhagem nas paredes das cabanas e mais objetos perto da câmera.
+- [ ] Decidir com o David como esta fase entra na campanha e o que vem a seguir.

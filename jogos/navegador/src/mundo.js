@@ -1,6 +1,7 @@
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
-import {carregarMateriais} from './visual/materiais.js'
+import {dadosLivres,prepararLivre} from './campanha/livre.js'
+import {carregarMateriais,liberarVisao} from './visual/materiais.js'
 import {carregarAcervo} from './mapa/acervo.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -21,7 +22,10 @@ import './sistemas/painel.css'
 import {Travessia} from './sistemas/travessia.js'
 import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
 import {Pesca} from './sistemas/pesca.js'
-import {criarAudio,criarPassadas,eventosDeTransicao,sonsDasArmas} from './sistemas/audio.js'
+import {criarPassadas} from './sistemas/audio.js'
+import {avancarPesca,criarEfeitosDoJogo,sonsDeCombate,transicoesDoJogo} from './sistemas/efeitos.js'
+import {criarSonsMapa} from './sistemas/sons-mapa.js'
+import {criarSomMundo} from './sistemas/som-mundo.js'
 import {SonsHistoria} from './sistemas/sons-historia.js'
 import {criarSeguimento,Rumo} from './sistemas/camera.js'
 import {criarTextos} from './sistemas/textos.js'
@@ -77,9 +81,15 @@ const luz=criarLuz(cena)
 const [materiais,acervo]=await Promise.all([carregarMateriais(renderer),carregarAcervo()])
 materiais.acervo=acervo
 const mundo=criarMundo(cena,materiais)
+// A saída das trilhas também passa por lajes da gruta. Reusar nelas o
+// mesmo recorte local da câmera que já protege a vista nas rochas.
+cena.traverse(o=>{
+  if(o.material?.customProgramCacheKey?.()==='ambar-gruta')liberarVisao(o.material,materiais)
+})
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos(clicar)
-const audio=criarAudio()
+const audio=criarEfeitosDoJogo()
+const sonsMapa=criarSonsMapa()
 const sonsHistoria=new SonsHistoria()
 let cliqueNoQuadro=false
 function clicar(){
@@ -99,15 +109,17 @@ function margem(){
   return !mov.galeria && mov.noChao && mov.pos.y<.85 && piso(mov.pos.x+Math.sin(mov.angulo)*2,mov.pos.z+Math.cos(mov.angulo)*2)==null
 }
 
-const evo = new Evolucao();
+const parametros=new URLSearchParams(location.search)
+const dados=parametros.has('livre')?dadosLivres():undefined
+const evo = new Evolucao({guardar:dados});
 let heroi, cana, painel, nado, poseForte, poseAgil, poseArma, poseSentado, naMao, trocando = false;
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
-const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
 let noturnos=null
 const vigilia=await criarVigilia(cena,mundo)
 const fauna=criarFauna(cena,materiais)
 const abismo=criarAbismo(cena,materiais)
+const somMundo=criarSomMundo(cena,mov,ambiente)
 // Quatro pontos na superfície e quatro no mergulho. Reutiliza os programas
 // do herói e do terreno ao trocar a camada visível da câmera.
 cena.traverse(o=>{if(o.isLight&&!o.isPointLight)o.layers.enable(2)})
@@ -132,7 +144,7 @@ const esteira=criarEsteira(cena,asa)
 const poeira=criarPoeira(cena),mostrarFolego=criarFolego()
 const seguimento=criarSeguimento(camera,orbita,mundo,mov)
 const dizer=texto=>textos.dizer(texto,mov.tempo)
-const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer)
+const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer,dados)
 addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&!e.repeat && !voo.ativo && !conduz.ativo && !trocando && !mov.galeria && !passagem.ocupada){
     largarPesca();gesto=forcado=null;seguimento.focar(null)
@@ -152,6 +164,7 @@ addEventListener('keydown',e=>{
     audio.tocar('ui')
   }
   if(e.code==='KeyQ')mergulhar=true
+  if(e.code==='KeyO'&&cameraLivre())seguimento.vista.centralizar(mov.angulo)
   if(e.code==='KeyR'&&conduz.ativo){garagem.frota.repor(conduz.id);conduz.levar(mov);conduz.rumo=mov.angulo;resumoDesvios.marcarReposicao()}
   if(e.code==='KeyR' && !passagem.ocupada && !voo.ativo && mov.nadando){
     mov.voltar();heroi.cana(true);cana.mostrar(true)
@@ -197,12 +210,12 @@ function pescar() {
   }
   if (!margem()) return;
   heroi.expressao(null); heroi.estado('parado');
-  audio.tocar(pesca.lancar(cana)); forcado = 'lancar';
+  pesca.lancar(cana); forcado = 'lancar';
 }
 function passoPesca(dt) {
   pescaRecompensa = false
   if (!pesca.fase) return 0;
-  const { forca, xp, evento } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  const { forca, xp, evento } = avancarPesca(pesca, dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
   pescaRecompensa = evento === 'recompensa'
   if(evento)audio.tocar(evento)
   forcado = pesca.fase;
@@ -282,19 +295,20 @@ function subirOuDescer(){
   }
   heroi.cana(!conduz.ativo);cana.mostrar(!conduz.ativo)
 }
-const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,heroi:()=>heroi,preparar(entrar){
+const livre=dados&&prepararLivre(menuRotas,parametros)
+const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,renderer,camera,livre,dados,heroi:()=>heroi,preparar(entrar){
   largarPesca();gesto=forcado=null;seguimento.focar(null)
   cana.mostrar(!entrar);rumo.ativo=false
 }})
-const folha = new Folha(marcos.fase, expedicao.vitorias)
+const folha = new Folha(marcos.fase, expedicao.vitorias, dados)
 const resumoDesvios = new ResumoDesvios()
 // Até entrar na primeira rota, ler os bits antigos. Depois vale a Jornada viva,
 // inclusive se o armazenamento estiver bloqueado.
-let tesouros = new Jornada().tesouros
+let tesouros = new Jornada(dados).tesouros
 // Com que se pode lutar agora: a pé, fora do templo, do Forte e da pesca.
 const podeLutar=()=>!!heroi&&!trocando&&!conduz.ativo&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!pesca.fase&&!expedicao.transicao&&
   menuRotas.hidden&&(mov.galeria?expedicao.ativo&&!mov.galeria.soPisada:true)
-const armas=criarArmas({tela:renderer.domElement,cena,livre:podeLutar,campanha:()=>expedicao.ativo})
+const armas=criarArmas({tela:renderer.domElement,cena,livre:podeLutar,campanha:()=>expedicao.ativo,storage:dados})
 // No arquipélago a cana do herói é a de pescar. As outras armas ocupam o lugar dela.
 let prontas=''
 function empunhar(){
@@ -335,14 +349,20 @@ medir();
 
 const v = new THREE.Vector3();
 const vista=criarVista(cena,parametros.has('mapa'))
+const aPe=()=>!mov.galeria&&!voo.ativo&&!conduz.ativo&&!mov.nadando&&!mov.saidaRocha
+const cameraLivre=()=>aPe()&&!vista.aberta&&!passagem.ocupada&&!expedicao.ativo&&
+  !expedicao.transicao&&menuRotas.hidden&&!trocando
+seguimento.vista.ligar(renderer.domElement,cameraLivre)
 if(irGaleria)passagem.iniciar()
 let menuRotasAberto=!menuRotas.hidden
 function estadoAtualAudio(){
-  const jogo=expedicao.jogo, fase=marcos.fase, inimigos=jogo?.todos??[]
+  const jogo=expedicao.jogo, fase=marcos.fase, inimigos=(jogo??noturnos)?.todos??[]
   return {
     saltos:mov.saltos,modo:mov.agil.modo,correndo:mov.agil.correndo&&mov.velocidade>1,noChao:mov.noChao,derrapa:mov.derrapa,nadando:mov.nadando,
     submerso:mov.submerso,quedas:mov.quedas,voo:voo.ativo,passagem:passagem.ocupada,veiculo:conduz.id,
     mapa:vista.aberta,lanternas:fase.lanterna,aros:fase.aereo,pulsos:fase.pulsos,
+    disco:jogo?.estado,cristais:mundo.luzes.filter(l=>!l.m.visible).length,
+    perolas:Number(fase.tem('perola0'))+Number(fase.tem('perola1'))+Number(fase.tem('perola2')),
     descobertas:mundo.segredos.filter(l=>!l.m.visible).length,medalhas:fase.medalhas,
     farol:fase.tem('farol'),campanha:expedicao.ativo,transicao:expedicao.transicao,
     reliquia:!!jogo?.reliquia,mercador:!!jogo?.mercador,pulso:jogo?.pulso??0,
@@ -351,13 +371,27 @@ function estadoAtualAudio(){
     inimigosDerrotados:inimigos.filter(o=>!o.vida).length,
     avisos:inimigos.flatMap((o,i)=>o.fase==='aviso'?[i]:[]),
     atordoados:inimigos.flatMap((o,i)=>o.fase==='atordoado'?[i]:[]),
+    aparou:jogo?.aparou,
     conclusoes:jogo?.jornada.vitorias??0,
   }
 }
 let audioAnterior=estadoAtualAudio()
-function atualizarAudio(){
+function atualizarAudio(sonsArmas){
   const atual=estadoAtualAudio()
-  for(const evento of eventosDeTransicao(audioAnterior,atual))audio.tocar(evento)
+  if(!atual.campanha&&atual.avisos.some(i=>!audioAnterior.avisos.includes(i)))audio.tocar('avisoCombate')
+  if(atual.campanha&&audioAnterior.campanha&&atual.disco<3&&atual.disco>audioAnterior.disco) somMundo.evento('disco')
+  if(atual.cristais>audioAnterior.cristais) somMundo.evento('cristal')
+  if(atual.perolas>audioAnterior.perolas) somMundo.evento('perola')
+  for(const evento of transicoesDoJogo(audioAnterior,atual,sonsArmas)){
+    if((evento==='salto'||evento==='pouso')&&somMundo.movimento(evento))continue
+    if(evento==='descoberta'&&atual.lanternas>audioAnterior.lanternas&&somMundo.evento('lanterna'))continue
+    if(evento==='descoberta'&&atual.aros>audioAnterior.aros&&somMundo.evento('aro'))continue
+    if(evento==='ui'&&atual.mapa!==audioAnterior.mapa){
+      sonsMapa.mapa(atual.mapa)
+      if(atual.mapa)continue
+    }
+    audio.tocar(evento)
+  }
   audioAnterior=atual
 }
 function quadro(dt) {
@@ -367,6 +401,8 @@ function quadro(dt) {
   if(rotaAberta!==menuRotasAberto){clicar();menuRotasAberto=rotaAberta}
   if(controle){
     motores.silenciar()
+    somMundo.pausar()
+    sonsMapa.companheira(raposa?.guia,mov,true)
     if(expedicao.resumo) resumoFinal(dt)
     else {textos.historia(folha,null);audio.pararHistoria();cliqueNoQuadro=false}
     avancarPassada(0,false)
@@ -395,7 +431,8 @@ function quadro(dt) {
   e.mergulhar=mergulhar
   // A pé, correr é o normal e o Shift dá a arrancada. Na água é a braçada forte; no ar e no Forte mantém o que fazia.
   if(!voo.ativo&&!conduz.ativo&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=!mov.nadando}
-  const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
+  seguimento.entrada(e,dt,cameraLivre())
+  const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z),aPe())
   const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(conduz.ativo)conduz.passo(dt,mov,e)
@@ -407,8 +444,11 @@ function quadro(dt) {
   noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
   if((noturnos?.imunidade??0)>protegido)audio.tocar('danoJogador')
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
+  const saltoAnterior=armas.porte.salto
   const feitos=armas.passo(dt,mov,campanha?mov.galeria:noturnos,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos,mov.galeria?undefined:argolas)
-  for(const som of sonsDasArmas(feitos))audio.tocar(som)
+  sonsMapa.argola(saltoAnterior,armas.porte.salto)
+  const sonsArmas=sonsDeCombate(feitos)
+  for(const som of sonsArmas)audio.tocar(som)
   // Na campanha estes dois sons vêm das vidas; de noite, dos lobos.
   if(!campanha&&feitos.some(a=>a.valeu))audio.tocar('golpe')
   if(armas.golpe){gesto=forcado=null}
@@ -427,18 +467,19 @@ function quadro(dt) {
   if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
   vista.marcar(x,y,z)
-  // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
-  // acompanhar a rotação que aparece na tela durante a curva.
+  // A bússola acompanha a vista inclusive quando o nado fixa o rumo.
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
   const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias,folha.final)
   const ali=conduz.perto(mov)
-  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':guia??(mov.nadando?mergulho:undefined))})
+  const parede=mov.tempo<mov.agil.dicaAte&&!voo.ativo&&!mov.nadando&&!textos.emAviso(mov.tempo)
+    ?'Pule na parede e aperte Espaço de novo!':undefined
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),conduzindo:conduz.ativo,acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
   }else orbita.enabled=false
-  atualizarAudio()
+  atualizarAudio(sonsArmas)
   const andando=mov.noChao&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!forcado&&!gesto&&!pesca.fase&&!conduz.ativo&&!mov.agil.modo&&(e.x||e.z)
   const passada=avancarPassada(mov.velocidade*dt,andando)
-  if(passada)audio.tocar('passo')
+  if(passada&&!somMundo.movimento('passo'))audio.tocar('passo')
   // aterrar, travar e, depois de um tempo quieto, um gesto de quem espera
   const aterrou = mov.noChao && !antes.chao ? Math.max(0, -antes.vy) : 0, mexe = e.x || e.z;
   const forte=mov.galeria?.forte
@@ -469,7 +510,13 @@ function quadro(dt) {
   poseArma.animar(armas.golpe,dt)
   if(conduz.ativo){naMao.mostrar(false);heroi.cana(false);cana.mostrar(false)}
   else empunhar()
-  poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo||conduz.ativo?0:aterrou,innerHeight*renderer.getPixelRatio()*.5)
+  // O contato é na parede, não no chão. Reusar as partículas dos pés no ponto
+  // de apoio. O contador de saltos já dispara o som uma vez em atualizarAudio.
+  const apoio=mov.agil.impulso
+  const po=innerHeight*renderer.getPixelRatio()*.5
+  if(apoio?.salto===mov.saltos&&mov.saltos!==antes.saltos){
+    poeira.atualizar(dt,{pos:apoio,vx:mov.vx,vz:mov.vz,noChao:true,agil:mov.agil},false,8,po)
+  }else poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo||conduz.ativo?0:aterrou,po)
   mostrarFolego(mov.agil,!mov.galeria&&!conduz.ativo)
   nado.animar(mov,dt,giro)
   asa.visible=voo.ativo
@@ -516,7 +563,13 @@ function quadro(dt) {
   if(expedicao.resumo) resumoFinal(dt)
   else apresentarHistoria(cartao,false,oculto)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
+  const sonsDoQuadro={
+    voo:voo.ativo,veiculo:conduz.id,menu:vista.aberta||rotaAberta,
+    transicao:passagem.ocupada||expedicao.transicao,inimigos:(expedicao.jogo??noturnos)?.todos??[],
+    raposa:raposa?.guia,azimute:campanha?0:orbita.getAzimuthalAngle(),abaixo:false
+  }
   if(campanha){
+    somMundo.passo(dt,sonsDoQuadro)
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
     expedicao.renderizar();return
   }
@@ -532,10 +585,12 @@ function quadro(dt) {
   }else mundo.campina.agua.w*=Math.exp(-dt*2)
   seguimento.atualizar(dt,conduz.ativo?conduz:voo,heroi,tam)
   const {lente}=seguimento
+  seguimento.liberarVisao(materiais.pes.value)
   marcos.enquadrar(lente)
   const abaixo=!vista.aberta && mov.nadando && lente.position.y<0
   ambiente.passo(dt,mov,abaixo)
   if(mov.galeria){
+    somMundo.passo(dt,sonsDoQuadro)
     const sala=passagem.interior
     sala.atualizar(mov.tempo,mov.galeria)
     renderer.info.reset()
@@ -547,6 +602,8 @@ function quadro(dt) {
   if(abaixo)lente.layers.set(2)
   fauna(mov.tempo,mov,heroi,abaixo)
   abismo(mov,marcos.fase,abaixo)
+  sonsDoQuadro.abaixo=mov.submerso
+  somMundo.passo(dt,sonsDoQuadro)
   if(!abaixo)mundo.campina.atualizar(lente,x,y,z,mov.tempo,vista.aberta,leve,renderer.getPixelRatio())
   mundo.campina.atlas.value=vista.aberta
   renderer.info.reset()
@@ -561,6 +618,7 @@ function apresentarHistoria(cartao,resumo,oculto){
   const perigo=mov.emRecuo || jogo?.queimadura>0 || marcos.acao==='pulso' ||
     inimigos?.some(o=>o.vida>0 && (o.fase==='aviso'||o.fase==='ataque'))
   if(perigo || oculto)audio.pararHistoria()
+  sonsMapa.companheira(raposa?.guia,mov,perigo||oculto||resumo||!!jogo||!!pesca.fase||!!armas.golpe)
   // Na arena o verso já está preparado, mas o cartão do nó ainda tem a vez.
   const esperando=folha.final.origem==='verso' && (!cartao || cartao!==folha.falaFinal)
   const som=sonsHistoria.passo({abertura:folha.abertura,vitorias:expedicao.vitorias,
@@ -580,6 +638,7 @@ function resumoFinal(dt){
 if(parametros.has('foto')) quadro(.016)
 else {
   await prepararRota()
+  if(livre)expedicao.explorar()
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;

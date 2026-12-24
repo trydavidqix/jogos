@@ -6,7 +6,8 @@ const {abs,hypot,sin,cos,min,max}=Math
 const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const chave='ambar-expedicoes-v1'
 export class Jornada{
-  constructor(dados){
+  constructor(dados,livre=false){
+    this.livre=livre
     this.vitorias=0
     this.tesouros=0
     this.check=0
@@ -24,7 +25,7 @@ export class Jornada{
     const {vitorias,tesouros,check}=this
     try{this.dados?.setItem(chave,JSON.stringify({vitorias,tesouros,check}))}catch{this.dados=null}
   }
-  get ultima(){return min(this.vitorias,regioes.length-1)}
+  get ultima(){return this.livre?regioes.length-1:min(this.vitorias,regioes.length-1)}
   get completa(){return this.vitorias===regioes.length}
   get total(){return regioes.filter(r=>this.tesouros&(1<<r.i)).length}
 }
@@ -64,7 +65,7 @@ export class Confronto{
   lentidao=0
   queimadura=0
   pulso=0
-  constructor(jornada,i=jornada.ultima){
+  constructor(jornada,i=jornada.ultima,ponto=0){
     if(!regioes[i]||i>jornada.ultima)throw new RangeError('Região bloqueada')
     this.jornada=jornada
     this.r=regioes[i]
@@ -73,7 +74,7 @@ export class Confronto{
     this.pontes=travessas(r)
     this.limiteQueda=alturaRota(r,r.colo,-15)-1.4
     this.feita=i<jornada.vitorias
-    this.estado=this.feita?0:jornada.check
+    this.estado=jornada.livre?ponto:this.feita?0:jornada.check
     this.guardas=r.guardas.map((p,j)=>inimigo(p,2+(i>=4?1:0),j===1?'vigia':{2:'cogumelo',4:'lobo',5:'vespa',7:'sombra'}[i]??(i%2?'besouro':'vespa')))
     this.boss=inimigo(r.arena,7+i,r.tipo,true)
     this.todos=[...this.guardas,this.boss]
@@ -107,7 +108,7 @@ export class Confronto{
   avisar(texto,t=2){this.aviso=texto;this.duracao=t}
   avancar(m){
     this.estado++
-    if(!this.feita){
+    if(!this.feita&&!this.jornada.livre){
       if(this.estado===3){this.jornada.vitorias++;this.jornada.check=0}
       else this.jornada.check=this.estado
       this.jornada.salvar()
@@ -298,6 +299,7 @@ export class Confronto{
       if(acerto&&!o.acertou){
         o.acertou=true
         if(this.escudo>0){
+          this.aparou=true
           o.fase='atordoado';o.relogio=1.6
           this.avisar(this.soPisada?'Defesa perfeita  ·  Pule sobre ele!':'Defesa perfeita  ·  Dano em dobro',1.3)
           return
@@ -338,6 +340,7 @@ export class Confronto{
   }
   passo(m,dt,entrada){
     const p=m.pos,r=this.r
+    this.aparou=false
     // O voo e a postura de ataque também movem a superfície entre quadros.
     if(this.soPisada)for(const o of this.todos){
       o.topoAntes=m.vy<0&&this.sobPes(o,m.fisica)?dorso(o,r,this.tempo):undefined

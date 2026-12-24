@@ -14,6 +14,19 @@ body.em-rota>:is(#local,#velocidade,#dica,#ajuda,#guia,#painel,#rumo,#atlas,#con
 #rotas button:is(:hover,:focus-visible):enabled{outline:1px solid #ffd687;border-color:#ffd687;background:#224347}
 #rotas footer{display:flex;justify-content:space-between;align-items:center;margin-top:23px;font-size:13px;color:#d4e4dc}
 #rotas #voltar-rotas{padding:9px 16px}
+#rotas a{color:#ffdb91;text-underline-offset:4px}
+#rotas:not(.livre) :is(#ilhas-livres,#ponto-livre){display:none}
+#rotas.livre>div{padding:2vh 0}
+#rotas.livre #nota-rotas{margin-bottom:16px}
+#ilhas-livres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#rotas #ilhas-livres a{padding:10px 5px;text-align:center;border-radius:6px;background:#144749;color:#f6efdb;text-decoration:none;font-size:15px}
+#rotas #ilhas-livres a:is(:hover,:focus-visible){background:#22635f;outline:1px solid #ffd687}
+#ponto-livre{display:flex;align-items:center;gap:6px;margin:17px 0 10px;font-size:15px}
+#ponto-livre strong{margin-right:auto}
+#rotas #ponto-livre button{padding:7px 16px}
+#rotas #ponto-livre [aria-pressed=true]{background:#ffdb91;color:#102b38}
+#rotas.livre #escolha button{padding:10px 16px}
+#rotas.livre footer{margin-top:14px}
 #expedicao{position:fixed;inset:0;z-index:3;pointer-events:none;color:#fff8df;text-shadow:0 2px 6px #041422,0 1px 3px #001c29;background:linear-gradient(#04151da6,transparent 19%,transparent 80%,#031820b3)}
 #expedicao.ferido{box-shadow:inset 0 0 95px #db391a}
 #expedicao header{margin:28px 32px}
