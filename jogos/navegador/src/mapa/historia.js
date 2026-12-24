@@ -57,3 +57,226 @@ export class Aposta {
     return this.sequencia[this.indice] ?? null
   }
 }
+
+// A folha guarda apenas a leitura. Selos, medalhas e nós continuam em Fase e Jornada.
+export const selos = [
+  ['cristal1', 'Jardim', 'boia', 'Jardim das Marés'],
+  ['cristal0', 'Bosque', 'remo', 'Bosque de Âmbar'],
+  ['templo', 'Templo', 'porta', 'Bosque de Âmbar'],
+  ['perola0', 'Nácar', 'risco1', 'Catedral de Nácar'],
+  ['perola1', 'Fenda', 'risco2', 'Fenda das Medusas'],
+  ['guardia', 'Guardiã', 'risco3', 'Guardiã'],
+  ['cristal2', 'Enseada', 'unha', 'Enseada da Lua'],
+  ['farol', 'Farol', 'farol', 'Enseada da Lua']
+]
+
+const chave = 'ambar-bilhete-v1'
+const antigas = {
+  cristal1: ['boia'], cristal0: ['remo'], cristal2: ['unha'],
+  templo: ['sinal', 'arco', 'roda', 'travessia'], perola0: ['nacar'], perola1: ['fogo'],
+  guardia: ['ritmo', 'erro', 'tres', 'resposta', 'saida'], farol: ['luz', 'rotas']
+}
+const textos = {
+  boia: 'Se era um peixe, por que mordeu a parte que ficou na areia?',
+  remo: 'Guarde o desenho do remo. Falta a boia do Jardim.',
+  par: 'A ponta do remo bate bem onde a cachoeira cai.',
+  sinal: 'Um puxão diz que estou aqui. Dois dizem que estou segurando.',
+  arco: 'E o terceiro?',
+  roda: 'Ponte de serviço. Passe com cuidado. A madeira já navegou.',
+  travessia: 'Travessia feita. Veja no mapa o que falta pro farol.',
+  nacar: 'Um. Tô aqui.',
+  fogo: 'Dois. Tô segurando.',
+  raia: 'Procure a raia no Santuário da Guardiã.',
+  ritmo: 'F na faixa dourada. Espere a próxima volta.',
+  erro: 'Tudo bem. Eu começo de novo.',
+  tres: 'Três. Pode soltar.',
+  resposta: 'Foi isso que eu esqueci de dizer.',
+  saida: 'F para subir à Enseada da Lua. Ou nade até a praia.',
+  unha: 'Uma unha torta. Onde eu já vi isso?',
+  luz: 'O sinal chegou até a dobra!',
+  rotas: 'B abre as Rotas de Âmbar. Solte os nós que faltam.',
+  lembrar: 'A luz já está no fio. B para buscar os nós que faltam.',
+  enseada: 'Sua resposta precisa da luz da Enseada.',
+  voltar: 'Volte ao arquipélago e siga a seta.',
+  livre: 'A linha tá solta. Quero ver o que ela vai fazer.',
+  porto: 'Volte ao Porto das Velas.'
+}
+const depois = {
+  boia: 'Aqui! As duas marquinhas dos dentes dela!',
+  remo: 'Será que o remo veio da nossa escuna?',
+  arco: 'Dessa vez eu vou até três.',
+  unha: 'A unha torta dela!'
+}
+const guias = new Set(['remo','travessia','raia','ritmo','saida','rotas','lembrar','voltar','porto'])
+const inscricoes = new Set(['sinal','roda','tres'])
+
+export class Folha {
+  lidas = new Set()
+  fila = []
+  atual = null
+  tempo = 0
+
+  constructor(fase, vitorias, armazenamento) {
+    this.fase = fase
+    this.vitorias = vitorias
+    this.total = fase.feitos.size
+    this.pulsos = fase.pulsos
+    this.aposta = new Aposta(fase)
+    this.atravessou = fase.tem('templo')
+    let dados
+    try {
+      this.storage = armazenamento ?? globalThis.localStorage
+      dados = JSON.parse(this.storage?.getItem(chave) ?? 'null')
+    } catch { dados = null }
+    if (Array.isArray(dados?.lidas)) {
+      for (const id of dados.lidas) if (Object.hasOwn(textos, id)) this.lidas.add(id)
+    }
+    this.abertura = dados?.abertura === true || fase.selos > 0 || vitorias > 0
+    this.primeiro = ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
+    // Restaurar o papel pelo save, sem recitar tudo o que já aconteceu.
+    for (const [id, ids] of Object.entries(antigas)) {
+      if (fase.tem(id)) for (const pista of ids) this.lidas.add(pista)
+    }
+    if (this.par) this.lidas.add('par')
+    if (this.perolas) this.lidas.add('raia')
+    if (this.completa) this.lidas.add('livre').add('porto')
+    if (vitorias === 8) this.lidas.add('enseada').add('voltar')
+    this.visita = false
+    this.ordem()
+  }
+
+  get par() { return this.fase.tem('cristal0') && this.fase.tem('cristal1') }
+  get perolas() { return this.fase.tem('perola0') && this.fase.tem('perola1') }
+  get completa() { return this.fase.completa && this.vitorias === 8 }
+
+  salvar() {
+    try {
+      this.storage?.setItem(chave, JSON.stringify({
+        abertura: this.abertura, lidas: [...this.lidas], primeiro: this.primeiro
+      }))
+    } catch { this.storage = null }
+  }
+
+  ordem() {
+    if (this.primeiro || this.completa) return
+    if (this.fase.completa || this.vitorias === 8) {
+      this.primeiro = this.fase.completa ? 'luz' : 'nos'
+      this.salvar()
+    }
+  }
+
+  incluir(...ids) {
+    for (const id of ids) {
+      if (!this.lidas.has(id) && !this.fila.includes(id)) this.fila.push(id)
+    }
+  }
+
+  descobrir(vitorias) {
+    const f = this.fase
+    const venceu = vitorias === 8 && this.vitorias < 8
+    this.vitorias = vitorias
+    this.total = f.feitos.size
+    this.ordem()
+    if (f.tem('cristal1')) this.incluir('boia')
+    if (f.tem('cristal0')) this.incluir('remo')
+    if (this.par && !f.tem('templo')) this.incluir('par')
+    if (f.tem('templo') && !this.atravessou) {
+      this.atravessou = true
+      if (f.tem('guardia')) this.incluir('travessia')
+    }
+    if (f.tem('perola0')) this.incluir('nacar')
+    if (f.tem('perola1')) this.incluir('fogo')
+    if (this.perolas && !f.tem('guardia')) this.incluir('raia')
+    if (f.tem('guardia') && !this.lidas.has('tres')) this.incluir('tres','resposta','saida')
+    if (f.tem('cristal2')) this.incluir('unha')
+    if (f.completa) {
+      this.incluir('luz')
+      if (!this.lidas.has('lembrar')) this.incluir('rotas')
+    }
+    if (venceu && !f.completa) this.incluir('enseada','voltar')
+    if (this.completa) this.incluir('livre','porto')
+    // O que acabou de acontecer à vista tem prioridade sobre falas antigas.
+    if (f.completa) this.priorizar('luz','rotas','livre','porto')
+    else if (this.fila.includes('tres')) this.priorizar('tres','resposta','saida')
+  }
+
+  priorizar(...ids) {
+    const inicio = ids.filter(id => this.fila.includes(id))
+    if (!inicio.length) return
+    this.fila = [...inicio, ...this.fila.filter(id => !ids.includes(id))]
+    if (this.atual && !ids.includes(this.atual.id)) this.atual = null
+  }
+
+  // Revalidar também o cartão corrente. A criança pode chegar antes da fala.
+  vale(id, contexto) {
+    const f = this.fase
+    switch (id) {
+      case 'remo': return this.vitorias === 8 || !this.par
+      case 'sinal': return !f.tem('templo') && !f.tem('guardia') && this.vitorias < 8
+      case 'par': case 'arco': case 'roda': return !f.tem('templo')
+      case 'raia': return !f.tem('guardia') && contexto.acao !== 'pulso'
+      case 'ritmo': case 'erro': return contexto.acao === 'pulso'
+      case 'saida': return contexto.acao === 'saida'
+      case 'rotas': return this.vitorias < 8 && !this.fila.includes('lembrar')
+      case 'lembrar': return this.vitorias < 8
+      case 'enseada': case 'voltar': return !f.completa
+      default: return true
+    }
+  }
+
+  ler(id) {
+    const alternativo = this.vitorias === 8 && depois[id]
+    let texto = alternativo || textos[id]
+    if (id === 'arco' && this.fase.tem('guardia')) texto = 'Um, dois, três. Agora eu sei.'
+    const titulo = inscricoes.has(id) ? 'Inscrição' : id === 'enseada' ? 'Ínfera'
+      : guias.has(id) && !alternativo ? 'Guia' : 'O menino'
+    this.lidas.add(id)
+    this.salvar()
+    return { id, titulo, texto, tipo: titulo === 'O menino' ? 'menino' : 'papel',
+      segundos: texto.length > 44 ? 6 : 3.8 }
+  }
+
+  passo(dt, c) {
+    const f = this.fase
+    if (this.total !== f.feitos.size || this.vitorias !== c.vitorias) this.descobrir(c.vitorias)
+    if (this.visita && !c.campanha && f.completa && this.vitorias < 8) this.incluir('lembrar')
+    this.visita = c.campanha
+    if (!this.atravessou && c.arco) this.incluir('sinal','arco')
+    if (!this.atravessou && c.roda) this.incluir('roda')
+    if (c.acao === 'pulso') {
+      this.incluir('ritmo')
+      if (this.pulsos && !f.pulsos) this.incluir('erro')
+      if (this.fila.length) this.priorizar('ritmo','erro')
+    }
+    this.pulsos = f.pulsos
+    if (!this.abertura) {
+      if (this.fila.length) this.aposta.encontrar()
+      const cartao = this.aposta.passo(dt, { ...c, oculto: c.oculto || (c.foraDeTerra && !this.aposta.sequencia) })
+      if (cartao === papel || this.aposta.terminou) {
+        this.abertura = true
+        this.salvar()
+      }
+      return cartao
+    }
+    if (this.aposta) {
+      if (this.aposta.sequencia && !this.aposta.terminou && c.acao !== 'pulso' && !f.completa) {
+        return this.aposta.passo(dt, c)
+      }
+      this.aposta = null
+    }
+    if (!this.atual && !this.fila.length) return null
+    if (c.oculto || c.pescando || c.campanha || c.inimigos?.some(ameaca)) return null
+    this.tempo += dt
+    if (this.atual && (!this.vale(this.atual.id, c) || this.tempo >= this.atual.segundos)) {
+      this.atual = null
+    }
+    while (!this.atual && this.fila.length) {
+      const id = this.fila.shift()
+      if (this.vale(id, c)) {
+        this.atual = this.ler(id)
+        this.tempo = 0
+      }
+    }
+    return this.atual
+  }
+}

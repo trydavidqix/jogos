@@ -36,15 +36,93 @@ body.templo.limpo #guia-templo{display:none}
 #rota{font-size:15px;font-weight:650}
 #seta{display:inline-block;margin-right:10px;color:#ffdb87;font-size:21px}
 #seta[hidden]{display:none}
-#diario{white-space:pre;top:118px;left:25px;padding:20px 24px;line-height:1.55;border-left:2px solid #ffc96e;background:#061e29db;font-size:14px}
+#diario{top:clamp(90px,12vh,118px);left:clamp(14px,1.55vw,32px);width:clamp(325px,min(26vw,53vh),470px);
+  color:#183e45;filter:drop-shadow(0 6px 12px #03252e66);font-size:clamp(13px,min(.89vw,1.8vh),16px)}
+.folha{padding:1em 1.5em 1.6em;position:relative;
+  background:radial-gradient(ellipse at 2% 106%,#95cabe,transparent 30%),
+    radial-gradient(ellipse at 100% 1%,#f2cd88aa,transparent 38%),
+    linear-gradient(96deg,#ffefc8,#fff9e6 50%,#fff0c8);
+  clip-path:polygon(.5% .6%,24% 0,32% .5%,72% 0,99.5% .8%,100% 40%,99.4% 44%,100% calc(100% - 2em),calc(100% - 2em) 100%,56% 99.5%,54% 99%,48% 99.7%,0 99%,.4% 71%,0 44%,.7% 21%,0 18%)}
+.folha::after{content:"";position:absolute;bottom:0;right:0;border:1em solid;border-color:#deb062 transparent transparent #f2c774;box-shadow:-2px -2px 6px #9a501b33}
+.folha header,.contas,.fio,.nos{display:flex;align-items:center;justify-content:space-between}
+.folha header{margin-bottom:.55em}
+.folha header svg{width:26%;margin:-.2em -.4em 0 0}
+.folha small{font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#92411d;font-size:.74em}
+.folha h2{margin:.14em 0 0;font:italic 700 1.72em/1.1 Georgia,serif}
+.pista{background:#124d54;color:#fff4d8;display:flex;gap:.85em;align-items:center;padding:.74em 1em;
+  border-radius:4px 11px 5px 9px;box-shadow:0 2px 0 #c79343}
+.pista b{font-size:1.55em;color:#ffca53;text-shadow:0 1px 5px #002f37}
+.pista strong{display:block;color:#ffda79;font:700 1.23em Georgia,serif}
+.pista span{display:block;font-size:.94em;margin-top:.18em}
+.lembrete{margin:.65em 0 0;font-size:.9em;color:#85421b}
+.selos,.provas{display:grid;list-style:none;padding:0}
+.selos{grid-template-columns:repeat(4,1fr);gap:.8em .25em;margin:1.15em 0 .95em}
+.selos li{text-align:center;font-weight:700;font-size:.91em}
+.selos b{box-sizing:border-box;display:grid;place-items:center;position:relative;width:76%;aspect-ratio:1;
+  margin:0 auto .24em;border-radius:50%;border:1.6px dashed #b5a377;color:#ae9362;font:italic bold 1.55em Georgia,serif}
+.selos svg{width:93%}
+.selos .segundo-risco{display:grid;width:93%}
+.selos .segundo-risco svg{grid-area:1/1;width:100%}
+.segundo-risco svg:first-child{clip-path:polygon(0 0,25% 0,25% 100%,45% 100%,45% 0,100% 0,100% 100%,0 100%)}
+.segundo-risco svg:last-child{clip-path:inset(0 54.9% 0 24.9%)}
+.selos [data-selo^="perola"] svg,.selos [data-selo="guardia"] svg{--ambar:#bf4912}
+.selado b,.proximo b{border:3px double #2f8179;background:#d6e8cd;--tinta:#124c50;--ambar:#ce5919}
+.selos .selado{color:#145851}
+.selado b::after{content:'✓';position:absolute;right:-.2em;bottom:-.1em;background:#13625d;color:white;
+  font:800 .59em/1.45 system-ui;width:1.45em;border-radius:50%;border:2px solid #fff4d8}
+.selos .proximo b{border-color:#b26c18;background:#ffe296;color:#995316;outline:2px solid #efb247;outline-offset:1px}
+.selos .proximo{color:#88420f}
+.fio,.contas{padding-top:.75em;border-top:1px solid #a87e4866;font-size:.96em}
+.fio span{font:italic 1em Georgia;color:#834622}
+.nos svg{width:12.5%;--ambar:#c87b22}
+.nos svg:first-child{margin-left:-.25em}
+.nos{margin:-.1em 0 .12em}
+.provas{grid-template-columns:1fr 1fr;gap:.23em .8em;margin:.48em 0 0;font-size:.87em}
+.provas li.ganha{color:#075858;font-weight:700}
+#atlas span.destino,#atlas span.submarino.destino{background:#ffdf87;color:#133b40;box-shadow:0 0 0 2px #754a20,0 3px 8px #18352b88;font-weight:bold}
+#atlas span.destino::before{content:'◆';color:#984611;margin-right:6px}
+#atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(clamp(325px,min(26vw,53vh),470px) + 115px - 50vw + 33vh)) 0}
+@media(max-aspect-ratio: 5/3),(max-width:1150px){
+  #atlas span[data-lugar]{font-size:13px;padding:3px 6px}
+  #atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(410px - 50vw + 33vh)) -1em}
+  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(416px - 50vw + 17vh)) 0}
+  #atlas [data-lugar="Recife do Coral"]{translate:-3em -2.6em}
+}
+@media(max-width:980px){
+  #atlas span[data-lugar]{font-size:12px}
+  #atlas [data-lugar="Cripta das Estrelas"]{translate:max(0px,calc(382px - 50vw + 33vh)) -2em}
+  #atlas [data-lugar="Bosque de Âmbar"]{translate:max(0px,calc(399px - 50vw + 17vh)) 2.2em}
+  #atlas [data-lugar="Recife do Coral"]{translate:-8em -2.6em}
+}
+@media(max-height:820px),(max-width:1300px){
+  .folha{padding:.75em 1.1em 1.18em}
+  .selos{gap:.52em 0;margin:.8em 0}
+  .selos b{width:67%}
+  .nos{margin:-.25em 0}
+  .pista{padding:.5em .75em}
+}
+@media(max-height:710px),(max-width:1150px){
+  #diario{top:85px;width:310px;font-size:12px}
+  .folha header svg{width:19%}
+  .selos b{width:55%}
+  .selos{gap:.35em 0}
+  .nos svg{height:2.55em}
+  .provas{font-size:.95em}
+}
+@media(max-height:630px){#diario{top:70px;transform:scale(.88);transform-origin:top left}}
 #atlas{position:fixed;inset:0;pointer-events:none}
 #atlas span{position:absolute;transform:translate(-50%,18px);white-space:nowrap;color:#fff4d8;background:#102832dc;padding:4px 11px;font:italic 600 16px Georgia;border-radius:4px}
 #atlas span.submarino{color:#8dfbde;font:600 13px system-ui}
-#atlas span.submarino::before{content:'◇';margin-right:7px}
+#atlas span.submarino:not(.destino)::before{content:'◇';margin-right:7px}
 body.limpo #atlas{display:none}
 #pulso{left:50%;bottom:132px;transform:translateX(-50%);height:9px;width:290px;background:#042234df;border-radius:8px;contain:layout style}
 #pulso::before{content:"";position:absolute;inset:0 29%;background:#ffcc6d}
 #agulha{position:absolute;background:white;width:4px;height:23px;top:-7px;margin-left:-2px;outline:1px solid #082632}
+#batidas{display:flex;gap:7px;position:absolute;bottom:21px;left:50%;transform:translateX(-50%);align-items:center}
+#batidas i{width:12px;height:12px;background:#0d3441;border:2px solid #fff5d5;border-radius:50%}
+#batidas i.aceso{background:#ffd05c;box-shadow:0 0 7px #ffb121}
+#batidas kbd{font-weight:bold;background:#0d3441}
+#batidas.agora kbd{color:#2e2105;background:#ffdd7d}
 #conquista{inset:60% 0 auto;padding:30px;text-align:center;background:linear-gradient(90deg,transparent,#062131d6,transparent);font:italic 40px Georgia}
 #conquista small{display:block;font:700 13px system-ui;letter-spacing:.23em;color:#ffda8e;margin-bottom:12px}
 body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
@@ -139,8 +217,8 @@ body.em-rota #bilhete{top:160px}
   </article>
 </aside>
 <div id="rumo"><span id="capitulo"></span><span id="seta">↑</span><span id="rota"></span></div>
-<div id="pulso" hidden><span id="agulha"></span></div>
-<div id="diario" hidden></div>
+<div id="pulso" hidden><span id="agulha"></span><span id="batidas" hidden aria-hidden="true"><i></i><i></i><i></i><kbd>F</kbd></span></div>
+<aside id="diario" aria-label="O bilhete molhado" hidden></aside>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
 <p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Avançar hora <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>

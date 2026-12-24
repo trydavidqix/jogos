@@ -200,5 +200,6 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     renderer.render(mundo.cena,lente)
   }
   return {controle,passo,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
+    get vitorias(){return progresso.vitorias},
     get jogo(){return jogo}}
 }

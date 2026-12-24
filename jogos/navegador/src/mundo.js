@@ -15,7 +15,7 @@ import { Evolucao, IDADES } from './heroi/evolucao.js';
 import { ligarEntradas } from './heroi/controlo.js';
 import { criarMundo } from './mapa/arquipelago.js';
 import {piso} from './mapa/relevo.js'
-import {partidas,galeria,arcoBosque,eixo,pontoMergulho} from './mapa/lugares.js'
+import {partidas,galeria,arcoBosque,juntoAoArco,eixo,pontoMergulho} from './mapa/lugares.js'
 import { criarPainel } from './sistemas/painel.js';
 import './sistemas/painel.css'
 import {Travessia} from './sistemas/travessia.js'
@@ -40,7 +40,7 @@ import {criarFrota} from './veiculos/frota.js'
 import {criarPoeira} from './heroi/poeira.js'
 import {criarFolego} from './sistemas/folego.js'
 import {criarMarcos} from './mapa/marcos.js'
-import {Aposta} from './mapa/historia.js'
+import {Folha} from './mapa/historia.js'
 import {criarExpedicao} from './campanha/expedicao.js'
 import {criarAbismo} from './mapa/abismo.js'
 import {portas,paredeGruta,argolas} from './mapa/lugares.js'
@@ -121,7 +121,6 @@ const poeira=criarPoeira(cena),mostrarFolego=criarFolego()
 const seguimento=criarSeguimento(camera,orbita,mundo,mov)
 const dizer=texto=>textos.dizer(texto,mov.tempo)
 const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer)
-const aposta = new Aposta(marcos.fase)
 addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&!e.repeat && !voo.ativo && !conduz.ativo && !trocando && !mov.galeria && !passagem.ocupada){
     largarPesca();gesto=forcado=null;seguimento.focar(null)
@@ -186,7 +185,7 @@ function passoPesca(dt) {
   const { forca, xp, evento } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
   if(evento)audio.tocar(evento)
   forcado = pesca.fase;
-  if (evento === 'recompensa') aposta.encontrar()
+  if (evento === 'recompensa' && !folha.abertura) folha.aposta.encontrar()
   if(xp>20 && Math.hypot(mov.pos.x,mov.pos.z)<15 && marcos.fase.marcar('prova0'))dizer('Medalha  ·  Pesca de precisão')
   if (xp) { armas.porte.inv.adicionarRecursos({peixes:1}); fazer('mostrar'); if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)} }
   return forca;
@@ -263,6 +262,7 @@ const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,rende
   largarPesca();gesto=forcado=null;seguimento.focar(null)
   cana.mostrar(!entrar);rumo.ativo=false
 }})
+const folha = new Folha(marcos.fase, expedicao.vitorias)
 // Com que se pode lutar agora: a pé, fora do templo, do Forte e da pesca.
 const podeLutar=()=>!!heroi&&!trocando&&!conduz.ativo&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!pesca.fase&&!expedicao.transicao&&
   menuRotas.hidden&&(mov.galeria?expedicao.ativo&&!mov.galeria.soPisada:true)
@@ -391,7 +391,7 @@ function quadro(dt) {
   // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
   // acompanhar a rotação que aparece na tela durante a curva.
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
-  const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel)
+  const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias)
   const ali=conduz.perto(mov)
   textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
@@ -446,15 +446,15 @@ function quadro(dt) {
   poseSentado.animar(conduz.ativo?garagem.assento(conduz.id):null,dt,-e.x)
   cana.atualizar(dt, forca);
   raposa?.atualizar(dt,mov,heroi,voo.ativo||conduz.ativo)
-  if (!aposta.terminou) {
-    const oculto = document.body.classList.contains('limpo') || vista.aberta ||
-      passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo ||
-      mov.nadando || (mov.galeria && !campanha)
-    textos.bilhete(aposta.passo(dt, {
-      raposa, andando: mexe, noChao: mov.noChao, campanha, oculto, pescando: pesca.fase,
-      inimigos: (expedicao.jogo ?? noturnos)?.todos
-    }))
-  }
+  textos.bilhete(folha.passo(dt, {
+    raposa, andando: mexe, noChao: mov.noChao, campanha, pescando: pesca.fase,
+    vitorias: expedicao.vitorias, inimigos: (expedicao.jogo ?? noturnos)?.todos,
+    oculto: document.body.classList.contains('limpo') || vista.aberta ||
+      passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo,
+    foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
+    arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
+    roda: mov.galeria?.pertoDaRoda?.(mov.pos)
+  }))
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
