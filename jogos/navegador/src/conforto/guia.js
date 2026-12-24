@@ -14,6 +14,7 @@ fase = {
   desafio(jogo), errou(guia, jogo),      está a tentar um desafio? acabou de falhar?
   achados: [[nome, pergunta, desenho, som, (jogo, pos) => bool]], oito, o último é o peixe do lago
   estado(jogo), repor(jogo, dados) => bool
+  quieto(jogo), cabe(jogo, pos)            opcionais: onde se pode parar (a nado, por exemplo) e onde se pode retomar
 }
 */
 export class Guia {
@@ -44,7 +45,7 @@ export class Guia {
     this.pedido = 0; this.tela = ''; this.dica = Math.min(3, this.dica + 1); this.rodada.ajudas++
     this.dizer(this.dica === 1 ? f.pistas[id] ?? 'O que você ainda não olhou?' : this.dica === 2 ? f.direcoes[id] ?? '' : f.juntos?.[id] ?? 'Pule que eu ajudo!'); this.aplicar()
   }
-  get seguro() { const m = this.jogo.mov; return !this.tela && !this.jogo.terminada && m.noChao && !m.subida && m.velocidade < .1 }
+  get seguro() { const j = this.jogo, m = j.mov; return !this.tela && !j.terminada && (this.fase.quieto ? this.fase.quieto(j) : m.noChao && !m.subida) && m.velocidade < .1 }
   tempo(dt) {
     this.relogio += dt; if (this.tela) return
     this.duracao -= dt
@@ -88,7 +89,8 @@ export function retomar(v, d) {
   const j = v.jogo, f = v.fase, p = d.pos
   if (indices(d.segredos, f.achados.length)) v.segredos = [...new Set(d.segredos)]
   if (!p || ![p.x, p.y, p.z, p.rumo].every(Number.isFinite) || !lista(d.feitos, (x) => typeof x === 'string')) return false
-  if (j.mov.bloqueado(p.x, p.z, p.y) || Math.abs(j.mov.piso(p.x, p.z, p.y) - p.y) > .3 || !f.repor(j, d)) return false
+  const cabe = f.cabe ? f.cabe(j, p) : !j.mov.bloqueado(p.x, p.z, p.y) && Math.abs(j.mov.piso(p.x, p.z, p.y) - p.y) <= .3
+  if (!cabe || !f.repor(j, d)) return false
   j.seguro = { ...p }; j.mov.colocar(p); j.eventos.length = 0; v.dizer('Ficamos aqui!')
   return true
 }
