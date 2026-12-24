@@ -128,11 +128,13 @@ export class Folha {
       for (const id of dados.lidas) if (Object.hasOwn(textos, id) || ['livre','porto','enseada','voltar'].includes(id)) this.lidas.add(id)
     }
     this.abertura = dados?.abertura === true || fase.selos > 0 || vitorias > 0
-    this.primeiro = ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
+    // Só há dúvida sobre a ordem se as duas metades ainda estão no save.
+    // Com uma só, ordem() reconstrói o fundo pela Fase e pela Jornada.
+    this.primeiro = this.completa && ['luz','nos'].includes(dados?.primeiro) ? dados.primeiro : null
     this.desvios = new Desvios(dados?.desvios)
     // Jornada e Fase autorizam cada metade. Um bilhete órfão não libera a cena.
     this.final = new Final({
-      primeiraConclusao: this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao,
+      primeiraConclusao: this.completa ? (this.primeiro === 'luz' ? 'farol' : this.primeiro ?? dados?.primeiraConclusao) : null,
       versoVisto: vitorias === 8 && dados?.versoVisto === true,
       gestos: this.completa && dados?.gestos,
       segundaPata: this.completa && dados?.segundaPata === true

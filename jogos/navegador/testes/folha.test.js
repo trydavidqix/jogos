@@ -47,6 +47,16 @@ test('a pesca junto do bilhete grava o desenho na hora, mas espera a vez de fala
   expect(volta.folha.desvios.tem('s1')).toBe(true)
 })
 
+test.each(['luz','nos'])('um primeiro órfão (%s) não escolhe o fundo da partida nova', primeiro => {
+  const dados = {getItem:()=>JSON.stringify({primeiro,primeiraConclusao:primeiro==='luz'?'farol':'nos'})}
+  const {fase,folha}=partida([],0,dados)
+  expect(folha.primeiro).toBeNull()
+  expect(folha.final.primeiraConclusao).toBeNull()
+  if(primeiro==='nos') fase.marcar('farol')
+  folha.passo(.1,{vitorias:primeiro==='luz'?8:0})
+  expect(folha.final.primeiraConclusao).toBe(primeiro==='nos'?'farol':'nos')
+})
+
 test('Bosque antes do Jardim, sem repetir o objetivo já alcançado', () => {
   const p = partida(['perola0'])
   p.fase.marcar('cristal0')

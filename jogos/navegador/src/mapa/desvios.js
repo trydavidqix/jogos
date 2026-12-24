@@ -440,7 +440,10 @@ export class Desvios {
 
   _mostrar(item) {
     if (!item) return
-    if (this.atual && this.tempo === 0) this.pendentes.push(this.atual)
+    if (this.atual) {
+      this.pendentes.push(item)
+      return
+    }
     this.atual = item
     this.tempo = 0
   }

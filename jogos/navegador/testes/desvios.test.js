@@ -256,6 +256,7 @@ describe('Desvios • S1–S12, oito lendas, idades, roupas, recomeço e pausas'
     d.passo(0.2, { fase, veiculoId: 'kart', pos: { x: 6, z: 0 }, noChao: true })
     expect(d.passo(0.2, { fase, veiculoId: null, pos: { x: 6, z: 0 }, noChao: true })).toBe(falaKart)
     expect(d.tem('s7')).toBe(true)
+    expect(d.passo(6, { fase })).toBeNull()
 
     // S8 Barco -> abre Garrafa do Recife
     d.passo(0.2, { fase, veiculoId: 'barco', pos: { x: 1.5, z: 10.6 } })
@@ -263,6 +264,7 @@ describe('Desvios • S1–S12, oito lendas, idades, roupas, recomeço e pausas'
     expect(garrafa.titulo).toBe('Garrafa do Recife')
     expect(d.tem('s8')).toBe(true)
     expect(d.temLenda('recife')).toBe(true)
+    expect(d.passo(6, { fase })).toBeNull()
 
     // S9 Nave
     d.passo(0.2, { fase, veiculoId: 'nave', pos: { x: 0, z: -32.5 }, navePousada: true })
@@ -277,7 +279,10 @@ describe('Desvios • S1–S12, oito lendas, idades, roupas, recomeço e pausas'
     expect(lendaCripta.titulo).toBe('Pérola da Cripta das Estrelas')
     expect(d.tem('s10')).toBe(false)
 
-    const lendaEscuna = d.passo(0.2, { fase, pos: { x: naufragio.x, y: -6, z: naufragio.z }, submerso: true, imersao: 6 })
+    const aindaLendo = d.passo(0.2, { fase, pos: { x: naufragio.x, y: -6, z: naufragio.z }, submerso: true, imersao: 6 })
+    expect(aindaLendo).toBe(lendaCripta)
+    expect(d.passo(10, { fase, perigo: true })).toBeNull()
+    const lendaEscuna = d.passo(6, { fase })
     expect(lendaEscuna.titulo).toBe('Risco na escuna')
     expect(d.tem('s10')).toBe(true)
   })
@@ -304,7 +309,8 @@ describe('Desvios • S1–S12, oito lendas, idades, roupas, recomeço e pausas'
 
     // Torre (P8)
     fase.marcar('farol')
-    expect(d.passo(0.2, { fase }).titulo).toBe('Amassado na torre')
+    expect(d.passo(0.2, { fase }).titulo).toBe('Marca de ronda')
+    expect(d.passo(6, { fase }).titulo).toBe('Amassado na torre')
     expect(d.lendasDescobertas().map(l => l.id)).toEqual(['moinho', 'cachoeira', 'ronda', 'torre'])
   })
 
@@ -340,7 +346,8 @@ describe('Desvios • S1–S12, oito lendas, idades, roupas, recomeço e pausas'
     expect(d2.passo(0.2, { idade: 1, falhou: true, terceiroGolpeNoite: true })).toBeNull()
     expect(d2.passo(0.2, { idade: 2, roupa: 'circo', pos: { x: 0, z: 0 }, noChao: true, andando: false })).toBeNull()
     expect(d2.passo(0.2, { idade: 3 })).toBe(frasesIdade[3])
-    expect(d2.passo(0.2, { idade: 4 })).toBe(frasesIdade[4])
+    expect(d2.passo(0.2, { idade: 4 })).toBe(frasesIdade[3])
+    expect(d2.passo(6, { idade: 4 })).toBe(frasesIdade[4])
   })
 
   test('cartão fica escondido durante pesca, menus e avisos/ataques sem perder texto', () => {
