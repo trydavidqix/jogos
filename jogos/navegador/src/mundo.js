@@ -37,6 +37,7 @@ import {criarPoseForte} from './heroi/pose-forte.js'
 import {criarPoseAgil} from './heroi/pose-agil.js'
 import {criarPoseSentado} from './heroi/pose-sentado.js'
 import {Conducao} from './sistemas/conduzir.js'
+import {criarMotores} from './veiculos/motores.js'
 import {criarFrota} from './veiculos/frota.js'
 import {criarPoeira} from './heroi/poeira.js'
 import {criarFolego} from './sistemas/folego.js'
@@ -267,6 +268,8 @@ const noAr=(x,z,y)=>mundo.rocha(x,z,y,y+1)||mundo.obstaculo(x,z)&&y<mundo.copa(x
 const garagem=await criarFrota(cena,{piso:(x,z)=>mov.piso(x,z),onda:()=>0,
   bloqueado:(x,z,y=0)=>y-(mov.piso(x,z)??0)>.9?noAr(x,z,y):mundo.obstaculo(x,z)||paredeGruta(x,z)})
 const conduz=new Conducao(garagem.frota,noAr)
+const motores=criarMotores()
+document.addEventListener('visibilitychange',()=>motores.definirPausa(document.hidden))
 mov.obstaculo=(x,z)=>mundo.obstaculo(x,z)||conduz.ocupa(x,z,mov)
 function subirOuDescer(){
   if(conduz.ativo){
@@ -274,6 +277,7 @@ function subirOuDescer(){
   }else{
     largarPesca();gesto=forcado=null;seguimento.focar(null);armas.porte.largar()
     if(!conduz.entrar(mov,garagem.camera))return
+    motores.desbloquear()
     dizer({kart:'WASD conduz  ·  Shift turbo  ·  Espaço derrapa',barco:'WASD navega  ·  Shift turbo',nave:'WASD voa  ·  Espaço sobe  ·  Shift parado pousa'}[conduz.id]+'  ·  F sai')
   }
   heroi.cana(!conduz.ativo);cana.mostrar(!conduz.ativo)
@@ -362,6 +366,7 @@ function quadro(dt) {
   const rotaAberta=!menuRotas.hidden
   if(rotaAberta!==menuRotasAberto){clicar();menuRotasAberto=rotaAberta}
   if(controle){
+    motores.silenciar()
     if(expedicao.resumo) resumoFinal(dt)
     else {textos.historia(folha,null);audio.pararHistoria();cliqueNoQuadro=false}
     avancarPassada(0,false)
@@ -395,6 +400,7 @@ function quadro(dt) {
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(conduz.ativo)conduz.passo(dt,mov,e)
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
+  motores.atualizar(conduz.id,garagem.frota?.som(e.z),dt)
   if(campanha)expedicao.passo(dt,e)
   if(!mov.galeria)ambiente.relogio.passo(dt)
   const protegido=noturnos?.imunidade??0

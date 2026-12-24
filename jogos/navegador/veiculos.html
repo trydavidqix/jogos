@@ -15,6 +15,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #troca button{cursor:pointer;font:650 13px system-ui,sans-serif;color:#e8f7ff;background:#0a2e3ea8;border:2px solid #ffffff55;border-radius:999px;padding:8px 14px;backdrop-filter:blur(6px);transition:all .15s}
 #troca button:hover{border-color:#ffdd93;color:#fffae7}
 #troca button.ativo{background:#ff6a2b;border-color:#fffae7;color:#fff;box-shadow:0 4px 14px #041d2f70}
+#btnSom{background:#124557c4;border-color:#a6e7d4aa}
+#btnSom.desligado{background:#1d2b33a8;border-color:#ffffff40;color:#b8cbd4}
 #medidor{top:72px;right:26px;text-align:right;padding:6px 12px;border-radius:12px;background:radial-gradient(ellipse at top right,#061c2585,transparent 75%)}
 #medidor b{font-size:44px;font-variant-numeric:tabular-nums}
 #barra{display:block;width:190px;height:12px;margin:6px 0 2px auto;border:2px solid #fff;border-radius:8px;background:#0b2a3880;overflow:hidden}
@@ -36,6 +38,7 @@ kbd{font:650 12px system-ui;border:1px solid #fff9;border-radius:4px;padding:2px
   <button type="button" data-v="barco">2 · Barco</button>
   <button type="button" data-v="nave" class="ativo">3 · Nave</button>
   <button type="button" data-v="vagonete">4 · Vagonete</button>
+  <button type="button" id="btnSom" aria-pressed="true" title="Ligar ou desligar o som dos veículos">Som: ligado</button>
 </div>
 <p class="hud" id="medidor"><b id="vel">0</b> <span id="unidade">km/h</span><span id="barra"><span id="turbo"></span></span><span id="rotuloBarra">propulsor</span><span id="placar">Alvos: <b id="acertos" style="font-size:14px">0</b> · Anéis: <b id="aneis" style="font-size:14px">0</b></span></p>
 <div class="hud" id="ajuda">
