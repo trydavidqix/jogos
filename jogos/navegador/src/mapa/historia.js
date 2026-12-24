@@ -175,7 +175,10 @@ export class Folha {
   observar(dt, resumo, principal) {
     const d = this.desvios, antes = d.revisao
     // O carregamento da raposa pode deixar a aposta sem cartão por alguns quadros.
-    resumo.oculto ||= !!principal || !this.abertura
+    // Com o encontro final por fazer, os desvios também esperam no Porto.
+    const { pos } = resumo
+    const encontro = this.completa && !this.final.segundaPata && !!pos && Math.hypot(pos.x, pos.z) < 15
+    resumo.oculto ||= !!principal || !this.abertura || encontro
     const extra = d.passo(dt, resumo)
     if (antes !== d.revisao) this.salvar()
     return principal ?? extra

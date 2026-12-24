@@ -196,3 +196,17 @@ test('pistas não passam por cima de menus, pesca ou combate', () => {
   expect(p.passo()).toMatch(/unha torta/)
   expect(p.proxima()).toBeUndefined()
 })
+
+test('os desvios esperam no Porto até o encontro final e continuam fora dele', () => {
+  const dados = final => ({ getItem: () => JSON.stringify({abertura:true,lidas:['luz','rotas'],versoVisto:true,
+    gestos:final?['aceno']:[],segundaPata:final}), setItem() {} })
+  const falar = (final, pos) => {
+    const {fase,folha} = partida(tudo, 8, dados(final))
+    folha.observar(.1,{fase,pos})
+    fase.marcar('prova0')
+    return folha.observar(.1,{fase,pos})
+  }
+  expect(falar(false,{x:0,z:3})).toBeNull()
+  expect(falar(false,{x:40,z:3})).not.toBeNull()
+  expect(falar(true,{x:0,z:3})).not.toBeNull()
+})
