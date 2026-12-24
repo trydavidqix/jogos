@@ -104,3 +104,13 @@ cd jogos/navegador
 npm test
 npm run build
 ```
+
+## Licença
+
+O **código** escrito para este projeto está sob a [licença MIT](LICENSE): `src`, `testes`, `ferramentas` e `scripts`, em cada jogo e na raiz.
+
+A MIT **não** cobre:
+
+- **O herói, a história e as imagens** (`public/heroi`, `HISTORIA.md`, `docs/imagens`): todos os direitos reservados.
+- **Modelos, texturas e sons** (`public`, `arte`, `sons`): cada um segue a licença indicada nos [créditos](CREDITOS.md). Sem licença indicada, todos os direitos reservados.
+- **Skills de terceiros** (`.claude/skills`, `.agents/skills`): mantêm as licenças dos seus autores, indicadas nos [créditos](CREDITOS.md).
