@@ -18,6 +18,18 @@ function subir(m,hz=60){
 }
 
 describe('impulso na parede',()=>{
+  it('afasta os pés da saliência na mesma distância nas quatro idades',()=>{
+    const distancias=[1,2,3,4].map(idade=>{
+      const m=junto()
+      Object.assign(m,VISUAL[idade].anda)
+      subir(m)
+      const z=m.pos.z
+      m.passo(1/60,{saltar:true},0)
+      for(let i=0;i<29;i++)m.passo(1/60,{},0)
+      return m.pos.z-z
+    })
+    for(const d of distancias)expect(d).toBeCloseTo(1.6,2)
+  })
   it.each([30,60,120,240])('um novo toque afasta, mesmo com avanço mantido a %i Hz',hz=>{
     const m=junto()
     subir(m,hz)

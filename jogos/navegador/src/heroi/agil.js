@@ -11,7 +11,9 @@ const QUEDA_ROLAR=7.4           // acima da aterragem de um salto no plano (6,8 
 const BRACO=1.2                 // até onde as mãos chegam acima dos pés, no ar
 const DEGRAU=.62                // o que se passa a correr, sem saltar
 const NADO=4.7                  // braçada forte, em m/s
-const SAIDA=.18, VERTICAL=5.1   // afastamento mínimo e velocidade inicial do impulso
+// A pedra dá o mesmo empurrão nas quatro idades. Mesmo os passos curtos
+// da primeira idade precisam vencer a saliência abaixo da parede.
+const SAIDA=.18, VERTICAL=5.1, HORIZONTAL=3.2
 const sondas=Array.from({length:12},(_,i)=>[sin(i*Math.PI/6),cos(i*Math.PI/6)])
 
 // Movimento solto do mapa aberto: arrancada com fôlego, deslize, rolamento, escalada,
@@ -71,7 +73,7 @@ export class Agil{
     }
     const n=hypot(a,b)
     if(n<1.6)return null
-    const dx=-a/n,dz=-b/n,rumo=atan2(a,b),velocidade=max(2.6,m.correr)
+    const dx=-a/n,dz=-b/n,rumo=atan2(a,b)
     if(m.piso(x-dx*.28,z-dz*.28)<=y+.85||m.obstaculo(x-dx*.28,z-dz*.28))return null
     if(this.beirada(m,rumo,y,.2,BRACO,.4)||
       (direcao!=null&&this.beirada(m,direcao,y,.2,BRACO,.4)))return null
@@ -82,14 +84,14 @@ export class Agil{
     // Não tomar esse recorte como parede nem lançar o corpo dentro da pedra.
     if(m.rocha){
       for(let i=0;i<=8;i++){
-        const t=SAIDA*i/8,d=t*velocidade,subida=t*(VERTICAL-8*t)
+        const t=SAIDA*i/8,d=t*HORIZONTAL,subida=t*(VERTICAL-8*t)
         if(m.rocha(x+dx*d,z+dz*d,y+.12+subida,y+.9+subida))return null
       }
     }
-    return {x,y,z,dx,dz,velocidade}
+    return {x,y,z,dx,dz}
   }
   impulsionar(m,face){
-    const {dx,dz,velocidade}=face
+    const {dx,dz}=face
     this.faces.push(face)
     this.dicaAte=0
     m.iniciarSalto()
@@ -97,9 +99,9 @@ export class Agil{
     m.apice=face.y
     m.tempoMinimo=SAIDA
     m.vy=VERTICAL
-    m.velocidade=velocidade
-    m.vx=dx*velocidade
-    m.vz=dz*velocidade
+    m.velocidade=HORIZONTAL
+    m.vx=dx*HORIZONTAL
+    m.vz=dz*HORIZONTAL
   }
   mover(m,dt,alvo,rumo,base,piso){
     this.t+=dt
