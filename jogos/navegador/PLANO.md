@@ -3,10 +3,10 @@
 Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só inspiração: nada copiado (modelos, texturas, animações, sons, nomes).
 
 ## 1. Conferir o que já está pronto (primeiro)
-- [ ] Abrir as três páginas (herói, mapa, veículos) com as pastas novas: nada em falta, sem erros na consola.
+- [x] Abrir as três páginas (herói, mapa, veículos) com as pastas novas: nada em falta, sem erros na consola.
 - [ ] Ver no jogo os inimigos novos: alce (corrida), crocodilo (ataque), dragão (parado no teste, brilho no escuro), leviatã.
-- [ ] Medir quadros por segundo nas regiões.
-- [ ] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
+- [x] Medir quadros por segundo: 81 a 158 em 2026-12-24.
+- [x] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
 
 ## 2. Baixar os 103 modelos de uma vez (cerca de 906 MB)
 - [x] Baixados em 2026-12-24: números 1 a 67 e armas 68 a 103, com `python ferramentas/baixa-modelos.py`. Baixar, conferir e guardar em `_downloads/modelos` por pasta (lista em `LISTA.md`). Limpar os Downloads.
@@ -49,7 +49,7 @@ Provas em `_downloads/estilo` (texturas e simulação de cor).
 - [x] Relva em tufos largos da cor do chão; copas das árvores cheias.
 - [x] Luz: sol quente, sombra azulada, céu limpo; tirar as bordas escuras e a névoa cinzenta.
 - [x] Porto das Velas aprovado pelo David em 2026-12-24 (ramo codex).
-- [ ] Levar o mesmo estilo às outras ilhas, com cor própria em cada uma. Mínimo de 60 quadros por segundo.
+- [x] Levar o mesmo estilo às outras ilhas, com cor própria em cada uma. Aprovado pelo David em 2026-12-24.
 
 ## 5. Armas de pescador
 Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), a baixar com os outros.
@@ -81,9 +81,11 @@ Melhorias:
 - Sem sangue: os inimigos rebentam em água e bolhas.
 - [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). 
 - [x] Sete armas ligadas ao herói, com golpes nas 4 idades, e aos inimigos da campanha (`src/sistemas/armas.js`, `pose-arma.js`, `arma-na-mao.js`). Aprovado pelo David em 2026-12-24.
-- [ ] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
+- [x] Segundo e terceiro grupos: 13 tipos de arma e iscas de fogo, gelo, raio e veneno. Aprovado pelo David em 2026-12-24.
+- [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
 - [ ] Noite, com os inimigos só de noite.
-- [ ] Casas, castelos, naufrágio e animais do mar já baixados.
+- [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
+- [ ] Argolas no mapa para o gancho puxar o herói.
 - [ ] Veículos no mapa.
