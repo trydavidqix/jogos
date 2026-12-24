@@ -1,3 +1,4 @@
+import {iluminar} from './lampioes.js'
 import {esculpir} from './geologia.js'
 import {instalarEscuna} from './naufragio.js'
 import {moradias} from './povoado.js'
@@ -39,6 +40,7 @@ export function criarMundo(cena,mapas){
 
  const tempo={value:0}, flutuantes=[], segredos=[], cortinas=[]
  esculpir(cena,formas,por,mapas,tempo)
+ const fachos=[]
  const campina=paisagem(cena,rand,tempo,mapas)
  for(const p of pontes){
    vao=p
@@ -53,7 +55,10 @@ export function criarMundo(cena,mapas){
        if(i%6===0 || i===n-1){
          por('tronco',0x56372c,a,y+.14,b,.13,1.36,.13)
          por('tronco',0xe8c692,a,y+.61,b,.16,.12,.16)
-         if(i%18===0) por('bola',0xffce61,a,y+.88,b,.23,.27,.23)
+         if(i%18===0){
+           por('bola',0xffce61,a,y+.88,b,.23,.27,.23)
+           fachos.push(a,y+.88,b,.84)
+         }
        }
        cordas[(s+1)/2].push(new T.Vector3(a,y+.66-.12*Math.sin(Math.PI*(i%6)/6),b))
      }
@@ -121,6 +126,7 @@ export function criarMundo(cena,mapas){
      por('fruta',[0xf8a32b,0x68a552,0xca4e31][j%3],a,y+.94,b,.27,.25,.27)
      por('broto',0x41662e,a+.024,y+1.07,b,.086,.051,.056)
    }
+   fachos.push(x+frente*.87,y+1.67,z+.98,1.18)
    por('bola',0xffda73,x+frente*.87,y+1.67,z+.98,.31,.38,.31)
  }
  if(!mapas?.acervo)for(const {x,y,z,cor} of casas){
@@ -220,6 +226,9 @@ export function criarMundo(cena,mapas){
    const fim=pista.at(-1)
    premio(fim.x,fim.y,fim.z,true)
  }
+ for(const s of [-1,1])fachos.push(moinho.x+s*1.1,moinho.y+1.45,moinho.z+1.22,1.72)
+ fachos.push(farol.x,farol.y+9.22,farol.z,6)
+ const acender=iluminar(cena,fachos)
  const brisa=sinais(cena,por,bloqueios,tempo,campina.vento)
  const animar=vegetacao(cena,rand,por,bloqueios,formas,tempo,mapas)
  for(const [tipo,itens] of lotes){
@@ -278,6 +287,7 @@ export function criarMundo(cena,mapas){
      g.position.set(centro(p,t),p.y,p.z)
    }
    for(const atualizar of cortinas)atualizar(x,y,z,t)
+   acender()
    for(const l of [...luzes,...segredos]){
      l.m.rotation.y=t*1.7;l.m.position.y=l.y+1+Math.sin(t*2.7+l.x)*.15
      if(Math.hypot(x-l.x,z-l.z)<1.17 && Math.abs(y-l.y)<.82) l.m.visible=false

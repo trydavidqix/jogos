@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {luzLocal,criarPaleta} from '../visual/paletas.js'
 import {sementes} from './ornamentos.js'
+import {Relogio} from './relogio.js'
 import {gruta} from './lugares.js'
 
 export const estacoes=['Primavera','Verão','Outono','Inverno']
@@ -25,6 +26,12 @@ export class Calendario {
 export function criarAmbiente(cena,sol,campina,mapas,parametros){
   const indice=['primavera','verao','outono','inverno'].indexOf(parametros.get('estacao'))
   const calendario=new Calendario(indice<0?1:indice,parametros.get('clima')||'auto')
+  const relogio=new Relogio(parametros.get('hora'))
+  const hora=cena.userData.hora??=new T.Vector3()
+  const ocaso=new T.Color(0xff9662),lua=new T.Color(0x9ebaff),aurora=new T.Color(0xffc6bf)
+  const rosa=new T.Color(0xf09aa5),anil=new T.Color(0x484494),lilas=new T.Color(0xefbbde)
+  const ceu=cena.children.find(m=>m.isHemisphereLight)
+  const intensidade=ceu?.intensity
   const clima=mapas.clima.value
   const alvo=new T.Vector4()
   const claro=new T.Color(0x8ddafd),cinza=new T.Color(0x648cb2)
@@ -77,6 +84,17 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     horizonte.setRGB(faixa.x,faixa.y,faixa.z)
     nevoa.color.copy(claro).lerp(horizonte,faixa.w*.87).lerp(cinza,clima.w)
     nevoa.density=.0104+.017*clima.w
+    if(!mov.galeria)relogio.passo(dt)
+    relogio.luz(hora)
+    if(submerso||mov.galeria)hora.set(0,0,0)
+    const {x:tarde,y:noite,z:manha}=hora
+    if(ceu)ceu.intensity=intensidade*(1-.38*noite)
+    if(tarde+noite+manha>0){
+      sol.intensity*=1-.29*tarde-.53*noite-.18*manha
+      sol.color.lerp(ocaso,tarde).lerp(lua,noite).lerp(aurora,manha)
+      nevoa.color.lerp(rosa,tarde).lerp(anil,noite).lerp(lilas,manha)
+      nevoa.density+=.004*noite
+    }
     if(submerso){
       const fundo=T.MathUtils.smoothstep(-y,4,8)
       nevoa.color.copy(horizonte).multiplyScalar(1-.36*fundo)
@@ -86,5 +104,8 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     campina.mostrarFundo(submerso)
     cena.background.copy(nevoa.color)
   }
-  return {calendario,passo}
+  return {calendario,relogio,passo,get descricao(){
+    const fase={dia:'Sol',tarde:'Entardecer',noite:'Noite',amanhecer:'Amanhecer'}[relogio.fase]
+    return calendario.descricao.replace('Sol',fase)
+  }}
 }

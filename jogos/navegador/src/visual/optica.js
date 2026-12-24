@@ -11,7 +11,7 @@ export function criarOptica(renderer,permitir,sol){
     type:T.HalfFloatType,samples:2,depthTexture:new T.DepthTexture(1,1)
   })
   const uniforms={
-    imagem:{value:alvo.texture},profundidade:{value:alvo.depthTexture},
+    hora:{value:new T.Vector3()},imagem:{value:alvo.texture},profundidade:{value:alvo.depthTexture},
     sombra:{value:null},paraSol:{value:sol.shadow.matrix},
     marinho:{value:new T.Color()},olho:{value:new T.Vector3()},direcao:{value:new T.Matrix4()},tempo:{value:0},
     foco:{value:4},plano:{value:new T.Vector2()},resolucao:{value:tamanho}
@@ -30,7 +30,7 @@ export function criarOptica(renderer,permitir,sol){
       uniform float foco,tempo;
       uniform highp sampler2DShadow sombra;
       uniform mat4 paraSol,direcao;
-      uniform vec3 olho,marinho;
+      uniform vec3 olho,marinho,hora;
 
       // Amostra a visibilidade real da luz solar no segmento entre lente e superfície.
       vec3 poeira(float d){
@@ -75,7 +75,7 @@ export function criarOptica(renderer,permitir,sol){
           cor/=peso;
         }
         if(foco>0. && olho.y>=0.){
-          cor+=.24*poeira(d);
+          cor+=.24*poeira(d)*mix(vec3(1.),vec3(.11,.18,.43),hora.y);
           // Difusão curta em torno dos reflexos mais brilhantes.
           vec3 halo=vec3(0.);
           vec2 r=vec2(1.,0.);
@@ -104,6 +104,14 @@ export function criarOptica(renderer,permitir,sol){
           cor*=vec3(1.09,1.11,1.13)+luz*vec3(.84,1.16,1.07)*(1.-profunda*.73);
           cor=mix(cor,azul,fundo*.49)+vec3(.045,.15,.17)*fundo*raioSol*(1.-abrigo*.88);
         }
+        if(hora.y>0. && d<plano.y*.98){
+          // Mantém a luz própria das lanternas e o contorno nas sombras.
+          float quente=smoothstep(.88,2.1,cor.r)*smoothstep(.2,.8,cor.r-cor.b);
+          vec3 luar=cor*vec3(.46,.51,.89)+vec3(.009,.014,.047);
+          float perto=1.-smoothstep(3.,7.,d);
+          luar+=perto*vec3(.023,.024,.036);
+          cor=mix(cor,luar,hora.y*(1.-quente));
+        }
         gl_FragColor=vec4(cor,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -113,6 +121,8 @@ export function criarOptica(renderer,permitir,sol){
   tela.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
   return (cena,camera,distancia,panorama,tempo=0)=>{
     uniforms.tempo.value=tempo
+    if(cena.userData.hora)uniforms.hora.value.copy(cena.userData.hora)
+    else uniforms.hora.value.set(0,0,0)
     renderer.getDrawingBufferSize(tamanho)
     // Mantém a iluminação também em monitores 4K. Limita somente o alvo HDR
     // em telas de alta densidade para não multiplicar a memória do multisampling.

@@ -124,6 +124,7 @@ const entradas = ligarEntradas(window),rumo=new Rumo()
 let mergulhar=false
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
+  if(e.code==='KeyN'&&!mov.galeria&&!passagem.ocupada)ambiente.relogio.avancar()
   if(e.code==='KeyT'){ambiente.calendario.avancar();audio.tocar('ui')}
   if(e.code==='KeyV'){
     if(e.shiftKey)ambiente.calendario.tempo='auto'
@@ -342,7 +343,7 @@ function quadro(dt) {
   materiais.pes.value.set(x,y,z)
   if(!campanha){
   textos.lugar(mov.galeria?'Templo das Marés  ·  '+(z<galeria.outra?'Mirante das Marés':'Galeria dos Cristais'):
-    mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.calendario.descricao)
+    mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.descricao)
   if(mov.quedas>perdas){largarPesca();dizer('De volta à trilha')}
   if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
@@ -445,7 +446,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.
