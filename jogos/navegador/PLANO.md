@@ -111,3 +111,10 @@ O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as o
 - Cair não castiga: volta-se logo ao último lugar seguro.
 - [ ] Primeira fase, com seis salas, em página própria (`animais.html`, ramo antigravity).
 - [ ] Levar ao mapa e à história, depois de o David jogar e aprovar.
+
+## 8. Fase 1 no novo nível visual
+Pedido do David em 2026-12-24: chegar ao nível de imagem do CRITTERZ com arte nossa ou CC0. Página própria, `fase1.html`.
+- [x] Do Porto ao Jardim das Marés: aldeia, pedras do riacho, raízes, cristal, mirante e voo pelas argolas até à praça. Aprovada pelo David em 2026-12-24. É o padrão visual a repetir.
+- [ ] Ouvir os sons da fase na página montada.
+- [ ] Mais folhagem nas paredes das cabanas e mais objetos perto da câmera.
+- [ ] Decidir com o David como esta fase entra na campanha e o que vem a seguir.
