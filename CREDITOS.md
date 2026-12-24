@@ -66,6 +66,8 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
   - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
     - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).
 
+- [Infernal Magma Hound](https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46), de Yury Misiyuk, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Brasa, o cão de lava; malha reduzida.
+
 ## Povoamento do Mar de Âmbar
 
 Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
@@ -92,3 +94,17 @@ Feitos por nós: relevo, árvores, cabanas, água, cristal, flores, samambaia, h
 ## Cordilheira de Cristal • Fase 9
 
 Cenário, peças, efeitos visuais e desenhos originais do projeto. Reutiliza os modelos do menino e da raposa, materiais e efeitos sonoros do acervo do jogo. Sem novos recursos externos.
+
+## Casa do Porto das Velas
+Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Todos reduzidos e com texturas comprimidas para o jogo.
+- [Sea House](https://sketchfab.com/3d-models/sea-house-bc4782005e9646fb9e6e18df61bfd28d), de Alyona Shek: casa, ilhota e cais; malha simplificada, céu escondido.
+- [Stylized Treasure Chest](https://sketchfab.com/3d-models/none-dbeae8db89eb433f832d0ef48f12480e), de Tom Verbeeck: baú.
+- [Stylised Treasure Chest](https://sketchfab.com/3d-models/none-c492e72b752d47c480232eb572eac308), de ElliotGriffiths: baú de reserva.
+- [Stylised Asset - Cooking Pot](https://sketchfab.com/3d-models/none-b50f00df58024a68851c6fd9af0a3998), de Lucie Borgmann: panela.
+- [stylized cooking cast iron stove.](https://sketchfab.com/3d-models/none-3391abf601bd4a2891d228c748201e8f), de meumh: fogão.
+- [Fantasy Stylized Workbench](https://sketchfab.com/3d-models/none-f14c96bab08345ada35790be5a98bbb8), de jia0: bancada.
+- [Free Pack - Fruits](https://sketchfab.com/3d-models/none-ae101b55893843d7aacc6f2809fec387), de PolyOne Studio: frutas.
+- [A delicious fish with chop board and knife](https://sketchfab.com/3d-models/none-c97aa3f9de2c447aa22d4e478a00841e), de sanjay vadhaiya: tábua com peixe.
+- [Stylized basil pot plant](https://sketchfab.com/3d-models/none-ecc5bdf2230946f2a92cf5be4cf3a34c), de sauti: vasos.
+- [Utensils & Clutter Props](https://sketchfab.com/3d-models/none-0428a83f692a4fc191f183e9903c2009), de Hermit1_CG: utensílios.
+- [Meat](https://sketchfab.com/3d-models/none-7863fa8fb96c4028a67dccc882595c67), de leha_pu: carne.
