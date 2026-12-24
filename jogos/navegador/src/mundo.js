@@ -27,6 +27,9 @@ import {criarAmbiente} from './mapa/ambiente.js'
 import {criarFauna} from './fauna/fauna.js'
 import {criarNado} from './heroi/nado.js'
 import {criarPoseForte} from './heroi/pose-forte.js'
+import {criarPoseAgil} from './heroi/pose-agil.js'
+import {criarPoeira} from './heroi/poeira.js'
+import {criarFolego} from './sistemas/folego.js'
 import {criarMarcos} from './mapa/marcos.js'
 import {criarExpedicao} from './campanha/expedicao.js'
 import {criarAbismo} from './mapa/abismo.js'
@@ -74,7 +77,7 @@ function margem(){
 }
 
 const evo = new Evolucao();
-let heroi, cana, painel, nado, poseForte, trocando = false;
+let heroi, cana, painel, nado, poseForte, poseAgil, trocando = false;
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
 const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
@@ -101,6 +104,7 @@ mov.angulo=Math.PI+Math.atan2(camera.position.x,camera.position.z)
 const voo=new Voo(mundo.copa), asa=criarAsa()
 cena.add(asa)
 const esteira=criarEsteira(cena,asa)
+const poeira=criarPoeira(cena),mostrarFolego=criarFolego()
 const seguimento=criarSeguimento(camera,orbita,mundo,mov)
 const dizer=texto=>textos.dizer(texto,mov.tempo)
 const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer)
@@ -115,10 +119,10 @@ let mergulhar=false
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
   if(e.code==='KeyT'){ambiente.calendario.avancar();audio.tocar('ui')}
-  if(e.code==='KeyC'){
+  if(e.code==='KeyV'){
     if(e.shiftKey)ambiente.calendario.tempo='auto'
     else ambiente.calendario.alternar()
-    dizer(e.shiftKey?'Clima automático':'Clima manual  ·  Shift + C para voltar ao automático')
+    dizer(e.shiftKey?'Clima automático':'Clima manual  ·  Shift + V para voltar ao automático')
     audio.tocar('ui')
   }
   if(e.code==='KeyQ')mergulhar=true
@@ -193,6 +197,7 @@ async function trocar(id) {
     heroi = novo; Object.assign(mov, VISUAL[id].anda); cena.add(heroi.modelo); cana = criarCana(cena, heroi);
     nado=criarNado(heroi)
     poseForte=criarPoseForte(heroi)
+    poseAgil=criarPoseAgil(heroi)
     heroi.modelo.traverse(o=>o.layers.enable(2))
     if(expedicao.ativo){expedicao.moverHeroi();cana.mostrar(false)}
     else if(mov.galeria)colocarHeroi()
@@ -290,6 +295,8 @@ function quadro(dt) {
   if (e.x || e.z || e.saltar || e.acenar) { largarPesca(); forcado = null; if(gesto!=='travar' || !mov.derrapa) gesto=null; heroi.expressao(null); }
   const forca = passoPesca(dt);
   e.mergulhar=mergulhar
+  // A pé, correr é o normal e o Shift dá a arrancada. Na água, no ar e no Forte mantém o que fazia.
+  if(!voo.ativo&&!mov.nadando&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=true}
   const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z))
   const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
   if(voo.ativo) voo.passo(mov,e,dt)
@@ -318,12 +325,13 @@ function quadro(dt) {
   orbita.enabled=!voo.ativo && !passagem.ocupada
   }else orbita.enabled=false
   atualizarAudio()
-  const andando=mov.noChao&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!forcado&&!gesto&&!pesca.fase&&(e.x||e.z)
-  if(avancarPassada(mov.velocidade*dt,andando))audio.tocar('passo')
+  const andando=mov.noChao&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!forcado&&!gesto&&!pesca.fase&&!mov.agil.modo&&(e.x||e.z)
+  const passada=avancarPassada(mov.velocidade*dt,andando)
+  if(passada)audio.tocar('passo')
   // aterrar, travar e, depois de um tempo quieto, um gesto de quem espera
   const aterrou = mov.noChao && !antes.chao ? Math.max(0, -antes.vy) : 0, mexe = e.x || e.z;
   const forte=mov.galeria?.forte
-  if(forte?.impulso)gesto=null
+  if(forte?.impulso||mov.agil.modo)gesto=null
   else if (!mexe && aterrou) fazer('aterrar');
   else if (mov.derrapa && !derrapava && !forcado && !voo.ativo) fazer('travar');
   derrapava=mov.derrapa
@@ -332,6 +340,7 @@ function quadro(dt) {
   if (gesto && (resta -= dt) <= 0) gesto = null;
   nado.restaurar()
   poseForte.restaurar()
+  poseAgil.restaurar()
   const nome = mov.nadando?'parado':voo.ativo?'saltar':forcado ?? gesto ?? mov.estado;
   heroi.estado(nome, nome === 'saltar' && mov.saltos !== antes.saltos);
   const passo = VISUAL[heroi.idade].passo[nome];
@@ -340,9 +349,12 @@ function quadro(dt) {
   heroi.modelo.rotation.set(0, mov.angulo, 0, 'YXZ');
   // A arrancada tem uma passada longa. O pico de velocidade não acelera o ciclo dos pés.
   const velocidade=forte?Math.min(mov.velocidade,mov.correr*1.22):mov.velocidade
-  const mole = heroi.atualizar(dt, passo && !forcado && !gesto ? THREE.MathUtils.clamp(velocidade / passo, 0.55, 1.3) : 1, forte?null:camera, { velocidade, giro, noChao: mov.noChao, vy: mov.vy, fracaoSalto:mov.fracaoSalto, acelera:mov.acelera, derrapa:mov.derrapa, aterrou });
+  const mole = heroi.atualizar(dt, passo && !forcado && !gesto ? THREE.MathUtils.clamp(velocidade / passo, 0.55, mov.agil.correndo ? 1.55 : 1.3) : 1, forte?null:camera, { velocidade, giro, noChao: mov.noChao, vy: mov.vy, fracaoSalto:mov.fracaoSalto, acelera:mov.acelera, derrapa:mov.derrapa, aterrou });
   heroi.modelo.rotation.set(voo.ativo?.28:mole.inclinaX, mov.angulo, voo.ativo?-voo.banco*.68:mole.inclinaZ, 'YXZ')
   if(forte)poseForte.animar(mov,dt,giro,nome,aterrou)
+  else if(!mov.galeria&&!mov.nadando&&!voo.ativo)poseAgil.animar(mov,dt)
+  poeira.atualizar(dt,mov,passada,mov.galeria||voo.ativo?0:aterrou,innerHeight*renderer.getPixelRatio()*.5)
+  mostrarFolego(mov.agil,!mov.galeria)
   nado.animar(mov,dt,giro)
   asa.visible=voo.ativo
   asa.position.copy(heroi.modelo.position)

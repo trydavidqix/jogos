@@ -28,6 +28,8 @@ Já existe: andar, correr, salto alto ou baixo conforme se segura, planar (G), n
 | Salto de golfinho | Espaço a nadar depressa | Sai da água, faz arco e volta a entrar |
 | Sair da água | Espaço na margem | Sobe para a margem ou o cais num só gesto |
 
+- [x] Primeiro grupo feito em 2026-12-24, à espera do David: correr é o normal, arrancada (Shift), deslizar (C), rolar na queda alta com Shift, pó nos pés e barra de fôlego. Clima passou para V. Código em `src/heroi/agil.js` e `pose-agil.js`.
+- [x] Alcance do salto na idade 2: 2,35 m a correr e 3,36 m com arrancada.
 - [ ] Fazer pela ordem: correr e arrancada, deslizar, escalar e saltar obstáculo, água, rolar e parede. Mostrar ao David depois de cada grupo.
 - [ ] Animações novas para as 4 idades (skill `heroi-rig`), com e sem cana. Rosto, cabelo e roupas aprovados não mudam.
 - [ ] Câmara: abre na arrancada, baixa ao deslizar, amortece a aterragem. Pó, salpicos e sons nos pés.
@@ -76,7 +78,7 @@ Melhorias:
 - Cada arma sobe com peixes, conchas e peças dos chefes, na bancada da caixa de pesca. Muda dano, alcance ou efeito, e também o aspeto.
 - Três armas de cada vez: teclas 1, 2 e 3 ou a roda do rato; clique ataca, segurar dá o golpe forte.
 - Sem sangue: os inimigos rebentam em água e bolhas.
-- [ ] Primeiro grupo: cana, arpão, lança e quatro iscas. Mostrar ao David antes das outras.
+- [x] Primeiro grupo: cana, arpão, lança e quatro iscas. Modelos aprovados pelo David em 2026-12-24; regras e campo de treino em `armas.html` (ramo antigravity). Falta ligar ao herói e ao mapa.
 - [ ] Animações novas por tipo de arma nas 4 idades (skill `heroi-rig`), com a pega certa na mão.
 - [ ] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 

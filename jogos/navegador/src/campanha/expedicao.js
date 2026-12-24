@@ -115,7 +115,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     if(jogo.forte&&e.code==='KeyQ'&&!e.repeat)teclas.add('arrancada')
     if(e.code==='KeyJ')teclas.add(e.code)
     if(e.code==='KeyK'&&!e.repeat)defesa=true
-    if(['KeyG','KeyM','KeyT','KeyC','KeyQ','KeyR'].includes(e.code))e.stopImmediatePropagation()
+    if(['KeyG','KeyM','KeyT','KeyC','KeyV','KeyQ','KeyR'].includes(e.code))e.stopImmediatePropagation()
   },true)
   addEventListener('keyup',e=>teclas.delete(e.code))
   addEventListener('blur',()=>{teclas.clear();defesa=false})

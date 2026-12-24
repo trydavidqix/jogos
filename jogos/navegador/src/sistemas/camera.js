@@ -136,7 +136,7 @@ export function criarSeguimento(camera,orbita,mundo,mov){
           const ang=atual+Math.atan2(sin(delta),cos(delta))*(1-exp(-dt*6.8))
           const r=Math.min(mov.galeria?4.3:8,Math.hypot(camera.position.x-x,camera.position.z-z))
           const fundo=mov.nadando?THREE.MathUtils.smoothstep(mov.imersao,.14,.94):0
-          const alvo=mov.nadando?.78-.48*fundo:mov.galeria?1.3:.96
+          const alvo=mov.nadando?.78-.48*fundo:mov.galeria?1.3:mov.agil.modo?.66:.96
           orbita.target.y+=(altura+alvo-orbita.target.y)*(1-exp(-dt*9))
           const subida=mov.nadando?THREE.MathUtils.lerp(.47*r,.76-.086*mov.vy,fundo):
             mov.galeria?.91:Math.min(3.2,.39*r)

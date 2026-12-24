@@ -1,4 +1,5 @@
-import {Euler,MathUtils,Quaternion,Vector3} from 'three'
+import {MathUtils} from 'three'
+import {criarArticulacao} from './articula.js'
 import {suave} from '../mapa/relevo.js'
 
 const {cos,exp,min,PI}=Math
@@ -8,60 +9,15 @@ const pulso=(t,pico,fim)=>suave(0,pico,t)*(1-suave(pico,fim,t))
 // Sobrepõe a pose depois do mixer. Nunca grava o ajuste no próximo quadro,
 // nem na posição usada para colisões, som ou câmera.
 export function criarPoseForte(heroi){
-  const modelo=heroi.modelo,lista=[]
-  const pai=new Quaternion(),giro=new Quaternion(),angulos=new Euler()
-  const atual=new Vector3(),alvo=new Vector3()
-  function junta(nome){
-    const osso=heroi.ossos(nome)
-    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:/^(coxa|perna|pe)/.test(nome)?19:14
-    lista.push({osso,antes:new Quaternion(),anterior:new Quaternion(),limite})
-    return osso
-  }
-  const tronco=junta('tronco'),peito=junta('peito'),pescoco=junta('pescoco')
-  const lados=['E','D'].map((l,i)=>({
-    s:i?-1:1,braco:junta('braco'+l),manga:junta('giro'+l),cotovelo:junta('antebraco'+l),
-    coxa:junta('coxa'+l),joelho:junta('perna'+l),pe:junta('pe'+l)
-  }))
-  let ativo=false,ultimo,ritmo=0,curva=0,partida=0,lado=1,forca=0,pouso=-Infinity
-  let anterior=false,alturaOriginal=0
-  function restaurar(){
-    if(!ativo)return
-    modelo.position.y=alturaOriginal
-    for(const {osso,antes} of lista)osso.quaternion.copy(antes)
-    ativo=false
-  }
-  function base(osso){
-    pai.identity()
-    for(let o=osso.parent;o&&o!==modelo;o=o.parent)pai.premultiply(o.quaternion)
-    return pai
-  }
-  function inclinar(osso,x,y=0,z=0){
-    base(osso)
-    giro.setFromEuler(angulos.set(x,y,z,'YXZ')).multiply(pai).premultiply(pai.invert())
-    osso.quaternion.premultiply(giro)
-  }
-  // O eixo Y local aponta para a articulação seguinte. Só muda sua direção,
-  // mantendo a torção do clipe e o comprimento dos membros em cada idade.
-  function apontar(osso,x,y,z,peso,manga){
-    if(peso<=0)return
-    alvo.set(x,y,z).normalize().applyQuaternion(base(osso).invert())
-    atual.set(0,1,0).applyQuaternion(osso.quaternion)
-    giro.setFromUnitVectors(atual,alvo)
-    giro.slerp(pai.identity(),1-peso)
-    osso.quaternion.premultiply(giro)
-    if(manga)manga.quaternion.premultiply(giro)
-  }
-  function alturaPe(pe){
-    atual.set(0,0,0)
-    for(let o=pe;o&&o!==modelo;o=o.parent)atual.applyQuaternion(o.quaternion).add(o.position)
-    return atual.y
-  }
-  function apoio(){return min(alturaPe(lados[0].pe),alturaPe(lados[1].pe))}
+  const modelo=heroi.modelo,corpo=criarArticulacao(heroi)
+  const {tronco,peito,pescoco,lados,inclinar,apontar}=corpo
+  let ultimo,ritmo=0,curva=0,partida=0,lado=1,forca=0,pouso=-Infinity
+  function apoio(){return min(corpo.altura(lados[0].pe),corpo.altura(lados[1].pe))}
   function animar(m,dt,virada,nome,aterrou){
     const forte=m.galeria.forte,t=m.tempo
     if(ultimo!==forte){
       ultimo=forte
-      anterior=false
+      corpo.esquecer()
       ritmo=curva=partida=forca=0;pouso=-Infinity
     }
     const corrida=nome==='correr'?suave(m.andar,m.correr*1.15,m.velocidade):0
@@ -84,12 +40,10 @@ export function criarPoseForte(heroi){
     }
     const impacto=m.noChao?forca*pulso(t-pouso,.066,.235):0
     if(ritmo<.001&&!ar&&!arranque&&!impacto&&Math.abs(curva)<.001){
-      anterior=false
+      corpo.esquecer()
       return
     }
-    alturaOriginal=modelo.position.y
-    for(const {osso,antes} of lista)antes.copy(osso.quaternion)
-    ativo=true
+    corpo.guardar()
 
     const correr=ritmo*(1-arranque)*(1-ar)
     const inclina=.105*correr+.075*partida+.43*arranque+.18*impacto+.12*ar+.16*duplo
@@ -129,17 +83,8 @@ export function criarPoseForte(heroi){
     }
     // O segundo impulso reinicia o clipe de salto. A pose atravessa a troca
     // de perna sem teletransportar os braços, independentemente do FPS.
-    for(const elo of lista){
-      const q=elo.osso.quaternion
-      if(anterior){
-        const distancia=elo.anterior.angleTo(q)
-        const limite=elo.limite*dt
-        if(distancia>limite)q.slerp(elo.anterior,1-limite/distancia)
-      }
-      elo.anterior.copy(q)
-    }
-    anterior=true
+    corpo.limitar(dt)
     if(plantar)modelo.position.y+=antes-apoio()
   }
-  return {animar,restaurar}
+  return {animar,restaurar:corpo.restaurar}
 }

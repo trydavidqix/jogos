@@ -15,7 +15,7 @@ export function ligarEntradas(alvo = window) {
   const documento = alvo.document ?? alvo.ownerDocument ?? globalThis.document
   const navegador = alvo.navigator ?? globalThis.navigator
   const teclas = new Set()
-  const letras = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyF', 'Space']
+  const letras = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyF', 'KeyC', 'Space']
   const setas = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
   let saltar = false
   let acenar = false
@@ -103,7 +103,8 @@ export function ligarEntradas(alvo = window) {
     const entrada = {
       x: x / divisor,
       z: z / divisor,
-      correr: pressionada('ShiftLeft', 'ShiftRight') || apertado(7) || apertado(1),
+      correr: pressionada('ShiftLeft', 'ShiftRight') || apertado(7) || apertado(10),
+      deslizar: teclas.has('KeyC') || apertado(1),
       saltar: saltar || (a && !aAnterior),
       segurarSalto: teclas.has('Space') || a,
       acenar: acenar || (xis && !xAnterior),

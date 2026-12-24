@@ -1,4 +1,5 @@
 import { Movimento } from '../heroi/controlo.js'
+import { Agil } from '../heroi/agil.js'
 import { piso, apoio, centro, Tabuleiros, terreno, ponteEm, bloqueioMar,rochaMarinha } from '../mapa/relevo.js'
 import { paredeGruta, mar } from '../mapa/lugares.js'
 
@@ -15,12 +16,15 @@ export class Travessia extends Movimento {
     this.imersao=0
     this.faseNado=0
     this.tabuleiros=new Tabuleiros()
+    this.agil=new Agil()
     this.carga=0
     this.tempo=0
     this.seguro={x:0,z:0}
     this.quedas=0
     this.voltar()
   }
+  andarBase=(dt,alvo,direcao)=>super.mover(dt,alvo,direcao)
+  pisoBase=(x,z)=>this.piso(x,z)
   piso(x,z){
     return this.galeria ? this.galeria.piso(x,z) : this.solo(x,z,this.tabuleiros)
   }
@@ -29,6 +33,7 @@ export class Travessia extends Movimento {
       this.galeria.forte.correndo=!!e.correr
       if(e.arrancada&&!this.emRecuo)this.galeria.forte.arrancada=true
     }
+    this.agil.ler(e)
     this.descer=!!e.mergulhar
     this.subir=!!e.segurarSalto
     if(e.saltar&&!this.noChao&&this.vy<=0&&!this.nadando)this.repique=true
@@ -98,6 +103,7 @@ export class Travessia extends Movimento {
       return
     }
     this.salpico={x:p.x,z:p.z}
+    this.agil.modo=null
     this.nadando=true
     this.vy=Math.max(-3.2,this.vy*.44)
     this.coyote=this.saltoPendente=0
@@ -214,6 +220,7 @@ export class Travessia extends Movimento {
   }
   voltar(){
     this.galeria?.forte?.reiniciar()
+    this.agil.reiniciar()
     this.emRecuo=false
     this.quique=null
     this.repique=false
@@ -323,7 +330,8 @@ export class Travessia extends Movimento {
     const passos=this.galeria?.lentidao>0?alvo*.51:alvo
     if(forte&&!this.emRecuo)forte.mover(this,dt,passos,direcao)
     else if(desliza)super.mover(dt,this.velocidade*Math.exp(-dt*2.85),Math.atan2(this.vx,this.vz))
-    else super.mover(dt,passos,direcao)
+    else if(this.galeria)super.mover(dt,passos,direcao)
+    else this.agil.mover(this,dt,passos,direcao,this.andarBase,this.pisoBase)
     // Projetar a passada na encosta mantém o comprimento do passo em três dimensões.
     if(this.noChao && !this.plataforma && alvo>0){
       const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz)
@@ -370,7 +378,10 @@ export class Travessia extends Movimento {
         return
       }
       this.repique=false
-      if(!this.noChao) this.carga=this.impacto=-this.vy
+      if(!this.noChao){
+        this.carga=this.impacto=-this.vy
+        if(!this.galeria)this.agil.aterrar(this,this.impacto)
+      }
       this.noChao=true
       p.y=solo
       this.vy=0

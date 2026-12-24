@@ -1,0 +1,75 @@
+import {Euler,Quaternion,Vector3} from 'three'
+
+// Ferramentas das poses que se somam ao mixer. Guardam a pose limpa e devolvem-na
+// antes do quadro seguinte: nada aqui passa para a animação, a física ou a câmera.
+export function criarArticulacao(heroi){
+  const modelo=heroi.modelo,lista=[]
+  const pai=new Quaternion(),giro=new Quaternion(),angulos=new Euler()
+  const atual=new Vector3(),alvo=new Vector3()
+  function junta(nome){
+    const osso=heroi.ossos(nome)
+    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:/^(coxa|perna|pe)/.test(nome)?19:14
+    lista.push({osso,antes:new Quaternion(),anterior:new Quaternion(),limite})
+    return osso
+  }
+  const coluna={tronco:junta('tronco'),peito:junta('peito'),pescoco:junta('pescoco')}
+  const lados=['E','D'].map((l,i)=>({
+    s:i?-1:1,braco:junta('braco'+l),manga:junta('giro'+l),cotovelo:junta('antebraco'+l),
+    coxa:junta('coxa'+l),joelho:junta('perna'+l),pe:junta('pe'+l)
+  }))
+  function base(osso){
+    pai.identity()
+    for(let o=osso.parent;o&&o!==modelo;o=o.parent)pai.premultiply(o.quaternion)
+    return pai
+  }
+  let ativo=false,anterior=false,alturaOriginal=0
+  return {
+    ...coluna,lados,
+    guardar(){
+      alturaOriginal=modelo.position.y
+      for(const {osso,antes} of lista)antes.copy(osso.quaternion)
+      ativo=true
+    },
+    restaurar(){
+      if(!ativo)return
+      modelo.position.y=alturaOriginal
+      for(const {osso,antes} of lista)osso.quaternion.copy(antes)
+      ativo=false
+    },
+    inclinar(osso,x,y=0,z=0){
+      base(osso)
+      giro.setFromEuler(angulos.set(x,y,z,'YXZ')).multiply(pai).premultiply(pai.invert())
+      osso.quaternion.premultiply(giro)
+    },
+    // O eixo Y local aponta para a articulação seguinte. Só muda sua direção,
+    // mantendo a torção do clipe e o comprimento dos membros em cada idade.
+    apontar(osso,x,y,z,peso,manga){
+      if(peso<=0)return
+      alvo.set(x,y,z).normalize().applyQuaternion(base(osso).invert())
+      atual.set(0,1,0).applyQuaternion(osso.quaternion)
+      giro.setFromUnitVectors(atual,alvo)
+      giro.slerp(pai.identity(),1-peso)
+      osso.quaternion.premultiply(giro)
+      if(manga)manga.quaternion.premultiply(giro)
+    },
+    // Altura de um osso em relação aos pés do modelo.
+    altura(osso){
+      atual.set(0,0,0)
+      for(let o=osso;o&&o!==modelo;o=o.parent)atual.applyQuaternion(o.quaternion).add(o.position)
+      return atual.y
+    },
+    // A troca de pose nunca teletransporta os membros, seja qual for o FPS.
+    limitar(dt){
+      for(const elo of lista){
+        const q=elo.osso.quaternion
+        if(anterior){
+          const distancia=elo.anterior.angleTo(q),limite=elo.limite*dt
+          if(distancia>limite)q.slerp(elo.anterior,1-limite/distancia)
+        }
+        elo.anterior.copy(q)
+      }
+      anterior=true
+    },
+    esquecer(){anterior=false},
+  }
+}
