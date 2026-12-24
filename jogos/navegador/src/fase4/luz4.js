@@ -35,7 +35,7 @@ varying vec3 d0; uniform float t; uniform vec3 alto; uniform vec4 ar4[4]; ${AR} 
 const vec3 LUA=vec3(${f(lua.x)},${f(lua.y)},${f(lua.z)});
 void main(){
   vec3 d=normalize(d0); float h=max(d.y,0.), noite=ar4[0].w; vec3 S=ar4[0].xyz;
-  vec3 c=mix(corAr(d)*1.1, alto, smoothstep(0.,mix(.46,.62,noite),h));
+  vec3 c=mix(corAr(d)*(1.+.1*smoothstep(0.,.08,h)), alto, smoothstep(0.,mix(.46,.62,noite),h));
   float s=max(dot(d,S),0.), ds=1.-smoothstep(.40,.55,noite), dl=smoothstep(.45,.8,noite);
   // estrelas com tamanho e brilho desiguais, e uma faixa leitosa
   if(dl>.01 && d.y>0.){ vec3 e=vec3(0.); for(int k=0;k<2;k++){ vec2 q=vec2(atan(d.x,-d.z)*(k==0?26.:58.), d.y*(k==0?40.:88.)); vec2 i=floor(q); float r=h21(i+float(k)*17.); vec2 o=fract(q)-.5-(vec2(h21(i+3.1),h21(i+7.7))-.5)*.7; float b=step(k==0?.80:.72,r); e+=mix(vec3(.65,.78,1.),vec3(1.,.86,.66),h21(i+9.))*b*smoothstep(k==0?.10:.15,0.,length(o))*(.55+.45*sin(t*(1.+r*3.)+r*40.))*(k==0?1.5:.55); }

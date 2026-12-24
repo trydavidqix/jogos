@@ -50,7 +50,7 @@ export async function criarMata4(cena, M) {
   const fol = [folhosa(R, 6.6, 1, 24), folhosa(R, 8, 0, 26), folhosa(R, 5.6, 1, 22)], mf = fol.map(() => [[], []]), postos = []
   P.ARVORES.forEach((a, i) => { const y = P.altura(a.x, a.z); postos.push(a); mf[i % 3][i % 4 === 1 ? 1 : 0].push(mt(a.x, y, a.z, a.t, R() * 6.28)); colisores.push({ x: a.x, z: a.z, r: a.r * .6, y0: y - 1, y1: y + 5 }) })
   fol.forEach((t, i) => { inst(t.tronco, M.tronco, mf[i].flat()); inst(t.copa, verde1, mf[i][0]); inst(t.copa, ouro, mf[i][1]) })
-  const tipos = [conifera(R, 17, .36, .24, 60, 3), conifera(R, 13, .28, .18, 52, 2.6), conifera(R, 8, .13, .05, 40, 1.8)], ms = tipos.map(() => [])
+  const tipos = [conifera(R, 17, .34, .16, 92, 3.7), conifera(R, 13, .27, .10, 80, 3.2), conifera(R, 8, .13, .04, 54, 2.2)], ms = tipos.map(() => [])
   for (let i = 0; i < 7000 && postos.length < 300; i++) {
     const x = mistura(-60, 64, R()), z = mistura(-46, 74, R()), fora = max(abs(x) - 29, (z - 62) * 1.1), y = P.altura(x, z)
     if (y < 1.4 || fora < 0 || R() > .25 + fora * .08 || postos.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 9)) continue
@@ -112,7 +112,7 @@ export async function criarMata4(cena, M) {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide }); vestir(m, { luzPassa: .7, foge: true, alto: .45, vento: .03, raso: true }); const antes = m.onBeforeCompile; m.customProgramCacheKey = () => 'praia' + qual
     m.onBeforeCompile = (s) => { antes(s); Object.assign(s.uniforms, ub)
       s.vertexShader = s.vertexShader.replace('void main() {', 'uniform sampler2D flores; varying float vFl;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 b=(modelMatrix*instanceMatrix)[3].xz; vec4 q=texture2D(flores,(b-vec2(${f(A.x0)},${f(A.z0)}))/${f(l)}); float r=fract(sin(dot(b,vec2(12.9,78.2)))*437.5), k=smoothstep(.18+.5*r,.42+.55*r,q.r); vFl=k; transformed*=k*(1.+.4*sin(k*3.1416)); }`)
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float tb; varying float vFl;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor*vColor*${f(brilha * 1.5)}*(.75+.25*sin(tb*1.6+vMp.x*2.+vMp.z*1.3))*(.35+.65*smoothstep(1.,.6,vFl)+.4)*step(.12,vColor.b-vColor.g*.55);`) }
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float tb; varying float vFl;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb*vColor.rgb*${f(brilha * 1.5)}*(.75+.25*sin(tb*1.6+vMp.x*2.+vMp.z*1.3))*(.35+.65*smoothstep(1.,.6,vFl)+.4)*step(.12,vColor.b-vColor.g*.55);`) }
     const x = new T.InstancedMesh(gf, m, lista.length); lista.forEach((q, i) => x.setMatrixAt(i, q)); x.receiveShadow = true; x.computeBoundingSphere(); praia.add(x)
   })
   let vista = -1

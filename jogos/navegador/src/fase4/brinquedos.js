@@ -8,7 +8,7 @@ import { sorte } from '../fase1/mata.js'
 
 const { PI, sin, cos, min, max, exp, hypot } = Math, TAU = PI * 2
 const V = (x, y, z) => new T.Vector3(x, y, z), v2 = (l) => l.map(([x, y]) => new T.Vector2(x, y))
-const COR = { vermelho: 0xb02a1e, creme: 0xe9d6ac, verde: 0x2f6a58, azul: 0x2d5f8c, amarelo: 0xd99a2b, madeira: 0x9a6638, escura: 0x4a2c18, latao: 0xc08a3c, cobre: 0xb8623a, ferro: 0x3a3d42, pano: 0xcbb28a, rolha: 0xc29260 }
+const COR = { vermelho: 0xb02a1e, creme: 0xe9d6ac, verde: 0x2f6a58, azul: 0x2d5f8c, amarelo: 0xd99a2b, madeira: 0x9a6638, escura: 0x4a2c18, latao: 0xd6b476, cobre: 0xc88462, ferro: 0x3a3d42, pano: 0xcbb28a, rolha: 0xc29260 }
 
 function criarMaterial(lado = T.FrontSide) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: lado })
@@ -24,12 +24,12 @@ function criarMaterial(lado = T.FrontSide) {
       float rb(vec3 p){ vec3 i=floor(p),q=fract(p); q=q*q*(3.-2.*q); return mix(mix(mix(hb(i),hb(i+vec3(1,0,0)),q.x),mix(hb(i+vec3(0,1,0)),hb(i+vec3(1,1,0)),q.x),q.y),mix(mix(hb(i+vec3(0,0,1)),hb(i+vec3(1,0,1)),q.x),mix(hb(i+vec3(0,1,1)),hb(i+vec3(1,1,1)),q.x),q.y),q.z); }
       void main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      { float a=rb(vL*3.1)*.55+rb(vL*9.7)*.3+rb(vL*31.)*.15; grao=rb(vL*vec3(42.,42.,5.)); float metal=vFe.x, pano=vFe.y;
+      { float a=rb(vL*3.1)*.55+rb(vL*9.7)*.3+rb(vL*31.)*.15; grao=rb(vL*vec3(42.,42.,5.)); float metal=vFe.x, listra=step(1.5,vFe.y), pano=vFe.y-2.*listra; float lx=abs(abs(fract(abs(vL.x)/.74+.12)-.5)-.25)*.74; if(listra>.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.030,.018),smoothstep(-.004,.004,lx*sign(abs(fract(abs(vL.x)/.74+.12)-.5)-.25)));
         gasto=smoothstep(.60,.68,a)*(1.-metal)*(1.-pano); vec3 pau=mix(vec3(.20,.105,.045),vec3(.42,.25,.12),grao);
         diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.32*a+.10*grao),pau,gasto*.85);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.42,.40,.30),vec3(1.12),smoothstep(.30,.62,a)),metal);
         float trama=sin(vL.x*150.)*sin(vL.z*150.+vL.y*150.); diffuseColor.rgb*=1.+pano*.12*trama*smoothstep(12.,3.,length(vViewPosition)); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(.42+.2*grao,.85,gasto),.30+.35*rb(vL*7.),vFe.x); roughnessFactor=mix(roughnessFactor,.95,vFe.y);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(.42+.2*grao,.85,gasto),.30+.35*rb(vL*7.),vFe.x); roughnessFactor=mix(roughnessFactor,.95,min(1.,mod(vFe.y,2.)));')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor=vFe.x*.92;')
   }
   return m
@@ -38,11 +38,11 @@ function criarMaterial(lado = T.FrontSide) {
 /** Junta peças coloridas numa só malha. */
 class Peca {
   constructor() { this.g = [] }
-  por(g, cor, { metal = 0, pano = 0, p, r, s, cor2 } = {}) {
+  por(g, cor, { metal = 0, pano = 0, p, r, s, riscas } = {}) {
     if (g.index) g = g.toNonIndexed(); else g = g.clone(); for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n)
     g.applyMatrix4(new T.Matrix4().compose(V(...(p ?? [0, 0, 0])), new T.Quaternion().setFromEuler(new T.Euler(...(r ?? [0, 0, 0]))), V(...(s ?? [1, 1, 1]))))
-    const n = g.attributes.position.count, c = new Float32Array(n * 3), e = new Float32Array(n * 2), A = new T.Color(cor), B = new T.Color(cor2 ?? cor), q = new T.Color(), q0 = g.attributes.position
-    for (let i = 0; i < n; i++) { const t = i - i % 3, x = (q0.getX(t) + q0.getX(t + 1) + q0.getX(t + 2)) / 3; q.copy(A); if (cor2 != null && Math.floor(Math.abs(x) / .34) % 2) q.copy(B); c.set([q.r, q.g, q.b], i * 3); e.set([metal, pano], i * 2) }
+    const n = g.attributes.position.count, c = new Float32Array(n * 3), e = new Float32Array(n * 2), q = new T.Color(cor)
+    for (let i = 0; i < n; i++) { c.set([q.r, q.g, q.b], i * 3); e.set([metal, pano + (riscas ? 2 : 0)], i * 2) }
     g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('feito', new T.BufferAttribute(e, 2)); this.g.push(g); return this
   }
   caixa(l, a, f, cor, o, raio = .05) { return this.por(new RoundedBoxGeometry(l, a, f, 3, min(raio, l / 2.01, a / 2.01, f / 2.01)), cor, o) }
@@ -70,7 +70,7 @@ function criarAviao() {
   // asas baixas com nervuras, pano às riscas e pontas redondas
   const asa = (env, corda, grossa) => { const s = new T.Shape(); s.moveTo(0, -corda * .5); s.lineTo(env - corda * .45, -corda * .42); s.absarc(env - corda * .42, 0, corda * .42, -PI / 2, PI / 2); s.lineTo(0, corda * .5); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: grossa, bevelEnabled: true, bevelSize: .035, bevelThickness: .035, bevelSegments: 3, curveSegments: 14, steps: 1 }); g.rotateX(PI / 2); return g }
   for (const l of [-1, 1]) {
-    p.por(asa(2.15, 1.02, .05), COR.creme, { cor2: COR.vermelho, pano: .55, p: [l * .30, -.17, .32], r: [0, 0, l * .085], s: [l, 1, 1] })
+    p.por(asa(2.15, 1.02, .05), COR.creme, { riscas: true, pano: .55, p: [l * .30, -.17, .32], r: [0, 0, l * .085], s: [l, 1, 1] })
     for (let k = 0; k < 5; k++) { const x = .55 + k * .37; p.caixa(.035, .035, .98 - k * .03, COR.madeira, { p: [l * (x + .1), -.115 + x * .085, .32], r: [0, 0, l * .085] }, .015) }
     p.tubo([[l * .44, .16, .34], [l * 1.2, .12, .32], [l * 1.72, .06, .32]], .022, COR.latao, { metal: 1 })
     p.por(asa(.78, .52, .03), COR.creme, { pano: .5, p: [l * .10, .05, -1.45], s: [l, 1, 1] })
@@ -141,7 +141,7 @@ export function criarBrinquedos(pontoTrilho) {
   // ---- rolhas, torrões, fumo e fiapos
   const pr = new Peca(); pr.torno([[0, -.17], [.085, -.165], [.10, -.13], [.125, .13], [.115, .17], [0, .175]], COR.rolha, { pano: .4, r: [PI / 2, 0, 0] }, 14); const rolhas = new T.InstancedMesh(pr.geo(), mat, 40); rolhas.castShadow = true; rolhas.frustumCulled = false; rolhas.count = 0; grupo.add(rolhas)
   const riscos = new T.InstancedMesh(new T.CylinderGeometry(.05, .004, 1.7, 6, 1, true).rotateX(PI / 2).translate(0, 0, -.95), new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .28, depthWrite: false, blending: T.AdditiveBlending, fog: false }), 40); riscos.frustumCulled = false; riscos.count = 0; grupo.add(riscos)
-  const mAcucar = new T.MeshPhysicalMaterial({ color: 0xfff6e4, roughness: .55, emissive: 0xffd9a0, emissiveIntensity: .22, sheen: .6 }); mAcucar.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vL;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vL=position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vL; float ha(vec3 p){ return fract(sin(dot(floor(p),vec3(12.9,78.2,37.7)))*43758.5); }\nvoid main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 q=vL*34.; normal=normalize(normal+(vec3(ha(q),ha(q+9.),ha(q+21.))-.5)*.75); }') }
+  const mAcucar = new T.MeshPhysicalMaterial({ color: 0xfff6e4, roughness: .55, emissive: 0xffd9a0, emissiveIntensity: .22, sheen: .6 }); mAcucar.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vL;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vL=position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vL; float ha(vec3 p){ return fract(sin(dot(floor(p),vec3(12.9,78.2,37.7)))*43758.5); }\nvoid main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 q=vL*34.; normal=normalize(normal+(vec3(ha(q),ha(q+9.),ha(q+21.))-.5)*.34); }') }
   const torroes = TORROES.map((t) => { const m = new T.Mesh(new RoundedBoxGeometry(.72, .72, .72, 3, .09), mAcucar); m.position.set(t.x, t.y, t.z); m.castShadow = true; grupo.add(m); return m })
   const NP = 220, part = Array.from({ length: NP }, () => ({ v: 0, p: V(), d: V(), c: new T.Color(), s: 1, l: 1, g: 0 })), pa = new Float32Array(NP * 3), pc = new Float32Array(NP * 4), ps = new Float32Array(NP), pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pa, 3)); pg.setAttribute('cor', new T.BufferAttribute(pc, 4)); pg.setAttribute('tam', new T.BufferAttribute(ps, 1)); const up = { alt: { value: 900 } }
   const po = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: up, vertexShader: 'attribute vec4 cor; attribute float tam; uniform float alt; varying vec4 c; void main(){ c=cor; vec4 v=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; gl_PointSize=alt*tam/max(-v.z,.4); }', fragmentShader: 'varying vec4 c; void main(){ vec2 q=gl_PointCoord-.5; float d=length(q); float s=smoothstep(.5,.08,d); gl_FragColor=vec4(c.rgb*(.75-.5*q.y),c.a*s); }' })); po.frustumCulled = false; po.renderOrder = 9; grupo.add(po); let prox = 0
