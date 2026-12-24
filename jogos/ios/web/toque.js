@@ -423,6 +423,43 @@
   setInterval(atualizarHud, 250);
   atualizarHud();
 
+  // Amostra o ritmo dos quadros para a medição no simulador. Não aparece no ecrã.
+  (function medirQuadros() {
+    let quadros = 0;
+    let inicio = performance.now();
+    let anterior = inicio;
+    let pior = 0;
+    function amostra(agora) {
+      const dt = agora - anterior;
+      anterior = agora;
+      if (dt > 0 && dt < 250) {
+        quadros += 1;
+        if (dt > pior) pior = dt;
+      }
+      if (agora - inicio >= 2000) {
+        const tela = document.querySelector('canvas');
+        const medida = {
+          pagina: location.pathname,
+          fps: Math.round(quadros * 1000 / (agora - inicio)),
+          picoMs: Math.round(pior),
+          canvas: tela ? [tela.width, tela.height] : null,
+          vista: [innerWidth, innerHeight],
+          dpr: window.devicePixelRatio,
+        };
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosMedida) {
+            window.webkit.messageHandlers.iosMedida.postMessage(medida);
+          }
+        } catch (e) {}
+        quadros = 0;
+        pior = 0;
+        inicio = agora;
+      }
+      requestAnimationFrame(amostra);
+    }
+    requestAnimationFrame(amostra);
+  })();
+
   function soltarTudo() {
     Array.from(premidas).forEach(soltar);
     soltarStick();

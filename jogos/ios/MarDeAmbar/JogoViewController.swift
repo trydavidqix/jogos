@@ -5,6 +5,7 @@ import WebKit
 final class JogoViewController: UIViewController, WKNavigationDelegate {
     private var web: WKWebView!
     private let aviso = UILabel()
+    private let medida = MedidaQuadros()
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -40,6 +41,7 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.defaultWebpagePreferences.allowsContentJavaScript = true
+        config.userContentController.add(medida, name: "iosMedida")
 
         web = WKWebView(frame: view.bounds, configuration: config)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -76,5 +78,13 @@ final class JogoViewController: UIViewController, WKNavigationDelegate {
     private func mostrarErro(_ texto: String) {
         aviso.isHidden = false
         aviso.text = texto
+    }
+}
+
+/// Recebe as amostras de quadros enviadas por `toque.js` e deixa-as no registo do simulador.
+private final class MedidaQuadros: NSObject, WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "iosMedida" else { return }
+        NSLog("ios-medida %@", String(describing: message.body))
     }
 }
