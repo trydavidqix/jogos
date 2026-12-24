@@ -1,4 +1,4 @@
-# Créditos de O Segredo das Oito Ilhas
+# Créditos d’O Segredo das Oito Ilhas
 
 Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta lista seguem a licença de cada um; o que fica de fora da MIT está no [README](README.md#licença).
 
