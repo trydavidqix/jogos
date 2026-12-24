@@ -75,6 +75,18 @@ describe('armas no confronto',()=>{
     porte.alvos[0].envenenado=1;andar(1)
     expect(o.vida).toBe(v-.5)
   })
+  it('o gancho leva o herói à argola, por cima da água, e larga-o no chão',()=>{
+    const porte=new Porte(new InventarioArmas({storage:null})),argolas=[{x:0,y:4,z:10,destino:{x:0,z:9}}]
+    const m={pos:{x:0,y:1,z:0},angulo:0,noChao:true,piso:(x,z)=>z>8?2:z<1?1:null}
+    const andar=s=>{let alto=0;for(let i=0;i<s*60;i++){porte.passo(1/60,m,null,true,.78,argolas);alto=Math.max(alto,m.pos.y)}return alto}
+    porte.inv.selecionarTipo('lanca');porte.equipar();andar(.1);porte.combate.atacar('normal');andar(1.5)
+    expect(m.pos.z).toBe(0)
+    porte.inv.selecionarTipo('gancho');porte.equipar();porte.combate.atacar('normal')
+    expect(andar(2)).toBeGreaterThan(2.4)
+    expect(m.pos).toEqual({x:0,y:2,z:9});expect(porte.salto).toBe(null)
+    // Já lá em cima, a mesma argola não volta a puxar.
+    porte.combate.folego=100;porte.combate.atacar('normal');andar(1.5);expect(m.pos.z).toBe(9)
+  })
   it('trocar a arma do espaço nunca repete uma das outras',()=>{
     const {porte}=luta()
     for(let i=0;i<15;i++){porte.proxima();expect(new Set(porte.inv.espacos).size).toBe(3);expect(porte.arma.tipo).toBe(porte.inv.tipoAtual)}
