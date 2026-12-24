@@ -20,7 +20,7 @@ export function criarCamera(tela, colisores, altura = alturaFase1, teto = null, 
     atualizar(dt, m, modo, e) {
       if (e.olharX || e.olharY) girar(e.olharX * dt * 2.6, e.olharY * dt * 1.7)
       pausa = max(0, pausa - dt); const voa = modo === 'planar', sobe = modo === 'escalar'
-      if (!pausa && (m.velocidade > .5 || voa || sobe)) { const q = dif(m.angulo + PI - az); if (abs(q) < 2.5) az += q * (1 - exp(-dt * (voa ? 1.7 : .28 + .20 * m.velocidade * abs(sin(q))))); inc += ((voa ? .30 : sobe ? .05 : .20) - inc) * (1 - exp(-dt * .9)) }
+      if (!pausa && (m.velocidade > .5 || voa || sobe)) { const q = dif(m.angulo + PI - az); if (abs(q) < 2.5) az += q * (1 - exp(-dt * (voa ? 1.7 : .28 + .20 * m.velocidade * abs(sin(q))))); inc += ((voa ? .30 : sobe ? .05 : e.inclina ?? .20) - inc) * (1 - exp(-dt * .9)) }
       const k = inicio ? 1 : 1 - exp(-dt * 11); sy = inicio ? m.pos.y : sy + (m.pos.y - sy) * (1 - exp(-dt * (m.noChao ? 7 : 12)))
       foco.lerp(d.set(m.pos.x + m.vx * .10, sy + 1.22, m.pos.z + m.vz * .10), k)
       const quer = dist * (voa ? 1.45 : 1) + min(1, m.velocidade / 5) * .45; d.set(sin(az) * cos(inc), sin(inc), cos(az) * cos(inc)); let l = quer
