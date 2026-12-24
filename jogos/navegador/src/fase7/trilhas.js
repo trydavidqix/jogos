@@ -1,3 +1,4 @@
+import { descansando, devolver } from '../conforto/ajuste.js'
 // O estado das mesas contém apenas números e listas pequenas.
 export const nomes=['Fila de sementes','Dois pratos','Mapa do correio','Canteiro','Orvalho','Eco das folhas','Mosaico']
 export const dicas=[
@@ -126,9 +127,9 @@ export function opcoes(m){
     (![1,4,6].includes(m.id)||resolve([...m.feitas,i])))
 }
 export function colocar(m,i){
-  if(completa(m)||m.ver)return 'espera'
-  if(!opcoes(m).includes(i)){m.erros++;return 'erro'}
-  m.feitas.push(i)
+  if(completa(m)||m.ver||descansando(m,i))return 'espera'
+  if(!opcoes(m).includes(i)){devolver(m,i);return 'erro'}
+  m.tentadas=[];m.feitas.push(i)
   m.erros=m.nivel=0
   return completa(m)?'feito':'certo'
 }

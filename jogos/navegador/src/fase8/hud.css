@@ -1,0 +1,16 @@
+.conforto .tabua.fundicao{background:radial-gradient(ellipse at bottom,#853e2d,#352134);border:4px double #b16a32;color:#ffe8b3;padding:1.2em;position:relative}
+.conforto .fundicao p{color:#ffe8b3;margin:.4em 0}
+.conforto .trem8{width:85%;height:8em}
+.roda8{animation:girar8 6s linear infinite}
+@keyframes girar8{to{transform:rotate(360deg)}}
+.calmo .roda8{animation:none}
+.conforto .negativo svg{width:5.7em;height:5.7em;color:#251625;filter:drop-shadow(0 2px 2px #ffd088)}
+.ferros span{display:inline-block;background:#483237;border-radius:.34em;border:2px solid #efb86e;padding:.18em .34em;font-size:1.8em}
+.ferros .agora{background:#ffcf74;color:#41202b}
+.conforto .peca:disabled{opacity:.42}
+.forja .f1-missao{display:inline-flex;background:#301e29e8;padding:.5em 1.2em;border-radius:2em}
+.forja .f1-rosa{padding:.87em 0;background:none}
+.forja .f1-papel{bottom:14%;width:min(24vw,350px)}
+.forja .f1-teclas{bottom:3%}
+.conforto[data-modo=brasa] .fala,.conforto[data-modo=arco] .fala{top:18%;left:2%;transform:none}
+.forja .f1-fim{pointer-events:auto}
