@@ -45,6 +45,13 @@ it('sai da quina mantendo a lente fora da parede e recupera o zoom aos poucos',(
   passo(100)
   expect(distancia()).toBeCloseTo(5.1)
 })
+it('passa por baixo da copa sem colar no chapéu',()=>{
+  const {mundo,passo,distancia}=campo()
+  mundo.copa=()=>7
+  passo(60)
+  expect(distancia()).toBeGreaterThan(3.6)
+  expect(distancia()).toBeLessThan(5.1)
+})
 it('volta do nado, do voo e do templo com a direção, inclinação e zoom escolhidos',()=>{
   const {m,camera,orbita,s,az,passo,distancia}=campo()
   s.vista.girar(1,.17)

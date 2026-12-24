@@ -255,7 +255,9 @@ export function criarSeguimento(camera,orbita,mundo,mov){
          mov.galeria ? mov.galeria.camera(a,b,c) :
          voando ? b<max(teto(a,c),mundo.copa(a,c))+.31 :
          (aPe?pedra(a,b,c):b<(mov.piso(a,c)??0)+.31) ||
-         (aPe && i%3===0 && d>2 && b>altura+1.9 && mundo.copa?.(a,c)>b+.1) ||
+         // A copa é mais larga que o tronco. Só aparar a parte externa
+         // do braço, pois por baixo dos galhos há espaço para a câmera.
+         (aPe && i%3===0 && d>3.6 && b>altura+2.25 && mundo.copa?.(a,c)>b+.1) ||
          (interior&&(d>1.82||paredeGruta(a,c))) || (mundo.obstaculo(a,c)&&b<(mov.piso(a,c)??0)+3)){
         livre=max(.5,d-(naAgua?.16:.14))
         break
