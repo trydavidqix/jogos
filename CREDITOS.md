@@ -38,3 +38,7 @@ Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 - [Casual Village Buildings Pack](https://sketchfab.com/3d-models/none-3c4999b06eb04e89bea65144302cebcb), de Kelni. Casa azul do Porto e forjas de Valdora.
 - [Temple Ruins Asset Pack](https://sketchfab.com/3d-models/none-d1e25cdbe51e467a87baf94ead0afa63), de Bl4ckGh0st. Arcos, cornijas e panos de muralha montados no aqueduto de Valdora.
 - [Stylized Pirate Ship](https://sketchfab.com/3d-models/none-1c62191534174bf7a67470fb02b97db1), de Maksim Batyrev. Escuna naufragada, sem o mar original, velame e canhões. Mastro quebrado e materiais reunidos em um atlas.
+- [Patsy the Turtle](https://sketchfab.com/3d-models/none-142e5d430b214ceba8510e47452bd910), de LordCinn. Tartaruga com nado amostrado em poses.
+- [Cartoon Manta Ray (animated)](https://sketchfab.com/3d-models/none-3f56886ab5fe4c7b8b151ea0974bf5b3), de Jungle Jim. Raia com ondulação amostrada em poses.
+- [Game-Ready dolphin (Swimming)](https://sketchfab.com/3d-models/none-b621ec8894734bc79c04338edff3cd0d), de Allie2k. Golfinho com nado amostrado em poses.
+- [Animated Swimming Tropical Fish School Loop](https://sketchfab.com/3d-models/none-62ccf83b35c744d7b5ffb7be80d4ea99), de LasquetiSpice. Um peixe isolado do modelo, instanciado com movimento próprio.
