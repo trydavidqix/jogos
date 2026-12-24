@@ -118,13 +118,14 @@ export function criarImagem(renderer, cena, camera) {
   const v = new T.Vector3(), g = new T.Vector3()
   let tam = [0, 0]
   return {
-    fim: mFim.uniforms,
+    fim: mFim.uniforms, profundidade: cenaRT.depthTexture,
     tamanho(w, h) {
       tam = [w, h]; cenaRT.setSize(w, h); px.value.set(1 / w, 1 / h)
       const a = w >> 1, b = h >> 1; aoA.setSize(a, b); aoB.setSize(a, b); mAO.uniforms.px.value.set(1 / a, 1 / b); mBorra.uniforms.px.value.set(1 / a, 1 / b); raioA.setSize(w >> 2, h >> 2); raioB.setSize(w >> 2, h >> 2)
       desce.forEach((r, i) => r.setSize(Math.max(2, w >> i + 1), Math.max(2, h >> i + 1))); sobe.forEach((r, i) => r.setSize(Math.max(2, w >> i + 1), Math.max(2, h >> i + 1)))
     },
-    desenhar(t, foco) {
+    // saida: onde pôr a imagem final; sem ela, vai direta para a tela.
+    desenhar(t, foco, saida = null) {
       renderer.setRenderTarget(cenaRT); renderer.render(cena, camera)
       passar(mAO, aoA); passar(mBorra, aoB)
       v.copy(camera.position).addScaledVector(SOL, 100).project(camera); const olha = camera.getWorldDirection(g).dot(SOL)
@@ -133,7 +134,7 @@ export function criarImagem(renderer, cena, camera) {
       let de = cenaRT, w = tam[0], h = tam[1]
       desce.forEach((r, i) => { mDesce.uniforms.A.value = de.texture; mDesce.uniforms.px.value.set(1 / w, 1 / h); mDesce.uniforms.corte.value = i ? 0 : .95; passar(mDesce, r); de = r; w = r.width; h = r.height })
       for (let i = NB - 2; i >= 0; i--) { const A = i === NB - 2 ? desce[NB - 1] : sobe[i + 1]; mSobe.uniforms.A.value = A.texture; mSobe.uniforms.B.value = desce[i].texture; mSobe.uniforms.px.value.set(1 / A.width, 1 / A.height); passar(mSobe, sobe[i]) }
-      mFim.uniforms.foco.value = foco; mFim.uniforms.t.value = t % 10; passar(mFim, null)
+      mFim.uniforms.foco.value = foco; mFim.uniforms.t.value = t % 10; passar(mFim, saida)
     },
   }
 }

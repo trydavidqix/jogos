@@ -41,6 +41,7 @@ npm run dev
 | Fase 9 | http://localhost:5180/fase9.html | Cordilheira de Cristal |
 | Fase 10 | http://localhost:5180/fase10.html | Arquipélago Celestial |
 | Fase 11 | http://localhost:5180/fase11.html | Deserto dos Ecos |
+| Fase 12 | http://localhost:5180/fase12.html | Abismo Esquecido |
 | Herói | http://localhost:5180/ | O personagem de perto, com roupas e idades |
 | Veículos | http://localhost:5180/veiculos.html | O kart de dois lugares, na pista de teste |
 
