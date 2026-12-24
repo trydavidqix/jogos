@@ -1,0 +1,100 @@
+# Roadmap do jogo completo
+
+Retrato de 24 de dezembro de 2026. **O jogo está a 51%.**
+
+Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
+
+| Parte | Peso | Feito | |
+|---|---:|---:|---|
+| História, fase por fase | 40 | 9 de 14 • **64%** | ██████░░░░ |
+| Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
+| Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
+| Minijogos extra | 8 | 1 de 4 • **25%** | ██░░░░░░░░ |
+| Coletar, casa e checkpoint | 10 | 2 de 6 • **33%** | ███░░░░░░░ |
+| Animais | 8 | 2 de 6 • **33%** | ███░░░░░░░ |
+| Cenários que mudam de estilo | 4 | 0 de 1 • **0%** | ░░░░░░░░░░ |
+| Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
+
+## O que está feito e o que falta
+
+### História, fase por fase • 64%
+- [x] Fase 1: Porto das Velas
+- [x] Fase 2: Bosque de Âmbar
+- [x] Fase 3: Catedral de Nácar
+- [x] Fase 4: Alto do Moinho e Enseada da Lua
+- [x] Fase 5: Forte da Ressaca
+- [x] Fase 6: Reino de Valdora
+- [x] Fase 7: Floresta dos Antigos
+- [x] Fase 8: Coração Vulcânico
+- [x] Fase 9: Cordilheira de Cristal
+- [ ] Fase 10: Arquipélago Celestial (em construção pelo Codex)
+- [ ] Fase 11: Deserto dos Ecos
+- [ ] Fase 12: Abismo Esquecido
+- [ ] Final no Porto
+- [ ] Cena final em vídeo
+
+### Menino: corpo, roupas e movimento • 80%
+- [x] Quatro idades
+- [x] Quatro roupas
+- [x] Correr, deslizar, escalar, nadar
+- [x] Treze tipos de arma
+- [ ] Movimento mais humano
+
+### Mapa aberto • 71%
+- [x] Oito ilhas no visual pintado
+- [x] Chefes e inimigos
+- [x] Noite com lobos
+- [x] Kart, barco e nave
+- [x] História e missões secundárias
+- [ ] Voo rasante no mapa
+- [ ] Formas de animal no mapa
+
+### Minijogos extra • 25%
+- [x] Batalha contra multidões
+- [ ] Luta de legumes (jogável, por aprovar)
+- [ ] A Minha Ilha: reino
+- [ ] A Minha Ilha: criador de mapas
+
+### Coletar, casa e checkpoint • 33%
+- [x] Melhorar armas com peixes, conchas e peças de chefe
+- [x] Cada fase guarda onde parou
+- [ ] Mochila única para todas as fases
+- [ ] Comida: apanhar, cozinhar e comer
+- [ ] Casa em cada ilha, que serve de checkpoint
+- [ ] Baú para guardar as coisas
+
+### Animais • 33%
+- [x] Jogar como urso, golfinho, raposa e falcão
+- [x] Ver pelos olhos da formiga
+- [ ] Montar animais e dragões
+- [ ] Nadar com a arraia e a baleia
+- [ ] Olhos de bicho em várias fases
+- [ ] Bichos que brincam, rolam e descansam
+
+### Cenários que mudam de estilo • 0%
+- [ ] Quadros que se atravessam e mudam o mundo
+
+### Juntar e acabar • 14%
+- [x] Ritmo, ajuda e modo calmo nas fases 1 a 9
+- [ ] Ligar as fases num só jogo, com ilha-maquete para escolher
+- [ ] Uma gravação comum a tudo
+- [ ] Ouvir e acertar os sons
+- [ ] Medir a fluidez de todas as fases
+- [ ] Rever os créditos dos modelos
+- [ ] Jogar do começo ao fim com a criança
+
+## Ordem proposta
+A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
+
+1. **Fechar o que está aberto.** Fase 10, luta de legumes e o crédito em falta do modelo de Brasa.
+2. **Casa, mochila, comida e baú.** Primeiro uma casa no Porto das Velas; depois de aprovada, uma por ilha, cada uma com o seu aspeto.
+3. **Montar animais.** Primeiro um dragão e uma arraia, com animações vivas quando descansam.
+4. **Fase 11, Deserto dos Ecos.** Caça ao tornado, já com casa e montaria.
+5. **Fase 12, Abismo Esquecido.** Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
+6. **Final no Porto.**
+7. **Um jogo só.** Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
+8. **Olhos de bicho.** Abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. Também o voo rasante e as formas de animal no mapa.
+9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
+10. **A Minha Ilha.** Reino e criador de mapas: um clique põe uma casa, segurar faz uma torre.
+11. **Acabamento.** Sons, fluidez, créditos e jogo completo com a criança.
+12. **Cena final em vídeo.** Fica por último.
