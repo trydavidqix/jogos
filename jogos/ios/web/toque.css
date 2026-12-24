@@ -75,10 +75,9 @@
   pointer-events: none;
   position: absolute;
   right: calc(env(safe-area-inset-right, 0px) + 12px);
-  top: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
   width: 168px;
   height: 168px;
-  margin-top: -64px;
 }
 #toque-golpes button {
   position: absolute;
@@ -104,12 +103,12 @@ body.ios-toque .combate .placar {
   text-align: right;
 }
 body.ios-toque .combate .serie {
-  right: calc(env(safe-area-inset-right, 0px) + 118px);
-  top: calc(env(safe-area-inset-top, 0px) + 108px);
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  top: calc(env(safe-area-inset-top, 0px) + 168px);
 }
 body.ios-toque:has(#toque.em-batalha) .f1-rosa {
-  right: calc(env(safe-area-inset-right, 0px) + 118px);
-  top: calc(env(safe-area-inset-top, 0px) + 168px);
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  top: calc(env(safe-area-inset-top, 0px) + 110px);
   width: min(168px, 28vw);
 }
 #toque button.premido { background: #1f8a83; border-color: #ffe6a0; }
