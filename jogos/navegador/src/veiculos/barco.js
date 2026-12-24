@@ -16,12 +16,24 @@ const limite = (v, a = -1, b = 1) => Number.isFinite(v) ? min(b, max(a, v)) : 0
 const aproxima = (v, alvo, passo) => abs(alvo - v) <= passo ? alvo : v + sign(alvo - v) * passo
 
 export class Barco {
-  constructor({ onda = () => 0, rampa = () => -Infinity, raio = Infinity, x = 0, z = 0, angulo = 0, ventoAngulo = .55, ventoForca = 1 } = {}) {
+  constructor({
+    onda = () => 0, rampa = () => -Infinity, raio = Infinity, x = 0, z = 0, angulo = 0,
+    ventoAngulo = .55, ventoForca = 1,
+    escala = 1, velBase = 9.5, velRe = 4.2, ventoTurbo = 8.5, ventoNormal = 3.2, giro = 1.55,
+  } = {}) {
     this.onda = (px, pz, t) => { const h = onda(px, pz, t); return Number.isFinite(h) ? h : 0 }
     this.rampa = (px, pz) => { const h = rampa(px, pz); return Number.isFinite(h) ? h : -Infinity }
     this.raio = raio
     this.ventoAngulo = ventoAngulo
     this.ventoForca = ventoForca
+    this.escala = escala
+    this.entre = medidas.entre * escala
+    this.base = medidas.base * escala
+    this.velBase = velBase
+    this.velRe = velRe
+    this.ventoTurbo = ventoTurbo
+    this.ventoNormal = ventoNormal
+    this.giro = giro
     this.repor(x, z, angulo)
   }
 
@@ -52,7 +64,7 @@ export class Barco {
 
   // Plano em 4 pontos do casco: proa, popa, bombordo e boreste.
   superficie(x, z, a, t) {
-    const { entre: e, base: b } = medidas
+    const e = this.entre, b = this.base
     const fx = sin(a), fz = cos(a), rx = -cos(a), rz = sin(a)
     const pr = this.alturaEm(x + fx * (b * .5), z + fz * (b * .5), t)
     const po = this.alturaEm(x - fx * (b * .5), z - fz * (b * .5), t)
@@ -113,9 +125,9 @@ export class Barco {
     let vf = this.vx * fx + this.vz * fz, vl = this.vx * rx + this.vz * rz
 
     if (this.noMar) {
-      const empurraoVento = (this.turbo ? 8.5 : 3.2) * this.eficienciaVento
-      const vmax = 9.5 + empurraoVento
-      const alvo = ac > 0 ? ac * vmax : ac < 0 ? ac * 4.2 : (this.turbo ? vmax * .88 : 0)
+      const empurraoVento = (this.turbo ? this.ventoTurbo : this.ventoNormal) * this.eficienciaVento
+      const vmax = this.velBase + empurraoVento
+      const alvo = ac > 0 ? ac * vmax : ac < 0 ? ac * this.velRe : (this.turbo ? vmax * .88 : 0)
       if (ac !== 0 || this.turbo) {
         const freia = ac * vf < 0
         vf = aproxima(vf, alvo, (freia ? 18 : this.turbo ? 16 : 9.5) * dt)
@@ -128,7 +140,7 @@ export class Barco {
       // Leme gira mesmo em baixa velocidade (bom para criança manobrar fácil na água)
       const fatorGiro = .38 + .62 * min(1, abs(vf) / 4.5)
       const sentido = vf < -.4 ? -1 : 1
-      this.angulo -= 1.55 * this.esterco * fatorGiro * (trava ? 1.35 : 1) * sentido * dt
+      this.angulo -= this.giro * this.esterco * fatorGiro * (trava ? 1.35 : 1) * sentido * dt
     }
 
     this.vx = fx * vf + rx * vl
