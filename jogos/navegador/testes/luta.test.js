@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import { Luta, PASSO_FIXO } from '../src/luta/regras.js'
+import { RivalLuta, criarRngLuta } from '../src/luta/rival.js'
+
+function aproximar(luta, distAlvo = 1.2) {
+  for (let i = 0; i < 240; i++) {
+    const [a, b] = luta.estado.lutadores
+    if (Math.abs(b.x - a.x) <= distAlvo) break
+    luta.passo(PASSO_FIXO, { mover: 1 }, { mover: -1 })
+  }
+}
+
+describe('Luta de legumes — regras e rival', () => {
+  it('apara no momento certo: bloqueia dano e deixa o atacante tonto', () => {
+    const luta = new Luta()
+    aproximar(luta, 1.15)
+    luta.consumirEventos()
+
+    // P1 inicia soco1 (aviso = 0,13 s)
+    luta.passo(PASSO_FIXO, { atacar: true }, {})
+    // P2 espera metade do aviso e apara no momento certo!
+    for (let i = 0; i < 8; i++) luta.passo(PASSO_FIXO, {}, {})
+    luta.passo(PASSO_FIXO, {}, { aparar: true })
+    for (let i = 0; i < 16; i++) luta.passo(PASSO_FIXO, {}, {})
+
+    const evs = luta.consumirEventos()
+    expect(evs.some((e) => e.tipo === 'aparou' && e.defensor === 1 && e.atacante === 0)).toBe(true)
+    expect(luta.estado.lutadores[1].energia).toBe(100)
+    expect(luta.estado.lutadores[0].pose).toBe('tonto')
+  })
+
+  it('encadeia três socos seguidos (soco1 -> soco2 -> soco3)', () => {
+    const luta = new Luta()
+    aproximar(luta, 1.15)
+    luta.consumirEventos()
+
+    const combosAcertados = []
+    let prevAtacar = false
+    for (let i = 0; i < 180; i++) {
+      const p1 = luta.estado.lutadores[0]
+      const p2 = luta.estado.lutadores[1]
+      const perto = Math.abs(p2.x - p1.x) <= 1.35
+      // Dispara borda de subida quando livre ou no golpe para encadear 1 -> 2 -> 3
+      const querAtacar = perto && (!p1.faseAtaque || p1.faseAtaque === 'golpe')
+      const atacar = querAtacar && !prevAtacar
+      prevAtacar = querAtacar
+      luta.passo(PASSO_FIXO, { mover: perto ? 0 : 1, atacar }, {})
+      for (const e of luta.consumirEventos()) {
+        if (e.tipo === 'acerto' && e.atacante === 0) combosAcertados.push(e.combo)
+      }
+      if (combosAcertados.includes(3)) break
+    }
+
+    expect(combosAcertados).toContain(1)
+    expect(combosAcertados).toContain(2)
+    expect(combosAcertados).toContain(3)
+    expect(luta.estado.lutadores[1].energia).toBeLessThan(70)
+  })
+
+  it('solta membro em golpe forte, permite apanhar como arma e volta a crescer depois', () => {
+    const luta = new Luta()
+    aproximar(luta, 1.15)
+    luta.consumirEventos()
+
+    let soltou = false
+    let prevAtacar = false
+    // Bate até soltar um membro de P2
+    for (let i = 0; i < 260; i++) {
+      const [p1, p2] = luta.estado.lutadores
+      const perto = Math.abs(p2.x - p1.x) <= 1.32
+      const querAtacar = perto && (!p1.faseAtaque || p1.faseAtaque === 'golpe')
+      const atacar = querAtacar && !prevAtacar
+      prevAtacar = querAtacar
+      luta.passo(PASSO_FIXO, { mover: perto ? 0 : 1, atacar }, {})
+      const evs = luta.consumirEventos()
+      if (evs.some((e) => e.tipo === 'membro_solto')) { soltou = true; break }
+    }
+    expect(soltou).toBe(true)
+    expect(luta.estado.lutadores[1].semBraco || luta.estado.lutadores[1].semPerna).toBeTruthy()
+    expect(luta.estado.membros.length).toBeGreaterThan(0)
+
+    // Espera o membro cair no chão e P1 caminha até ele e apanha como arma!
+    let apanhou = false
+    for (let i = 0; i < 300; i++) {
+      const m = luta.estado.membros[0]
+      if (!m) break
+      const p1 = luta.estado.lutadores[0]
+      const dx = m.x - p1.x
+      const dir = Math.abs(dx) > 0.4 ? (dx > 0 ? 1 : -1) : 0
+      luta.passo(PASSO_FIXO, { mover: dir, pegar: m.noChao && Math.abs(dx) <= 0.9 }, {})
+      if (luta.consumirEventos().some((e) => e.tipo === 'membro_apanhado' && e.lutador === 0)) {
+        apanhou = true
+        break
+      }
+    }
+    expect(apanhou).toBe(true)
+    expect(luta.estado.lutadores[0].arma).not.toBeNull()
+
+    // Avança o tempo até o membro voltar a crescer em P2
+    let cresceu = false
+    for (let i = 0; i < 900; i++) {
+      luta.passo(PASSO_FIXO, {}, {})
+      if (luta.consumirEventos().some((e) => e.tipo === 'cresceu' && e.lutador === 1)) {
+        cresceu = true
+        break
+      }
+    }
+    expect(cresceu).toBe(true)
+    expect(luta.estado.lutadores[1].semBraco).toBeNull()
+    expect(luta.estado.lutadores[1].semPerna).toBeNull()
+  })
+
+  it('encerra rondas em melhor de três e deixa o vencido sentado e tonto (sem morte)', () => {
+    const luta = new Luta({ tempoRonda: 30, pausaRonda: 0.2, vitoriasAlvo: 2 })
+    let prevAtacar = false
+
+    for (let i = 0; i < 3600; i++) {
+      if (luta.estado.fase === 'fim') break
+      const [p1, p2] = luta.estado.lutadores
+      const perto = Math.abs(p2.x - p1.x) <= 1.32
+      const querAtacar = perto && (!p1.faseAtaque || p1.faseAtaque === 'golpe')
+      const atacar = querAtacar && !prevAtacar
+      prevAtacar = querAtacar
+      luta.passo(PASSO_FIXO, { mover: perto ? 0 : 1, atacar }, {})
+    }
+
+    expect(luta.estado.fase).toBe('fim')
+    expect(luta.estado.vencedor).toBe(0)
+    expect(luta.estado.vitorias[0]).toBe(2)
+    expect(luta.estado.lutadores[0].pose).toBe('ganha')
+    expect(luta.estado.lutadores[1].pose).toBe('cai')
+  })
+
+  it('empata a ronda quando o tempo termina com a mesma energia', () => {
+    const luta = new Luta({ tempoRonda: 1.0, pausaRonda: 0.2, vitoriasAlvo: 2 })
+    luta.consumirEventos()
+
+    for (let i = 0; i < 150; i++) luta.passo(PASSO_FIXO, {}, {})
+
+    const evs = luta.consumirEventos()
+    expect(evs.some((e) => e.tipo === 'empate_ronda')).toBe(true)
+    expect(luta.estado.empates).toBe(1)
+    expect(luta.estado.vitorias).toEqual([0, 0])
+    expect(luta.estado.vencedor).toBeNull()
+  })
+
+  it('degrau 1 avisa por mais tempo e perde mais vezes do que o degrau 5 contra o mesmo jogador simulado', () => {
+    const r1 = new RivalLuta(1, 10)
+    const r5 = new RivalLuta(5, 10)
+    expect(r1.avisoExtra).toBeGreaterThan(r5.avisoExtra)
+
+    // Jogador simulado fixo e justo (só vê o estado público!)
+    function simularPartida(degrau, semente) {
+      const rival = new RivalLuta(degrau, semente)
+      const rngJog = criarRngLuta(9000 + semente)
+      const luta = new Luta({ tempoRonda: 25, pausaRonda: 0.15, vitoriasAlvo: 2, avisoExtra2: rival.avisoExtra })
+      let esperaJ = 0.2
+      let pulsoJ = false
+      const dt = 1 / 60
+
+      for (let f = 0; f < 3600; f++) {
+        const est = luta.estado
+        if (est.fase === 'fim') break
+        const [p1, p2] = est.lutadores
+        const dx = p2.x - p1.x
+        const dist = Math.abs(dx)
+        esperaJ = Math.max(0, esperaJ - dt)
+
+        const c1 = { mover: 0, atacar: false, defender: false, aparar: false, pegar: false }
+        if (est.fase === 'luta') {
+          if (p2.faseAtaque === 'aviso' && dist < 1.8 && !p1.faseAtaque && rngJog() < 0.18) {
+            c1.aparar = true
+          } else if (dist > 1.32) {
+            c1.mover = dx >= 0 ? 1 : -1
+          } else if (!p1.faseAtaque && esperaJ <= 0) {
+            c1.atacar = true
+            esperaJ = 0.34 + rngJog() * 0.24
+            pulsoJ = false
+          } else if (p1.faseAtaque === 'golpe' && p1.combo < 2 && !pulsoJ) {
+            c1.atacar = true
+            pulsoJ = true
+          }
+        }
+
+        const c2 = rival.decidir(est, dt, 1)
+        luta.passo(dt, c1, c2)
+      }
+      return luta.estado.vencedor
+    }
+
+    let derrotasDegrau1 = 0
+    let derrotasDegrau5 = 0
+    const sementes = [11, 22, 33, 44, 55, 66, 77, 88, 99, 111]
+    for (const sem of sementes) {
+      if (simularPartida(1, sem) === 0) derrotasDegrau1++
+      if (simularPartida(5, sem) === 0) derrotasDegrau5++
+    }
+
+    // Degrau 1 deve perder claramente mais vezes do que o degrau 5 contra o mesmo jogador simulado!
+    expect(derrotasDegrau1).toBeGreaterThan(derrotasDegrau5)
+  })
+})
