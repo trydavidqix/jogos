@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Segredo das Oito Ilhas • Fase 7</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2326362a'/%3E%3Cpath d='M16 6c7 5 7 14 0 20-7-6-7-15 0-20z' fill='%23e8a94a'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#141d24;color:#f3e9d2;font:500 14px/1.4 system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#abre{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:#141d24;transition:opacity 1.1s;text-align:center}
+#abre.sai{opacity:0;pointer-events:none}
+#abre h1{margin:0;font:italic 500 clamp(32px,5vw,60px)/1.05 Georgia,serif;color:#f6e6c0}
+#abre p{margin:0;color:#b9c2a6}
+#abre i{display:block;width:220px;height:2px;background:#ffffff1c;overflow:hidden}
+#abre i::after{content:"";display:block;height:100%;width:var(--p,0%);background:#e8a94a;transition:width .4s}
+</style>
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Fase 7 do jogo"></canvas>
+<div id="hud"></div>
+<div id="abre"><small>O Segredo das Oito Ilhas</small><h1>Floresta dos Antigos</h1><p id="passo">Acordando a mata</p><i></i></div>
+<script type="module" src="/src/fase7/pagina.js"></script>
+<div id="corte" style="position:fixed;inset:0;background:#0c1216;opacity:0;pointer-events:none"></div>
+</body>
+</html>

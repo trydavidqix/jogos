@@ -1,0 +1,24 @@
+.combate{position:absolute;inset:0;color:#fffbdf;text-shadow:0 2px 3px #24192f,0 1px 5px #271426;font-size:clamp(15px,1.15vw,24px)}
+.combate>div{position:absolute}
+.energia{left:3%;top:4%;width:21%;font-weight:bold;font-style:italic}
+.energia div{transform:skewX(-20deg);background:#262344ce;box-shadow:0 2px 5px #1821207d;border:2px solid #fff4c2;border-radius:4px;padding:2px;height:.86em;margin-top:.25em}
+.energia i{display:block;height:100%;background:linear-gradient(90deg,#ff849f,#ffe4a0);box-shadow:0 0 9px #ff7d8b;transition:width .18s}
+.placar{right:3.4%;top:2.4%;font:italic 600 1em Georgia}
+.placar strong{font-size:2.24em}
+.serie{right:4%;top:20%;transform:rotate(-5deg);text-align:right}
+.serie strong{font:italic 900 4.1em/1 Georgia;color:#ffdd73;-webkit-text-stroke:.025em #824328;text-shadow:0 3px 1px #592142,0 0 12px #fff3da}
+.serie small{display:block;color:white;text-transform:uppercase;letter-spacing:.14em}
+.centena,.nomeGolpe{left:50%;transform:translateX(-50%);padding:.22em 2.4em;font:italic 700 1.45em Georgia;white-space:nowrap}
+.centena{top:13%;background:linear-gradient(90deg,transparent,#be4077ed 24% 76%,transparent)}
+.nomeGolpe{bottom:12%;background:linear-gradient(90deg,transparent,#253635ce 30% 70%,transparent)}
+.nomeGolpe:empty{display:none}
+.golpes{right:11%;bottom:18%;font-size:min(1em,2.2vh)}
+.golpes button{pointer-events:auto;position:absolute;font:inherit;width:2.66em;height:2.66em;border:2px solid #fff6cf;background:#fff2d6;color:#285d52;cursor:pointer;transform:rotate(45deg);border-radius:.52em;box-shadow:0 2px 9px #442d478c;padding:.16em}
+.golpes svg{transform:rotate(-45deg);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.golpes span{position:absolute;bottom:-.36em;right:-.34em;border-radius:50%;background:#22373a;color:white;font-size:.8em;width:1.55em;line-height:1.55em;transform:rotate(-45deg)}
+.golpes b{position:absolute;white-space:nowrap;font-size:.74em;color:#fff4d6;text-shadow:0 2px 4px #172534,0 0 4px #172534;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg) translateX(var(--x)) translateY(var(--y))}
+.golpes .g0{right:1em;top:-.8em;--x:-6.4em;--y:0}
+.golpes .g1{right:-1.07em;top:-2.87em;--x:0;--y:-3.2em}
+.golpes .g2{right:-1.07em;top:1.27em;--x:0;--y:3.7em}
+.golpes .g3{right:-3.14em;top:-.8em;--x:6em;--y:0;color:#ad275c}
+.golpes .pronta,.golpes button:hover{background:#ffbcdd;box-shadow:0 0 19px #fff6b8}
