@@ -114,12 +114,11 @@ body.ios-toque .combate .golpes { display: none; }
   gap: 8px;
   align-items: center;
 }
-#toque button[data-voltar] {
+#toque button[data-voltar],
+#toque button[data-conforto] {
   pointer-events: auto;
   position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 14px);
   top: calc(env(safe-area-inset-top, 0px) + 78px);
-  min-width: 64px;
   min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
@@ -127,6 +126,14 @@ body.ios-toque .combate .golpes { display: none; }
   background: #0d4450e6;
   color: inherit;
   font: inherit;
+}
+#toque button[data-voltar] {
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  min-width: 64px;
+}
+#toque button[data-conforto] {
+  left: calc(env(safe-area-inset-left, 0px) + 86px);
+  min-width: 96px;
 }
 #toque-atalhos button,
 #toque-itens button {
@@ -256,6 +263,50 @@ body.ios-toque #velocidade {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
 }
 body.ios-toque:has(#rotas:not([hidden])) #toque { display: none; }
+#toque.com-cartao #toque-stick,
+#toque.com-cartao #toque-acoes,
+#toque.com-cartao #toque-golpes,
+#toque.com-cartao #toque-olhar,
+#toque.com-cartao #toque-itens,
+#toque.com-cartao #toque-atalhos,
+#toque.com-cartao button[data-voltar],
+#toque.com-cartao button[data-conforto] { display: none !important; }
+body.ios-toque .conforto .abrir { display: none !important; }
+body.ios-toque .conforto .nevoa {
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 8px)
+    calc(env(safe-area-inset-right, 0px) + 12px)
+    calc(env(safe-area-inset-bottom, 0px) + 8px)
+    calc(env(safe-area-inset-left, 0px) + 12px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+body.ios-toque .conforto .cartao {
+  width: min(100%, 48em);
+  max-height: 100%;
+  touch-action: pan-y;
+}
+body.ios-toque .conforto .menu { width: min(100%, 55em); }
+body.ios-toque .conforto button,
+body.ios-toque .conforto select {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+body.ios-toque .conforto input[type="range"] {
+  min-height: 44px;
+  touch-action: pan-x;
+}
+body.ios-toque .conforto .rota {
+  top: calc(env(safe-area-inset-top, 0px) + 132px);
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  max-width: min(52vw, 420px);
+}
+body.ios-toque .conforto[data-modo="correio"] .rota,
+body.ios-toque .conforto[data-modo="cervo"] .rota {
+  left: auto;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+}
 body.ios-toque #rotas:not([hidden]),
 body.ios-toque #rotas button {
   touch-action: pan-y;

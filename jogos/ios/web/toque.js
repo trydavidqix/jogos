@@ -253,6 +253,24 @@
   });
   raiz.appendChild(voltar);
 
+  const comConforto = atual === 'fase1' || atual === 'fase2' || atual === 'fase7';
+  if (comConforto) {
+    const conforto = document.createElement('button');
+    conforto.type = 'button';
+    conforto.tabIndex = -1;
+    conforto.dataset.conforto = '1';
+    conforto.textContent = 'Conforto';
+    conforto.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      desbloquearAudio();
+      libertarCampo();
+      toqueCurto('KeyO');
+      if (typeof conforto.blur === 'function') conforto.blur();
+    });
+    raiz.appendChild(conforto);
+  }
+
   const stick = raiz.querySelector('#toque-stick');
   const knob = raiz.querySelector('#toque-knob');
   let stickId = null;
@@ -505,6 +523,26 @@
   }
 
   window.addEventListener('blur', soltarTudo);
+
+  function cartaoAberto() {
+    const nevoa = document.querySelector('.conforto .nevoa');
+    return !!(nevoa && !nevoa.hidden);
+  }
+
+  function sincronizarCartao() {
+    const aberto = cartaoAberto();
+    const estava = raiz.classList.contains('com-cartao');
+    raiz.classList.toggle('com-cartao', aberto);
+    if (aberto && !estava) soltarTudo();
+  }
+
+  new MutationObserver(sincronizarCartao).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['hidden'],
+  });
+  sincronizarCartao();
   const avisoCarga = document.getElementById('aviso') || document.getElementById('abre');
   if (avisoCarga) {
     new MutationObserver(function () {
