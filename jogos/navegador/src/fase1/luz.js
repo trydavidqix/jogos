@@ -98,7 +98,7 @@ export function criarImagem(renderer, cena, camera) {
     void main(){ vec2 d=(sol.xy-u)*passo; float j=h(gl_FragCoord.xy); vec3 s=vec3(0.); float w=0.; for(int i=0;i<16;i++){ float t=(float(i)+j)/16.; float k=1.-t*.55; vec2 q=u+d*t; s+=texture2D(A,clamp(q,0.,1.)).rgb*k*step(0.,q.y)*step(q.y,1.); w+=k; } gl_FragColor=vec4(s/w,1.); }`, { A: { value: null }, sol: solTela, passo: { value: 1 } })
   const mDesce = mat(`uniform sampler2D A; uniform vec2 px; uniform float corte; void main(){ vec3 s=vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){ vec3 c=min(texture2D(A,u+vec2(x,y)*px).rgb,vec3(14.)); float l=max(c.r,max(c.g,c.b)); s+=c*(corte>0.?smoothstep(corte,corte*2.4,l)/(1.+l*.12):1.)*(x==0?2.:1.)*(y==0?2.:1.)/16.; } gl_FragColor=vec4(s,1.); }`, { A: { value: null }, px: { value: new T.Vector2() }, corte: { value: 0 } })
   const mSobe = mat(`uniform sampler2D A,B; uniform vec2 px; void main(){ vec3 s=vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s+=texture2D(A,u+vec2(x,y)*px).rgb*(x==0?2.:1.)*(y==0?2.:1.)/16.; gl_FragColor=vec4(s*.85+texture2D(B,u).rgb,1.); }`, { A: { value: null }, B: { value: null }, px: { value: new T.Vector2() } })
-  const mFim = mat(`${VER} uniform sampler2D C,A,R,G; uniform vec2 px; uniform float foco,t,forca; uniform vec3 sol;
+  const mFim = mat(`${VER} uniform sampler2D C,A,R,G; uniform vec2 px; uniform float foco,t,forca; uniform vec3 sol,tinta;
     vec3 filme(vec3 x){ x*=.92; mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
       x=a*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(b*x,0.,1.); }
     void main(){ float z=-ver(u).z; vec3 c=texture2D(C,u).rgb;
@@ -108,12 +108,12 @@ export function criarImagem(renderer, cena, camera) {
       else { vec3 b=(texture2D(C,u+vec2(px.x,0.)).rgb+texture2D(C,u-vec2(px.x,0.)).rgb+texture2D(C,u+vec2(0.,px.y)).rgb+texture2D(C,u-vec2(0.,px.y)).rgb)*.25; c=max(vec3(0.),c+clamp(c-b,-.12,.12)*.38); }
       float ao=texture2D(A,u).r, longe=exp(-z*.022); c*=mix(vec3(1.),mix(vec3(.10,.13,.16),vec3(1.),ao),longe);
       c+=texture2D(G,u).rgb*vec3(1.,.90,.76)*.085; c+=texture2D(R,u).rgb*vec3(1.,.83,.58)*sol.z*.50;
-      c=filme(c*1.32);
+      c=filme(c*1.32*tinta);
       float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.10); c=mix(c,c*vec3(.93,1.0,1.07),(1.-smoothstep(0.,.42,l))*.55); c=mix(c,c*vec3(1.06,1.0,.92),smoothstep(.35,.9,l)*.6);
       vec2 q=u-.5; c*=1.-smoothstep(.32,.95,length(q*vec2(1.,.9)))*.62;
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
       c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)/160.;
-      gl_FragColor=vec4(c,1.); }`, { P, inv, C, A: { value: aoB.texture }, R: { value: raioA.texture }, G: { value: sobe[0].texture }, px, foco: { value: 3.4 }, t: { value: 0 }, sol: solTela, forca: { value: 1 } })
+      gl_FragColor=vec4(c,1.); }`, { P, inv, C, A: { value: aoB.texture }, R: { value: raioA.texture }, G: { value: sobe[0].texture }, px, foco: { value: 3.4 }, t: { value: 0 }, sol: solTela, forca: { value: 1 }, tinta: { value: new T.Vector3(1, 1, 1) } })
   const passar = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); quad.render(renderer) }
   const v = new T.Vector3(), g = new T.Vector3()
   let tam = [0, 0]

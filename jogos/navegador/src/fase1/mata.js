@@ -3,14 +3,18 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import * as P from './plano.js'
+import * as PLANO from './plano.js'
 import { vestir } from './materiais.js'
 
+// As outras fases usam estas peças com o mapa delas.
+let P = PLANO
+export const usarPlano = (plano) => { P = plano; normais.clear() }
+
 const { PI, sin, cos, min, max, hypot, abs, atan2, exp, sqrt } = Math
-const sorte = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+export const sorte = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const V = (x, y, z) => new T.Vector3(x, y, z)
 
-function geo(pos, nor, uv, idx) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); if (!nor) g.computeVertexNormals(); return g }
+export function geo(pos, nor, uv, idx) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); if (!nor) g.computeVertexNormals(); return g }
 
 /** Tubo por pontos, com raio por ponto. UV em metros. */
 export function tubo(pts, raios, lados = 7, rugas = 0, R = Math.random) {
@@ -38,7 +42,7 @@ export class Copa {
 }
 
 /** Tronco de árvore gigante: sulcos fundos e raízes que se abrem no chão. Coordenadas do mundo. */
-function gigante({ x, z, r }, alt, R) {
+export function gigante({ x, z, r }, alt, R) {
   const lados = 56, an = 44, pos = [], uv = [], idx = [], f = [R() * 6, R() * 6, R() * 6], inc = [R() * .05 - .025, R() * .05 - .025], y0 = P.altura(x, z), nr = 5 + (R() * 3 | 0)
   for (let i = 0; i <= an; i++) {
     const t = i / an, h = alt * t ** 1.9
@@ -56,24 +60,24 @@ function gigante({ x, z, r }, alt, R) {
 const mistura = (a, b, t) => a + (b - a) * t
 
 /** Conífera alta: { tronco, copa } em coordenadas locais. */
-function conifera(R, alt, r0, desde, n, tam) {
+export function conifera(R, alt, r0, desde, n, tam) {
   const inc = V(R() * .6 - .3, 0, R() * .6 - .3), t = tubo([V(0, -.5, 0), V(0, alt * .12, 0), V(inc.x * .4, alt * .45, inc.z * .4), V(inc.x, alt, inc.z)], [r0 * 1.7, r0, r0 * .7, r0 * .12], 9, .07, R), c = new Copa(), o = V(), d = V()
   for (let i = 0; i < n; i++) { const k = (i + R()) / n, h = alt * (desde + (1 - desde) * k ** .9), a = i * 2.399 + R(), e = tam * (1.05 - k * .8) * mistura(.7, 1.2, R()); o.set(inc.x * k, h, inc.z * k); d.set(cos(a), -.12 + k * .75 - R() * .25, sin(a)).normalize(); c.ramo(o, d, e, 2, V(0, h - e * .8, 0), R, .28, (R() - .5) * .9) }
   return { tronco: t, copa: c.geometria() }
 }
 /** Árvore de folha larga, tronco inclinado e camadas de folhas claras. */
-function folhosa(R, alt, cel) {
+export function folhosa(R, alt, cel, folhas = 10) {
   const gal = [], c = new Copa(), a0 = R() * 6, topo = V(cos(a0) * alt * .28, alt * .62, sin(a0) * alt * .28), centro = V(topo.x * .9, alt * .62, topo.z * .9)
   gal.push(tubo([V(0, -.4, 0), V(topo.x * .1 + R() * .2, alt * .2, topo.z * .1), V(topo.x * .5 - R() * .3, alt * .42, topo.z * .55), topo], [alt * .036, alt * .024, alt * .018, alt * .010], 8, .10, R))
   for (let i = 0; i < 8; i++) {
     const k = .42 + .58 * (i / 7), b = V(topo.x * k * k, alt * .62 * k, topo.z * k * k), a = a0 + i * 2.4 + R(), l = alt * mistura(.24, .42, R()), m = V(b.x + cos(a) * l * .5, b.y + l * .32, b.z + sin(a) * l * .5), e = V(b.x + cos(a) * l, b.y + l * mistura(.3, .62, R()), b.z + sin(a) * l)
     gal.push(tubo([b, m, e], [alt * .011, alt * .007, alt * .002], 5, 0, R))
-    for (let j = 0; j < 10; j++) { const u = mistura(.35, 1, (j + R()) / 10), o = b.clone().lerp(m, min(1, u * 2)).lerp(e, max(0, u * 2 - 1)), g = a + (R() - .5) * 3.4; c.ramo(o, V(cos(g), mistura(-.12, .35, R()), sin(g)).normalize(), alt * mistura(.17, .28, R()), cel, centro, R, .22, (R() - .5) * .6) }
+    for (let j = 0; j < folhas; j++) { const u = mistura(folhas > 10 ? .12 : .35, 1, (j + R()) / folhas), o = b.clone().lerp(m, min(1, u * 2)).lerp(e, max(0, u * 2 - 1)), g = a + (R() - .5) * 3.4; c.ramo(o, V(cos(g), mistura(-.12, .35, R()), sin(g)).normalize(), alt * mistura(.17, .28, R()), cel, centro, R, .22, (R() - .5) * .6) }
   }
   return { tronco: mergeGeometries(gal), copa: c.geometria() }
 }
 
-function samambaia(R, n, comp) { // folhas em roseta, arqueadas
+export function samambaia(R, n, comp) { // folhas em roseta, arqueadas
   const pos = [], nor = [], uv = [], idx = []
   for (let i = 0; i < n; i++) {
     const a = i / n * 2 * PI + R() * .5, l = comp * mistura(.72, 1.1, R()), sobe = mistura(.75, 1.25, R()), b = pos.length / 3, w = l * .20, S = 6; let x = 0, y = 0
@@ -83,7 +87,7 @@ function samambaia(R, n, comp) { // folhas em roseta, arqueadas
   return geo(pos, nor, uv, idx)
 }
 /** Tufo de erva leve: folhas finas curvas, para tapar o chão com poucos triângulos. */
-function erva(R, n, alt, larg) {
+export function erva(R, n, alt, larg) {
   const pos = [], nor = [], cor = [], idx = [], A = new T.Color(0x2c4416), B = new T.Color(0x86a83e), c = new T.Color()
   for (let i = 0; i < n; i++) {
     const a = R() * 2 * PI, r = sqrt(R()) * .13, x0 = cos(a) * r, z0 = sin(a) * r, g = a + (R() - .5) * 1.8, h = alt * mistura(.55, 1.1, R()), cai = mistura(.25, .95, R()) * h, w = larg * mistura(.7, 1.2, R()), b = pos.length / 3, tom = mistura(.8, 1.15, R())
@@ -93,7 +97,7 @@ function erva(R, n, alt, larg) {
   const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new T.Float32BufferAttribute(cor, 3)); o.setIndex(idx); return o
 }
 /** Flores nossas em cor por vértice: margarida, tremoço roxo e papoila. */
-function flor(tipo, R) {
+export function flor(tipo, R) {
   const gs = [], pinta = (g, c, c2 = c) => { g.deleteAttribute('uv'); if (g.index) g = g.toNonIndexed(); const n = g.attributes.position.count, a = new Float32Array(n * 3), A = new T.Color(c), B = new T.Color(c2); g.computeBoundingBox(); const y0 = g.boundingBox.min.y, dy = max(1e-4, g.boundingBox.max.y - y0); for (let i = 0; i < n; i++) { const q = A.clone().lerp(B, (g.attributes.position.getY(i) - y0) / dy); a.set([q.r, q.g, q.b], i * 3) } g.setAttribute('color', new T.BufferAttribute(a, 3)); gs.push(g) }
   const haste = (x, h, z, c = 0x5d7a2c) => { const t = tubo([V(0, 0, 0), V(x * .3, h * .5, z * .3), V(x, h, z)], [.005, .004, .003], 4, 0, R); pinta(t, 0x3a5220, c) }
   if (tipo === 'tremoco') for (let k = 0; k < 3; k++) { const x = (R() - .5) * .16, z = (R() - .5) * .16, h = mistura(.42, .62, R()); haste(x, h, z); for (let i = 0; i < 34; i++) { const t = i / 34, a = i * 2.4, r = .030 * (1 - t * .75), o = new T.OctahedronGeometry(.0165 * (1.1 - t * .6), 0); o.scale(1, .75, 1); o.translate(x + cos(a) * r, h * (.48 + .54 * t), z + sin(a) * r); pinta(o, t < .7 ? 0x6a3fb0 : 0x9a6fd0, 0xb48ae0) }
@@ -109,7 +113,7 @@ function flor(tipo, R) {
 
 const normais = new Map(), normal = (x, z) => { const k = Math.round(x) * 4096 + Math.round(z); let n = normais.get(k); if (!n) normais.set(k, n = P.normal(Math.round(x), Math.round(z))); return n }
 /** Tapete de plantas. Cada tipo é uma só chamada: a lista é refeita quando a câmera anda ou vira. */
-class Tapete {
+export class Tapete {
   constructor(cena) { this.tipos = []; this.cena = cena; this.ult = null; this.LADO = 4 }
   tipo(geos, mat, raio, porM2, aceita, tam, seed, { inclina = .5, sombra = false } = {}) {
     // vários desenhos do mesmo material dividem os lugares
