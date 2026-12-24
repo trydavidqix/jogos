@@ -109,7 +109,7 @@ O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as o
 - A um jogador, Tab troca de boneco; quem fica continua a fazer o que estava a fazer. A dois, cada um controla o seu, no mesmo teclado ou com comando.
 - Mudar de forma é livre e rápido, menos onde a nova forma não cabe.
 - Cair não castiga: volta-se logo ao último lugar seguro.
-- [ ] Primeira fase, com seis salas, em página própria (`animais.html`, ramo antigravity).
+- [x] Primeira fase, com seis salas, em página própria (`animais.html`). Entrou na versão principal em 2026-12-24, a pedido do David.
 - [ ] Levar ao mapa e à história, depois de o David jogar e aprovar.
 
 ## 8. Fase 1 no novo nível visual

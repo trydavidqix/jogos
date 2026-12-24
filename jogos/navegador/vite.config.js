@@ -19,9 +19,9 @@ const recursosDoJogo = {
   },
 };
 
-// Páginas: a bancada do herói, o mapa e a fase 1.
+// Páginas: a bancada do herói, o mapa, a fase 1 e a fase dos animais.
 export default defineConfig({
   server: { port, strictPort: true },
   plugins: [recursosDoJogo],
-  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'mundo.html', 'fase1.html'] } },
+  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'mundo.html', 'fase1.html', 'animais.html'] } },
 });
