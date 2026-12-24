@@ -68,7 +68,10 @@ function construirObjetosMesa(bCer, bMad, bFerro) {
 
   // 1. Pão rústico fatiado (lado sul da mesa, longe do trilho!)
   const qPao = criarQuadro(m.x - 5.5, y, m.z + 3.4, 0.28)
-  addEsferaArcoCor(bCer, quadroEm(qPao, 0, 0.85, 0), 2.1, 1.05, 1.35, (u, v) => mistCor(COR_PAO_CASCA, COR_PAO_MIOLO, v > 0.72 ? 0.5 : 0.08), 12, 8)
+  addEsferaArcoCor(bCer, quadroEm(qPao, 0, 0.85, 0), 2.1, 1.05, 1.35, (u, v) => { // golpes da navalha e farinha por cima
+    const px = Math.sin(v * Math.PI) * Math.cos(u * Math.PI * 2), pz = Math.sin(v * Math.PI) * Math.sin(u * Math.PI * 2), k = Math.abs(((px * 1.9 + pz * 0.35 + 9) % 1) - 0.5)
+    return mistCor(COR_PAO_CASCA, COR_PAO_MIOLO, (v < 0.36 || v > 0.64) && Math.abs(pz) < 0.62 && k < 0.13 ? 0.9 : 0.06 + 0.1 * Math.sin(u * 40) * Math.sin(v * 31) ** 2)
+  }, 56, 36)
   // 2 fatias caídas ao lado
   for (let i = 0; i < 2; i++) {
     addCaixaBoleada(bCer, quadroEm(qPao, 2.35 + i * 0.55, 0.72, 0.1 * i, 0.1, 0, -0.35 - i * 0.18), 0.36, 1.55, 1.95, 0.08,

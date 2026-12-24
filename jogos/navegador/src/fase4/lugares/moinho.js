@@ -184,7 +184,7 @@ function construirArcoPorta(bTorre, bMad, bFerro, q, comFolhaFixa) {
   // Arco de pedras em cunha sobre a porta
   for (let k = 0; k < 7; k++) {
     const a = (k / 6) * PI
-    addCaixaBoleada(bTorre, quadroEm(q, cos(a) * 0.94, 2.25 + sin(a) * 0.72, 0.16, 0, 0, a - PI * 0.5), 0.36, 0.44, 0.44, 0.05, k % 2 === 0 ? COR_PEDRA_MOI : COR_CAL_GASTA)
+    addCaixaBoleada(bTorre, quadroEm(q, cos(a) * 0.94, 2.25 + sin(a) * 0.72, 0.16, 0, 0, PI * 0.5 - a), 0.44, 0.40, 0.44, 0.05, k % 2 === 0 ? COR_PEDRA_MOI : COR_CAL_GASTA)
   }
   // Degrau de pedra
   addCaixaBoleada(bTorre, quadroEm(q, 0, 0.10, 0.55), 2.15, 0.24, 0.78, 0.05, COR_PEDRA_MOI)

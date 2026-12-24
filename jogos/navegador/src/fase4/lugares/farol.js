@@ -35,17 +35,17 @@ export function construirFarolEVigilia(ctx) {
 
   // 1. Torre cônica branca e azul descascada (enterrada -1.6 m no rochedo!)
   const raioF = (t) => r * (1.06 - 0.30 * t)
-  addSuperficieArco(bTorre, q, 28, 16, (u, v) => {
+  addSuperficieArco(bTorre, q, 40, 110, (u, v) => {
     const a = u * PI * 2
     const y = -1.6 + (alto + 1.6) * v
     const rr = raioF(v)
     return [cos(a) * rr, y, -sin(a) * rr]
   }, (u, v) => {
     // 5 faixas alternadas branco/azul com desgaste irregular nas bordas e base salitrada!
-    const faixa = Math.floor(v * 5 + sin(u * 18 + v * 6) * 0.08)
+    const faixa = Math.floor(v * 5 + sin(u * PI * 6) * 0.012)
     let c = faixa % 2 === 1 ? COR_FAROL_AZUL : COR_FAROL_BRANCO
     const descasca = sin(u * 25 - v * 14) * cos(u * 11 + v * 9)
-    if (v < 0.16 || descasca > 0.56) c = mistCor(c, COR_FAROL_GASTO, 0.72)
+    c = mistCor(c, COR_FAROL_GASTO, Math.max(0, 0.6 - v * 4, (descasca - 0.5) * 0.5))
     return c
   }, { inverter: true })
 

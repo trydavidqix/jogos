@@ -111,25 +111,7 @@ function construirParedesETeto(bReboco, bMadeira, cx, cz, hx, hz, alto, rng) {
   addCaixaBoleada(bMadeira, criarQuadro(cx, 0.8, z1 - 0.22), hx * 2, 1.6, 0.44, 0.08, COR_TRAMELA)
   addCaixaBoleada(bMadeira, criarQuadro(cx, 0.8, z0 + 0.22), hx * 2, 1.6, 0.44, 0.08, COR_TRAMELA)
 
-  // 8. Pedras à vista saindo de manchas onde o reboco descascou (evita paredes lisas!)
-  const manchas = [
-    { x: x0 + 0.18, y: 12.5, z: cz + 12, rx: 0.35, ry: 1.2, rz: 1.8 },
-    { x: x0 + 0.18, y: 6.5, z: cz + 15, rx: 0.35, ry: 1.0, rz: 1.5 },
-    { x: x1 - 0.18, y: 18.0, z: cz + 16, rx: 0.35, ry: 1.3, rz: 1.9 },
-    { x: cx - 15, y: 11.5, z: z1 - 0.18, rx: 1.8, ry: 1.2, rz: 0.35 },
-    { x: cx + 10, y: 15.0, z: z1 - 0.18, rx: 2.0, ry: 1.1, rz: 0.35 },
-    { x: cx - 22, y: 17.5, z: z0 + 0.18, rx: 1.6, ry: 1.1, rz: 0.35 },
-  ]
-  for (let m = 0; m < manchas.length; m++) {
-    const p = manchas[m]
-    for (let k = 0; k < 5; k++) {
-      const dx = (p.rx > 0.5 ? rng.faixa(-2.2, 2.2) : 0)
-      const dy = rng.faixa(-1.8, 1.8)
-      const dz = (p.rz > 0.5 ? rng.faixa(-2.2, 2.2) : 0)
-      addEsferaArcoCor(bReboco, criarQuadro(p.x + dx, p.y + dy, p.z + dz), p.rx * rng.faixa(0.7, 1.2), p.ry * rng.faixa(0.6, 1.1), p.rz * rng.faixa(0.7, 1.2),
-        (u, v) => mistCor(COR_PEDRA_VISTA, COR_REBOCO_SUJO, v * 0.4), 7, 5)
-    }
-  }
+  // A pedra à vista vem das falhas do próprio material de cal.
 }
 
 /** Chão de tábuas largas gastas com juntas e variação de tom (UV em metros, zero plano liso!). */

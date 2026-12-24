@@ -276,15 +276,8 @@ function construirSuportesTrilho(bLivros, bMad, rng) {
     const comp3 = hypot(dx, dy, dz) || 1
     const rotY = atan2(dx, dz)
     const pitch = -atan2(dy, compH)
-    // Prancha/régua exatamente ABAIXO do trilho (topo em yMed - 0.12 -> nunca sobe acima do trilho!)
+    // A prancha curva que acompanha a linha é feita em brinquedos.js.
     const ehRegua = i >= 9 && i <= 11 // ponte da mesa até a bancada!
-    const qR = criarQuadro(mx, yMed - 0.36, mz, rotY, pitch, 0)
-    if (ehRegua) {
-      addCaixaBoleada(bLivros, qR, 3.0, 0.44, comp3 + 0.6, 0.06,
-        (nx, ny, nz) => (Math.abs(nx) > 0.75 && sin(nz * 22) > 0.4 ? COR_MAD_ESCURA : COR_REGUA))
-    } else {
-      addCaixaBoleada(bMad, qR, 2.8, 0.42, comp3 + 0.5, 0.06, COR_MAD_CLARA)
-    }
 
     // Pilares de apoio sob o ponto pA: livros empilhados nas rampas e palitos cruzados sob a régua!
     if (pA[1] > 1.0 && !sobreMovel(pA[0], pA[2], pA[1])) {
