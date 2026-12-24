@@ -1,6 +1,7 @@
 import {esculpir} from './geologia.js'
 import {criarColisao} from './colisao.js'
 import {sinais} from './brisa.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {revestir,liberarVisao} from '../visual/materiais.js'
 import * as T from 'three'
@@ -53,8 +54,9 @@ export function criarMundo(cena,mapas){
        cordas[(s+1)/2].push(new T.Vector3(a,y+.66-.12*Math.sin(Math.PI*(i%6)/6),b))
      }
    }
-   for(const c of cordas){
-     const g=new T.TubeGeometry(new T.CatmullRomCurve3(c),n,.032,5)
+   // Um único lote para as duas cordas, com a mesma deformação do tabuleiro.
+   {
+     const g=mergeGeometries(cordas.map(c=>new T.TubeGeometry(new T.CatmullRomCurve3(c),n,.032,5)))
      const pos=g.attributes.position
      const repouso=pos.array.slice()
      const pesos=Array.from({length:pos.count},(_,i)=>perfil(p,(pos.getX(i)-p.x)*p.u+(pos.getZ(i)-p.z)*p.v))
@@ -80,10 +82,10 @@ export function criarMundo(cena,mapas){
    for(const s of [-1,1]) por('bloco',0x448699,x+s*1.1,y+1.45,z+1.11,.6,.68,.22,s*.7)
    if(!comPas) return
    rotor.position.set(x,y+4.4,z+2.42); cena.add(rotor)
-   for(let i=0;i<4;i++){
-     const pa=new T.Mesh(new T.BoxGeometry(.64,2.9,.12).translate(.22,1.86,0),new T.MeshStandardMaterial({color:branco}))
-     pa.rotation.z=i*Math.PI/2; rotor.add(pa)
-   }
+   const pas=new T.InstancedMesh(new T.BoxGeometry(.64,2.9,.12).translate(.22,1.86,0),
+     new T.MeshStandardMaterial({color:branco}),4)
+   for(let i=0;i<4;i++)pas.setMatrixAt(i,new T.Matrix4().makeRotationZ(i*Math.PI/2))
+   rotor.add(pas)
    por('bola',madeira,x,y+4.4,z+2.5,.9,.9,.7)
  }
 
