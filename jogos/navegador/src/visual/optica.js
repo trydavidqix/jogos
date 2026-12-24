@@ -59,7 +59,7 @@ export function criarOptica(renderer,permitir,sol){
       void main(){
         float d=distancia(v);
         float desvio=abs(1.-foco/d);
-        float raio=foco>0.?smoothstep(.22,1.,desvio)*min(4.5,16./foco)*resolucao.y/920.:0.;
+        float raio=foco>0.?smoothstep(.22,1.,desvio)*min(2.4,11./foco)*resolucao.y/920.:0.;
         vec3 cor=texture2D(imagem,v).rgb;
         if(raio>.22){
           float peso=1.;
@@ -75,7 +75,7 @@ export function criarOptica(renderer,permitir,sol){
           cor/=peso;
         }
         if(foco>0. && olho.y>=0.){
-          cor+=poeira(d);
+          cor+=.24*poeira(d);
           // Difusão curta em torno dos reflexos mais brilhantes.
           vec3 halo=vec3(0.);
           vec2 r=vec2(1.,0.);
@@ -98,14 +98,12 @@ export function criarOptica(renderer,permitir,sol){
           float facho=dot(normalize(vista),vec3(.87,.41,.26))+.023*sin(olho.z*.64+tempo*.28);
           float raioSol=pow(.5+.5*sin(facho*38.+sin(facho*97.+tempo*.32)),4.);
           raioSol*=.52+.32*sin(facho*19.+tempo*.46);
-          float fundo=1.-exp(-d*.073);
-          vec3 azul=vec3(.006,.105,.168)+vec3(.035,.36,.41)*v.y*v.y;
+          float fundo=1.-exp(-d*.059);
+          vec3 azul=vec3(.005,.164,.292)+vec3(.035,.41,.58)*v.y*v.y;
           azul=mix(azul,vec3(.004,.042,.083),abrigo*.86);
           cor*=vec3(.96,1.09,1.15)+luz*vec3(.84,1.16,1.07)*(1.-profunda*.73);
           cor=mix(cor,azul,fundo*.82)+vec3(.045,.15,.17)*fundo*raioSol*(1.-abrigo*.88);
         }
-        vec2 delta=v-.5;
-        cor*=1.-.38*smoothstep(.08,.51,dot(delta,delta));
         gl_FragColor=vec4(cor,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

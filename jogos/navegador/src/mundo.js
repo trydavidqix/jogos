@@ -356,6 +356,7 @@ function quadro(dt) {
   cana.atualizar(dt, forca);
   raposa?.atualizar(dt,mov,heroi,voo.ativo)
   if(campanha){expedicao.renderizar();return}
+  mundo.campina.salpicar(!nadava&&mov.nadando,x,z)
   mundo.campina.rastro.set(mov.vx,mov.vz,mov.nadando?1:0)
   if(mov.nadando){
     mundo.campina.agua.set(x,z,mov.tempo,(1-THREE.MathUtils.smoothstep(mov.imersao,.08,.54))*.79)
