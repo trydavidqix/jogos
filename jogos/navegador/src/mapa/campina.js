@@ -208,6 +208,7 @@ function tufo(i,j,mat,raiz,semente,solo=terreno,regional=false){
 export function criarCampina(cena,tempo,clima,solo=terreno,tinta={value:new T.Vector4(0,0,0,0)}){
   // Memória de trabalho reutilizada a cada bloco. Só os fios que
   // realmente nasceram ganham um buffer permanente na malha.
+  cena.userData.tintaCapim=tinta
   const raiz=new Float32Array(4*amostras),semente=new Float32Array(3*amostras)
   const vento=new VentoLocal(),jogador=new T.Vector3(),mat=folhas(tempo,vento,jogador,clima,tinta)
   const blocos=new Map(),ponteiro=new T.Vector2(),raio=new T.Raycaster(),ponto=new T.Vector3()

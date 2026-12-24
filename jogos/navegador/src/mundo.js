@@ -1,4 +1,5 @@
 import {criarOptica} from './visual/optica.js'
+import {pintarRota} from './visual/rotas.js'
 import {carregarMateriais} from './visual/materiais.js'
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -355,7 +356,10 @@ function quadro(dt) {
   const alarga = 1 - mole.achata * 0.5; heroi.modelo.scale.multiply(v.set(alarga, 1 + mole.achata, alarga));
   cana.atualizar(dt, forca);
   raposa?.atualizar(dt,mov,heroi,voo.ativo)
-  if(campanha){expedicao.renderizar();return}
+  if(campanha){
+    pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
+    expedicao.renderizar();return
+  }
   mundo.campina.salpicar(!nadava&&mov.nadando,x,z)
   mundo.campina.rastro.set(mov.vx,mov.vz,mov.nadando?1:0)
   if(mov.nadando){
