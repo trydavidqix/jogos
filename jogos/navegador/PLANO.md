@@ -4,7 +4,7 @@ Anotado em 2026-12-23, a pedido do David. Riscar ao terminar. Fortnite é só in
 
 ## 1. Conferir o que já está pronto (primeiro)
 - [x] Abrir as três páginas (herói, mapa, veículos) com as pastas novas: nada em falta, sem erros na consola.
-- [ ] Ver no jogo os inimigos novos: alce (corrida), crocodilo (ataque), dragão (parado no teste, brilho no escuro), leviatã.
+- [x] Inimigos vistos em ação nas fases 3, 5, 6, 7 e 8 em 2026-12-24. Corrigidos: vespa de costas, serpe e dragão baixos, patas do cervo enterradas e queda de quem não a tinha. Aprovado pelo David.
 - [x] Medir quadros por segundo: 81 a 158 em 2026-12-24.
 - [x] Mandar imagens ao David: raposa, Brasa, inimigos, veículos. Com o "Aprovado", juntar o PR 11 em `main` e atualizar os quatro ramos.
 
