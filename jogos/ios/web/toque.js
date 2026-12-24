@@ -37,6 +37,17 @@
     return campoBloqueia(document.activeElement);
   }
 
+  function jogoPronto() {
+    const aviso = document.getElementById('aviso');
+    return !aviso || aviso.hidden;
+  }
+
+  function marcarEntregue(code) {
+    // O aviso só some depois de o jogo registar o teclado. Antes disso o
+    // keydown perde-se, e marcar a tecla como entregue impede o reenvio.
+    if (jogoPronto() && !tecladoBloqueado()) entregues.add(code);
+  }
+
   function enviar(tipo, code, repetir) {
     if (tipo === 'keydown') libertarCampo();
     window.dispatchEvent(new KeyboardEvent(tipo, {
@@ -52,7 +63,7 @@
     if (premidas.has(code)) return;
     premidas.add(code);
     enviar('keydown', code, false);
-    if (!tecladoBloqueado()) entregues.add(code);
+    marcarEntregue(code);
   }
 
   function soltar(code) {
@@ -74,7 +85,7 @@
     Array.from(premidas).forEach(function (code) {
       if (entregues.has(code)) return;
       enviar('keydown', code, false);
-      if (!tecladoBloqueado()) entregues.add(code);
+      marcarEntregue(code);
     });
   }
 
@@ -269,6 +280,16 @@
   }
 
   window.addEventListener('blur', soltarTudo);
+  const avisoCarga = document.getElementById('aviso');
+  if (avisoCarga) {
+    new MutationObserver(function () {
+      if (avisoCarga.hidden) reenviarPremidas();
+    }).observe(avisoCarga, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    if (avisoCarga.hidden) reenviarPremidas();
+  }
   document.addEventListener('focusin', function (ev) {
     if (menuCampanhaAberto()) return;
     if (ev.target && raiz.contains(ev.target)) {
