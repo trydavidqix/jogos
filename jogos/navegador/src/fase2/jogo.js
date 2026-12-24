@@ -89,15 +89,22 @@ class Travessia extends Movimento {
 
   // Escolhe apenas apoios no cone do comando. O salto livre continua disponível.
   mirar() {
-    const p=this.fisica, d=this.rumo
+    const d=this.rumo
     if (d==null) return null
+    const {mira}=this.jogo.ritmo
+    // Uma ajuda maior só entra se nada estiver bem em frente. Assim não rouba o salto certo.
+    return this.apontar(d,max(mira,.8)) ?? (mira<.8?this.apontar(d,mira):null)
+  }
+
+  apontar(d,limite) {
+    const p=this.fisica
     let melhor=null, custo=Infinity
     for (const a of this.jogo.alvos) {
       const r=dist(p,a)
       if (r<1.38 || r>4.95 || a.y>p.y+1.15 || a.y<p.y-1.6) continue
       const frente=((a.x-p.x)*sin(d)+(a.z-p.z)*cos(d))/r
       const nota=r+3*(1-frente)
-      if (frente>.80 && nota<custo) { melhor=a;custo=nota }
+      if (frente>limite && nota<custo) { melhor=a;custo=nota }
     }
     return melhor
   }
@@ -253,6 +260,8 @@ export class JogoFase2 {
   constructor(opcoes={}) {
     this.opcoes=opcoes
     this.ouvintes=new Set()
+    // Folhas que afundam e pontaria do salto. ritmo.js troca estes valores conforme o ritmo escolhido.
+    this.ritmo={afunda:.24,mira:.8}
     this.reiniciar()
   }
 
@@ -294,11 +303,11 @@ export class JogoFase2 {
     this.emitir(id)
   }
 
-  voltar() {
+  voltar(pedido=false) {
     if(this.retorno>0) return
     this.retorno=.46
     this.girando=false
-    this.emitir('voltar')
+    this.emitir('voltar',pedido?{pedido}:{})
   }
 
   get modo() { return this.girando?'agir':this.mov.molhado?'agua':'pe' }
@@ -343,7 +352,7 @@ export class JogoFase2 {
       if (!a.afunda) continue
       const antes=a.y
       const peso=this.mov.folha===i
-      a.y=peso?max(LAGOA.nivel-.48,a.y-dt*.24):min(NENUFARES[i].y,a.y+dt*.43)
+      a.y=peso?max(LAGOA.nivel-.48,a.y-dt*this.ritmo.afunda):min(NENUFARES[i].y,a.y+dt*.43)
       if (peso) this.mov.fisica.y+=a.y-antes
     }
     for (const a of this.cogumelos) a.aperto=max(0,a.aperto-3.8*dt)
@@ -409,7 +418,7 @@ export class JogoFase2 {
   passo(dt,e={},az=0) {
     dt=min(.05,max(0,dt))
     this.tempo+=dt
-    if(e.voltar || e.repor) this.voltar()
+    if(e.voltar || e.repor) this.voltar(true)
     this.apoiosMoveis(dt)
     if (this.retorno>0) {
       const antes=this.retorno
