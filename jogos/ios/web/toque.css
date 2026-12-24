@@ -89,7 +89,7 @@
 #toque-golpes button[data-golpe="l"] { right: 0; top: 56px; }
 #toque-golpes button[data-golpe="k"] { left: 56px; bottom: 0; }
 #toque.em-batalha #toque-acoes {
-  right: calc(env(safe-area-inset-right, 0px) + 176px);
+  right: calc(env(safe-area-inset-right, 0px) + 200px);
 }
 body.ios-toque .combate .golpes { display: none; }
 body.ios-toque .combate .energia {
@@ -103,8 +103,8 @@ body.ios-toque .combate .placar {
   text-align: right;
 }
 body.ios-toque .combate .serie {
-  right: calc(env(safe-area-inset-right, 0px) + 8px);
-  top: calc(env(safe-area-inset-top, 0px) + 168px);
+  right: calc(env(safe-area-inset-right, 0px) + 188px);
+  top: calc(env(safe-area-inset-top, 0px) + 118px);
 }
 body.ios-toque:has(#toque.em-batalha) .f1-rosa {
   right: calc(env(safe-area-inset-right, 0px) + 8px);
