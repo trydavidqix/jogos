@@ -15,7 +15,9 @@ function loft(n, m, linha, raio, saliencia = () => 0) {
     for (let j = 0; j <= m; j++) { const g = j / m * 2 * PI, s = 1 + saliencia(i / n, g), x = cos(g) * a * s, y = sin(g) * b * s; p.push(P[i].x + la.x * x + up.x * y, P[i].y + la.y * x + up.y * y, P[i].z + la.z * x + up.z * y) }
   }
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, c = a + m + 1; ix.push(a, a + 1, c, a + 1, c + 1, c) }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g
+  let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix)
+  // Solda a costura j=0/j=m e os polos antes de calcular normais: elimina fendas e facetamento na pinça.
+  g = mergeVertices(g, 1e-4); g.computeVertexNormals(); return g
 }
 const curva = (...ps) => { const c = new T.CatmullRomCurve3(ps.map((q) => V(...q))); return (t) => c.getPoint(t) }
 const cap = (t, r, a = .10, b = .10) => r * pow(lim(min(t / a, (1 - t) / b)), .5)
@@ -29,8 +31,8 @@ function materialCasca() {
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vP; varying vec3 vM; ${RUIDO}\nvoid main() {`)
       .replace('#include <color_fragment>', `
  vec3 q=vP.xyz; float a=mancha(q*.7), b=mancha(q*2.1+3.), f=np(q*9.); vec2 ce=celula(q*1.6); vec3 Nw=inverseTransformDirection(normalize(vNormal),viewMatrix);
- vec3 c=mix(vec3(.020,.060,.085),vec3(.055,.16,.18),smoothstep(.32,.66,a)); c=mix(c,vec3(.34,.20,.075),smoothstep(.52,.76,b)*.6); c=mix(c,vec3(.74,.36,.10),vP.w); c=mix(c,vec3(.85,.76,.56),smoothstep(.7,1.,vP.w));
- c*=.72+.5*f; c=mix(c,vec3(.62,.50,.30),smoothstep(.17,.10,ce.x)*.7*(1.-vP.w));
+ vec3 c=mix(vec3(.020,.060,.085),vec3(.055,.16,.18),smoothstep(.32,.66,a)); c=mix(c,vec3(.34,.20,.075),smoothstep(.52,.76,b)*.6); c=mix(c,vec3(.52,.25,.08),vP.w); c=mix(c,vec3(.36,.27,.16),smoothstep(.7,1.,vP.w));
+ c*=.72+.5*f; c=mix(c,vec3(.44,.35,.22),smoothstep(.17,.10,ce.x)*.7*(1.-vP.w));
  float musgo=smoothstep(.35,.85,Nw.y+.7*(a-.5))*smoothstep(.42,.6,mancha(q*1.1+9.))*(1.-vP.w); c=mix(c,vec3(.055,.10,.018)*(.6+.8*f),musgo*.85); diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.46,.72,b),.95,musgo);')
       .replace('#include <normal_fragment_maps>', `
@@ -39,10 +41,10 @@ function materialCasca() {
   m.customProgramCacheKey = () => 'casca-tenaz'; return m
 }
 /** Cracas: conezinhos truncados de boca aberta, agarrados à casca. */
-function cracas(alvos, quantas, R) {
+function cracas(alvos, quantas, R, esc = 1) {
   const m = new T.LatheGeometry([[.16, 0], [.13, .07], [.085, .13], [.06, .125], [.045, .07], [0, .06]].map(([x, y]) => new T.Vector2(x, y)), 9), gs = [], n = V(), p = V(), q = new T.Quaternion()
-  for (let i = 0; i < quantas; i++) { const g = alvos[R() * alvos.length | 0], k = R() * g.attributes.position.count | 0; p.fromBufferAttribute(g.attributes.position, k); n.fromBufferAttribute(g.attributes.normal, k); if (n.y < -.1) continue; for (let j = 0; j < 3; j++) { const c = m.clone(), s = mistura(.5, 1.5, R()); q.setFromUnitVectors(V(0, 1, 0), n); c.applyMatrix4(new T.Matrix4().compose(V(p.x + (R() - .5) * .4, p.y - .02, p.z + (R() - .5) * .4), q, V(s, s * mistura(.7, 1.3, R()), s))); gs.push(c) } }
-  return marca(mergeGeometries(gs), () => .80)
+  for (let i = 0; i < quantas; i++) { const g = alvos[R() * alvos.length | 0], k = R() * g.attributes.position.count | 0; p.fromBufferAttribute(g.attributes.position, k); n.fromBufferAttribute(g.attributes.normal, k); if (n.y < -.1) continue; for (let j = 0; j < 3; j++) { const c = m.clone(), s = mistura(.5, 1.5, R()) * esc; q.setFromUnitVectors(V(0, 1, 0), n); c.applyMatrix4(new T.Matrix4().compose(V(p.x + (R() - .5) * .4 * esc, p.y - .02 * esc, p.z + (R() - .5) * .4 * esc), q, V(s, s * mistura(.7, 1.3, R()), s))); gs.push(c) } }
+  return marca(mergeGeometries(gs), () => .75)
 }
 
 export function criarTenaz() {
@@ -58,20 +60,20 @@ export function criarTenaz() {
   // olhos em hastes
   const mOlho = new T.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: .1, clearcoat: 1 }), mBri = new T.MeshBasicMaterial({ color: 0xfff2dc }), mIris = new T.MeshPhysicalMaterial({ color: 0xc9821e, roughness: .25, clearcoat: 1 })
   const olhos = [-1, 1].map((l) => { const h = new T.Group(); h.position.set(l * 1.02, .75, 2.25); h.add(malha(marca(loft(12, 12, curva([0, -.2, 0], [l * .10, .5, .16], [l * .16, 1.02, .26]), (t) => [mistura(.34, .22, t), mistura(.34, .22, t)]), () => .25))); const o = new T.Group(); o.position.set(l * .17, 1.30, .30); o.add(malha(new T.SphereGeometry(.44, 28, 20), mIris)); const pu = malha(new T.SphereGeometry(.30, 24, 16), mOlho); pu.position.z = .185; o.add(pu); const b = new T.Mesh(new T.SphereGeometry(.07, 10, 8), mBri); b.position.set(-.12, .16, .44); o.add(b); const palp = malha(marca(new T.SphereGeometry(.475, 26, 12, 0, 2 * PI, 0, PI * .5), () => .1)); o.add(palp); h.add(o); corpo.add(h); return { h, o, palp, l } })
-  // pernas agarradas à pedra
-  const pernas = []; for (const l of [-1, 1]) for (let k = 0; k < 4; k++) { const z = 1.3 - k * 1.0, ab = 1 + k * .05; pernas.push(loft(12, 12, curva([l * 3.0, -.1, z], [l * 4.6, 1.5 - k * .1, z + .5 - k * .4], [l * 5.6 * ab, 1.7 - k * .15, z + .7 - k * .55]), (t) => [cap(t, mistura(.50, .36, t), .1, .12), cap(t, mistura(.62, .44, t), .1, .12)]), loft(16, 12, curva([l * 5.5 * ab, 1.75 - k * .15, z + .7 - k * .55], [l * 6.5 * ab, .5, z + 1.0 - k * .7], [l * 6.8 * ab, -1.7, z + 1.1 - k * .75]), (t) => [cap(t, mistura(.40, .07, t), .1, .02), cap(t, mistura(.46, .07, t), .1, .02)])) } corpo.add(malha(marca(junta(...pernas), (x, y) => suave(-.3, -1.6, y) * .8)))
-  corpo.scale.set(1.18, 1.62, 1.18); corpo.position.y = 1.9; grupo.add(corpo)
+  // pernas agarradas à beira da muralha: dianteiras firmes na borda da praça, traseiras descendo pelo paredão de pedra
+  const pernas = []; for (const l of [-1, 1]) for (let k = 0; k < 4; k++) { const z = 1.0 - k * .95, ab = 1 + k * .04, yPe = k < 2 ? -1.45 - k * .25 : -2.25 - (k - 2) * .65, xPe = k < 2 ? 6.1 * ab : 5.7 * ab; pernas.push(loft(12, 12, curva([l * 3.0, -.25, z], [l * 4.5, 1.05 - k * .12, z + .35 - k * .38], [l * 5.4 * ab, 1.15 - k * .18, z + .50 - k * .52]), (t) => [cap(t, mistura(.50, .36, t), .1, .12), cap(t, mistura(.62, .44, t), .1, .12)]), loft(16, 12, curva([l * 5.3 * ab, 1.20 - k * .18, z + .50 - k * .52], [l * 6.2 * ab, .05 - k * .15, z + .72 - k * .65], [l * xPe, yPe, z + .78 - k * .72]), (t) => [cap(t, mistura(.40, .07, t), .1, .02), cap(t, mistura(.46, .07, t), .1, .02)])) } corpo.add(malha(marca(junta(...pernas), (x, y) => suave(-.5, -2.2, y) * .72)))
+  corpo.scale.set(1.16, 1.44, 1.16); corpo.position.set(0, .72, -.85); grupo.add(corpo)
 
   // ---- pinças: braço, antebraço e mão com dedo móvel. Comprimentos em metros, ao longo de +z
   const L1 = 7.2, L2 = 6.8
   function pinca(esc, grande) {
     const b1 = malha(marca(loft(20, 18, curva([0, 0, 0], [0, .5, L1 * .5], [0, 0, L1]), (t) => [cap(t, .62 + .22 * sin(t * PI) , .08, .06) , cap(t, .72 + .30 * sin(t * PI), .08, .06)], (t, g) => .05 * sin(g * 3 + t * 9))))
     const b2 = malha(marca(loft(20, 18, curva([0, 0, 0], [0, .35, L2 * .5], [0, 0, L2]), (t) => [cap(t, mistura(.62, .85, t), .08, .06), cap(t, mistura(.66, .95, t), .08, .06)], (t, g) => .05 * sin(g * 4 + t * 7))))
-    const mao = new T.Group(), palma = marca(loft(40, 30, curva([0, 0, -.5], [0, .12, 1.3], [0, 0, 3.0]), (t) => [cap(t, 1.02 * (.72 + .42 * sin(min(1, t * 1.25) * PI * .62)), .16, .22), cap(t, 1.52 * (.62 + .55 * sin(min(1, t * 1.2) * PI * .60)), .16, .22)], (t, g) => .045 * pow(max(0, sin(g * 7) * sin(t * 22)), 2) * (sin(g) > .1 ? 2.2 : 1)), (x, y, z) => suave(2.3, 3.2, z) * .35)
-    const dedo = (dy, dobra) => { const c = curva([0, dy * .70, 0], [0, dy * 1.22, 1.35], [0, dy * .95, 2.6], [0, dy * .16, 3.65]); return marca(loft(34, 18, c, (t) => [cap(t, .52 * (1 - t) + .07, .07, .03), cap(t, .74 * (1 - t) + .08, .07, .03)], (t, g) => { const s = sin(g) * -dy; return s > .55 ? .30 * pow(abs(sin(t * 21)), 2) * (1 - t * .5) : 0 }), (x, y, z) => suave(.9, 3.4, z)) }
-    const fixo = malha(dedo(-1)), pm = malha(palma), movel = new T.Group(), dm = malha(dedo(1)); fixo.position.set(0, -.25, 2.25); movel.position.set(0, .30, 2.25); movel.add(dm); mao.add(pm, fixo, movel); mao.add(malha(cracas([palma], grande ? 22 : 8, R)))
-    if (grande) { // resina de âmbar que prende a pinça, com a corrente a passar
-      const am = new T.MeshPhysicalMaterial({ color: 0xff9a22, roughness: .16, clearcoat: 1, transparent: true, opacity: .82, emissive: 0xc04a06, emissiveIntensity: .8 }), gr = []
+    const mao = new T.Group(), palma = marca(loft(48, 36, curva([0, 0, -.5], [0, .12, 1.3], [0, 0, 3.0]), (t) => [cap(t, 1.02 * (.72 + .42 * sin(min(1, t * 1.25) * PI * .62)), .16, .22), cap(t, 1.52 * (.62 + .55 * sin(min(1, t * 1.2) * PI * .60)), .16, .22)], (t, g) => .024 * pow(max(0, sin(g * 5) * sin(t * 14)), 2) * mistura(0, 1.25, suave(-.15, .45, sin(g)))), (x, y, z) => suave(2.3, 3.2, z) * .35)
+    const dedo = (dy) => { const c = curva([0, dy * .70, 0], [0, dy * 1.22, 1.35], [0, dy * .95, 2.6], [0, dy * .16, 3.65]); return marca(loft(44, 24, c, (t) => [cap(t, .52 * (1 - t) + .07, .07, .04), cap(t, .74 * (1 - t) + .08, .07, .04)], (t, g) => { const s = sin(g) * -dy; return .14 * pow(abs(sin(t * 13)), 2) * suave(.48, .85, s) * suave(.08, .22, t) * (1 - t * .55) }), (x, y, z) => suave(.9, 3.4, z)) }
+    const fixo = malha(dedo(-1)), pm = malha(palma), movel = new T.Group(), dm = malha(dedo(1)); fixo.position.set(0, -.25, 2.25); movel.position.set(0, .30, 2.25); movel.add(dm); mao.add(pm, fixo, movel); mao.add(malha(cracas([palma], grande ? 22 : 8, R, .48)))
+    if (grande) { // resina de âmbar profunda e translúcida que prende a pinça, com a corrente a passar
+      const am = new T.MeshPhysicalMaterial({ color: 0x7a2b06, roughness: .14, clearcoat: .85, clearcoatRoughness: .18, transparent: true, opacity: .64, emissive: 0x6e2002, emissiveIntensity: .20 }), gr = []
       for (const [x, y, z, r] of [[0, .1, 2.7, .95], [.35, .5, 3.1, .55], [-.4, -.35, 3.2, .6], [.2, -.6, 2.6, .55], [-.3, .75, 2.55, .5]]) { let s = new T.IcosahedronGeometry(r, 5); s.deleteAttribute('uv'); s.deleteAttribute('normal'); s = mergeVertices(s, 1e-3); const q = s.attributes.position; for (let i = 0; i < q.count; i++) { const k = 1 + .13 * sin(q.getX(i) * 6 + x * 9) * sin(q.getY(i) * 5) + (q.getY(i) < 0 ? .16 * max(0, sin(q.getX(i) * 9 + z)) : 0); q.setXYZ(i, q.getX(i) * k + x, q.getY(i) * k * 1.05 + y, q.getZ(i) * k + z) } s.computeVertexNormals(); gr.push(s) }
       mao.resina = malha(mergeGeometries(gr), am); mao.resina.castShadow = false; mao.add(mao.resina)
     }
@@ -95,8 +97,8 @@ export function criarTenaz() {
     presilha: (o) => o.set(0, .1, 3.1).applyMatrix4(dir.mao.matrixWorld),
     atualizar(t, dt, jogo, foco) {
       const pc = jogo?.pinca, luta = jogo?.feitos?.has?.('lanterna') || pc && pc.fase !== 'descansa', livre = jogo?.solta ?? 0, k = 1 - exp(-dt * 5); ergue += ((luta ? 1 : 0) - ergue) * (1 - exp(-dt * 1.6)); solta += (livre - solta) * k
-      const resp = sin(t * 1.5); corpo.position.y = mistura(1.9, 2.9, ergue) + .07 * resp + salto; salto *= exp(-dt * 6); corpo.rotation.set(-.05 + .03 * resp - .07 * ergue, .05 * sin(t * .7), .03 * sin(t * 1.1))
-      dir.ombro.set(-3.7, corpo.position.y - .1, 1.9); esq.ombro.set(3.7, corpo.position.y - .1, 1.9)
+      const resp = sin(t * 1.5); corpo.position.y = mistura(.72, 1.38, ergue) + .06 * resp + salto; salto *= exp(-dt * 6); corpo.rotation.set(-.05 + .03 * resp - .06 * ergue, .05 * sin(t * .7), .03 * sin(t * 1.1))
+      dir.ombro.set(-3.6, corpo.position.y + .2, 1.15); esq.ombro.set(3.6, corpo.position.y + .2, 1.15)
       pisca -= dt; if (pisca < 0) { pisca = 2 + (sin(t * 5.1) + 1.2) * 1.6; f = 1 } f = max(0, f - dt * 5)
       for (const o of olhos) { if (foco) { a.copy(foco).applyMatrix4(inv).sub(b.set(o.h.position.x, corpo.position.y + 2, 2.5)); o.o.rotation.y += (lim(atan2(a.x, a.z), -.9, .9) - o.o.rotation.y) * k; o.o.rotation.x += (lim(-atan2(a.y, hypot(a.x, a.z)), -.5, .6) - o.o.rotation.x) * k } o.h.rotation.z = -o.l * (.12 + .05 * sin(t * 2.1 + o.l)); o.h.scale.set(1.12, mistura(.62, .86, ergue), 1.12); o.palp.rotation.x = mistura(-.85, .25, max(sin(f * PI), (1 - ergue) * .55)) }
       // pinça grande
@@ -105,7 +107,7 @@ export function criarTenaz() {
         c.copy(a).sub(dir.ombro).setY(0).normalize(); quer.copy(a).addScaledVector(c, -2.9); quer.y = 1.15 + h + (pc.fase === 'presa' ? .05 * sin(t * 26) * (1 - u) : 0); b.copy(c).setY(mistura(-.10, .55, lim(h / 6))); braco(dir, quer, b, pc.fase === 'presa' ? .05 : .16 + .10 * lim(h / 7), 1 - exp(-dt * (pc.fase === 'bate' ? 34 : pc.fase === 'presa' ? 40 : 7)))
       } else if (livre) { quer.set(-6.5, 6.2 + .5 * sin(t * 3), 6); b.set(-.25, .9, .4); braco(dir, quer, b, .75 + .25 * sin(t * 6), k) } else { quer.set(-5.2, 1.9, 6.2); b.set(-.35, -.12, .9); braco(dir, quer, b, .10 + .03 * sin(t * 2), k) }
       if (livre) { quer.set(6.2, 5.6 + .5 * sin(t * 3 + 2), 5.6); b.set(.3, .9, .3); braco(esq, quer, b, .6 + .25 * sin(t * 6 + 1), k) } else { quer.set(5.6, 1.6 + ergue * 2.6 + .2 * sin(t * 1.7), 5.4); b.set(-.15, .15 + ergue * .5, .9); braco(esq, quer, b, .2 + .2 * ergue * max(0, sin(t * 3.4)), k) }
-      const r = dir.mao.resina, inteiro = 1 - (jogo?.pisadas ?? 0) * .24; r.scale.setScalar(max(.001, inteiro * (1 - suave(0, .5, solta)))); r.position.z = 2.6 * (1 - r.scale.x); r.visible = solta < .5; r.material.emissiveIntensity = .7 + .35 * sin(t * 3)
+      const r = dir.mao.resina, inteiro = 1 - (jogo?.pisadas ?? 0) * .24; r.scale.setScalar(max(.001, inteiro * (1 - suave(0, .5, solta)))); r.position.z = 2.6 * (1 - r.scale.x); r.visible = solta < .5; r.material.emissiveIntensity = .18 + .08 * sin(t * 3)
     },
     evento(e) { if (e.tipo === 'pisada') { salto = -.5; f = 1.2 } },
   }

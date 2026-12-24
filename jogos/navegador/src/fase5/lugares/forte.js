@@ -20,8 +20,10 @@ const COR_FERRO = hexLin(0x3a3c42)
 const COR_BAND_A = hexLin(0x9e3428)
 const COR_BAND_B = hexLin(0xd4a442)
 const COR_FOGO = hexLin(0xff9c34)
-const COR_FICHA = hexLin(0xefe2c2)
-const COR_LACRE = hexLin(0xa82a22)
+const COR_FICHA = hexLin(0xb8955c)
+const COR_FICHA_BORDA = hexLin(0x7c5b32)
+const COR_FICHA_TINTA = hexLin(0x46321e)
+const COR_LACRE = hexLin(0x881a14)
 
 /** Constrói rampa, muralha, ponte levadiça e praça da torre; devolve atualizador reativo. */
 export function construirForteETorre(ctx) {
@@ -272,43 +274,48 @@ function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
   const mFoco = bFoco.finalizar(T, matFoco, 'torre-lanterna-foco', { sombra: false, recebeSombra: false })
   colisores.push({ x: lx, z: lz, r: 1.35, y0: ty - 0.5, y1: ty + hL })
 
-  // 4. ARCO de pedra de saída para Valdora (ARCO) com aduelas encostadas + véu de luz + ficha de frete!
+  // 4. ARCO de pedra de saída para Valdora (ARCO) com aduelas encostadas + véu de luz em ShaderMaterial + ficha de frete!
   const qA = criarQuadro(ARCO.x, ty, ARCO.z, ARCO.rumo, 0, 0)
   addArcoAduelas(bPedra, qA, 3.8, 3.2, 1.35, 0.85, 11, COR_FORTE_A, COR_FORTE_CAL)
 
-  const bPortal = new BancoCor()
-  addSuperficieArco(bPortal, qA, 10, 8, (u, v) => {
-    const lx2 = (u - 0.5) * 3.65
-    const hMax = 3.2 + Math.sqrt(max(0, 1.85 * 1.85 - lx2 * lx2))
-    return [lx2, v * hMax, 0]
-  }, (u, v) => mistCor(hexLin(0xfff0b8), hexLin(0xaee8ff), v * 0.45), { inverter: false })
-  const matPortal = brilhoVivo(new T.MeshStandardMaterial({
-    color: 0x4a5460, vertexColors: true, emissive: 0xffe296, emissiveIntensity: 0.0,
-    roughness: 0.2, transparent: true, opacity: 0.0, depthWrite: false, side: T.DoubleSide,
-  }), 0.25, 1.85)
-  const mPortal = bPortal.finalizar(T, matPortal, 'torre-arco-luz', { sombra: false, recebeSombra: false })
+  const { mesh: mPortal, uniforms: uPortal } = criarVeuArco(T, qA)
 
-  // Ficha de frete de Valdora no chão da praça logo à frente do arco (pergaminho + lacre vermelho!)
+  // Ficha de frete de Valdora no chão da praça logo à frente do arco (pergaminho gasto com linhas de tinta e lacre vermelho)
   const dirPra = atan2(tx - ARCO.x, tz - ARCO.z)
   const fx = ARCO.x + sin(dirPra) * 2.1, fz = ARCO.z + cos(dirPra) * 2.1
   const bFicha = new BancoCor()
-  const qF = criarQuadro(fx, ty + 0.04, fz, dirPra + 0.25)
-  addCaixaBoleada(bFicha, qF, 0.82, 0.04, 1.08, 0.01, COR_FICHA)
-  addEsferaArcoCor(bFicha, quadroEm(qF, 0.16, 0.04, 0.26), 0.12, 0.03, 0.12, () => COR_LACRE, 8, 4)
-  const matFicha = brilhoVivo(new T.MeshStandardMaterial({
-    color: 0xffffff, vertexColors: true, emissive: 0xffe49c, emissiveIntensity: 0.35, roughness: 0.55,
-  }), 0.35, 1.35)
+  const qF = criarQuadro(fx, ty + 0.02, fz, dirPra + 0.25)
+  addCaixaBoleada(bFicha, qF, 0.84, 0.024, 1.10, 0.008, COR_FICHA_BORDA)
+  // Folha subdividida de pergaminho com leve ondulação nas pontas, margem escurecida e linhas de escrita
+  addSuperficieArco(bFicha, quadroEm(qF, 0, 0.014, 0), 8, 12, (u, v) => {
+    const lx = (u - 0.5) * 0.80, lz = (v - 0.5) * 1.06
+    const dobra = Math.pow(max(abs(u - 0.5), abs(v - 0.5)) * 2.0, 3.0) * 0.028
+    return [lx, dobra, lz]
+  }, (u, v) => {
+    const borda = max(abs(u - 0.5), abs(v - 0.5)) > 0.40
+    if (borda) return COR_FICHA_BORDA
+    const linha = u > 0.16 && u < 0.84 && v > 0.14 && v < 0.62 && sin(v * 44.0) > 0.45
+    return linha ? COR_FICHA_TINTA : mistCor(COR_FICHA, COR_FICHA_BORDA, abs(u - 0.5) * 0.45)
+  }, { inverter: false })
+  // Lacre de cera vermelha + duas pontinhas de fita
+  addEsferaArcoCor(bFicha, quadroEm(qF, 0.16, 0.036, 0.28), 0.125, 0.032, 0.125, () => COR_LACRE, 10, 5)
+  addCaixaBoleada(bFicha, quadroEm(qF, 0.11, 0.024, 0.42, 0.22), 0.05, 0.014, 0.18, 0.004, COR_LACRE)
+  addCaixaBoleada(bFicha, quadroEm(qF, 0.22, 0.024, 0.42, -0.26), 0.05, 0.014, 0.18, 0.004, COR_LACRE)
+  const matFicha = new T.MeshStandardMaterial({
+    color: 0xffffff, vertexColors: true, roughness: 0.82, metalness: 0.0,
+    emissive: 0xc88a32, emissiveIntensity: 0.08,
+  })
   const mFicha = bFicha.finalizar(T, matFicha, 'torre-ficha-frete', { sombra: false, recebeSombra: true })
 
   const gTorre = montarGrupoTrecho(T, 'trecho-torre', { praca: bPraca, pedra: bPedra, ferro: bFerro, madeira: bMad }, m5)
   if (mFoco) gTorre.add(mFoco)
-  if (mPortal) gTorre.add(mPortal)
+  if (mPortal) { mPortal.visible = false; gTorre.add(mPortal) }
   if (mFicha) { mFicha.visible = false; gTorre.add(mFicha) }
   grupo.add(gTorre)
 
   let lantOn = false, arcoOn = false
   luzes.push({ x: lx, y: ty + hL - 0.8, z: lz, cor: 0xffd26a, forca: 4.8, ligada: () => lantOn })
-  luzes.push({ x: ARCO.x, y: ty + 2.6, z: ARCO.z, cor: 0xffe69c, forca: 3.8, ligada: () => arcoOn })
+  luzes.push({ x: ARCO.x, y: ty + 2.6, z: ARCO.z, cor: 0xffe69c, forca: 3.4, ligada: () => arcoOn })
 
   return function atualizarTorre(t, _dt, jogo) {
     const lv = jogo?.lanterna ?? 0
@@ -316,15 +323,116 @@ function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
     matFoco.emissiveIntensity = lantOn ? (1.8 + lv * 1.8 + sin(t * 4.0) * 0.2) : 0.08
 
     const av = jogo?.arco ?? 0
-    arcoOn = av > 0.08
+    arcoOn = av > 0.04
     if (mPortal) {
       mPortal.visible = arcoOn
-      matPortal.opacity = min(0.72, av * 0.72)
-      matPortal.emissiveIntensity = av * (2.0 + sin(t * 2.5) * 0.25)
+      uPortal.uTempo.value = t
+      uPortal.uArco.value = av
     }
     if (mFicha) {
       mFicha.visible = av > 0.15
-      matFicha.emissiveIntensity = 0.4 + av * 0.7 + sin(t * 3.0) * 0.12
+      matFicha.emissiveIntensity = 0.06 + av * 0.08 + sin(t * 2.4) * 0.02
     }
   }
+}
+
+/** Véu de luz translúcido do arco de saída (ShaderMaterial com bordas suaves, ondas e fagulhas). */
+function criarVeuArco(T, qA) {
+  const nu = 22, nv = 18, passo = nu + 1
+  const pos = [], uv = [], idx = []
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu
+      const lx = (u - 0.5) * 3.76
+      const hMax = 3.22 + Math.sqrt(max(0, 1.89 * 1.89 - lx * lx))
+      const p = qA(lx, v * hMax, 0)
+      pos.push(p[0], p[1], p[2])
+      uv.push(u, v)
+    }
+  }
+  for (let j = 0; j < nv; j++) {
+    const r0 = j * passo, r1 = (j + 1) * passo
+    for (let i = 0; i < nu; i++) idx.push(r0 + i, r1 + i, r1 + i + 1, r0 + i, r1 + i + 1, r0 + i + 1)
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geo.setIndex(idx)
+  geo.computeVertexNormals()
+  geo.computeBoundingSphere()
+
+  const uniforms = T.UniformsUtils.merge([
+    T.UniformsLib.fog,
+    { uTempo: { value: 0 }, uArco: { value: 0 } },
+  ])
+  const mat = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    fog: true,
+    vertexShader: `
+      uniform float uTempo;
+      varying vec2 vUv;
+      varying vec3 vNormV;
+      varying vec3 vPosV;
+      #include <fog_pars_vertex>
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        float borda = sin(uv.x * 3.14159) * sin(uv.y * 3.14159);
+        p += normal * (sin(uv.y * 5.0 - uTempo * 1.5 + uv.x * 3.0) * 0.08 * borda);
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+        vPosV = mvPosition.xyz;
+        vNormV = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }
+    `,
+    fragmentShader: `
+      uniform float uTempo;
+      uniform float uArco;
+      varying vec2 vUv;
+      varying vec3 vNormV;
+      varying vec3 vPosV;
+      #include <fog_pars_fragment>
+      float h2(vec2 p) {
+        p = fract(p * vec2(127.1, 311.7));
+        p += dot(p, p + 34.5);
+        return fract(p.x * p.y);
+      }
+      void main() {
+        float bx = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
+        float by = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+        float masc = bx * by;
+
+        float onda1 = 0.5 + 0.5 * sin(vUv.x * 10.0 + sin(vUv.y * 5.5 - uTempo * 1.1) * 1.8 - uTempo * 0.7);
+        float onda2 = 0.5 + 0.5 * sin(vUv.x * 17.0 - vUv.y * 7.0 + uTempo * 1.6);
+        float cortina = mix(0.45, 1.0, onda1 * 0.65 + onda2 * 0.35);
+
+        // Fagulhas suaves a subir no véu de luz
+        vec2 g = vec2(vUv.x * 10.0, vUv.y * 14.0 - uTempo * 0.65);
+        vec2 id = floor(g), fr = fract(g) - 0.5;
+        float rnd = h2(id);
+        vec2 cen = (vec2(rnd, fract(rnd * 17.3)) - 0.5) * 0.55;
+        float dist = length(fr - cen);
+        float brilho = smoothstep(0.16, 0.02, dist) * (0.45 + 0.55 * sin(uTempo * 3.4 + rnd * 25.0)) * step(0.42, rnd);
+
+        float ndv = abs(dot(normalize(vNormV), normalize(vec3(0.0) - vPosV)));
+        float fres = 0.72 + 0.28 * pow(1.0 - ndv, 1.6);
+
+        vec3 corBase = mix(vec3(0.88, 0.58, 0.20), vec3(0.55, 0.78, 0.92), smoothstep(0.15, 0.92, vUv.y));
+        vec3 cor = corBase * (0.75 + 0.38 * cortina) + vec3(1.0, 0.92, 0.70) * (brilho * 0.85);
+        float alpha = masc * (0.28 + 0.34 * cortina + brilho * 0.45) * fres * smoothstep(0.0, 0.85, uArco);
+        if (alpha < 0.01) discard;
+        gl_FragColor = vec4(cor, min(0.82, alpha));
+        #include <fog_fragment>
+      }
+    `,
+  })
+  const mesh = new T.Mesh(geo, mat)
+  mesh.name = 'torre-arco-luz'
+  mesh.renderOrder = 2
+  return { mesh, uniforms }
 }
