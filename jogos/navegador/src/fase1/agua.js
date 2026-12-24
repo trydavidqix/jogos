@@ -102,12 +102,12 @@ void main(){
   vec3 horizonte=mix(vec3(.48,.57,.65),quente*1.28,poente);
   vec3 ceu=mix(horizonte,vec3(.11,.24,.34),smoothstep(.02,.82,abs(R.y)));
   vec3 copa=mix(vec3(.034,.083,.061),sombra*.32,smoothstep(.27,.67,a.a));
-  ceu=mix(ceu,mix(copa,ceu,smoothstep(.49,.81,a.g+.18*R.y)),rio*.94);
-  vec3 raso=mix(vec3(.076,.224,.205),vec3(.059,.143,.117),rio);
-  vec3 fundo=mix(vec3(.024,.077,.135),vec3(.011,.048,.057),rio);
+  ceu=mix(ceu,mix(copa*.8,ceu*.55,smoothstep(.56,.86,a.g+.20*R.y)),rio);
+  vec3 raso=mix(vec3(.076,.224,.205),vec3(.050,.070,.046),rio);
+  vec3 fundo=mix(vec3(.024,.077,.135),vec3(.010,.024,.022),rio);
   float absorcao=1.-exp(-max(0.,h)*mix(.96,3.8,rio));
   vec3 cor=mix(raso,fundo,absorcao);
-  cor=mix(cor,ceu,.12+.81*f);
+  cor=mix(cor,ceu,mix(.12+.81*f,.05+.62*f,rio));
   float brilho=max(0.,dot(normalize(luz+V),N));
   float flash=pow(brilho,890.)*3.6+pow(brilho,83.)*.33;
   cor+=quente*(flash*(1.-.56*rio)+.18*poente*f);
@@ -116,8 +116,8 @@ void main(){
   float praia=1.-smoothstep(.01,max(.025,.17+.14*onda+.24*(espuma-.5)),h);
   float orla=(1.-smoothstep(.04,.32,abs(d)+.25*(a.b-.5)));
   float rendas=smoothstep(.47,.67,espuma+.024*sin(61.*h-t*4.));
-  float bruma=clamp((.15+1.35*rendas)*max(praia,orla*.88)+
-    (pedra+.4*rio)*rendas*.26+agito*(.29+1.75*rendas),0.,1.);
+  float bruma=clamp((mix(.15,0.,rio)+1.35*rendas)*max(praia*mix(1.,.55,rio),orla*.88)+
+    (pedra+.05*rio)*rendas*.26+agito*(.29+1.75*rendas),0.,1.);
   cor=mix(cor,vec3(.85,.96,.93)*(.69+.42*b.b),bruma);
   float alpha=mix(.19,mix(.98,.65,rio),absorcao);
   alpha=mix(alpha,1.,clamp(bruma+f+flash,0.,1.));

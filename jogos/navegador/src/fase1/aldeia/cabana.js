@@ -93,6 +93,15 @@ function construirUmaCabana(ctx, c, p, idx) {
     r: 0.40 + rng.faixa(0, 0.10),
   }))
 
+  // Fundo escuro atrás da porta, para as frestas não mostrarem a parede
+  {
+    const pf = perfilParede(yPorta, 0)
+    addGrade(banco, 'escuro', q, 12, 2, (s, v) => {
+      const a = s * PI * 2, r = v * rPorta * 0.98
+      return [sin(a) * r, yPorta + cos(a) * r, pf.cz + pf.r + 0.05]
+    }, { dupla: true, espessura: 0.01 })
+  }
+
   // 2. Parede trançada de galhos finos (centenas de tubos de 5 lados curvados em camadas)
   construirParedeTrancada(ctx, q, perfilParede, hParede, rPorta, yPorta, janelasInfo, c, rng)
 
