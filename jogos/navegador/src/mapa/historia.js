@@ -179,15 +179,15 @@ export class Folha {
     this.ordem()
     if (f.tem('cristal1')) this.incluir('boia')
     if (f.tem('cristal0')) this.incluir('remo')
-    if (this.par) this.incluir('par')
+    if (this.par && !f.tem('templo')) this.incluir('par')
     if (f.tem('templo') && !this.atravessou) {
       this.atravessou = true
       if (f.tem('guardia')) this.incluir('travessia')
     }
     if (f.tem('perola0')) this.incluir('nacar')
     if (f.tem('perola1')) this.incluir('fogo')
-    if (this.perolas) this.incluir('raia')
-    if (f.tem('guardia')) this.incluir('tres','resposta','saida')
+    if (this.perolas && !f.tem('guardia')) this.incluir('raia')
+    if (f.tem('guardia') && !this.lidas.has('tres')) this.incluir('tres','resposta','saida')
     if (f.tem('cristal2')) this.incluir('unha')
     if (f.completa) {
       this.incluir('luz')
@@ -195,6 +195,16 @@ export class Folha {
     }
     if (venceu && !f.completa) this.incluir('enseada','voltar')
     if (this.completa) this.incluir('livre','porto')
+    // O que acabou de acontecer à vista tem prioridade sobre falas antigas.
+    if (f.completa) this.priorizar('luz','rotas','livre','porto')
+    else if (this.fila.includes('tres')) this.priorizar('tres','resposta','saida')
+  }
+
+  priorizar(...ids) {
+    const inicio = ids.filter(id => this.fila.includes(id))
+    if (!inicio.length) return
+    this.fila = [...inicio, ...this.fila.filter(id => !ids.includes(id))]
+    if (this.atual && !ids.includes(this.atual.id)) this.atual = null
   }
 
   // Revalidar também o cartão corrente. A criança pode chegar antes da fala.
@@ -231,11 +241,12 @@ export class Folha {
     if (this.total !== f.feitos.size || this.vitorias !== c.vitorias) this.descobrir(c.vitorias)
     if (this.visita && !c.campanha && f.completa && this.vitorias < 8) this.incluir('lembrar')
     this.visita = c.campanha
-    if (c.arco) this.incluir('sinal','arco')
-    if (c.roda) this.incluir('roda')
+    if (c.arco && !this.atravessou) this.incluir('sinal','arco')
+    if (c.roda && !this.atravessou) this.incluir('roda')
     if (c.acao === 'pulso') {
       this.incluir('ritmo')
       if (this.pulsos && !f.pulsos) this.incluir('erro')
+      if (this.fila.length) this.priorizar('ritmo','erro')
     }
     this.pulsos = f.pulsos
     if (!this.abertura) {
@@ -246,11 +257,13 @@ export class Folha {
         this.salvar()
       }
       return cartao
-    } else if (this.aposta.sequencia && !this.aposta.terminou) {
+    }
+    if (this.aposta.sequencia && !this.aposta.terminou) {
       return this.aposta.passo(dt, c)
     }
     if (c.oculto || c.pescando || c.campanha || c.inimigos?.some(ameaca)) return null
-    if (this.atual && (!this.vale(this.atual.id, c) || (this.tempo += dt) >= this.atual.segundos)) {
+    this.tempo += dt
+    if (this.atual && (!this.vale(this.atual.id, c) || this.tempo >= this.atual.segundos)) {
       this.atual = null
     }
     while (!this.atual && this.fila.length) {

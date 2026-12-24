@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {Fase,provas} from '../campanha/fase.js'
+import {selos} from './historia.js'
+import {desenho} from './desenhos.js'
 import {lanternas,aros,lancamento,santuario,farol,portas,partidas,entradaCripta,enseadaSegura,cavernas} from './lugares.js'
 import {terreno} from './relevo.js'
 const {sin,cos,hypot,PI}=Math
@@ -72,7 +74,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
   const elem=id=>document.getElementById(id)
   const hud=elem('rumo'),rota=elem('rota'),seta=elem('seta'),nome=elem('capitulo')
   const barra=elem('pulso'),ponteiro=elem('agulha'),diario=elem('diario')
-  const fim=elem('conquista')
+  const fim=elem('conquista'),batidas=elem('batidas')
   const premios=[...mundo.luzes,...mundo.segredos]
   const id=i=>i<3?'cristal'+i:'segredo'+(i-3)
   premios.forEach((p,i)=>{if(f.tem(id(i)))p.m.visible=false})
@@ -102,7 +104,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(ate && t>ate)fim.hidden=true
     if(f.medalhas>qtd)dizer('Medalha conquistada  ·  '+f.medalhas+'/5')
     acao=f.acao(mov,voo)
-    const [texto,destino]=f.objetivo(mov,vitorias)
+    const [texto,destino,alvo]=f.objetivo(mov,vitorias)
     const titulo='FASE 1   /   '+(f.completa?'CONCLUÍDA':'LUZ DA ENSEADA')+'    '+f.selos+'/8'
     if(nome.textContent!==titulo)nome.textContent=titulo
     seta.hidden=!destino
@@ -115,18 +117,26 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(rota.textContent!==texto+d)rota.textContent=texto+d
     hud.hidden=mapa
     diario.hidden=!mapa
-    const estado=mapa?[...f.feitos].join(','):''
-    if(mapa && anterior!==estado+'!'){
-      anterior=estado+'!'
-      diario.textContent='Luz da Enseada   ·   '+f.selos+'/8\n'+
-        ['Jardim','Bosque','Enseada','Templo','Nácar','Fenda','Guardiã','Farol'].map((l,i)=>
-          (f.tem(['cristal0','cristal1','cristal2','templo','perola0','perola1','guardia','farol'][i])?'✓  ':'○  ')+l).join('\n')+
-        '\n\nMedalhas   ·   '+f.medalhas+'/5\n'+provas.map((v,i)=>(f.tem('prova'+i)?'✓  ':'○  ')+v).join('\n')+
-        '\n\nSegredos   ·   '+(mundo.segredos.filter(l=>!l.m.visible).length+Number(f.tem('perola2')))+'/'+(mundo.segredos.length+1)
+    if(mapa){
+      const estado=[f.feitos.size,vitorias,alvo,texto].join('/')
+      if(anterior!==estado){
+        anterior=estado
+        const total=mundo.segredos.filter(l=>!l.m.visible).length+Number(f.tem('perola2'))
+        montarDiario(diario,f,vitorias,alvo,texto,total+'/'+(mundo.segredos.length+1))
+      }
     }
     barra.hidden=mapa||!(acao==='pulso'||f.mira)
     if(!barra.hidden){
-      ponteiro.style.left=(50+49*f.sinal(t))+'%'
+      const sinal=f.sinal(t)
+      ponteiro.style.left=(50+49*sinal)+'%'
+      batidas.hidden=acao!=='pulso'
+      if(!batidas.hidden){
+        if(batidas.dataset.contagem!==String(f.pulsos)){
+          batidas.dataset.contagem=String(f.pulsos)
+          for(let i=0;i<3;i++)batidas.children[i].classList.toggle('aceso',i<f.pulsos)
+        }
+        batidas.classList.toggle('agora',Math.abs(sinal)<.42 && t>f.limite)
+      }
       return acao==='pulso'?'Guardiã das marés   ·   F na faixa dourada   ·   '+f.pulsos+'/3':'F na faixa dourada para arremessar'
     }
     if(acao)return dicas[acao]
@@ -153,4 +163,68 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     lente.updateMatrixWorld()
   }
   return {fase:f,passo,usar,enquadrar,get acao(){return acao}}
+}
+
+// Somente os desenhos da frente entram no DOM. O verso fica para outra etapa.
+const destinos = {
+  perola2: 'Cripta das Estrelas', saida: 'Guardiã', porto: 'Porto das Velas',
+  rotas: 'Rotas de Âmbar'
+}
+const acoes = {
+  cristal1: 'Toque o cristal no centro da ilha.',
+  cristal0: 'Toque o cristal no centro da ilha.',
+  templo: 'Atravesse a cachoeira e procure o arco.',
+  guardia: 'Acerte os três pulsos na faixa dourada.',
+  saida: 'Use F para subir à Enseada da Lua.',
+  farol: 'Use F junto à vigília para acender o farol.',
+  rotas: 'Feche o mapa e aperte B para abrir as rotas.',
+  porto: 'Volte ao Porto das Velas.'
+}
+
+function carimbo(id, arte, feito, proximo, f) {
+  if (!feito && id !== 'farol') return proximo ? '◆' : '?'
+  if (id === 'farol' && !feito) return desenho('farolApagado')
+  // Os riscos são cumulativos. Se a Fenda veio primeiro, sobrepor ao primeiro
+  // risco o círculo vazio que fica 46 unidades à direita em risco1.
+  if (id === 'perola1' && !f.tem('perola0')) {
+    const fio = desenho('risco2').replace(/<title>.*?<\/title>/, '<title>Só o segundo puxão</title>')
+    const vazio = desenho('risco1').replace('0 0 200 140','46 0 200 140').replace(/<title>.*?<\/title>/, '')
+    return '<span class="segundo-risco">'+fio+vazio+'</span>'
+  }
+  return desenho(arte)
+}
+
+export function montarDiario(diario, f, vitorias, alvo, texto, segredos) {
+  const local = selos.find(([id]) => id === alvo)?.[3] ?? destinos[alvo]
+  const faltouTemplo = !f.tem('templo') && f.tem('perola0') && f.tem('perola1')
+  const nos = Array.from({length:8}, (_,i) => desenho(i < vitorias ? 'noAberto' : 'noApertado'))
+  const marcas = selos.map(([id,nome,arte]) => {
+    const feito = f.tem(id), proximo = id === alvo
+    const estado = feito ? 'selado' : proximo ? 'proximo' : 'pendente'
+    return `<li data-selo="${id}" class="${estado}" aria-label="${nome}, ${feito ? 'concluído' : proximo ? 'próximo' : 'pendente'}">
+      <b aria-hidden="true">${carimbo(id,arte,feito,proximo,f)}</b>${nome}</li>`
+  })
+  const lista = provas.map((nome,i) => {
+    const ganhou = f.tem('prova'+i)
+    return `<li class="${ganhou ? 'ganha' : ''}">${ganhou ? '✓' : '○'} &nbsp;${nome}</li>`
+  })
+  // Todos os fragmentos vêm de constantes do jogo. Nenhum texto do save vira HTML.
+  diario.innerHTML = `<article class="folha">
+    <header><div><small>Luz da Enseada &nbsp;·&nbsp; ${f.selos}/8</small>
+      <h2>O bilhete molhado</h2></div>${desenho(f.completa ? 'farol' : 'farolApagado')}</header>
+    <div class="pista"><b aria-hidden="true">${alvo === 'rotas' ? 'B' : '◆'}</b>
+      <div><strong></strong><span></span></div></div>
+    ${faltouTemplo ? '<p class="lembrete">Falta atravessar o templo atrás da cachoeira do Bosque.</p>' : ''}
+    <ol class="selos">${marcas.join('')}</ol>
+    <div class="fio"><strong>Nós soltos &nbsp; ${vitorias}/8</strong><span>Rotas de Âmbar</span></div>
+    <div class="nos">${nos.join('')}</div>
+    <div class="contas"><strong>Medalhas &nbsp; ${f.medalhas}/5</strong><strong>Segredos &nbsp; ${segredos}</strong></div>
+    <ul class="provas">${lista.join('')}</ul>
+    </article>`
+  diario.querySelector('.pista strong').textContent = local
+  diario.querySelector('.pista span').textContent = acoes[alvo] ?? texto
+  for (const etiqueta of diario.ownerDocument.querySelectorAll('#atlas span')) {
+    etiqueta.dataset.lugar = etiqueta.textContent
+    etiqueta.classList.toggle('destino', etiqueta.textContent === local)
+  }
 }
