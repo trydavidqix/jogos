@@ -12,6 +12,8 @@ Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta 
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
+Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` gerados com OpenAI Sound para Mar de Âmbar. Edição de níveis, cortes e emendas para reprodução contínua com FFmpeg e NumPy.
+
 Paredões e pedras de Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
 
 Casca das árvores de Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
