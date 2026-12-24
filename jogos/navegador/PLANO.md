@@ -168,3 +168,18 @@ Escolhidas a dedo: a sensação de jogo, a câmera e a composição do ecrã dev
 | **Mapa e fase 10: voo rasante** | Sair a pé da ponte da vila, saltar para uma vara voadora, subir ao sol, mergulhar e passar rente ao rio com rasto na água, até pousar a andar | [voo de vassoura](https://x.com/oddava/status/2136079088989221249) |
 | **Modo batalha** (jogabilidade de combate, a estrear na fase 7) | Campo de relva aberto com multidões de bichinhos redondos. Golpes largos que varrem dezenas, contador de sequência grande à direita, aviso a cada cem, quatro golpes em losango no canto, golpe especial com plano curto da cara e flores a rebentar. Medir o peso: multidão por instâncias | [batalha contra multidões](https://x.com/Dr_okome_like/status/2135896066621161792) |
 | **Modo telemóvel** (feito pelo Grok, ver `GROK.md`) | Alavanca redonda em baixo à esquerda, atalhos de itens ao centro, botões redondos à direita, vida e nível em cima à esquerda, minimapa redondo em cima à direita com a missão por baixo, nomes por cima dos bichos | [aventura com cascatas](https://x.com/nuvolore/status/2135807630560158092) |
+
+## 12. Casa, animais e cenários que mudam (2026-12-24)
+Pedidos do David. Percentagens e ordem no `ROADMAP.md`. Tal como na secção 11, a sensação e a composição seguem a referência; desenhos, nomes, sons e código são nossos.
+
+| O que entra | O que tem de ficar parecido | Referência |
+|---|---|---|
+| **Casa em cada ilha**: checkpoint, baú, cozinha e bancada de melhorias. A do Porto das Velas (`casa.html`) foi aprovada em 2026-12-24 | Casinha de madeira sobre estacas no mar, gasta e cheia de vida: vasos, árvore no telhado, luzes, escada, ondas a bater | [casa no mar](https://x.com/thebuggeddev/status/2135974865534681542) |
+| **A Minha Ilha: criador de mapas** | Clicar põe uma casa, segurar faz uma torre, fechar um vão cria uma peça especial; estilos por cor, noite com luzes, segredos por descobrir. Sem o globo nem as capitais | [cidade na maré](https://x.com/chirovisuals/status/2136167495530840419) |
+| **Movimento mais humano** | Andar, correr, andar de lado e para trás, agachar e ficar quieto, estudados pose a pose | [estudo de movimentos](https://x.com/mauriciouser/status/2135897406587707559) |
+| **Ilha-maquete para escolher a fase** | Ilha flutuante em miniatura entre nuvens: comboio à volta, aldeia, rio, farol e luz que muda com a hora | [ilha com comboio](https://x.com/askKlaus/status/2136027183525113959) |
+| **Animais para montar** | Dragão vivo: rola na relva, abre as asas, descansa e olha. Também peixes e arraia | [dragão a rolar](https://x.com/Heirwyrm/status/2136180292184641856) |
+| **Olhos de bicho em várias fases** | Ver as patas à frente, sair da toca, correr pelos ramos e agarrar a bolota. É um filme feito no Blender; no jogo tem de correr ao vivo | [olhos de esquilo](https://x.com/adamdived1/status/2136039500673351883) |
+| **Olhos de abelha** | Antenas à vista, voar entre girassóis e lavanda, pousar e entrar na colmeia. Já é Three.js | [abelha](https://x.com/Octoberry/status/2136118386258047263) |
+| **Quadros que mudam o mundo** (fase 12) | Atravessar uma moldura e continuar o mesmo caminho noutro estilo de pintura, com o companheiro ao lado | [passeio pelos quadros](https://x.com/kuroqnt/status/2136181391956009438) |
+| **O mundo muda enquanto se avança** (a partir da fase 11) | A câmera sobe e o caminho vira um mapa de brinquedo visto de cima: rio, pontes, árvores de outono, um bando de pedras vivas atrás do menino, que as atrai para a ponte e as derruba com um golpe em círculo. Depois a câmera desce e o jogo volta ao normal, já noutro cenário | [mapa visto de cima](https://x.com/netherglaive/status/2135895598255538605) |

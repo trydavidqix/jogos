@@ -22,7 +22,7 @@ export function criarCana(cena, heroi) {
   fio.frustumCulled = false; cena.add(fio);
 
   const p = new THREE.Vector3(), v = new THREE.Vector3(), ponta = new THREE.Vector3(), d = new THREE.Vector3(), alvo = new THREE.Vector3(), lado = new THREE.Vector3(), cima = new THREE.Vector3(), q = new THREE.Quaternion(), eixo = new THREE.Vector3();
-  let fase = 'solta', t = 0, dobra = 0, vDobra = 0, comp = 0.24, nova = true;
+  let fase = 'solta', t = 0, dobra = 0, vDobra = 0, comp = 0.24, nova = true, nivel = 0;
   const fimCana = new THREE.Vector3();
 
   return {
@@ -30,10 +30,10 @@ export function criarCana(cena, heroi) {
     /** Mostra ou esconde a linha e a boia (maos livres). */
     mostrar(sim) { boia.visible = fio.visible = sim; },
     boia,
-    /** Solta a boia: voa em arco ate `alcance` a frente do heroi. */
-    largar(angulo, alcance) {
+    /** Solta a boia: voa em arco ate `alcance` a frente do heroi. `agua`: altura da agua. */
+    largar(angulo, alcance, agua = 0) {
       const e = heroi.modelo.scale.x, chao = heroi.modelo.position;
-      alvo.set(chao.x + Math.sin(angulo) * alcance, 0.02, chao.z + Math.cos(angulo) * alcance);
+      nivel = agua; alvo.set(chao.x + Math.sin(angulo) * alcance, nivel + 0.02, chao.z + Math.cos(angulo) * alcance);
       const T = 0.62; v.set((alvo.x - p.x) / T, (alvo.y - p.y + 0.5 * G * T * T) / T, (alvo.z - p.z) / T);
       fase = 'voa'; t = 0; vDobra = 6 * e;
     },
@@ -64,21 +64,21 @@ export function criarCana(cena, heroi) {
           v.y -= G * h; v.multiplyScalar(1 - 1.6 * h); p.addScaledVector(v, h);
           d.subVectors(p, ponta); const l = d.length(), m = comp * e;
           if (l > m) { d.divideScalar(l); p.copy(ponta).addScaledVector(d, m); const vn = v.dot(d); if (vn > 0) v.addScaledVector(d, -vn); }
-          if (p.y < 0.026) { p.y = 0.026; v.multiplyScalar(0.8); v.y = Math.max(0, v.y); }
+          if (p.y < nivel + 0.026) { p.y = nivel + 0.026; v.multiplyScalar(0.8); v.y = Math.max(0, v.y); }
         }
       } else if (fase === 'voa') {
         v.y -= G * dt; p.addScaledVector(v, dt); folga = 0.12;
-        if (p.y <= 0.02) { p.y = 0.02; fase = 'pousada'; t = 0; }
+        if (p.y <= nivel + 0.02) { p.y = nivel + 0.02; fase = 'pousada'; t = 0; }
       } else if (fase === 'pousada') {
-        p.copy(alvo); p.y = 0.024 + Math.max(0, 0.05 * Math.exp(-t * 5) * Math.abs(Math.sin(t * 14))) - forca * 0.008; p.x += Math.sin(t * 23) * 0.012 * forca; p.z += Math.cos(t * 19) * 0.012 * forca; folga = 0.10 * (1 - forca);
+        p.copy(alvo); p.y = nivel + 0.024 + Math.max(0, 0.05 * Math.exp(-t * 5) * Math.abs(Math.sin(t * 14))) - forca * 0.008; p.x += Math.sin(t * 23) * 0.012 * forca; p.z += Math.cos(t * 19) * 0.012 * forca; folga = 0.10 * (1 - forca);
       } else {
         d.subVectors(ponta, p); const l = d.length();
-        if (l < comp * e + 0.05) { fase = 'solta'; v.set(0, 0, 0); } else { p.addScaledVector(d.divideScalar(l), Math.min(l, (2.2 + t * 3) * dt)); p.y = Math.max(p.y, 0.024); }
+        if (l < comp * e + 0.05) { fase = 'solta'; v.set(0, 0, 0); } else { p.addScaledVector(d.divideScalar(l), Math.min(l, (2.2 + t * 3) * dt)); p.y = Math.max(p.y, nivel + 0.024); }
       }
       boia.position.copy(p);
       const tam = ponta.distanceTo(p); boia.rotation.set(fase === 'pousada' ? 0.35 : 0, 0, 0);
       cima.copy(p); cima.y += 0.050 * boia.scale.y;
-      for (let i = 0; i <= N; i++) { const s = i / N; pts[i].lerpVectors(ponta, cima, s); pts[i].y = Math.max(0.004, pts[i].y - 4 * s * (1 - s) * folga * tam); }
+      for (let i = 0; i <= N; i++) { const s = i / N; pts[i].lerpVectors(ponta, cima, s); pts[i].y = Math.max(nivel + 0.004, pts[i].y - 4 * s * (1 - s) * folga * tam); }
       const r = 0.0016;
       for (let i = 0; i <= N; i++) {
         d.subVectors(pts[Math.min(N, i + 1)], pts[Math.max(0, i - 1)]).normalize(); lado.set(d.z, 0, -d.x); if (lado.lengthSq() < 1e-4) lado.set(1, 0, 0); lado.normalize(); eixo.crossVectors(d, lado);

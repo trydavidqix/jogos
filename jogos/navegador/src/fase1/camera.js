@@ -4,8 +4,8 @@ import { altura as alturaFase1 } from './plano.js'
 const { sin, cos, min, max, exp, PI, atan2, abs } = Math
 const dif = (a) => atan2(sin(a), cos(a))
 
-/** teto(x, z): altura máxima da câmera ali, ou null a céu aberto. minimo: não chega mais perto por causa de troncos e pedras. */
-export function criarCamera(tela, colisores, altura = alturaFase1, teto = null, minimo = .9) {
+/** teto(x, z): altura máxima da câmera ali, ou null a céu aberto. minimo: não chega mais perto por causa de troncos e pedras. solido(x, y, z): paredes de uma casa. */
+export function criarCamera(tela, colisores, altura = alturaFase1, teto = null, minimo = .9, solido = null) {
   const cam = new T.PerspectiveCamera(42, 1, .12, 420), foco = new T.Vector3(), olho = new T.Vector3(), d = new T.Vector3()
   let az = 0, inc = .20, dist = 4.9, livre = 4.9, pausa = 0, inicio = true, sy = 0, fov = 42, arrasto = false
   const grossos = colisores.filter((c) => (c.r ?? max(c.hx, c.hz)) > .5 && c.y1 - c.y0 > 1.6)
@@ -14,7 +14,7 @@ export function criarCamera(tela, colisores, altura = alturaFase1, teto = null, 
   tela.addEventListener('pointerdown', () => { arrasto = true; tela.focus() }); addEventListener('pointerup', () => { arrasto = false })
   addEventListener('pointermove', (e) => { if (document.pointerLockElement === tela) girar(e.movementX * .0024, e.movementY * .0020); else if (arrasto) girar(e.movementX * .0045, e.movementY * .0035) })
   tela.addEventListener('wheel', (e) => { e.preventDefault(); dist = min(7.5, max(2.4, dist * exp(e.deltaY * .0009))) }, { passive: false })
-  const dentro = (x, y, z) => { if (y < altura(x, z) + .28) return true; const tt = teto?.(x, z); if (tt != null && y > tt) return true; for (const c of grossos) { if (y > c.y1 || y < c.y0) continue; const a = x - c.x, b = z - c.z; if (c.r ? a * a + b * b < (c.r + .22) ** 2 : abs(a * cos(c.rot ?? 0) - b * sin(c.rot ?? 0)) < c.hx + .2 && abs(a * sin(c.rot ?? 0) + b * cos(c.rot ?? 0)) < c.hz + .2) return 2 } return false }
+  const dentro = (x, y, z) => { if (y < altura(x, z) + .28 || solido?.(x, y, z)) return true; const tt = teto?.(x, z); if (tt != null && y > tt) return true; for (const c of grossos) { if (y > c.y1 || y < c.y0) continue; const a = x - c.x, b = z - c.z; if (c.r ? a * a + b * b < (c.r + .22) ** 2 : abs(a * cos(c.rot ?? 0) - b * sin(c.rot ?? 0)) < c.hx + .2 && abs(a * sin(c.rot ?? 0) + b * cos(c.rot ?? 0)) < c.hz + .2) return 2 } return false }
   return {
     cam, get az() { return az }, get dist() { return livre }, por(a, i = .2) { az = a; inc = i; inicio = true }, girar,
     atualizar(dt, m, modo, e) {

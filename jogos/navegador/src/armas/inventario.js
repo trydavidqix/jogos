@@ -189,6 +189,15 @@ export class InventarioArmas {
     return this.recursos;
   }
 
+  /** Gasta um recurso fora das melhorias (peixe na cozinha da casa). */
+  gastarRecurso(nome, n = 1) {
+    const r = this._dados.recursos;
+    if (!Object.hasOwn(r, nome) || r[nome] < n) return false;
+    r[nome] -= n;
+    this.salvar();
+    return true;
+  }
+
   custoMelhoria(tipo = this.tipoAtual) {
     if (!TIPOS_ARMA.includes(tipo)) return null;
     const atual = this._dados.niveis[tipo];
