@@ -172,11 +172,11 @@ body.ios-toque #local {
   padding-left: calc(env(safe-area-inset-left, 0px) + 16px);
 }
 body.ios-toque #rumo {
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  right: calc(env(safe-area-inset-right, 0px) + 112px);
+  top: calc(env(safe-area-inset-top, 0px) + 108px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
   left: auto;
   transform: none;
-  max-width: 42vw;
+  width: min(168px, 38vw);
   white-space: normal;
   text-align: right;
 }
@@ -210,9 +210,17 @@ body.ios-toque .f1-missao {
 body.ios-toque .f1-fio { display: none; }
 body.ios-toque #armas {
   right: auto;
-  left: calc(env(safe-area-inset-left, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 168px);
-  width: min(240px, 40vw);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  width: min(340px, 52vw);
+  justify-content: center;
+}
+body.ios-toque .painel-heroi {
+  top: calc(env(safe-area-inset-top, 0px) + 128px);
+  right: auto;
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  width: min(280px, 46vw);
 }
 body.ios-toque #armas kbd { display: none; }
 body.ios-toque #dica { bottom: 168px; }
@@ -231,6 +239,9 @@ body.ios-toque #rotas button {
     width: min(330px, calc(100vw - 24px));
     max-height: 38dvh;
   }
+}
+@media (max-height: 500px) {
+  body.ios-toque #local strong { font-size: 22px; }
 }
 @media (min-width: 900px) {
   #toque-stick { width: 150px; height: 150px; }
