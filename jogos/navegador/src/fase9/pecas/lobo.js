@@ -86,7 +86,7 @@ export function prepararLobo(T, m9) {
   ]) {
     addEsferaArcoCor(bRes, quadroEm(q0, rx, ry, rz), rr, rr * 0.88, rr * 1.06, () => COR_OLHO_L, 11, 7)
   }
-  const geoResina = bRes.construirGeo(T)
+  const geoResina = bRes.construirGeo(T).translate(0,2.14,-.46)
 
   // 3. Cauda fofa e espessa de neve + pontinha de gelo
   const geoCauda = loftCor(T, 14, 10,
@@ -182,7 +182,7 @@ export function prepararLobo(T, m9) {
       p.position.set(px, py, pz)
       p.add(malhaPeca(T, geoPerna, m9.peloNeve, `lobo-perna-${i}`))
       p.add(malhaPeca(T, geoPataBase, m9.peloNeve, `lobo-pata-${i}`))
-      corpo.add(p)
+      grupo.add(p)
       return { p, frente }
     })
 
@@ -190,11 +190,26 @@ export function prepararLobo(T, m9) {
     const pataDir = new T.Group()
     pataDir.position.set(-0.82, 2.42, 1.24)
     pataDir.add(malhaPeca(T, geoPerna, m9.peloNeve, 'lobo-perna-dir'))
-    pataDir.add(malhaPeca(T, geoPataDir, m9.peloNeve, 'lobo-pata-dir'))
+    const pe = malhaPeca(T, geoPataDir, m9.peloNeve, 'lobo-pata-dir')
+    grupo.add(pe)
     const matRes = m9.ambar.clone()
     const resina = malhaPeca(T, geoResina, matRes, 'lobo-resina', false)
-    pataDir.add(resina)
-    corpo.add(pataDir)
+    // O âmbar envolve o tornozelo e deixa livre a superfície de salto.
+    const no = new T.Group()
+    no.position.set(0,-1.89,-.06)
+    const fita = new T.MeshStandardMaterial({color:0xb44011,emissive:0x702006})
+    for(const lado of [-1,1]){
+      const volta=new T.Mesh(new T.TorusGeometry(.23,.067,7,18),fita)
+      volta.position.set(lado*.23,.11,.44)
+      volta.scale.y=.61
+      volta.rotation.z=lado*.48
+      no.add(volta)
+    }
+    resina.scale.set(.55,.29,.48)
+    resina.position.z=.19
+    no.add(resina)
+    grupo.add(no)
+    grupo.add(pataDir)
 
     // Pescoço + cachecol de batedor
     const pescoco = new T.Group()
@@ -223,10 +238,13 @@ export function prepararLobo(T, m9) {
     })
 
     const olhos = [-1, 1].map((sx) => {
-      const o = malhaPeca(T, geoOlho, m9.olhoLobo, `lobo-olho-${sx > 0 ? 'e' : 'd'}`, false)
-      o.position.set(sx * 0.42, 0.52, 0.78)
+      const o = malhaPeca(T, geoOlho, m9.olhoEscuro, `lobo-olho-${sx > 0 ? 'e' : 'd'}`, false)
+      o.position.set(sx * 0.42, 0.52, 0.95)
       const pl = malhaPeca(T, geoPalp, m9.peloNeve, `lobo-palp-${sx > 0 ? 'e' : 'd'}`, false)
-      pl.position.set(sx * 0.42, 0.58, 0.78)
+      pl.position.set(sx * 0.42, 0.58, 0.92)
+      const brilho=new T.Mesh(new T.SphereGeometry(.041,8,6),m9.olhoBrilho)
+      brilho.position.set(-.045,.04,.10)
+      o.add(brilho)
       cab.add(o, pl)
       return { o, pl }
     })
@@ -252,51 +270,51 @@ export function prepararLobo(T, m9) {
       susto *= exp(-d * 5.8)
 
       const resp = sin(tt * 1.3)
-      let corpoY = resp * 0.04, corpoPitch = 0, pataX = 0, pataY = 0, pataZ = 0, pescX = 0.04 * resp
+      let corpoY = resp * 0.04, corpoPitch = 0, pescX = 0.04 * resp
 
       if (solto > 0.05) {
         // Guardião aliviado e gentil: leve reverência serena e abano de cauda!
         corpoPitch = 0.06 * solto
         pescX = 0.22 * solto + resp * 0.04
-        pataX = -0.10 * solto
       } else if (fase === 'aviso') {
         const erg = suave(0, 0.74, u)
         corpoPitch = mistura(0, -0.12, erg)
-        pataX = mistura(0, -1.68, erg) + sin(tt * 14) * 0.03 * suave(0.7, 1, u)
-        pataY = mistura(0, 0.16, erg)
         pescX = mistura(0, -0.18, erg)
       } else if (fase === 'bate') {
         const queda = u * u
         corpoY = mistura(0, -0.34, queda)
         corpoPitch = mistura(-0.12, 0.24, queda)
-        pataX = mistura(-1.68, -0.88, queda)
-        pataZ = mistura(0, 0.18, queda)
         pescX = mistura(-0.18, 0.30, queda)
       } else if (fase === 'preso') {
         // Pata dianteira direita assentada exatamente em y = 0 à frente (topo ~0,56 m) para o menino pular!
-        const puxa = sin(tt * 7.2) * 0.022 * (1 - u * 0.5)
         corpoY = -0.34 - susto * 0.16
         corpoPitch = 0.24 + susto * 0.05
-        pataX = -0.88 + puxa
-        pataZ = 0.18
-        pescX = 0.30 - puxa * 0.5
+        pescX = 0.30 - sin(tt*7.2)*.011*(1-u*.5)
       } else if (fase === 'sobe') {
         const s = suave(0, 1, u)
         corpoY = mistura(-0.34, 0, s)
         corpoPitch = mistura(0.24, 0, s)
-        pataX = mistura(-0.88, 0, s)
-        pataZ = mistura(0.18, 0, s)
         pescX = mistura(0.30, 0, s)
       }
 
       corpo.position.y = corpoY
       corpo.rotation.x = corpoPitch
-      pataDir.rotation.set(pataX, pataY, pataZ)
+      // Pés no plano de apoio. Só as canelas seguem a inclinação do peito.
       pescoco.rotation.x = pescX
-
-      // Mantém as outras 3 patas assentadas no chão sem afundar demais
-      for (const pf of pernasFixas) {
-        pf.p.rotation.x = -corpoPitch + (pf.frente ? -corpoY * 0.42 : corpoY * 0.25)
+      const erguer = fase === 'aviso' ? suave(0,.74,u) : fase === 'bate' ? 1-u*u : 0
+      const alcance = fase === 'descansa' ? 0 : fase === 'sobe' ? 1-suave(0,1,u) : fase === 'aviso' ? erguer : 1
+      const altura = 1.48*erguer
+      const avanco = 1.92*alcance
+      pe.position.set(-.82,2.42+altura,1.24+avanco)
+      no.position.copy(pe.position);no.position.y-=1.86
+      const ombro = 2.42+corpoY-1.24*sin(corpoPitch)
+      pataDir.position.y=ombro
+      pataDir.rotation.x=-atan2(avanco,ombro-altura)
+      pataDir.scale.y=hypot(avanco,ombro-altura)/2.42
+      for(const {p,frente} of pernasFixas){
+        const h=2.42+corpoY-(frente?1.24:-1.42)*sin(corpoPitch)
+        p.position.y=h
+        p.scale.y=h/2.42
       }
 
       // Cauda e pontas do cachecol balançam calmas
@@ -307,8 +325,8 @@ export function prepararLobo(T, m9) {
 
       // Resina de âmbar encolhe nas 3 pisadas e desaparece quando solto
       const inteiro = max(0.001, (1 - pisadas * 0.28) * (1 - suave(0, 0.45, solto)))
-      resina.scale.setScalar(inteiro)
-      resina.visible = solto < 0.45 && pisadas < 3
+      no.scale.setScalar(inteiro)
+      no.visible = solto < 0.45 && pisadas < 3
       matRes.emissiveIntensity = (0.14 + 0.04 * sin(tt * 1.7)) * m9.brilho
 
       // Olhos gentis e orelhas meio distraídas (uma ligeiramente mais tombada em descansa!)
@@ -318,7 +336,8 @@ export function prepararLobo(T, m9) {
       const fecha = max(sin(fPisca * PI), solto * 0.22)
       for (const { o, pl } of olhos) {
         o.scale.set(1, max(0.14, 1 - fecha * 0.85), 1)
-        pl.position.y = 0.58 + (1 - fecha) * 0.08
+        pl.visible=fecha>.28
+        pl.position.y = 0.52 + (1 - fecha) * 0.25
       }
       for (const { or, sx } of orelhas) {
         const distraido = sx < 0 ? 0.16 : 0.0

@@ -129,7 +129,8 @@ Ordem proposta, pela `HISTORIA.md`:
 - [x] 6. Reino de Valdora (feira, tabuleiro vivo, gatos da Mira, cavaleiro de bronze): `fase6.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons e fazer a luta de legumes (secção 11).
 - [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons e ligar o conforto à fase 6 (nas fases 1 a 5 já está, aprovado em 2026-12-24).
 - [x] 8. Coração Vulcânico (válvula, corrida de carrinhos, enigmas, besouros, Brasa): `fase8.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
-- [ ] 9 em diante. As rotas dos guardiões que faltam, da Cordilheira de Cristal ao Abismo Esquecido, e o final no Porto.
+- [x] 9. Cordilheira de Cristal (trotinete em miniatura, helicóptero, sinos e braseiro, ponte de gelo, flocos, Lobo da geada): `fase9.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
+- [ ] 10 em diante. As rotas dos guardiões que faltam, do Arquipélago Celestial ao Abismo Esquecido, e o final no Porto.
 
 ## 10. As 14 brincadeiras que o David escolheu
 Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. Cada fase ganha uma brincadeira forte, com regra, arte, sons e nomes nossos. Os posts são inspiração: nenhum ficheiro, personagem, marca ou código deles entra sem licença que o permita.

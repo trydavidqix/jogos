@@ -260,7 +260,7 @@ export function prepararObjeto(T, m9) {
         return [(v * 2 - 1) * w, Math.max(0.0, yRampa(u) - 0.14), -2.4 + u * 5.0]
       }, () => COR_COLHER, { inverter: false })
       // Apoio traseiro sob a concha alta para ficar firme em y = 0 (tucked abaixo da concha em y = 1,02!)
-      addEsferaArcoCor(bA, quadroEm(q0, 0, 0.48, 1.85), 0.66, 0.48, 0.84, () => COR_COLHER, 10, 7)
+      addEsferaArcoCor(bA, quadroEm(q0, 0, 0.56, 1.85), 0.66, 0.56, 0.84, () => COR_COLHER, 10, 7)
     } else if (tipo === 'novelo') {
       // Novelo gigante de lã macia com fios cruzados e topo levemente achatado (altura = 1,85 m)
       matA = m9.la; matB = m9.la
@@ -278,7 +278,7 @@ export function prepararObjeto(T, m9) {
         }
         addTuboArcoCor(bB, q0, pts, 0.11, 6, () => COR_NOVELO, { fecharIni: false, fecharFim: false })
       }
-      addTuboArcoCor(bB, q0, [[0.85, 0.10, 0.75], [1.45, 0.08, 1.15], [1.75, 0.08, 0.75]], 0.08, 6, () => COR_NOVELO)
+      addTuboArcoCor(bB, q0, [[0.46, 0.50, 0.60], [0.85, 0.10, 0.75], [1.45, 0.08, 1.15], [1.75, 0.08, 0.75]], 0.08, 6, () => COR_NOVELO)
     } else if (tipo === 'dado') {
       // Dado de madeira gigante com cantos boleados e 6 pintas no topo (altura = 1,40 m!)
       matA = m9.madeiraClara; matB = m9.madeira

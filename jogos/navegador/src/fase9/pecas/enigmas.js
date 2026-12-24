@@ -394,7 +394,7 @@ export function prepararPegada(T, m9) {
     grupo.add(malhaPeca(T, g.geoBorda, m9.neve, `pegada-${chave}-borda`, false))
 
     const matMarca = new T.MeshStandardMaterial({
-      color: 0xffffff, vertexColors: true, roughness: 0.58, metalness: 0.04,
+      color: 0x455679, vertexColors: true, roughness: 0.58, metalness: 0.04,
       emissive: chave === 'raposa' ? 0xd8a048 : 0x5cb4e6,
       emissiveIntensity: 0.08 * m9.brilho,
     })
@@ -403,7 +403,7 @@ export function prepararPegada(T, m9) {
     function atualizar(t = 0, _dt = 0, estado = undefined) {
       const tt = Number.isFinite(t) ? t : 0
       const br = lim(Number.isFinite(estado?.brilho) ? estado.brilho : 0)
-      matMarca.emissiveIntensity = (0.06 + br * (0.68 + sin(tt * 2.0) * 0.06)) * m9.brilho
+      matMarca.emissiveIntensity = (0.025 + br * (0.11 + sin(tt * 2.0) * 0.06)) * m9.brilho
     }
 
     atualizar(0, 0, undefined)

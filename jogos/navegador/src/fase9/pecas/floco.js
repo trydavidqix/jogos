@@ -12,10 +12,10 @@ const { sin, cos, PI } = Math
 
 const COR_NEVE_CIMA = hexLin(0xd4e2f2)
 const COR_NEVE_BAIXO = hexLin(0x88a8cc)
-const COR_GORRO = hexLin(0xa83e38)
+const COR_GORRO = hexLin(0xde3821)
 const COR_POMPOM = hexLin(0xd8c688)
 const COR_CRISTAL = hexLin(0x74bce6)
-const COR_CACHECOL = hexLin(0x3a6a8c)
+const COR_CACHECOL = hexLin(0xed991d)
 const COR_OLHO_FL = hexLin(0x182230)
 
 /** Injeta salto e achatamento no vertex shader pelo atributo de instância `aFase`. */
@@ -88,8 +88,8 @@ export function prepararFloco(T, m9) {
         (_u, v) => mistCor(COR_NEVE_CIMA, COR_NEVE_BAIXO, v * 0.85), 12, 8)
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * PI * 2 + 0.3
-        addEsferaArcoCor(bCorpo, quadroEm(q0, sin(a) * 0.20, 0.22, cos(a) * 0.20, a, 0.55, 0),
-          0.048, 0.035, 0.095, () => COR_CRISTAL, 5, 4)
+        addEsferaArcoCor(bCorpo, quadroEm(q0, sin(a) * 0.22, 0.26, cos(a) * 0.22, a, 0.55, 0),
+          0.06, 0.054, 0.115, () => hexLin(0x15dfdd), 5, 4)
       }
       for (const sx of [-1, 1]) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.105, 0.034, 0.02), 0.044, 0.034, 0.056, () => COR_NEVE_BAIXO, 6, 4)
@@ -100,7 +100,7 @@ export function prepararFloco(T, m9) {
         (_u, v) => mistCor(COR_NEVE_CIMA, COR_NEVE_BAIXO, v * 0.85), 12, 8)
       for (const sx of [-1, 1]) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.165, 0.175, 0.01, 0, 0, -sx * 0.38),
-          0.038, 0.095, 0.062, () => COR_CRISTAL, 6, 4)
+          0.038, 0.095, 0.062, () => hexLin(0x23488c), 6, 4)
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.085, 0.034, 0.03), 0.044, 0.034, 0.058, () => COR_POMPOM, 6, 4)
       }
       // Cachecolzinho em volta do pescoço
