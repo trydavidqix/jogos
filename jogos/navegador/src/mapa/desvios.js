@@ -368,11 +368,11 @@ function normalizarSalvo(salvo) {
   }
   const lendasSalvas = new Set()
   if (Array.isArray(s.lendas)) {
-    for (const id of s.lendas) if (lendaPorId[id]) lendasSalvas.add(id)
+    for (const id of s.lendas) if (typeof id === 'string' && Object.hasOwn(lendaPorId,id)) lendasSalvas.add(id)
   }
   const idades = new Set()
   if (Array.isArray(s.idades)) {
-    for (const n of s.idades) if (frasesIdade[n]) idades.add(n)
+    for (const n of s.idades) if (Number.isInteger(n) && frasesIdade[n]) idades.add(n)
   }
   return {
     feitos,
@@ -411,6 +411,12 @@ export class Desvios {
     return this.feitos.has(id)
   }
 
+  // Todas essas coleções só crescem. Evita serializar o diário a cada quadro.
+  get revisao() {
+    return this.feitos.size + this.pousos.size + this.lendas.size + this.idades.size +
+      Number(this.casco) + Number(this.roupa) + Number(this.recomeco) + Number(this.terceiroGolpe)
+  }
+
   temLenda(id) {
     return this.lendas.has(id)
   }
@@ -434,9 +440,12 @@ export class Desvios {
 
   _mostrar(item) {
     if (!item) return
+    if (this.atual && this.tempo === 0) this.pendentes.push(this.atual)
     this.atual = item
     this.tempo = 0
   }
+
+  pendentes = []
 
   _marcarDesvio(id, item = null) {
     if (this.feitos.has(id)) return false
@@ -506,36 +515,42 @@ export class Desvios {
     if (temFase('prova4')) this._marcarDesvio('s5')
 
     // 2. S6: seis pousos com gancho ou arpão + lenda Garrafa das meias no primeiro pouso.
-    const gancho = observarGancho(this._gancho, {
-      salto, armaTipo, pos, noChao, galeria, campanha, voo, veiculo: Boolean(veiculoId), nadando,
-    })
-    this._gancho = gancho.estado
-    if (gancho.pouso !== null && !this.pousos.has(gancho.pouso)) {
-      this.pousos.add(gancho.pouso)
-      if (this.pousos.size === 1) this._marcarLenda('meias')
-      if (this.pousos.size === argolas.length) this._marcarDesvio('s6')
+    if (salto || this._gancho) {
+      const gancho = observarGancho(this._gancho, {
+        salto, armaTipo, pos, noChao, galeria, campanha, voo, veiculo: Boolean(veiculoId), nadando,
+      })
+      this._gancho = gancho.estado
+      if (gancho.pouso !== null && !this.pousos.has(gancho.pouso)) {
+        this.pousos.add(gancho.pouso)
+        if (this.pousos.size === 1) this._marcarLenda('meias')
+        if (this.pousos.size === argolas.length) this._marcarDesvio('s6')
+      }
     }
 
-    // 3. S7, S8, S9: veículos (Kart, Barco, Nave).
-    const kart = observarKart(this._kart, { veiculoId, pos, noChao, nadando, reposicao, galeria, campanha })
-    this._kart = kart.estado
-    if (kart.concluiu) this._marcarDesvio('s7', falaKart)
-
-    const barco = observarBarco(this._barco, { veiculoId, pos, noChao, nadando, reposicao, galeria, campanha })
-    this._barco = barco.estado
-    if (barco.concluiu) {
-      const novaLenda = this._marcarLenda('recife')
-      this._marcarDesvio('s8', novaLenda ? null : lendaPorId.recife.cartao)
+    // 3. Só acompanhar o veículo em uso e o que acabou de ser deixado.
+    if (veiculoId === 'kart' || this._kart) {
+      const kart = observarKart(this._kart, resumo)
+      this._kart = kart.estado
+      if (kart.concluiu) this._marcarDesvio('s7', falaKart)
     }
-
-    const nave = observarNave(this._nave, {
-      veiculoId, pos, pousada: navePousada, noChao, nadando, reposicao, galeria, campanha,
-    })
-    this._nave = nave.estado
-    if (nave.concluiu) this._marcarDesvio('s9')
+    if (veiculoId === 'barco' || this._barco) {
+      const barco = observarBarco(this._barco, resumo)
+      this._barco = barco.estado
+      if (barco.concluiu) {
+        const novaLenda = this._marcarLenda('recife')
+        this._marcarDesvio('s8', novaLenda ? null : lendaPorId.recife.cartao)
+      }
+    }
+    if (veiculoId === 'nave' || this._nave) {
+      const nave = observarNave(this._nave, {
+        veiculoId, pos, pousada: navePousada, noChao, nadando, reposicao, galeria, campanha,
+      })
+      this._nave = nave.estado
+      if (nave.concluiu) this._marcarDesvio('s9')
+    }
 
     // 4. S10: casco da escuna + pérola secreta (em qualquer ordem) e lendas escuna / cripta.
-    if (!this.casco && observarNaufragio({ pos, submerso, imersao, galeria, campanha })) {
+    if (submerso && !this.casco && observarNaufragio({ pos, submerso, imersao, galeria, campanha })) {
       this.casco = true
       this._marcarLenda('escuna')
     }
@@ -552,7 +567,7 @@ export class Desvios {
     }
 
     // 6. S12: melhoria de qualquer das 13 armas (reconhece melhoria anterior sem pedir gasto novo).
-    if (temMelhoriaArma(inventario)) {
+    if (!this.tem('s12') && temMelhoriaArma(inventario)) {
       this._marcarDesvio('s12')
     }
 
@@ -606,7 +621,7 @@ export class Desvios {
     if (this.atual) {
       this.tempo += passoDt
       if (this.tempo >= this.atual.segundos) {
-        this.atual = null
+        this.atual = this.pendentes.shift() ?? null
         this.tempo = 0
       }
     }

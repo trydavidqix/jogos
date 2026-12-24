@@ -146,6 +146,14 @@ export const marcas = Object.freeze({
   ),
 })
 
+export function varal(pousos) {
+  const n = new Set(Array.isArray(pousos) ? pousos.filter(i=>Number.isInteger(i)&&i>=0&&i<6) : []).size
+  if (!n) return ''
+  let linha = 0
+  return marcas.s6.replace(/<title>.*?<\/title>/, '<title>Meias no varal</title>')
+    .replace(/<path [^>]+>/g, caminho => linha++ <= n ? caminho : '')
+}
+
 export function marca(id) {
   return typeof id === 'string' && Object.prototype.hasOwnProperty.call(marcas, id)
     ? marcas[id]
