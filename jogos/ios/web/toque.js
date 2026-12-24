@@ -455,7 +455,7 @@
 
   function atualizarBatalha() {
     const combate = document.querySelector('.combate');
-    const luta = atual === 'fase7' && !!(combate && !combate.hidden);
+    const luta = atual === 'fase7' && jogoPronto() && !!(combate && !combate.hidden);
     golpes.hidden = !luta;
     raiz.classList.toggle('em-batalha', luta);
   }
