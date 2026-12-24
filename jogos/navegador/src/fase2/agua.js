@@ -284,7 +284,8 @@ void main(){
   vec4 c=texture2D(ruido,vec2(p.x*1.1,v*.42-t*.14));
   float fita=a.g*.48+b.r*.28+c.b*.24;
   float nevoa=smoothstep(.72,1.,v);
-  float molhado=smoothstep(.03,.13,min(p.x,1.-p.x)+.14*(a.b-.43));
+  float beira=min(p.x,1.-p.x),rasgo=texture2D(ruido,vec2(p.x*2.1+7.,v*.9-t*.5)).g;
+  float molhado=smoothstep(.0,.05,beira)*smoothstep(.0,.16,beira+.05-.24*rasgo*(1.-.6*v));
   float luz=smoothstep(.31,.77,fita+.12*nevoa);
   float fino=texture2D(ruido,vec2(p.x*21.+a.g*.3,v*2.9-t*1.76)).r;
   float fio=smoothstep(.53,.79,b.a*.5+fino*.5)*.51;

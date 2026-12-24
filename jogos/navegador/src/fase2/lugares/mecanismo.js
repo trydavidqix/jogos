@@ -75,7 +75,7 @@ function construirRoda(ctx, rng) {
   // 2. Torre lateral de madeira com roldana para o contrapeso (à direita da roda, x = +1.15)
   addCilindroOrg(banco, 'casca', quadroEm(q, 1.15, -0.20, -0.25), { rBase: 0.12, rTopo: 0.09, y0: 0, y1: 3.35, lados: 7, aneis: 4, rug: 0.10 })
   addTubo(banco, 'galho', q, [[1.15, 2.95, -0.25], [1.65, 3.02, -0.25]], 0.055, 5)
-  addCilindroOrg(banco, 'metal', quadroEm(q, 1.55, 2.96, -0.25, 0, PI * 0.5, 0), { rBase: 0.14, rTopo: 0.14, y0: -0.05, y1: 0.05, lados: 10, aneis: 1 })
+  addCilindroOrg(banco, 'galho', quadroEm(q, 1.55, 2.96, -0.25, 0, PI * 0.5, 0), { rBase: 0.14, rTopo: 0.14, y0: -0.05, y1: 0.05, lados: 10, aneis: 1 })
   // Corrente fixa do tambor até a roldana do contrapeso
   addTubo(banco, 'metal', q, [[0.15, 1.05, -0.22], [1.55, 2.98, -0.25]], 0.020, 4)
 
@@ -144,7 +144,7 @@ function construirPonte(ctx, rng) {
     addTufo(banco, 'barro', quadroEm(qp, 0, 0.16, 0), 0.48, 0.28, 0.45, lado * 2.5, 7, 4)
     addCilindroOrg(banco, 'madeira', qp, { rBase: 0.18, rTopo: 0.15, y0: -0.35, y1: 4.35, lados: 8, aneis: 4, rug: 0.08 })
     // Roldana no topo do pilar
-    addCilindroOrg(banco, 'metal', quadroEm(qp, -0.14, 4.05, 0, 0, PI * 0.5, 0), { rBase: 0.18, rTopo: 0.18, y0: -0.06, y1: 0.06, lados: 10, aneis: 1 })
+    addCilindroOrg(banco, 'galho', quadroEm(qp, -0.14, 4.05, 0, 0, PI * 0.5, 0), { rBase: 0.18, rTopo: 0.18, y0: -0.06, y1: 0.06, lados: 10, aneis: 1 })
     // Colisor só dos pilares laterais (NUNCA da ponte!)
     colisores.push({ x: xDob, z: pz, r: 0.28, y0: yS - 0.5, y1: yS + 4.3 })
   }

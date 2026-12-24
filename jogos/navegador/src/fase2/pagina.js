@@ -4,6 +4,7 @@ import { criarLuz, criarImagem, SOL, COR_SOL, COR_SOMBRA } from '../fase1/luz.js
 import { carregarMateriais, uni } from '../fase1/materiais.js'
 import { criarChao } from '../fase1/chao.js'
 import { criarCamera } from '../fase1/camera.js'
+import { desfaz } from './desfaz.js'
 import { criarMata2, pintaChao } from './mata2.js'
 import { criarLugares } from './lugares.js'
 import { criarAgua } from './agua.js'
@@ -23,12 +24,15 @@ const cena = new T.Scene(), luz = criarLuz(cena, renderer); luz.sol.color.setRGB
 diz('Plantando as árvores', 12)
 const chegaHeroi = carregarHeroi(renderer, IDADE), chegaRaposa = carregarRaposa().catch((e) => { console.warn('raposa', e); return null })
 const M = await carregarMateriais(renderer); diz('Dourando as folhas', 35); await folga()
-const chao = criarChao(M, P, pintaChao); chao.material.color.setRGB(1.22, 1, .74); cena.add(chao); const mata = await criarMata2(cena, M); diz('Procurando os vigias', 60); await folga()
+// o chão que se vê recua por trás das paredes da gruta; a física usa a altura verdadeira
+const alturaVista = (x, z) => { const y = P.altura(x, z), g = P.naGruta(x, z); if (z > P.PLANALTO.z - 1 || g.d > g.l + 3 || x < P.MIRANTE.x + 5 || y < P.GRUTA.chao) return y; if (g.d < g.l + .3) return y; const b = P.GRUTA.chao - .1; return b + (y - b) * P.suave(g.l + 1.7, g.l + 2.8, g.d) }
+const chao = criarChao(M, { ...P, altura: alturaVista }, pintaChao); chao.material.color.setRGB(1.22, 1, .74); cena.add(chao); const mata = await criarMata2(cena, M); diz('Procurando os vigias', 60); await folga()
 const lugares = criarLugares(T, M, mata.pecas); cena.add(lugares.grupo)
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
+desfaz(mata.grupo); desfaz(lugares.grupo)
 const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase2({ colisores }), hud = criarHud(document.getElementById('hud'))
-const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 })), { ...P.TOCO, y0: -5, y1: P.TOCO.y }], P.altura, (x, z) => P.coberto(x, z) ? P.GRUTA.chao + 4.2 : null), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
+const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 })), { ...P.TOCO, y0: -5, y1: P.TOCO.y }], P.altura, (x, z) => P.coberto(x, z) ? P.GRUTA.chao + 4.2 : null, 3.2), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
 const corpo = criarArticulacao(heroi); let forca = 0
 
@@ -71,7 +75,7 @@ function quadro(dt, desenhar = true) {
 
   // dentro da gruta a claridade do céu quase some e o ar fica fresco
   const g = P.naGruta(p.x, p.z), fundo = P.coberto(p.x, p.z) ? T.MathUtils.smoothstep(P.PLANALTO.z - p.z, .5, 7) * T.MathUtils.smoothstep(p.x - P.MIRANTE.x, 3, 9) : 0; dentro += (fundo - dentro) * (1 - exp(-dt * 2.4))
-  cena.environmentIntensity = lerp(.85, .42, dentro); luz.hemi.intensity = lerp(1.25, 1.0, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro))
+  cena.environmentIntensity = lerp(.85, .58, dentro); luz.hemi.intensity = lerp(1.25, 1.3, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro))
   vista.atualizar(dt, m, modo, e); uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, heroi.modelo.position, cam); mata.atualizar(tempo, cam, dentro); mata.brotar(jogo.feitos.has('cristal'), dt); lugares.atualizar(tempo, dt, jogo); agua.atualizar(tempo, cam)
   mata.resina.emissiveIntensity = .55 + .15 * sin(tempo * .9)
   for (const l of acesas) l.d = l.ligada && !l.ligada() ? 1e9 : l.p.distanceToSquared(heroi.modelo.position); acesas.sort((a, b) => a.d - b.d)

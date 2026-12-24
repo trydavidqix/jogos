@@ -20,7 +20,7 @@ const COR_ROCHA_BOCA = hexLin(0x888978)
 const COR_ROCHA_CLARA = hexLin(0x869fa3)
 
 // Cristais e fungos bioluminescentes verde-azulados
-const COR_CRIST_BASE = hexLin(0x1e8f80)
+const COR_CRIST_BASE = hexLin(0x0c4a48)
 const COR_CRIST_PONTA = hexLin(0x8ffce6)
 const COR_FUNGO_CAP = hexLin(0x5ef5d4)
 const COR_FUNGO_PE = hexLin(0x3a9484)
@@ -125,7 +125,7 @@ function amostrarEspinha(nSec) {
 
     const l = larguraGruta(p.t)
     // Largura da abóbada ultrapassa o declive do heightfield (l + 0.9) para vedar sem frestas
-    const meiaLarg = l + 1.15
+    const meiaLarg = l + .7
     // Teto: 9.25 m na boca (abaixo do ribeiro em 10.45 m!), sobe até 10.5 m no salão da fenda/ponte!
     const bojoSalao = sin(p.t * PI) * 1.25
     const yTeto = max(GRUTA.teto + 0.25, 9.25 + bojoSalao)
@@ -148,7 +148,7 @@ function construirAbobadaInterna(bRocha, secoes) {
   for (let j = 0; j <= nSec; j++) {
     const s = secoes[j]
     const hArco = s.yTeto - s.yBase
-    const perim = PI * (s.meiaLarg + hArco * 0.65)
+    let perim = 0, ant = null
     for (let i = 0; i <= segArco; i++) {
       const f = i / segArco // 0 = parede direita baixa, 0.5 = teto, 1 = parede esquerda baixa
       const th = f * PI     // 0 -> PI
@@ -171,7 +171,9 @@ function construirAbobadaInterna(bRocha, secoes) {
       const wx = s.x + s.rx * distLat
       const wz = s.z + s.rz * distLat
       pos.push(wx, y, wz)
-      uv.push(f * perim, s.comp)
+      if (ant) perim += hypot(distLat - ant[0], y - ant[1])
+      ant = [distLat, y]
+      uv.push(perim, s.comp)
 
       // Cor orgânica nos vértices (sempre fresca e legível, nunca quase preta!)
       let c = mistCor(COR_ROCHA_BASE, COR_ROCHA_MEIO, min(1, st * 1.4))

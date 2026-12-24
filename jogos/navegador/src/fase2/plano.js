@@ -96,8 +96,11 @@ export function altura(x, z) {
   }
   // gruta cavada no planalto e varanda sobre o mar
   const g = naGruta(x, z), chao = GRUTA.chao + ondas(x * .5, z * .5) * .1
-  if (z < PLANALTO.z + 1.6) y = mistura(y, chao, suave(g.l + .9, g.l, g.d) * suave(PLANALTO.z + 1.4, PLANALTO.z + .2, z))
+  if (z < PLANALTO.z + 1.6) y = mistura(y, chao, suave(g.l + 1.4, g.l + .5, g.d) * suave(PLANALTO.z + 1.4, PLANALTO.z + .2, z))
   y = mistura(y, chao, suave(MIRANTE.r + .8, MIRANTE.r - .2, hypot(x - MIRANTE.x, z - MIRANTE.z)))
+  // a varanda abre em leque para o mar
+  const leque = suave(-36.9, -38.3, x) * suave(1.4, -1.4, abs(z - MIRANTE.z) - 4 - max(0, MIRANTE.x - x) * .9)
+  y = min(y, mistura(y, -2.6, leque))
   if (g.d < g.l + 2 && z < -50) y = mistura(y, FENDA.fundo, suave(FENDA.x0 - .3, FENDA.x0 + .3, x) * suave(FENDA.x1 + .3, FENDA.x1 - .3, x) * suave(g.l + 1.6, g.l + .6, g.d))
   return y - trilha(x, z) * .09
 }

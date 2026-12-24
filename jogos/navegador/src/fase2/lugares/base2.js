@@ -275,12 +275,12 @@ export function criarMatResina(T, intenso = 1.65) {
 /** Material de cristal/fungo bioluminescente verde-azulado da gruta. */
 export function criarMatCristalGruta(T, intenso = 1.9) {
   return brilhoVivo(new T.MeshStandardMaterial({
-    color: 0xffffff,
+    color: 0x4fb8a8,
     vertexColors: true,
     flatShading: true,
     emissive: 0x3fe0c4,
     emissiveIntensity: intenso,
     roughness: 0.16,
     metalness: 0.0,
-  }), 0.35, 1.5)
+  }), 0.13, 1.15)
 }
