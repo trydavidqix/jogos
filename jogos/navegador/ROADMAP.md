@@ -1,23 +1,23 @@
 # Roadmap do jogo completo
 
-Retrato de 24 de dezembro de 2026. **O jogo está a 61%.**
+Retrato de 24 de dezembro de 2026. **O jogo está a 66%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
 | Parte | Peso | Feito | |
 |---|---:|---:|---|
-| História, fase por fase | 40 | 10 de 14 • **71%** | ███████░░░ |
+| História, fase por fase | 40 | 11 de 14 • **79%** | ████████░░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
 | Minijogos extra | 8 | 2 de 5 • **40%** | ████░░░░░░ |
 | Coletar, casa e checkpoint | 10 | 4 de 6 • **67%** | ███████░░░ |
-| Animais | 8 | 4 de 6 • **67%** | ███████░░░ |
+| Animais | 8 | 5 de 6 • **83%** | ████████░░ |
 | Cenários que mudam de estilo | 4 | 0 de 2 • **0%** | ░░░░░░░░░░ |
 | Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
 
 ## O que está feito e o que falta
 
-### História, fase por fase • 71%
+### História, fase por fase • 79%
 - [x] Fase 1: Porto das Velas
 - [x] Fase 2: Bosque de Âmbar
 - [x] Fase 3: Catedral de Nácar
@@ -28,7 +28,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Fase 8: Coração Vulcânico
 - [x] Fase 9: Cordilheira de Cristal
 - [x] Fase 10: Arquipélago Celestial
-- [ ] Fase 11: Deserto dos Ecos (`fase11.html`, pronta, à espera da aprovação do David)
+- [x] Fase 11: Deserto dos Ecos
 - [ ] Fase 12: Abismo Esquecido
 - [ ] Final no Porto
 - [ ] Cena final em vídeo
@@ -64,13 +64,13 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Casa em cada ilha, que serve de checkpoint (1 de 8: Porto das Velas)
 - [x] Baú para guardar as coisas
 
-### Animais • 67%
+### Animais • 83%
 - [x] Jogar como urso, golfinho, raposa e falcão
 - [x] Ver pelos olhos da formiga
 - [x] Montar animais e dragões (`montarias.html`)
 - [x] Nadar com a arraia e a baleia (`montarias.html`)
 - [ ] Olhos de bicho em várias fases
-- [ ] Bichos que brincam, rolam e descansam
+- [x] Bichos que brincam, rolam e descansam (oásis da fase 11)
 
 ### Cenários que mudam de estilo • 0%
 - [ ] Quadros que se atravessam e mudam o mundo
@@ -90,8 +90,8 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 
 1. **Fechar o que está aberto.** Luta de legumes e o crédito em falta do modelo de Brasa.
 2. **Casa, mochila, comida e baú.** Primeiro uma casa no Porto das Velas; depois de aprovada, uma por ilha, cada uma com o seu aspeto.
-3. **Montar animais.** Feito: 18 montarias. Falta os bichos brincarem, rolarem e descansarem.
-4. **Fase 11, Deserto dos Ecos.** Caça ao tornado, já com casa e montaria.
+3. **Montar animais.** Feito: 18 montarias. Os bichos que brincam, rolam e descansam vivem no oásis da fase 11.
+4. **Fase 11, Deserto dos Ecos.** Feita e aprovada. Caça ao tornado, já com casa e montaria.
 5. **Fase 12, Abismo Esquecido.** Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.**
 7. **Um jogo só.** Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
