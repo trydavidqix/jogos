@@ -27,7 +27,7 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
   const calendario=new Calendario(indice<0?1:indice,parametros.get('clima')||'auto')
   const clima=mapas.clima.value
   const alvo=new T.Vector4()
-  const claro=new T.Color(0x8ddafd),cinza=new T.Color(0x648cb2),azul=new T.Color(0x0786aa)
+  const claro=new T.Color(0x8ddafd),cinza=new T.Color(0x648cb2)
   const quente=new T.Color(0xffe1ad),frio=new T.Color(0xcbe3ff)
   const rand=sementes(851),pos=[]
   for(let i=0;i<4200;i++)pos.push(rand()*24-12,rand()*17,rand()*24-12)
@@ -68,19 +68,19 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     const {x,y,z}=mov.pos
     gotas.visible=clima.w>.01&&!submerso&&!gruta(x,z)
     gotas.position.set(x,y,z)
-    sol.intensity=(4.52-.84*clima.z-2.95*clima.w)*(submerso?.78:1)
+    sol.intensity=(4.52-.84*clima.z-2.95*clima.w)*(submerso?.91:1)
     sol.color.copy(quente)
-    if(mapas.exterior)mapas.exterior.value=submerso||mov.galeria||gruta(x,z)?0:T.MathUtils.smoothstep(Math.hypot(x,z),16,21)*T.MathUtils.smoothstep(Math.hypot(Math.abs(x)-26,z+33),4,8)
-    luzLocal(paleta,sol.color,x,z)
-    sol.color.lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.74:0)))
+    const exterior=luzLocal(paleta,sol.color,x,z,submerso)
+    if(mapas.exterior)mapas.exterior.value=mov.galeria?0:exterior
+    sol.color.lerp(frio,Math.min(1,.68*clima.z+.75*clima.w+(submerso?.42:0)))
     const faixa=paleta.horizonte.value
     horizonte.setRGB(faixa.x,faixa.y,faixa.z)
     nevoa.color.copy(claro).lerp(horizonte,faixa.w*.87).lerp(cinza,clima.w)
     nevoa.density=.0104+.017*clima.w
     if(submerso){
       const fundo=T.MathUtils.smoothstep(-y,4,8)
-      nevoa.color.copy(azul).multiplyScalar(1-.72*fundo)
-      nevoa.density=.074+.029*fundo
+      nevoa.color.copy(horizonte).multiplyScalar(1-.36*fundo)
+      nevoa.density=.051+.015*fundo
     }
     campina.esfera.visible=!submerso
     campina.mostrarFundo(submerso)

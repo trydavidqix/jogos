@@ -13,7 +13,7 @@ export function criarOptica(renderer,permitir,sol){
   const uniforms={
     imagem:{value:alvo.texture},profundidade:{value:alvo.depthTexture},
     sombra:{value:null},paraSol:{value:sol.shadow.matrix},
-    olho:{value:new T.Vector3()},direcao:{value:new T.Matrix4()},tempo:{value:0},
+    marinho:{value:new T.Color()},olho:{value:new T.Vector3()},direcao:{value:new T.Matrix4()},tempo:{value:0},
     foco:{value:4},plano:{value:new T.Vector2()},resolucao:{value:tamanho}
   }
   const tela=new T.Scene(), orto=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -30,7 +30,7 @@ export function criarOptica(renderer,permitir,sol){
       uniform float foco,tempo;
       uniform highp sampler2DShadow sombra;
       uniform mat4 paraSol,direcao;
-      uniform vec3 olho;
+      uniform vec3 olho,marinho;
 
       // Amostra a visibilidade real da luz solar no segmento entre lente e superfície.
       vec3 poeira(float d){
@@ -92,7 +92,7 @@ export function criarOptica(renderer,permitir,sol){
           float abrigo=smoothstep(32.,40.,abs(olho.x)) * smoothstep(3.,6.,-olho.y);
           float profunda=smoothstep(4.,10.,-ponto.y);
           vec2 uv=ponto.xz-ponto.y*vec2(.31,.22);
-          vec2 a=uv*3.1+.65*sin(uv.yx*3.3+tempo*.83)+.39*sin(uv*5.7-tempo*.61);
+          vec2 a=uv*2.35+.46*sin(uv.yx*2.4+tempo*.83)+.39*sin(uv*5.7-tempo*.61);
           float rede=abs(sin(a.x)+sin(a.y)+.65*cos(a.x-a.y+tempo*.5));
           float luz=pow(max(0.,1.-rede*.84),8.)*smoothstep(.0,1.4,-ponto.y);
           float facho=dot(normalize(vista),vec3(.87,.41,.26))+.023*sin(olho.z*.64+tempo*.28);
@@ -100,9 +100,9 @@ export function criarOptica(renderer,permitir,sol){
           raioSol*=.52+.32*sin(facho*19.+tempo*.46);
           float fundo=1.-exp(-d*.059);
           vec3 azul=vec3(.005,.164,.292)+vec3(.035,.41,.58)*v.y*v.y;
-          azul=mix(azul,vec3(.004,.042,.083),abrigo*.86);
-          cor*=vec3(.96,1.09,1.15)+luz*vec3(.84,1.16,1.07)*(1.-profunda*.73);
-          cor=mix(cor,azul,fundo*.82)+vec3(.045,.15,.17)*fundo*raioSol*(1.-abrigo*.88);
+          azul=mix(azul,marinho,abrigo*.87);
+          cor*=vec3(1.09,1.11,1.13)+luz*vec3(.84,1.16,1.07)*(1.-profunda*.73);
+          cor=mix(cor,azul,fundo*.49)+vec3(.045,.15,.17)*fundo*raioSol*(1.-abrigo*.88);
         }
         gl_FragColor=vec4(cor,1.);
         #include <tonemapping_fragment>
@@ -125,6 +125,7 @@ export function criarOptica(renderer,permitir,sol){
     renderer.render(cena,camera)
     renderer.setRenderTarget(null)
     uniforms.sombra.value=sol.shadow.map.depthTexture
+    if(cena.fog)uniforms.marinho.value.copy(cena.fog.color)
     uniforms.olho.value.copy(camera.position)
     uniforms.direcao.value.extractRotation(camera.matrixWorld).multiply(camera.projectionMatrixInverse)
     renderer.render(tela,orto)

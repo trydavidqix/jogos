@@ -51,7 +51,7 @@ function ruinas(cena,mapas,tempo){
     for(let i=0;i<6;i++)peca('laje',0x648889,p.x,-11.8+(i+.5)*h/6,p.z,.86,h/6,.86,.06*sin(i+p.x))
     for(const v of [p.topo-.14,p.topo-.57,-9.6]){
       peca('laje',0x99a881,p.x,v,p.z,1.1,.23,1.1)
-      peca('bronze',0xe8a43d,p.x,v-.14,p.z,1.09,.052,1.09)
+      peca('bronze',0xffbf4f,p.x,v-.14,p.z,1.09,.052,1.09)
     }
     peca('cristal',0x4af5ed,p.x,p.topo+.26,p.z,.39,.66,.36)
   }
@@ -61,7 +61,7 @@ function ruinas(cena,mapas,tempo){
     peca('disco',0xa46e36,u,v,z-4,.44,.47,.44,0,PI/2)
     peca('luz',k?0xffbe5b:0x9fe5d6,u,v,z-3.74,k?.21:.07,k?.21:.07,.08)
   }
-  for(const r of [2.67,3.04])peca('anel',0xde9d4c,x,y,z-4,r,r,.51)
+  for(const r of [2.67,3.04])peca('anel',0xffb646,x,y,z-4,r,r,.51)
   construir()
   sala.traverse(m=>{m.layers.set(2);m.castShadow=false})
   cena.add(sala)
@@ -69,7 +69,7 @@ function ruinas(cena,mapas,tempo){
 }
 export function criarAbismo(cena,mapas){
   const rand=sementes(458),tempo={value:0}
-  const rocha=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.78,emissive:0x021317})
+  const rocha=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.78,emissive:0x071921})
   revestir(rocha,'gruta',mapas,tempo)
   const obj=new T.Object3D()
   function por(m,x,y,z,w,h,d,cor,az=0,inclinacao=0){
@@ -130,9 +130,9 @@ export function criarAbismo(cena,mapas){
     }
     const p=perolas[id]
     const perola=new T.Mesh(new T.SphereGeometry(.31,36,22),new T.MeshStandardMaterial({
-      color:0xfff6d5,emissive:c.cor,emissiveIntensity:1.75,metalness:.43,roughness:.16}))
+      color:0xfff6d5,emissive:0xffe699,emissiveIntensity:2.1,metalness:.43,roughness:.16}))
     perola.position.set(p.x,p.y,p.z)
-    const aro=new T.Mesh(new T.TorusGeometry(.61,.025,8,66),new T.MeshBasicMaterial({color:0xffcf73}))
+    const aro=new T.Mesh(new T.TorusGeometry(.61,.047,8,66),new T.MeshBasicMaterial({color:0xffb536}))
     perola.add(aro)
     grupo.add(casco,colunas,blocos,polipos,esponjas,perola)
     grupo.traverse(m=>m.layers.set(2));cena.add(grupo)
