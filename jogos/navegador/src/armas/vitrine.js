@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CombateArmas } from './combate.js';
 import { InventarioArmas, ligarTrocaArmas } from './inventario.js';
 import { criarEfeitos } from './efeitos.js';
+import { materialIscaElemental } from './iscas.js';
 
 const { sin, cos, atan2, hypot, min, max } = Math;
 
@@ -157,22 +158,26 @@ function criarAlvos() {
     {
       id: 'alvo_leve', nome: 'Alvo Leve', peso: 'leve', raio: 0.52,
       origemX: -3.2, origemZ: 3.4, x: -3.2, y: 0, z: 3.4, vivo: true,
-      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('leve', matLeve),
+      atordoado: 0, distraido: 0, preso: 0, bolha: 0, queimando: 0, congelado: 0, envenenado: 0,
+      flash: 0, malha: fazerMalha('leve', matLeve),
     },
     {
       id: 'alvo_pesado', nome: 'Alvo Pesado', peso: 'pesado', raio: 0.75,
       origemX: 3.6, origemZ: 3.8, x: 3.6, y: 0, z: 3.8, vivo: true,
-      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('pesado', matPesado),
+      atordoado: 0, distraido: 0, preso: 0, bolha: 0, queimando: 0, congelado: 0, envenenado: 0,
+      flash: 0, malha: fazerMalha('pesado', matPesado),
     },
     {
       id: 'alvo_movel', nome: 'Alvo Móvel', peso: 'leve', raio: 0.55,
       origemX: 0, origemZ: 6.4, x: 0, y: 0, z: 6.4, vivo: true,
-      patrulhaT: 0, atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('movel', matMovel),
+      patrulhaT: 0, atordoado: 0, distraido: 0, preso: 0, bolha: 0, queimando: 0, congelado: 0, envenenado: 0,
+      flash: 0, malha: fazerMalha('movel', matMovel),
     },
     {
       id: 'argola_cais', nome: 'Argola', peso: 'argola', raio: 0.55,
       origemX: 0, origemZ: -6.8, x: 0, y: 0, z: -6.8, vivo: true,
-      atordoado: 0, distraido: 0, preso: 0, flash: 0, malha: fazerMalha('argola', matOuro),
+      atordoado: 0, distraido: 0, preso: 0, bolha: 0, queimando: 0, congelado: 0, envenenado: 0,
+      flash: 0, malha: fazerMalha('argola', matOuro),
     },
   ];
 }
@@ -213,8 +218,9 @@ async function carregarModeloArma(arma) {
   }
   if (armaCarregadaId !== arma.id) return;
   armaNaMao = base.clone(true);
-  // Inclinar para apontar à frente (+Z) na mão do boneco
-  armaNaMao.rotation.set(Math.PI * 0.42, 0, 0);
+  // Escudo fica em pé com o umbo para a frente (+Z); demais armas inclinam à frente
+  if (arma.tipo === 'escudo') armaNaMao.rotation.set(0, 0, 0);
+  else armaNaMao.rotation.set(Math.PI * 0.42, 0, 0);
   boneco.mao.add(armaNaMao);
 }
 
@@ -237,6 +243,7 @@ const hud = {
   btnIscas: [...document.querySelectorAll('#grupoIscas button')],
   btnMelhorar: document.getElementById('btnMelhorar'),
   btnRecursos: document.getElementById('btnRecursos'),
+  btnSimularGolpe: document.getElementById('btnSimularGolpe'),
   btnReset: document.getElementById('btnReset'),
   btnNumeros: document.getElementById('btnNumeros'),
 };
@@ -244,6 +251,8 @@ const hud = {
 const ROTULO_TIPO = {
   cana: 'Cana', arpao: 'Arpão', lanca: 'Lança',
   tridente: 'Tridente', rede: 'Rede', ancora: 'Âncora', estilingue: 'Estilingue',
+  bolhas: 'Bolhas', lanca_agua: 'Lança-água', baiacu: 'Baiacu',
+  remo: 'Remo', escudo: 'Escudo', gancho: 'Gancho',
 };
 
 let totalAcertos = 0;
@@ -255,8 +264,9 @@ function sincronizarHud() {
   combate.equipar(arma, inv.iscaAtual);
   carregarModeloArma(arma);
 
+  const matElem = materialIscaElemental(inv.iscaAtual);
   hud.nome.textContent = arma.nome;
-  hud.sub.textContent = `Nível ${arma.nivel}/${maxN} · Isca: ${isca.nome} (${isca.efeito})`;
+  hud.sub.textContent = `Nível ${arma.nivel}/${maxN} · Isca: ${isca.nome} (${isca.efeito})${matElem ? ' · Elemental' : ''}`;
   hud.desc.textContent = arma.descricao;
   hud.dano.textContent = String(arma.dano);
   hud.alcance.textContent = `${arma.alcance.toFixed(1)} m`;
@@ -292,6 +302,17 @@ hud.btnNiveis.forEach((b) => b.addEventListener('click', () => { b.blur(); inv.d
 hud.btnIscas.forEach((b) => b.addEventListener('click', () => { b.blur(); inv.selecionarIsca(b.dataset.isca); sincronizarHud(); }));
 hud.btnMelhorar.addEventListener('click', () => { hud.btnMelhorar.blur(); inv.melhorar(); sincronizarHud(); });
 hud.btnRecursos.addEventListener('click', () => { hud.btnRecursos.blur(); inv.adicionarRecursos({ peixes: 6, conchas: 4, pecasChefe: 1 }); sincronizarHud(); });
+function simularGolpeInimigo() {
+  const res = combate.receberDano(20);
+  efeitos.reagir(combate.eventos);
+  if (res.bloqueou) {
+    hud.registro.textContent = 'Escudo bloqueou 20 de dano! (0 recebido)';
+  } else {
+    hud.registro.textContent = `Sofreu ${res.danoFinal} de dano — equipe Escudo e segure para bloquear.`;
+  }
+}
+
+hud.btnSimularGolpe?.addEventListener('click', () => { hud.btnSimularGolpe.blur(); simularGolpeInimigo(); });
 hud.btnReset.addEventListener('click', () => { hud.btnReset.blur(); reporTreino(); });
 hud.btnNumeros.addEventListener('click', () => {
   hud.btnNumeros.blur();
@@ -302,8 +323,10 @@ hud.btnNumeros.addEventListener('click', () => {
 function reporTreino() {
   heroi.x = 0; heroi.z = -1.8; heroi.angulo = 0;
   for (const a of alvos) {
-    a.x = a.origemX; a.z = a.origemZ;
-    a.atordoado = 0; a.distraido = 0; a.preso = 0; a.flash = 0; a.focoIsca = null;
+    a.x = a.origemX; a.y = 0; a.z = a.origemZ;
+    a.atordoado = 0; a.distraido = 0; a.preso = 0; a.bolha = 0;
+    a.queimando = 0; a.congelado = 0; a.envenenado = 0;
+    a.flash = 0; a.focoIsca = null;
   }
   combate.repor();
   efeitos.limpar();
@@ -342,6 +365,8 @@ addEventListener('keydown', (e) => {
     sincronizarHud();
   } else if (e.code === 'KeyF') {
     combate.atacar('forte');
+  } else if (e.code === 'KeyB') {
+    simularGolpeInimigo();
   } else if (e.code === 'KeyR') {
     reporTreino();
   } else if (e.code === 'KeyV') {
@@ -410,9 +435,9 @@ function laco(agora) {
     heroi.z *= (RAIO_ARENA - 0.6) / distH;
   }
 
-  // Patrulha do alvo móvel (pára quando preso na rede, atordoado ou distraído por isca)
+  // Patrulha do alvo móvel (pára quando preso na rede, em bolha, congelado, atordoado ou distraído)
   const movel = alvos[2];
-  if (movel.atordoado <= 0 && movel.distraido <= 0 && movel.preso <= 0) {
+  if (movel.atordoado <= 0 && movel.distraido <= 0 && movel.preso <= 0 && movel.bolha <= 0 && movel.congelado <= 0) {
     movel.patrulhaT += dt * 1.15;
     const alvoX = sin(movel.patrulhaT) * 4.4;
     const alvoZ = 6.2 + cos(movel.patrulhaT * 0.7) * 1.1;
@@ -432,9 +457,19 @@ function laco(agora) {
       if (alvo) alvo.flash = 0.2;
       hud.registro.textContent = `Acertou ${alvo?.nome ?? ev.alvoId}: ${ev.dano} de dano${ev.atordoa ? ' (atordoado!)' : ''}`;
     } else if (ev.tipo === 'prendeu') {
-      hud.registro.textContent = ev.tipoArma === 'rede'
-        ? `Rede prendeu ${ev.alvoId} por ${ev.duracao.toFixed(1)} s!`
-        : `Prendeu em ${ev.alvoId} (${ev.peso ?? 'alvo'})!`;
+      hud.registro.textContent = ev.flutuando
+        ? `Bolha prendeu ${ev.alvoId} flutuando por ${ev.duracao.toFixed(1)} s!`
+        : (ev.tipoArma === 'rede'
+          ? `Rede prendeu ${ev.alvoId} por ${ev.duracao.toFixed(1)} s!`
+          : `Prendeu em ${ev.alvoId} (${ev.peso ?? 'alvo'})!`);
+    } else if (ev.tipo === 'explosao_bolhas') {
+      hud.registro.textContent = 'Explosão de bolhas em área!';
+    } else if (ev.tipo === 'apagou_fogo') {
+      hud.registro.textContent = 'Jato de água apagou o fogo!';
+    } else if (ev.tipo === 'efeito_elemental') {
+      hud.registro.textContent = `Isca elemental ativou ${ev.elemento} em ${ev.alvoId}!`;
+    } else if (ev.tipo === 'dano_continuo') {
+      hud.registro.textContent = `Dano contínuo (${ev.elemento}): ${ev.dano} em ${ev.alvoId}`;
     } else if (ev.tipo === 'impacto_pesado') {
       hud.registro.textContent = 'Impacto pesado da âncora (parte pedras e atordoa)!';
     } else if (ev.tipo === 'onda') {
@@ -465,15 +500,16 @@ function laco(agora) {
   boneco.pernaD.rotation.x = -passoPerna;
 
   if (armaNaMao) armaNaMao.visible = !estado.semArmaNaMao;
-  if (estado.fase === 'preparacao') boneco.ombroD.rotation.set(-0.65, -0.35, 0);
+  if (estado.bloqueando) boneco.ombroD.rotation.set(-0.25, -0.55, 0);
+  else if (estado.fase === 'preparacao') boneco.ombroD.rotation.set(-0.65, -0.35, 0);
   else if (estado.fase === 'acerto' || estado.fase === 'voo') boneco.ombroD.rotation.set(0.55, 0.4, 0);
   else if (estado.fase === 'puxando') boneco.ombroD.rotation.set(-0.35, 0, 0);
   else boneco.ombroD.rotation.set(0, 0, 0);
 
-  // Atualizar visual dos alvos
+  // Atualizar visual dos alvos (flutuando em bolha, preso na rede ou atordoado)
   for (const a of alvos) {
-    const tremor = a.atordoado > 0 ? Math.abs(sin(agora * 0.02)) * 0.1 : 0;
-    a.malha.position.set(a.x, tremor, a.z);
+    const tremor = a.atordoado > 0 && a.congelado <= 0 ? Math.abs(sin(agora * 0.02)) * 0.1 : 0;
+    a.malha.position.set(a.x, (a.y ?? 0) + tremor, a.z);
     if (a.preso > 0) {
       a.malha.scale.set(0.92 + sin(agora * 0.015) * 0.06, 0.85, 0.92 + sin(agora * 0.015) * 0.06);
     } else if (a.flash > 0) {

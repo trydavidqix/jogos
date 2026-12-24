@@ -6,67 +6,90 @@
 <title>Campo de Treino • Armas de Pescador</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b3442'/%3E%3Cpath d='M8 24 L24 8 M18 8 L24 8 L24 14' stroke='%234ef5ee' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+*{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#6ec3dc;color:#fff;font:500 13px system-ui,sans-serif}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .hud{position:fixed;pointer-events:none;color:#fff;text-shadow:0 2px 5px #051c28;margin:0}
-#titulo{top:0;left:0;padding:18px 24px 28px;max-width:420px;background:radial-gradient(ellipse at top left,#072230c8,transparent 76%)}
-#titulo strong{display:block;color:#fffae7;font:italic 26px/1.15 Georgia,serif;margin-bottom:3px}
-#subtitulo{display:block;font-size:12px;color:#9df2ec;margin-bottom:6px}
-#descricao{display:block;font-size:12px;color:#e3f4fa;line-height:1.4}
-#registro{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:#072230b0;color:#ffe69b;font-size:12px}
-#ficha{top:16px;right:20px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
-#stats{display:flex;gap:14px;padding:9px 14px;border-radius:12px;background:#08222ec4;border:1px solid #ffffff30;backdrop-filter:blur(6px)}
+#topo{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 16px;background:linear-gradient(#072230c0,transparent)}
+#titulo{flex:1 1 240px;min-width:0;max-width:460px;padding:2px 4px}
+#titulo strong{display:block;color:#fffae7;font:italic 24px/1.15 Georgia,serif;margin-bottom:2px}
+#subtitulo{display:block;font-size:12px;color:#9df2ec;margin-bottom:4px}
+#descricao{display:block;font-size:12px;color:#e3f4fa;line-height:1.35}
+#registro{display:inline-block;margin-top:6px;padding:4px 9px;border-radius:8px;background:#072230b8;color:#ffe69b;font-size:12px;max-width:100%}
+#ficha{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+#stats{display:flex;gap:12px;padding:7px 12px;border-radius:12px;background:#08222ec4;border:1px solid #ffffff30;backdrop-filter:blur(6px)}
 #stats div{text-align:right}
 #stats span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#93d6db}
-#stats b{font-size:18px;color:#fffae7;font-variant-numeric:tabular-nums}
-.medidores{width:230px;padding:8px 12px;border-radius:10px;background:#08222eb8;border:1px solid #ffffff26}
-.linha-barra{display:flex;align-items:center;gap:8px;font-size:11px;margin:3px 0}
-.linha-barra span{width:48px;color:#b8e5ed}
+#stats b{font-size:16px;color:#fffae7;font-variant-numeric:tabular-nums}
+.medidores{width:224px;padding:6px 10px;border-radius:10px;background:#08222eb8;border:1px solid #ffffff26}
+.linha-barra{display:flex;align-items:center;gap:8px;font-size:11px;margin:2px 0}
+.linha-barra span{width:46px;color:#b8e5ed}
 .trilha{flex:1;height:8px;background:#05151db0;border-radius:6px;overflow:hidden;border:1px solid #ffffff35}
 #barraFolego{height:100%;width:100%;background:#44e0c8;transition:width .06s}
 #barraCarga{height:100%;width:0%;background:#ffae42}
 #painel-upgrade{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:#e6f6fc}
-button{cursor:pointer;font:600 12px system-ui,sans-serif;color:#e6f6fc;background:#0a2d3cc8;border:1.5px solid #ffffff45;border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px);transition:all .12s}
+.acoes-topo{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+button{cursor:pointer;font:600 12px system-ui,sans-serif;color:#e6f6fc;background:#0a2d3cc8;border:1.5px solid #ffffff45;border-radius:999px;padding:5px 10px;backdrop-filter:blur(6px);transition:all .12s;white-space:nowrap}
 button:hover:not(:disabled){border-color:#ffdd93;color:#fffae7}
-button:disabled{opacity:.5;cursor:default}
+button:disabled{opacity:.48;cursor:default}
 button.ativo{background:#1f8a83;border-color:#fffae7;color:#fff;box-shadow:0 3px 10px #04172266}
-#barra-baixo{bottom:0;left:0;width:100%;box-sizing:border-box;padding:14px 18px 12px;background:linear-gradient(transparent,#061c28dc);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-.linha-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.grupo{display:flex;gap:5px;align-items:center;padding:4px 8px;border-radius:999px;background:#07202ca8;border:1px solid #ffffff26}
+#barra-baixo{bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,#061c28e4 28%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;max-height:42vh;overflow-y:auto}
+.linha-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:1280px}
+.grupo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;padding:4px 8px;border-radius:16px;background:#07202cb0;border:1px solid #ffffff26;max-width:100%}
 .grupo .etq{font-size:11px;color:#93d6db;padding:0 4px}
-#ajuda{font-size:11px;color:#d2ebf4;text-align:center}
-kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px 5px;background:#163445a0;margin:0 2px}
+#ajuda{font-size:11px;color:#d2ebf4;text-align:center;line-height:1.4}
+kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px 4px;background:#163445a0;margin:0 1px}
+
+@media (max-width: 900px){
+  #topo{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}
+  #titulo{max-width:none;padding:0}
+  #titulo strong{font-size:19px}
+  #subtitulo,#descricao,#registro{font-size:11px}
+  #ficha{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+  #stats{gap:9px;padding:5px 9px}
+  #stats b{font-size:14px}
+  .medidores{width:170px;padding:5px 8px}
+  #painel-upgrade{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;width:100%}
+  .acoes-topo{justify-content:flex-start}
+  button{font-size:11px;padding:4px 8px}
+  #barra-baixo{padding:8px 8px 6px;gap:5px;max-height:38vh}
+  .grupo{border-radius:12px;padding:3px 6px}
+  #ajuda{font-size:10px}
+}
 </style>
 </head>
 <body>
 <canvas id="tela"></canvas>
-<div class="hud" id="titulo">
-  <strong id="nomeArma">Cana de Bambu</strong>
-  <span id="subtitulo">Nível 1 · Isca: Minhoca</span>
-  <span id="descricao"></span>
-  <span id="registro">Clique para atacar · Segure (ou clique direito) para golpe forte.</span>
-</div>
-<div class="hud" id="ficha">
-  <div id="stats">
-    <div><span>Dano</span><b id="dano">12</b></div>
-    <div><span>Alcance</span><b id="alcance">5.5 m</b></div>
-    <div><span>Combo</span><b id="combo">—</b></div>
-    <div><span>Acertos</span><b id="acertos">0</b></div>
+<header class="hud" id="topo">
+  <div id="titulo">
+    <strong id="nomeArma">Cana de Bambu</strong>
+    <span id="subtitulo">Nível 1 · Isca: Minhoca</span>
+    <span id="descricao"></span>
+    <span id="registro">Clique para atacar · Segure (ou clique direito) para golpe forte.</span>
   </div>
-  <div class="medidores">
-    <div class="linha-barra"><span>Fôlego</span><div class="trilha"><div id="barraFolego"></div></div></div>
-    <div class="linha-barra"><span>Forte</span><div class="trilha"><div id="barraCarga"></div></div></div>
-  </div>
-  <div id="painel-upgrade">
-    <span id="recursos">Peixes: 0 · Conchas: 0 · Chefe: 0</span>
-    <div style="display:flex;gap:6px">
-      <button type="button" id="btnRecursos">+ Recursos</button>
-      <button type="button" id="btnMelhorar">Melhorar</button>
-      <button type="button" id="btnNumeros" class="ativo">Números (V)</button>
-      <button type="button" id="btnReset">Repor (R)</button>
+  <div id="ficha">
+    <div id="stats">
+      <div><span>Dano</span><b id="dano">12</b></div>
+      <div><span>Alcance</span><b id="alcance">5.5 m</b></div>
+      <div><span>Combo</span><b id="combo">—</b></div>
+      <div><span>Acertos</span><b id="acertos">0</b></div>
+    </div>
+    <div class="medidores">
+      <div class="linha-barra"><span>Fôlego</span><div class="trilha"><div id="barraFolego"></div></div></div>
+      <div class="linha-barra"><span>Forte</span><div class="trilha"><div id="barraCarga"></div></div></div>
+    </div>
+    <div id="painel-upgrade">
+      <span id="recursos">Peixes: 0 · Conchas: 0 · Chefe: 0</span>
+      <div class="acoes-topo">
+        <button type="button" id="btnRecursos">+ Recursos</button>
+        <button type="button" id="btnMelhorar">Melhorar</button>
+        <button type="button" id="btnSimularGolpe">Testar Escudo (B)</button>
+        <button type="button" id="btnNumeros" class="ativo">Números (V)</button>
+        <button type="button" id="btnReset">Repor (R)</button>
+      </div>
     </div>
   </div>
-</div>
+</header>
 <div class="hud" id="barra-baixo">
   <div class="linha-botoes">
     <div class="grupo" id="grupoEspacos">
@@ -87,6 +110,10 @@ kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px
       <button type="button" data-isca="isca_colher">Colher</button>
       <button type="button" data-isca="isca_peixinho">Peixinho</button>
       <button type="button" data-isca="isca_articulada">Articulada</button>
+      <button type="button" data-isca="isca_fogo">Fogo</button>
+      <button type="button" data-isca="isca_gelo">Gelo</button>
+      <button type="button" data-isca="isca_raio">Raio</button>
+      <button type="button" data-isca="isca_veneno">Veneno</button>
     </div>
   </div>
   <div class="linha-botoes">
@@ -99,9 +126,15 @@ kbd{font:650 11px system-ui;border:1px solid #fff8;border-radius:4px;padding:1px
       <button type="button" data-tipo="rede">Rede</button>
       <button type="button" data-tipo="ancora">Âncora</button>
       <button type="button" data-tipo="estilingue">Estilingue</button>
+      <button type="button" data-tipo="bolhas">Bolhas</button>
+      <button type="button" data-tipo="lanca_agua">Lança-água</button>
+      <button type="button" data-tipo="baiacu">Baiacu</button>
+      <button type="button" data-tipo="remo">Remo</button>
+      <button type="button" data-tipo="escudo">Escudo</button>
+      <button type="button" data-tipo="gancho">Gancho</button>
     </div>
   </div>
-  <div id="ajuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> anda · mouse mira · <kbd>Clique</kbd> ataque normal · <kbd>Segurar</kbd>/<kbd>Botão dir.</kbd>/<kbd>F</kbd> golpe forte · <kbd>1</kbd>-<kbd>3</kbd>/roda troca entre os 3 espaços · <kbd>4</kbd>-<kbd>7</kbd> equipa grupo 2</div>
+  <div id="ajuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> anda · mouse mira · <kbd>Clique</kbd> normal · <kbd>Segurar</kbd>/<kbd>Dir.</kbd>/<kbd>F</kbd> forte (ou bloquear no Escudo) · <kbd>1</kbd>-<kbd>3</kbd>/roda troca os 3 espaços · <kbd>B</kbd> testa escudo</div>
 </div>
 <script type="module" src="/src/armas/vitrine.js"></script>
 </body>

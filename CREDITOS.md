@@ -32,6 +32,7 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
 - Armas e iscas em `jogos/navegador/public/armas` (reduzidas, orientadas e estilizadas por `jogos/navegador/ferramentas/armas/`):
   - `cana_3.glb` (Cana Lendária) e `arpao_2.glb` (Arpão de Mergulho): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_autorais.py`.
   - `tridente_1.glb`, `rede_1.glb`, `rede_2.glb` e `estilingue_1.glb`: modelos originais feitos por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo2.py`.
+  - `bolhas_1.glb`: modelo original feito por código nosso em `jogos/navegador/ferramentas/armas/gerar_grupo3.py`. Demais peças do Grupo 3 processadas em `gerar_grupo3.py`; as quatro iscas elementais (`isca_fogo`, `isca_gelo`, `isca_raio`, `isca_veneno`) reaproveitam `isca_articulada.glb` apenas com cor e material próprios.
   - Modelos base do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (CC Attribution):
     - `cana_1.glb`: [Bamboo Fishing Rod](https://sketchfab.com/3d-models/none-43d7c0540bb3468f837b23543882434e), de Total_Marginal.
     - `cana_2.glb`: [Fishing Rod](https://sketchfab.com/3d-models/none-86c77e3d23d341cd90245c21402f68b9), de emelyarules.
@@ -46,5 +47,12 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
     - `isca_articulada.glb`: [Fishing Lures #2](https://sketchfab.com/3d-models/none-a778025e1a494cb1ade613d18cbe033e), de Mikhail Antonov (cortada em 3 partes e animada com o clipe `nadar` por nós).
     - `tridente_2.glb`: [Stylized trident](https://sketchfab.com/3d-models/none-eb37a1a2d91744169721812d97c2507c), de Lisnik234.
     - `estilingue_2.glb`: [Slingshot](https://sketchfab.com/3d-models/none-7c00a1667b2c4413b4dcb24500f05892), de justincrazyeyes.
+    - `bolhas_2.glb`: [The Super Bubbler](https://sketchfab.com/3d-models/none-7c7f055848d14bf182872b0c947b595c), de maddhattpatt (bolhas soltas removidas por nós).
+    - `lanca_agua_1.glb`: [Water gun sketch](https://sketchfab.com/3d-models/none-183248090e3b48a880baedeb9aa2e2f6), de Yratz (contornos e textura removidos e pintado com cores lisas por nós).
+    - `lanca_agua_2.glb`: [Water Gun](https://sketchfab.com/3d-models/none-3fd818df2fa740dea108ca3b8bb1a5d0), de Tomas Peralta (logótipo removido e pintado com cores lisas por nós).
+    - `baiacu_1.glb` e `baiacu_2.glb`: [Pufferfish from Poly by Google](https://sketchfab.com/3d-models/none-e1126f79f86741b4a209d4ff3d1778f6), de IronEqual (`baiacu_2.glb` ampliado, inchado, com espinhos alongados e recolorido por nós).
+    - `remo_1.glb`: [Boat Oar](https://sketchfab.com/3d-models/none-4ef4122011094310b3e8e415782d12da), de Zach Varmette.
+    - `escudo_1.glb`: [Tower Shield (Stylized Shield)](https://sketchfab.com/3d-models/none-c5761deee7e94ff787d45d58fea891c4), de Moon Cube Studios.
+    - `gancho_1.glb`: [Grappling Hook](https://sketchfab.com/3d-models/none-86e25eac0bce48f8a03bacf48c4ec468), de Leafdroid.
   - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
     - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).

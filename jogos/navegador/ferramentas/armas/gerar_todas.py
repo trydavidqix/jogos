@@ -16,6 +16,7 @@ from comum import DIR_PREVIAS, limpar_cena
 from gerar_autorais import gerar_cana_3, gerar_arpao_2
 from gerar_importadas import MAPA_IMPORTADAS
 from gerar_grupo2 import MAPA_GRUPO2
+from gerar_grupo3 import MAPA_GRUPO3
 
 ORDEM = [
     ("cana_1", MAPA_IMPORTADAS["cana_1"]),
@@ -39,6 +40,15 @@ ORDEM = [
     ("ancora_2", MAPA_GRUPO2["ancora_2"]),
     ("estilingue_1", MAPA_GRUPO2["estilingue_1"]),
     ("estilingue_2", MAPA_GRUPO2["estilingue_2"]),
+    ("bolhas_1", MAPA_GRUPO3["bolhas_1"]),
+    ("bolhas_2", MAPA_GRUPO3["bolhas_2"]),
+    ("lanca_agua_1", MAPA_GRUPO3["lanca_agua_1"]),
+    ("lanca_agua_2", MAPA_GRUPO3["lanca_agua_2"]),
+    ("baiacu_1", MAPA_GRUPO3["baiacu_1"]),
+    ("baiacu_2", MAPA_GRUPO3["baiacu_2"]),
+    ("remo_1", MAPA_GRUPO3["remo_1"]),
+    ("escudo_1", MAPA_GRUPO3["escudo_1"]),
+    ("gancho_1", MAPA_GRUPO3["gancho_1"]),
 ]
 
 
@@ -91,6 +101,8 @@ def main():
     montar_prancha([n for n, _ in ORDEM], "_resumo.png")
     if any(n in MAPA_GRUPO2 for n in nomes_exec):
         montar_prancha(list(MAPA_GRUPO2.keys()), "_resumo_grupo2.png")
+    if any(n in MAPA_GRUPO3 for n in nomes_exec):
+        montar_prancha(list(MAPA_GRUPO3.keys()), "_resumo_grupo3.png")
     print("\nConcluido: todas as pecas solicitadas foram geradas.")
 
 
