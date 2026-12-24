@@ -23,7 +23,7 @@
 
   function pagina() {
     const caminho = location.pathname;
-    const fase = caminho.match(/fase([1-5])\.html$/);
+    const fase = caminho.match(/fase([1-6])\.html$/);
     if (fase) return 'fase' + fase[1];
     return 'mundo';
   }
@@ -35,6 +35,7 @@
     fase3: { saltar: true, correr: true, interagir: true, fase: true },
     fase4: { saltar: true, correr: true, interagir: true, fase: true },
     fase5: { saltar: true, correr: true, interagir: true, fase: true },
+    fase6: { saltar: true, correr: true, interagir: true, fase: false },
     mundo: { saltar: true, correr: true, interagir: true, fase: true },
   }[atual];
   const acaoDaFase = {

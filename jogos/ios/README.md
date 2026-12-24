@@ -4,7 +4,7 @@ App Xcode que corre o mesmo jogo de `jogos/navegador`. A versão de navegador fi
 
 ## Abordagem
 
-O jogo já é Three.js no navegador. O app iOS abre um ecrã de escolha num `WKWebView` e serve os arquivos empacotados pelo esquema `ambar://`, porque o Vite usa caminhos absolutos (`/mapa`, `/heroi`, `/assets`). De lá dá para abrir a travessia (`mundo.html`) e as fases 1 a 5.
+O jogo já é Three.js no navegador. O app iOS abre um ecrã de escolha num `WKWebView` e serve os arquivos empacotados pelo esquema `ambar://`, porque o Vite usa caminhos absolutos (`/mapa`, `/heroi`, `/assets`). De lá dá para abrir a travessia (`mundo.html`) e as fases 1 a 6.
 
 Os controlos de toque em `web/toque.js` disparam as teclas que o jogo já lê. `web/qualidade.js` baixa a resolução e abre a travessia no modo leve já existente; `preparar.sh` reduz o tamanho das sombras só na cópia empacotada. O visual do PC não muda.
 
@@ -33,7 +33,7 @@ xcodebuild -project MarDeAmbar.xcodeproj -scheme MarDeAmbar \
 
 ## O que o app faz
 
-- Mostra um ecrã de escolha e, a partir dele, a travessia e as fases 1 a 5.
+- Mostra um ecrã de escolha e, a partir dele, a travessia e as fases 1 a 6.
 - Empacota o `dist` gerado a partir de `jogos/navegador`.
 - Acrescenta controlos de toque.
 

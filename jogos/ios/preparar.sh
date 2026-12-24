@@ -34,7 +34,7 @@ from pathlib import Path
 import sys
 
 raiz = Path(sys.argv[1])
-paginas = ["mundo.html", "fase1.html", "fase2.html", "fase3.html", "fase4.html", "fase5.html"]
+paginas = ["mundo.html", "fase1.html", "fase2.html", "fase3.html", "fase4.html", "fase5.html", "fase6.html"]
 injecao = (
     '<link rel="stylesheet" href="/ios/toque.css">\n'
     '<script src="/ios/toque.js"></script>\n'
