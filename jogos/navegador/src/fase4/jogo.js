@@ -86,7 +86,7 @@ function caminhada(jogo) {
     this.vz = cos(this.angulo)*this.velocidade
     p.x += this.vx*dt; p.z += this.vz*dt
     if (jogo.pas) ARGOLAS.forEach((a,i) => {
-      if (!jogo.argolas.has(i) && hypot(a.x-p.x,a.y-p.y-.65,a.z-p.z)<1.9) {
+      if (!jogo.argolas.has(i) && hypot(a.x-p.x,a.y-p.y-.65,a.z-p.z)<jogo.ritmo.argola) {
         jogo.argolas.add(i); jogo.emitir('argola',{indice:i})
       }
     })
@@ -160,8 +160,8 @@ function carros(s) {
   return Array.from({length:4},(_,i) => pontoTrilho(s-i*3.1/comprimento))
 }
 
-const cone = cos(14*PI/180)
-function mirar(a,raio,tracas) {
+function mirar(a,raio,tracas,graus=14) {
+  const cone = cos(graus*PI/180)
   const { dx, dy, dz } = raio ?? { dx:sin(a.rumo)*cos(a.inclina), dy:sin(a.inclina), dz:cos(a.rumo)*cos(a.inclina) }
   const m = hypot(dx,dy,dz) || 1, origem = raio?.x == null ? a : raio
   let alvo, perto = Infinity
@@ -176,6 +176,8 @@ function mirar(a,raio,tracas) {
 }
 // A fila de eventos, os ouvintes e a transição de retorno são os da fase 3.
 export class JogoFase4 extends JogoFase3 {
+  // ritmo.js troca estes valores conforme o ritmo escolhido; estes são os originais
+  constructor(opcoes) { super(opcoes); this.ritmo = { chega:1, mira:14, freio:.3, para:1, cava:1.65, pa:1.08, argola:1.9 } }
   reiniciar() {
     this.eventos = []; this.feitos = new Set(); this.terminada = false
     this.cataventos = new Set(); this.argolas = new Set(); this.torroes = new Set()
@@ -228,7 +230,7 @@ export class JogoFase4 extends JogoFase3 {
   vaga() {
     for (let i=0; i<this.trem.entregues+2; i++) {
       const id = this.idTraca++, origem = TOCAS[id%TOCAS.length]
-      this.tracas.push({ ...origem, id, rumo:0, estado:'voa', carro:1+id%3, t:0, origem, duracao:6+i*1.6 })
+      this.tracas.push({ ...origem, id, rumo:0, estado:'voa', carro:1+id%3, t:0, origem, duracao:(6+i*1.6)*this.ritmo.chega })
     }
   }
 
@@ -236,7 +238,7 @@ export class JogoFase4 extends JogoFase3 {
     const t = this.trem
     let freios = 0
     for (const q of this.tracas) if (q.estado==='pousa') freios++
-    t.para = freios>=3 ? 1 : freios*.3
+    t.para = freios>=3 ? this.ritmo.para : freios*this.ritmo.freio
     t.velocidade = 1-t.para
     t.s += dt*t.velocidade/30
     if (t.s>=1-1e-10) {
@@ -274,7 +276,7 @@ export class JogoFase4 extends JogoFase3 {
 
   atirar(dt,e) {
     if (e.agir && this.recarga<=1e-8) {
-      this.rolhas.push(mirar(this.aviao,e.mira,this.tracas))
+      this.rolhas.push(mirar(this.aviao,e.mira,this.tracas,this.ritmo.mira))
       this.emitir('rolha'); this.recarga += .25
     }
     this.recarga = e.agir ? this.recarga-dt : max(0,this.recarga-dt)
@@ -314,7 +316,7 @@ export class JogoFase4 extends JogoFase3 {
     this.cavando = !!e.agir && m.noChao && c.dentro(p.x,p.z) && !this.feitos.has('roda')
     if (this.cavando) {
       if (dist(p,NASCENTE)<NASCENTE.r+1 || c.nivel(p.x,p.z)!=null) this.feitos.add('nascente')
-      if (c.cavar(p.x,p.z,1.08,dt*1.65) && this.tempo>=this.ultimaCava+.19) {
+      if (c.cavar(p.x,p.z,this.ritmo.pa,dt*this.ritmo.cava) && this.tempo>=this.ultimaCava+.19) {
         this.ultimaCava = this.tempo; this.emitir('cava')
       }
     }
@@ -369,7 +371,7 @@ export class JogoFase4 extends JogoFase3 {
       }
     }
     if (!this.feitos.has('cozinha')) {
-      if (toque && this.juntoPorta) { this.vaga(); this.marcar('aviao') }
+      if (toque && this.juntoPorta) { m.velocidade = m.vx = m.vz = 0; this.vaga(); this.marcar('aviao') }
       return
     }
     this.pas = min(1,this.pas+dt*.5); this.porta = min(1,this.porta+dt)
