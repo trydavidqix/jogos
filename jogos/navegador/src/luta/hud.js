@@ -1,0 +1,329 @@
+// HUD, escolha de lutador/modo, painel de conforto e frases da Luta de Legumes (pt-BR).
+// Tudo navegável por teclado (setas + Enter/Espaço) e por rato. Letra grande, sem blocos de texto.
+import './hud.css'
+import { icone as svg } from '../conforto/arte.js'
+
+export const NOMES_LEGUMES = ['Batata', 'Cenoura', 'Beringela', 'Abóbora']
+const CORES_CHIP = ['#c49254', '#e07228', '#683684', '#de7a24']
+
+const FRASES_VITORIA = [
+  'Virou purê de brincadeira!',
+  'Que soco temperado!',
+  'A bancada inteira aplaudiu!',
+  'Direto para a salada campeã!',
+]
+
+const FRASES_EMPATE = [
+  'Empate no forno! Mais uma!',
+  'Ninguém cedeu um tempero!',
+]
+
+/** Cria e gerencia a interface completa da página luta.html. */
+export function criarHudLuta(el, ritmo, acoes) {
+  el.className = 'luta-hud'
+  el.innerHTML = `
+    <div class="luta-topo" hidden>
+      <div class="luta-lado esq">
+        <div class="luta-cab"><span data-nome="0">Batata</span><div class="luta-bolas" data-bolas="0"><span class="luta-bola"></span><span class="luta-bola"></span></div></div>
+        <div class="luta-barra"><i data-folego="0"></i></div>
+      </div>
+      <div class="luta-relogio"><span data-tempo>45</span><small class="luta-ronda-tag" data-ronda>Ronda 1</small></div>
+      <div class="luta-lado dir">
+        <div class="luta-cab"><div class="luta-bolas" data-bolas="1"><span class="luta-bola"></span><span class="luta-bola"></span></div><span data-nome="1">Cenoura</span></div>
+        <div class="luta-barra"><i data-folego="1"></i></div>
+      </div>
+    </div>
+    <button class="luta-btn-conf" data-cmd="conforto" hidden>☰ Conforto · O</button>
+    <div class="luta-aviso-apara" hidden>K · Apara agora!</div>
+    <div class="luta-frase" hidden></div>
+    <div class="luta-raposa" hidden aria-live="polite"></div>
+    <div class="luta-teclas" hidden></div>
+    <div class="luta-modal" data-modal hidden><div class="luta-cartao" role="dialog" aria-modal="true"></div></div>
+  `
+
+  const $ = (s) => el.querySelector(s)
+  const topo = $('.luta-topo')
+  const btnConf = $('.luta-btn-conf')
+  const avisoApara = $('.luta-aviso-apara')
+  const fraseEl = $('.luta-frase')
+  const raposaEl = $('.luta-raposa')
+  const teclasEl = $('.luta-teclas')
+  const modal = $('[data-modal]')
+  const cartao = $('.luta-cartao')
+
+  let tela = 'escolha' // 'escolha' | 'jogando' | 'fim' | 'conforto'
+  let telaAntes = 'jogando'
+  let fraseTexto = ''
+  let tempoFrase = 0
+  let contadorFrase = 0
+  let ultimaRaposa = ''
+  let ultimoTempo = -1
+  let ultimaRonda = -1
+  let ultimoFim = null
+
+  function focarModal(sel) {
+    const alvo = (sel && cartao.querySelector(sel)) || cartao.querySelector('.principal') || cartao.querySelector('button')
+    alvo?.focus({ preventScroll: true })
+  }
+
+  function desenharModal(selFoco = '') {
+    document.body.classList.toggle('calmo', ritmo.p.calmo)
+    const aberto = tela !== 'jogando'
+    modal.hidden = !aberto
+    topo.hidden = tela === 'escolha'
+    btnConf.hidden = tela === 'escolha' || tela === 'conforto'
+    teclasEl.hidden = tela !== 'jogando'
+    if (!aberto) {
+      cartao.replaceChildren()
+      acoes.focarTela()
+      return
+    }
+
+    if (tela === 'escolha') {
+      const botoesJ1 = NOMES_LEGUMES.map((nome, i) =>
+        `<button class="luta-btn" data-leg1="${i}" aria-pressed="${ritmo.tipo1 === i}"><span class="luta-cor-chip" style="background:${CORES_CHIP[i]}"></span>${nome}</button>`
+      ).join('')
+      const botoesJ2 = NOMES_LEGUMES.map((nome, i) =>
+        `<button class="luta-btn" data-leg2="${i}" aria-pressed="${ritmo.tipo2 === i}"><span class="luta-cor-chip" style="background:${CORES_CHIP[i]}"></span>${nome}</button>`
+      ).join('')
+      cartao.innerHTML = `
+        <h2>Luta de Legumes</h2>
+        <h3>Escolha seu lutador</h3>
+        <div class="luta-grade">${botoesJ1}</div>
+        <h3>Como quer jogar?</h3>
+        <div class="luta-linha">
+          <button class="luta-btn" data-modo="solo" aria-pressed="${ritmo.modo === 'solo'}">Contra o rival</button>
+          <button class="luta-btn" data-modo="dupla" aria-pressed="${ritmo.modo === 'dupla'}">Dois jogadores no mesmo teclado</button>
+        </div>
+        ${ritmo.modo === 'dupla' ? `<h3>Lutador 2</h3><div class="luta-grade">${botoesJ2}</div>` : `
+        <div class="luta-linha">
+          ${[['passeio', 'Passeio'], ['aventura', 'Aventura'], ['desafio', 'Desafio']].map(([v, t]) =>
+            `<button class="luta-btn" data-ritmo="${v}" aria-pressed="${ritmo.p.combate === v}">${t}</button>`
+          ).join('')}
+          <button class="luta-btn" data-calmo="toggle" aria-pressed="${ritmo.p.calmo}">Modo calmo ${ritmo.p.calmo ? '✓' : '○'}</button>
+        </div>`}
+        <div class="luta-linha"><button class="luta-btn principal" data-cmd="comecar">Começar a luta</button></div>
+      `
+    } else if (tela === 'fim') {
+      const n0 = NOMES_LEGUMES[ritmo.tipo1]
+      const n1 = NOMES_LEGUMES[ritmo.tipo2]
+      const ganhouJ1 = ultimoFim === 0
+      const titulo = ritmo.modo === 'solo'
+        ? (ganhouJ1 ? `${n0} venceu!` : `${n1} levou esta!`)
+        : `${ganhouJ1 ? `Jogador 1 (${n0})` : `Jogador 2 (${n1})`} venceu!`
+      const sub = ganhouJ1 ? 'A feira inteira vibrou na bancada!' : 'Sem problema! A tábua já está pronta.'
+      const blocoAjuda = ritmo.ofertaAjuda
+        ? `<div class="luta-linha"><button class="luta-btn" data-cmd="ajuda-sim">${svg('raposa')} Quero uma ajuda da raposa</button></div>`
+        : (ritmo.falaRaposa ? `<div class="luta-linha"><span>${svg('raposa')} ${ritmo.falaRaposa}</span></div>` : '')
+      cartao.innerHTML = `
+        <h2>${titulo}</h2>
+        <h3>${sub}</h3>
+        ${blocoAjuda}
+        <div class="luta-linha">
+          <button class="luta-btn principal" data-cmd="mais-uma">Mais uma?</button>
+          <button class="luta-btn" data-cmd="trocar">Trocar legume</button>
+        </div>
+      `
+    } else if (tela === 'conforto') {
+      cartao.innerHTML = `
+        <h2>Conforto e ritmo</h2>
+        <div class="luta-linha">
+          ${[['passeio', 'Passeio'], ['aventura', 'Aventura'], ['desafio', 'Desafio']].map(([v, t]) =>
+            `<button class="luta-btn" data-ritmo="${v}" aria-pressed="${ritmo.p.combate === v}">${t}</button>`
+          ).join('')}
+          <button class="luta-btn" data-calmo="toggle" aria-pressed="${ritmo.p.calmo}">Modo calmo ${ritmo.p.calmo ? '✓' : '○'}</button>
+        </div>
+        <div class="luta-faixas">
+          <label>Ambiente <input type="range" min="0" max="100" data-vol="ambiente" value="${ritmo.p.ambiente}"><output>${ritmo.p.ambiente}</output></label>
+          <label>Efeitos <input type="range" min="0" max="100" data-vol="efeitos" value="${ritmo.p.efeitos}"><output>${ritmo.p.efeitos}</output></label>
+        </div>
+        <div class="luta-linha">
+          <button class="luta-btn principal" data-cmd="fechar-conf">Voltar • O</button>
+          <button class="luta-btn" data-cmd="trocar">Trocar legume</button>
+        </div>
+      `
+    }
+    focarModal(selFoco)
+  }
+
+  function atualizarLegenda() {
+    if (ritmo.modo === 'dupla') {
+      teclasEl.textContent = 'J1: A/D andar · J soco · K defender/aparar · F apanhar   |   J2: ←/→ andar · Num 1 soco · Num 2 defender/aparar · Num 3 apanhar'
+    } else {
+      teclasEl.textContent = 'A / D andar  ·  J soco  ·  K defender (toque certo apara)  ·  F apanhar membro  ·  O conforto'
+    }
+    $('[data-nome="0"]').textContent = NOMES_LEGUMES[ritmo.tipo1]
+    $('[data-nome="1"]').textContent = ritmo.modo === 'solo' ? `${NOMES_LEGUMES[ritmo.tipo2]} (Rival)` : NOMES_LEGUMES[ritmo.tipo2]
+  }
+
+  function mostrarFrase(texto, dur = 2.1) {
+    fraseTexto = texto
+    tempoFrase = dur
+    fraseEl.textContent = texto
+    fraseEl.hidden = false
+  }
+
+  el.addEventListener('input', (e) => {
+    const inp = e.target
+    const k = inp.dataset?.vol
+    if (!k) return
+    ritmo.p[k] = Number(inp.value)
+    if (inp.nextElementSibling) inp.nextElementSibling.value = inp.value
+    ritmo.salvar()
+    acoes.aplicarConforto()
+  })
+
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    const d = b.dataset
+    if (d.leg1 != null) {
+      ritmo.tipo1 = Number(d.leg1)
+      if (ritmo.modo === 'solo' && ritmo.tipo2 === ritmo.tipo1) ritmo.tipo2 = (ritmo.tipo1 + 1) % 4
+      ritmo.salvar()
+      acoes.trocarVisual()
+      desenharModal(`[data-leg1="${ritmo.tipo1}"]`)
+    } else if (d.leg2 != null) {
+      ritmo.tipo2 = Number(d.leg2)
+      ritmo.salvar()
+      acoes.trocarVisual()
+      desenharModal(`[data-leg2="${ritmo.tipo2}"]`)
+    } else if (d.modo) {
+      ritmo.modo = d.modo
+      if (ritmo.modo === 'solo' && ritmo.tipo2 === ritmo.tipo1) ritmo.tipo2 = (ritmo.tipo1 + 1) % 4
+      ritmo.salvar()
+      acoes.trocarVisual()
+      desenharModal(`[data-modo="${ritmo.modo}"]`)
+    } else if (d.ritmo) {
+      ritmo.definirRitmo(d.ritmo)
+      acoes.aplicarConforto()
+      desenharModal(`[data-ritmo="${d.ritmo}"]`)
+    } else if (d.calmo) {
+      ritmo.definirCalmo(!ritmo.p.calmo)
+      acoes.aplicarConforto()
+      desenharModal('[data-calmo="toggle"]')
+    } else if (d.cmd === 'comecar' || d.cmd === 'mais-uma') {
+      tela = 'jogando'
+      ultimoFim = null
+      atualizarLegenda()
+      acoes.iniciarPartida()
+      desenharModal()
+    } else if (d.cmd === 'trocar') {
+      tela = 'escolha'
+      acoes.pausar()
+      desenharModal()
+    } else if (d.cmd === 'conforto') {
+      telaAntes = tela
+      tela = 'conforto'
+      acoes.pausar()
+      desenharModal()
+    } else if (d.cmd === 'fechar-conf') {
+      tela = telaAntes === 'conforto' ? 'jogando' : telaAntes
+      desenharModal()
+    } else if (d.cmd === 'ajuda-sim') {
+      ritmo.aceitarAjuda()
+      if (tela === 'fim') desenharModal('.principal')
+    } else if (d.cmd === 'ajuda-nao') {
+      ritmo.recusarAjuda()
+    }
+  })
+
+  // Navegação completa por teclado nos modais e tecla O para abrir/fechar conforto
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return
+    if (e.code === 'KeyO' && !e.repeat && tela !== 'escolha') {
+      e.preventDefault()
+      if (tela === 'conforto') { tela = telaAntes; desenharModal() }
+      else { telaAntes = tela; tela = 'conforto'; acoes.pausar(); desenharModal() }
+      return
+    }
+    if (tela === 'jogando') return
+    if (e.code === 'Escape' && tela === 'conforto') {
+      e.preventDefault()
+      tela = telaAntes
+      desenharModal()
+      return
+    }
+    if (e.code.startsWith('Arrow')) {
+      e.preventDefault()
+      const lista = [...cartao.querySelectorAll('button:not(:disabled)')]
+      if (!lista.length) return
+      const dir = (e.code === 'ArrowLeft' || e.code === 'ArrowUp') ? -1 : 1
+      const atual = lista.indexOf(document.activeElement)
+      lista[(atual + dir + lista.length) % lista.length]?.focus()
+    } else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+      if (document.activeElement && cartao.contains(document.activeElement)) {
+        e.preventDefault()
+        document.activeElement.click()
+      }
+    }
+  })
+
+  desenharModal()
+
+  return {
+    get tela() { return tela },
+    get pausado() { return tela !== 'jogando' },
+    atualizar(est, dt, avisarApara = false) {
+      if (tempoFrase > 0) {
+        tempoFrase -= dt
+        if (tempoFrase <= 0) { fraseEl.hidden = true; fraseTexto = '' }
+      }
+
+      // Atualiza barras de fôlego, bolinhas e relógio
+      const [p1, p2] = est.lutadores
+      $('[data-folego="0"]').style.width = `${Math.max(0, Math.min(100, p1.energia))}%`
+      $('[data-folego="1"]').style.width = `${Math.max(0, Math.min(100, p2.energia))}%`
+
+      const seg = Math.ceil(est.tempo)
+      if (seg !== ultimoTempo) { ultimoTempo = seg; $('[data-tempo]').textContent = String(seg) }
+      if (est.ronda !== ultimaRonda) { ultimaRonda = est.ronda; $('[data-ronda]').textContent = `Ronda ${est.ronda}` }
+
+      for (let i = 0; i < 2; i++) {
+        const bolinhas = el.querySelectorAll(`[data-bolas="${i}"] .luta-bola`)
+        bolinhas.forEach((b, k) => b.classList.toggle('ganha', k < est.vitorias[i]))
+      }
+
+      // Eventos de fim de ronda e fim de partida
+      for (const ev of est.eventos) {
+        if (ev.tipo === 'fim_ronda') {
+          const nome = NOMES_LEGUMES[ev.vencedor === 0 ? ritmo.tipo1 : ritmo.tipo2]
+          mostrarFrase(`${nome}! ${FRASES_VITORIA[contadorFrase++ % FRASES_VITORIA.length]}`, 1.7)
+        } else if (ev.tipo === 'empate_ronda') {
+          mostrarFrase(FRASES_EMPATE[contadorFrase++ % FRASES_EMPATE.length], 1.7)
+        } else if (ev.tipo === 'aparou') {
+          mostrarFrase('Apara perfeita!', 1.0)
+        } else if (ev.tipo === 'membro_solto') {
+          mostrarFrase('Ops! Voou um pedaço! Aperte F para pegar!', 1.5)
+        } else if (ev.tipo === 'fim_luta' && tela === 'jogando') {
+          ultimoFim = ev.vencedor
+          tela = 'fim'
+          desenharModal('.principal')
+        }
+      }
+
+      // Aviso pontual no momento de aparar (nível 3 de ajuda da raposa)
+      avisoApara.hidden = !(tela === 'jogando' && avisarApara)
+
+      // Cartão da raposa durante o jogo (oferta após 2 derrotas seguidas ou fala ativa)
+      const chaveRap = tela === 'jogando'
+        ? (ritmo.ofertaAjuda ? 'OFERTA' : ritmo.falaRaposa)
+        : ''
+      if (chaveRap !== ultimaRaposa) {
+        ultimaRaposa = chaveRap
+        raposaEl.hidden = !chaveRap
+        if (chaveRap === 'OFERTA') {
+          raposaEl.innerHTML = `${svg('raposa')}<span>Vamos tentar juntos?</span>
+            <div class="luta-raposa-acoes">
+              <button class="luta-btn principal" data-cmd="ajuda-sim">Quero uma ajuda</button>
+              <button class="luta-btn" data-cmd="ajuda-nao">Tento de novo</button>
+            </div>`
+        } else if (chaveRap) {
+          raposaEl.innerHTML = `${svg('raposa')}<span></span>`
+          raposaEl.querySelector('span').textContent = chaveRap
+        }
+      }
+      if (!fraseTexto) fraseEl.hidden = true
+    },
+  }
+}

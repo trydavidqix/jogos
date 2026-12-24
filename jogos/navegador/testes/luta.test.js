@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Luta, PASSO_FIXO } from '../src/luta/regras.js'
 import { RivalLuta, criarRngLuta } from '../src/luta/rival.js'
+import { RitmoLuta, FRASES_AJUDA } from '../src/luta/ritmo.js'
 
 function aproximar(luta, distAlvo = 1.2) {
   for (let i = 0; i < 240; i++) {
@@ -198,5 +199,38 @@ describe('Luta de legumes — regras e rival', () => {
 
     // Degrau 1 deve perder claramente mais vezes do que o degrau 5 contra o mesmo jogador simulado!
     expect(derrotasDegrau1).toBeGreaterThan(derrotasDegrau5)
+  })
+
+  it('liga Passeio/Aventura/Desafio aos degraus e oferece ajuda em 3 passos após 2 derrotas seguidas', () => {
+    const r = new RitmoLuta(null)
+    r.definirRitmo('passeio')
+    expect(r.degrau).toBe(1)
+    r.definirRitmo('desafio')
+    expect(r.degrau).toBe(5)
+    r.definirRitmo('aventura')
+    expect(r.degrau).toBe(3)
+
+    // Duas rondas perdidas seguidas -> raposa oferece ajuda; 3 passos progressivos
+    r.registrarRonda(1, 12)
+    expect(r.ofertaAjuda).toBe(false)
+    r.registrarRonda(1, 12)
+    expect(r.ofertaAjuda).toBe(true)
+
+    expect(r.aceitarAjuda()).toBe(1)
+    expect(r.falaRaposa).toBe(FRASES_AJUDA[1])
+    expect(r.mostraSinalRival).toBe(false)
+
+    r.registrarRonda(1, 12)
+    r.registrarRonda(1, 12)
+    expect(r.ofertaAjuda).toBe(true)
+    expect(r.aceitarAjuda()).toBe(2)
+    expect(r.mostraSinalRival).toBe(true)
+    expect(r.mostraAvisoAparar).toBe(false)
+
+    r.registrarRonda(1, 12)
+    r.registrarRonda(1, 12)
+    expect(r.ofertaAjuda).toBe(true)
+    expect(r.aceitarAjuda()).toBe(3)
+    expect(r.mostraAvisoAparar).toBe(true)
   })
 })

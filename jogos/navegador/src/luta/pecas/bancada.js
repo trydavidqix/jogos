@@ -36,14 +36,15 @@ export function prepararBancada(T, mL) {
   // Tábua de corte larga onde os legumes lutam (x = -4,6..+4,6 m, topo exatamente em y = 0!)
   addCaixaBoleada(bMad, quadroEm(q0, 0, -0.06, 0), 9.4, 0.12, 3.2, 0.03,
     (nx) => (Math.abs(nx) > 0.85 ? COR_TABUA_B : COR_TABUA_A))
-  // Rolo de massa de madeira atrás à esquerda (y = 0,24 sobre o tampo -0,08!)
-  addTuboArcoCor(bMad, quadroEm(q0, -4.8, 0.14, -1.65, 0.25, 0, PI * 0.5), [[0, -0.95, 0], [0, 0.95, 0]], 0.22, 12, () => COR_TABUA_A)
-  for (const sx of [-1.22, 1.22]) {
-    addTuboArcoCor(bMad, quadroEm(q0, -4.8 + sx * 0.95, 0.14, -1.65 - sx * 0.24, 0.25, 0, PI * 0.5), [[0, -0.24, 0], [0, 0.24, 0]], 0.08, 8, () => COR_TABUA_B)
-  }
-  // Colher de pau encostada atrás à direita
-  addTuboArcoCor(bMad, quadroEm(q0, 4.9, 0.02, -1.45, -0.35, 0, PI * 0.5), [[0, -1.1, 0], [0, 0.9, 0]], 0.065, 8, () => COR_TABUA_A)
-  addEsferaArcoCor(bMad, quadroEm(q0, 5.75, 0.06, -1.15, -0.35), 0.34, 0.12, 0.24, () => COR_TABUA_B, 9, 6)
+  // Rolo de massa de madeira atrás à esquerda (todo no mesmo quadro para cabos 100% alinhados!)
+  const qRolo = quadroEm(q0, -4.8, 0.14, -1.65, 0.25, 0, PI * 0.5)
+  addTuboArcoCor(bMad, qRolo, [[0, -0.92, 0], [0, 0.92, 0]], 0.22, 12, () => COR_TABUA_A)
+  addTuboArcoCor(bMad, qRolo, [[0, -1.32, 0], [0, -0.90, 0]], 0.08, 8, () => COR_TABUA_B)
+  addTuboArcoCor(bMad, qRolo, [[0, 0.90, 0], [0, 1.32, 0]], 0.08, 8, () => COR_TABUA_B)
+  // Colher de pau encostada atrás à direita (cabo e concha no mesmo quadro, assente no tampo y = -0,08!)
+  const qColher = quadroEm(q0, 4.9, -0.015, -1.55, -0.35)
+  addTuboArcoCor(bMad, qColher, [[-1.05, 0, 0], [0.88, 0, 0]], 0.065, 8, () => COR_TABUA_A)
+  addEsferaArcoCor(bMad, quadroEm(qColher, 1.05, 0.01, 0), 0.32, 0.08, 0.22, () => COR_TABUA_B, 9, 6)
   const geoMad = bMad.construirGeo(T)
 
   // Tampo de pedra quente + parede de azulejos ao fundo + tigela e pote de sal
@@ -71,7 +72,7 @@ export function prepararBancada(T, mL) {
   const bErva = new BancoCor()
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * PI * 2
-    addEsferaArcoCor(bErva, quadroEm(q0, 5.4 + Math.sin(a) * 0.22, 0.94, -0.55 + Math.cos(a) * 0.22, a, 0.3, 0),
+    addEsferaArcoCor(bErva, quadroEm(q0, 5.4 + Math.sin(a) * 0.20, 0.86, -0.55 + Math.cos(a) * 0.20, a, 0.3, 0),
       0.16, 0.28, 0.10, () => COR_ERVA, 7, 4)
   }
   const geoErva = bErva.construirGeo(T)

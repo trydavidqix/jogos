@@ -6,11 +6,11 @@ export {
   hexLin, mistCor, envelhecer, brilhoVivo,
   addSuperficieArco, addTuboArcoCor, addEsferaArcoCor, addCaixaBoleada,
   lim, mistura, suave, cap, curva3, loftCor, malhaPeca,
-} from '../fase6/pecas/base6.js'
+} from '../../fase6/pecas/base6.js'
 import {
   envelhecer, criarMatPanoCor, criarMatMadeiraCor,
   criarMatCeramica, criarMatFerro,
-} from '../fase6/pecas/base6.js'
+} from '../../fase6/pecas/base6.js'
 
 /** Materiais partilhados da Luta de Legumes (cozinha quente, sem marcas). */
 export function criarMatsLuta(T, mats = {}) {

@@ -50,6 +50,16 @@ export function prepararLutador(T, mL) {
   }
   const geoEstrelas = bEst.construirGeo(T)
 
+  // Anel discreto no chão para o sinal de ajuda da raposa (nunca pisca rápido!)
+  const bSinal = new BancoCor()
+  const ptsS = []
+  for (let i = 0; i <= 20; i++) {
+    const a = (i / 20) * PI * 2
+    ptsS.push([sin(a) * 0.68, 0.03, cos(a) * 0.68])
+  }
+  addTuboArcoCor(bSinal, q0, ptsS, 0.036, 5, () => COR_ESTRELA, { fecharIni: false, fecharFim: false })
+  const geoSinal = bSinal.construirGeo(T)
+
   function montar(idx) {
     if (cache[idx]) return cache[idx]
     const c = CORES_LEG[idx]
@@ -101,8 +111,8 @@ export function prepararLutador(T, mL) {
       geoBraco: bBraco.construirGeo(T),
       geoPerna: bPerna.construirGeo(T),
       matCorpo: c.liso ? mL.legumeLiso : mL.legume,
-      faceZ: idx === 3 ? 0.39 : (idx === 1 ? 0.30 : 0.34),
-      ombroX: idx === 3 ? 0.42 : 0.35,
+      faceZ: idx === 3 ? 0.37 : (idx === 1 ? 0.28 : (idx === 2 ? 0.29 : 0.31)),
+      ombroX: idx === 3 ? 0.40 : (idx === 1 ? 0.30 : 0.33),
     }
     return cache[idx]
   }
@@ -163,6 +173,13 @@ export function prepararLutador(T, mL) {
 
     raiz.add(tronco, pernaE, pernaD)
     grupo.add(raiz)
+
+    const matSinal = mL.estrela.clone()
+    matSinal.transparent = true
+    matSinal.opacity = 0.82
+    const sinal = malhaPeca(T, geoSinal, matSinal, 'lut-sinal', false)
+    sinal.visible = false
+    grupo.add(sinal)
 
     function atualizar(t = 0, _dt = 0, estado = undefined) {
       const tt = Number.isFinite(t) ? t : 0
@@ -263,6 +280,16 @@ export function prepararLutador(T, mL) {
       }
       boca.rotation.z = humor === 'vitoria' || humor === 'alegre' ? 0 : PI
       boca.scale.set(1, max(0.7, esOlho), 1)
+
+      // Sinal suave de ajuda da raposa quando o rival avisa o soco
+      const avSinal = lim(Number.isFinite(estado?.sinalAviso) ? estado.sinalAviso : 0)
+      sinal.visible = avSinal > 0.02
+      if (sinal.visible) {
+        const s = 1.0 + sin(tt * 3.0) * 0.05
+        sinal.scale.set(s, 1, s)
+        matSinal.opacity = 0.35 + avSinal * 0.45
+        matSinal.emissiveIntensity = (0.35 + avSinal * 0.45) * mL.brilho
+      }
     }
 
     atualizar(0, 0, undefined)
