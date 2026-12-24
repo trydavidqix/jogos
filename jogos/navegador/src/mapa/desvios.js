@@ -372,7 +372,7 @@ function normalizarSalvo(salvo) {
   }
   const idades = new Set()
   if (Array.isArray(s.idades)) {
-    for (const n of s.idades) if (frasesIdade[n]) idades.add(n)
+    for (const n of s.idades) if (Number.isInteger(n) && frasesIdade[n]) idades.add(n)
   }
   return {
     feitos,

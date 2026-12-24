@@ -173,6 +173,17 @@ describe('htmlFinal • fundos, gestos, título inteiro e nota do biscoito', () 
 })
 
 describe('htmlLembrancas • estado vazio, a meio e completo', () => {
+  test('o varal só recebe uma meia por pouso diferente, sem antecipar a marca', () => {
+    const h = htmlLembrancas({pousos: [3,0,3,-1,8]})
+    expect(h).not.toContain('data-marca="s6"')
+    expect(h).not.toContain('Três pares')
+    expect(h).toContain('Meias no varal')
+    expect(h.match(/<path /g)).toHaveLength(3) // fio e duas meias
+    const cheio = htmlLembrancas({pousos:[0,1,2,3,4,5], feitos:['s6']})
+    expect(cheio).toContain('data-marca="s6"')
+    expect(cheio.match(/<path /g)).toHaveLength(7)
+  })
+
   test('estado vazio mostra apenas espaços vazios sem dizer o que falta', () => {
     const html = htmlLembrancas({})
     expect(html).not.toMatch(/\d+\/(8|12)\b/)

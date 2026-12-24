@@ -12,9 +12,11 @@ function criarLembrancas(){
   }
   function preencher(){
     const aba=livro.querySelector('[data-aba][aria-pressed=true]')?.dataset.aba
+    const verso=livro.querySelector('.fv-virar[aria-pressed=true]')
     livro.innerHTML=htmlLembrancas({...folha.desvios.estado(),tesouros,vitorias:folha.vitorias})
     revisao=folha.desvios.revisao
     if(aba)selecionar(aba)
+    if(verso)livro.querySelector('.fv-virar').click()
   }
   function alternar(){
     livro.hidden=!livro.hidden
@@ -119,6 +121,7 @@ export function criarTextos(){
     },
     // Mensagem curta que passa à frente das outras durante 3 segundos.
     dizer(texto,tempo){aviso=texto;ate=tempo+3},
+    emAviso(tempo){return tempo<ate},
     lugar(texto){
       if(anterior===texto) return
       anterior=texto

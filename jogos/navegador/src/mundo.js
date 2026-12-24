@@ -41,6 +41,8 @@ import {criarPoeira} from './heroi/poeira.js'
 import {criarFolego} from './sistemas/folego.js'
 import {criarMarcos} from './mapa/marcos.js'
 import {Folha} from './mapa/historia.js'
+import {ResumoDesvios} from './mapa/resumoDesvios.js'
+import {Jornada} from './campanha/confronto.js'
 import {criarExpedicao} from './campanha/expedicao.js'
 import {criarAbismo} from './mapa/abismo.js'
 import {portas,paredeGruta,argolas} from './mapa/lugares.js'
@@ -140,7 +142,7 @@ addEventListener('keydown',e=>{
     audio.tocar('ui')
   }
   if(e.code==='KeyQ')mergulhar=true
-  if(e.code==='KeyR'&&conduz.ativo){garagem.frota.repor(conduz.id);conduz.levar(mov);conduz.rumo=mov.angulo}
+  if(e.code==='KeyR'&&conduz.ativo){garagem.frota.repor(conduz.id);conduz.levar(mov);conduz.rumo=mov.angulo;resumoDesvios.marcarReposicao()}
   if(e.code==='KeyR' && !passagem.ocupada && !voo.ativo && mov.nadando){
     mov.voltar();heroi.cana(true);cana.mostrar(true)
   }
@@ -176,7 +178,13 @@ function largarPesca() {
 }
 function pescar() {
   if (trocando || !mov.noChao) return;
-  if (pesca.fase) { const evento=pesca.puxar(cana); if(evento)audio.tocar(evento); if (!pesca.fase) forcado = null; return; }
+  if (pesca.fase) {
+    const evento=pesca.puxar(cana)
+    if(evento)audio.tocar(evento)
+    if(evento==='fuga')resumoDesvios.marcarFalha()
+    if (!pesca.fase) forcado = null
+    return
+  }
   if (!margem()) return;
   heroi.expressao(null); heroi.estado('parado');
   audio.tocar(pesca.lancar(cana)); forcado = 'lancar';
@@ -266,6 +274,10 @@ const expedicao=criarExpedicao({mov,cena,mapas:materiais,marcos,seguimento,rende
   cana.mostrar(!entrar);rumo.ativo=false
 }})
 const folha = new Folha(marcos.fase, expedicao.vitorias)
+const resumoDesvios = new ResumoDesvios()
+// Até entrar na primeira rota, ler os bits antigos. Depois vale a Jornada viva,
+// inclusive se o armazenamento estiver bloqueado.
+let tesouros = new Jornada().tesouros
 // Com que se pode lutar agora: a pé, fora do templo, do Forte e da pesca.
 const podeLutar=()=>!!heroi&&!trocando&&!conduz.ativo&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!pesca.fase&&!expedicao.transicao&&
   menuRotas.hidden&&(mov.galeria?expedicao.ativo&&!mov.galeria.soPisada:true)
@@ -469,8 +481,18 @@ function quadro(dt) {
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
   })
+  const jogoRota = expedicao.jogo
+  if(jogoRota) tesouros = jogoRota.jornada.tesouros
+  const resumo = resumoDesvios.ler({
+    mov, fase:marcos.fase, jogo:jogoRota, conduz, voo, armas, evo, heroi, pesca, noturnos,
+    relogio:ambiente.relogio, campanha, andando:mexe, menu:rotaAberta || vista.aberta,
+    oculto:oculto || campanha || textos.emAviso(mov.tempo) || !!armas.golpe || !!armas.porte.salto || marcos.fase.mira ||
+      !!marcos.fase.tiro || marcos.acao==='pulso' || !!noturnos?.imunidade ||
+      noturnos?.todos.some(o=>o.vida && o.fase==='persegue')
+  })
+  const cartao = folha.observar(dt,resumo,fala ?? ilha)
   if(expedicao.resumo) resumoFinal(dt)
-  else textos.historia(folha,fala ?? ilha,false,vista.aberta)
+  else textos.historia(folha,cartao,false,vista.aberta,tesouros)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
