@@ -91,3 +91,4 @@ Melhorias:
 - [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Kart, barco e nave no mapa. Feito em 2026-12-24. Aprovado pelo David. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
 - [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Aprovado pelo David em 2026-12-24.
+- [x] Som contínuo do kart, barco e nave no mapa, e do vagonete em `veiculos.html` (`src/veiculos/motores.js`). Aprovado pelo David em 2026-12-24.

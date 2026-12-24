@@ -14,6 +14,7 @@ import { criarCenarioNave, soloNave } from './cenarioNave.js'
 import { Vagonete } from './vagonete.js'
 import { carregarVagonete } from './vagoneteModelo.js'
 import { criarCenarioVagonete } from './cenarioVagonete.js'
+import { criarMotores } from './motores.js'
 
 const { sin, cos, abs, min, max, exp, atan2 } = Math
 
@@ -43,25 +44,37 @@ Object.assign(sol.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, n
 sol.shadow.bias = -.0004
 cena.add(sol, sol.target)
 
-// ---------- Áudio procedural leve
+// ---------- Áudio procedural leve + som contínuo dos veículos
+const motores = criarMotores()
+let somLigado = true
+
 const som = {
   ctx: null, osc: [], ganho: null,
   assegurar() {
-    this.ctx ??= new (window.AudioContext || window.webkitAudioContext)()
-    this.ctx.resume?.()
-    return this.ctx
+    const Ctor = window.AudioContext || window.webkitAudioContext
+    if (!Ctor) return null
+    try {
+      this.ctx ??= new Ctor()
+      this.ctx.resume?.()
+      return this.ctx
+    } catch {
+      return null
+    }
   },
   buzinar(ativo) {
-    if (!ativo) { this.osc.forEach(o => o.stop()); this.osc = []; this.ganho?.disconnect(); return }
+    if (!ativo || !somLigado) { this.osc.forEach(o => { try { o.stop() } catch {} }); this.osc = []; this.ganho?.disconnect(); return }
     if (this.osc.length) return
     const ctx = this.assegurar()
+    if (!ctx) return
     this.ganho = ctx.createGain(); this.ganho.gain.value = .07; this.ganho.connect(ctx.destination)
     this.osc = [392, 494].map(f => {
       const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(this.ganho); o.start(); return o
     })
   },
   tom(freq1, freq2, dur = .14, tipo = 'sine', vol = .09) {
+    if (!somLigado) return
     const ctx = this.assegurar()
+    if (!ctx) return
     const t0 = ctx.currentTime
     const g = ctx.createGain()
     g.gain.setValueAtTime(vol, t0)
@@ -125,7 +138,8 @@ const hud = {
   aneis: document.getElementById('aneis'),
   j1: document.getElementById('j1'),
   j2: document.getElementById('j2'),
-  botoes: [...document.querySelectorAll('#troca button')],
+  botoes: [...document.querySelectorAll('#troca button[data-v]')],
+  btnSom: document.getElementById('btnSom'),
 }
 
 const META = {
@@ -254,12 +268,30 @@ async function selecionar(modo) {
 }
 
 for (const b of hud.botoes) {
-  b.addEventListener('click', () => { b.blur(); selecionar(b.dataset.v) })
+  b.addEventListener('click', () => { b.blur(); motores.desbloquear(); selecionar(b.dataset.v) })
 }
+
+function atualizarBotaoSom() {
+  if (!hud.btnSom) return
+  hud.btnSom.textContent = somLigado ? 'Som: ligado' : 'Som: mudo'
+  hud.btnSom.setAttribute('aria-pressed', String(somLigado))
+  hud.btnSom.classList.toggle('desligado', !somLigado)
+}
+
+hud.btnSom?.addEventListener('click', () => {
+  hud.btnSom.blur()
+  somLigado = !somLigado
+  motores.definirLigado(somLigado)
+  if (somLigado) motores.desbloquear()
+  else som.buzinar(false)
+  atualizarBotaoSom()
+})
+atualizarBotaoSom()
 
 let noTrilhoAntes = true
 
 addEventListener('keydown', e => {
+  if (somLigado) motores.desbloquear()
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
   if (e.code === 'Digit1') { selecionar('kart'); return }
   if (e.code === 'Digit2') { selecionar('barco'); return }
@@ -275,7 +307,7 @@ addEventListener('keydown', e => {
   if (ativo?.tipo === 'kart') som.buzinar(lerEntrada().buzina)
 })
 
-tela.addEventListener('pointerdown', e => { arrasto = { x: e.clientX, y: e.clientY }; tela.setPointerCapture?.(e.pointerId) })
+tela.addEventListener('pointerdown', e => { if (somLigado) motores.desbloquear(); arrasto = { x: e.clientX, y: e.clientY }; tela.setPointerCapture?.(e.pointerId) })
 tela.addEventListener('pointermove', e => {
   if (!arrasto) return
   camModo = 1
@@ -285,7 +317,13 @@ tela.addEventListener('pointermove', e => {
 })
 addEventListener('pointerup', () => { arrasto = null })
 addEventListener('keyup', e => { teclas.delete(e.code); if (ativo?.tipo === 'kart') som.buzinar(lerEntrada().buzina) })
-addEventListener('blur', () => { teclas.clear(); som.buzinar(false) })
+addEventListener('blur', () => { teclas.clear(); som.buzinar(false); motores.definirPausa(true) })
+addEventListener('focus', () => { motores.definirPausa(document.hidden) })
+document.addEventListener('visibilitychange', () => {
+  motores.definirPausa(document.hidden)
+  if (document.hidden) { teclas.clear(); som.buzinar(false) }
+})
+addEventListener('pagehide', () => { som.buzinar(false); motores.desligar() })
 
 // ---------- Ciclo principal
 function ajustar() {
@@ -304,10 +342,23 @@ const PERFIS_CAM = {
 }
 
 function quadro(dt) {
-  if (!ativo) { renderer.render(cena, camera); return }
+  if (!ativo) { motores.silenciar(); renderer.render(cena, camera); return }
   const ent = lerEntrada()
   const f = ativo.fisica
   f.passo(dt, ent)
+  motores.atualizar(ativo.tipo, {
+    velocidade: f.velocidade,
+    rapidez: f.rapidez,
+    velMax: ativo.tipo === 'kart' ? f.velMax : ativo.tipo === 'barco' ? f.velBase : ativo.tipo === 'nave' ? f.velMax : 18,
+    acelerar: ent.acelerar,
+    turbo: f.turbo,
+    energia: f.energia,
+    noChao: f.noChao,
+    noMar: f.noMar,
+    noTrilho: f.noTrilho,
+    vela: f.vela,
+    derrapa: f.derrapa,
+  }, dt)
 
   if (ativo.tipo === 'kart') {
     ativo.modelo?.atualizar(f, dt)
