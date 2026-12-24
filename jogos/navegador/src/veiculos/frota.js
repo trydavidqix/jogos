@@ -166,6 +166,20 @@ export class Frota {
     return this._ativoId ? (this._modelos.get(this._ativoId) ?? null) : null
   }
 
+  /** O que `motores.js` precisa de saber do veículo ativo. */
+  som(acelerar = 0) {
+    const v = this.ativo
+    if (!v) return null
+    const f = v._fisica
+    return {
+      velocidade: f.velocidade, velMax: f.velMax ?? f.velBase, acelerar,
+      turbo: f.turbo && !v.pousada, energia: f.energia, pousada: v.pousada,
+      // No ar, a nave está a voar: só o kart e o barco perdem o chão.
+      noChao: v.id === 'nave' ? v.pousada : f.noChao, noMar: f.noMar,
+      vela: f.vela, derrapa: f.derrapa,
+    }
+  }
+
   obter(id) {
     return this._modelos.get(id) ?? null
   }

@@ -4,20 +4,8 @@
 // 2. `criarMotores(contexto)`: grafo fixo de nós reutilizados (zero nós novos por quadro),
 //    transições suaves sem estalos, um veículo de cada vez e liberação completa em `desligar()`.
 //
-// Como ligar em `src/mundo.js` (depois de `conduz` e `audio`):
-//   import { criarMotores } from './veiculos/motores.js'
-//   const motores = criarMotores()
-//   addEventListener('pointerdown', () => motores.desbloquear(), { passive: true })
-//   addEventListener('keydown', () => motores.desbloquear())
-//   document.addEventListener('visibilitychange', () => motores.definirPausa(document.hidden))
-//   // Dentro de `quadro(dt)`:
-//   const v = conduz.ativo ? garagem.frota.ativo : null
-//   motores.atualizar(v?.id ?? null, v ? {
-//     velocidade: v.velocidade, acelerar: e.z, turbo: e.correr && (v.id !== 'nave' || e.z > .15),
-//     pousada: v.pousada, noChao: v._fisica?.noChao, noMar: v._fisica?.noMar,
-//     energia: v._fisica?.energia, vela: v._fisica?.vela, derrapa: v._fisica?.derrapa,
-//     velMax: v.id === 'kart' ? 8.5 : v.id === 'barco' ? 7.2 : 12.5,
-//   } : null, dt)
+// No mapa, `src/mundo.js` entrega em cada quadro `conduz.id` e `garagem.frota.som(e.z)`:
+// `desbloquear()` ao entrar no veículo, `silenciar()` com menus e `definirPausa` com a página escondida.
 
 const { abs, min, max } = Math
 
@@ -493,6 +481,7 @@ export function criarMotores(contexto) {
     },
 
     silenciar() {
+      if (!tipoAtual && !proximoTipo) return
       tipoAtual = null
       proximoTipo = null
       trocaRestante = 0
