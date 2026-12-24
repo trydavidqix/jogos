@@ -91,7 +91,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(acao==='farol'){fim.hidden=false;ate=mov.tempo+7}
     return true
   }
-  function passo(voo,mapa,az){
+  function passo(voo,mapa,az,vitorias){
     const p=mov.pos,t=mov.tempo
     const qtd=f.medalhas
     if(!mov.galeria){
@@ -102,7 +102,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     if(ate && t>ate)fim.hidden=true
     if(f.medalhas>qtd)dizer('Medalha conquistada  ·  '+f.medalhas+'/5')
     acao=f.acao(mov,voo)
-    const [texto,destino]=f.objetivo(mov)
+    const [texto,destino]=f.objetivo(mov,vitorias)
     const titulo='FASE 1   /   '+(f.completa?'CONCLUÍDA':'LUZ DA ENSEADA')+'    '+f.selos+'/8'
     if(nome.textContent!==titulo)nome.textContent=titulo
     seta.hidden=!destino
@@ -152,5 +152,5 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer){
     lente.lookAt(farol.x,farol.y+4.4,farol.z)
     lente.updateMatrixWorld()
   }
-  return {fase:f,passo,usar,enquadrar}
+  return {fase:f,passo,usar,enquadrar,get acao(){return acao}}
 }
