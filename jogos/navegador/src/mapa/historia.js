@@ -231,6 +231,9 @@ export class Folha {
   // Revalidar também o cartão corrente. A criança pode chegar antes da fala.
   vale(id, contexto) {
     const f = this.fase
+    // Quem chega rápido ao farol já passou pelos pulsos, pelo cristal e pelo altar.
+    // Essas pistas não devem reaparecer no Porto, entre os gestos do final.
+    if (f.completa && !['luz','rotas','lembrar'].includes(id)) return false
     switch (id) {
       case 'remo': return this.vitorias === 8 || !this.par
       case 'sinal': return !f.tem('templo') && !f.tem('guardia') && this.vitorias < 8

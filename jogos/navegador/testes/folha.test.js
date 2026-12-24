@@ -118,6 +118,14 @@ function lerVerso(p) {
   expect(p.proxima(c)).toBeUndefined()
 }
 
+test('acender a luz antes de terminar de ler não traz pistas do altar para o Porto', () => {
+  const p = partida(tudo.slice(0,5))
+  for(const id of tudo) p.fase.marcar(id)
+  expect(p.passo()).toMatch(/sinal chegou/)
+  expect(p.proxima()).toMatch(/B abre/)
+  expect(p.proxima()).toBeUndefined()
+})
+
 test.each([0,8])('farol com %i vitórias, gravação bloqueada', v => {
   const p = partida(tudo.slice(0,7), v, { getItem(){throw Error()}, setItem(){throw Error()} })
   if(v){
