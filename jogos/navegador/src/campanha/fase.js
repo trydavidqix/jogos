@@ -32,7 +32,8 @@ export class Fase{
   get selos(){return pontos.filter(p=>this.tem(p)).length}
   get medalhas(){return provas.filter((_,i)=>this.tem('prova'+i)).length}
   get pronta(){return pontos.slice(0,-1).every(p=>this.tem(p))}
-  objetivo(m){
+  // O terceiro campo identifica a mesma pista no papel e na legenda do mapa.
+  objetivo(m,vitorias=0){
     const p=m.pos
     if(m.galeria){
       const g=m.galeria
@@ -40,26 +41,27 @@ export class Fase{
     }
     const leste=p.x>30 && p.z<23
     const oeste=p.x< -37 && p.z< -17
-    if(oeste && m.nadando && !this.tem('perola2'))return ['Pérola secreta',perolas[2]]
+    if(this.completa && vitorias===8)return ['Volte ao Porto das Velas',{x:0,z:0},'porto']
+    if(oeste && m.nadando && !this.tem('perola2'))return ['Pérola secreta',perolas[2],'perola2']
     if(leste||this.tem('templo')&&!this.tem('guardia')){
       for(let i=0;i<2;i++)if(!this.tem('perola'+i)){
-        if(Math.abs(p.x-42)>4.4 || p.y> -4.5)return ['Mergulhe pela boca sul',portas[i]]
-        return [i?'Pérola de fogo':'Pérola de nácar',perolas[i]]
+        if(Math.abs(p.x-42)>4.4 || p.y> -4.5)return ['Mergulhe pela boca sul',portas[i],'perola'+i]
+        return [i?'Pérola de fogo':'Pérola de nácar',perolas[i],'perola'+i]
       }
-      if(!this.tem('guardia'))return ['Sintonize os três pulsos',santuario]
-      if(m.nadando && alcance(p,santuario,3.8))return ['Passagem para a Enseada',santuario]
+      if(!this.tem('guardia'))return ['Sintonize os três pulsos',santuario,'guardia']
+      if(m.nadando && alcance(p,santuario,3.8))return ['Passagem para a Enseada',santuario,'saida']
     }
     if(this.tem('guardia')&&!this.tem('cristal2')&&p.z< -34&&p.x>trilhaLua.x+1){
-      if(m.nadando)return ['Suba à superfície e nade até a praia',praiaLua]
-      if(p.z< -46)return ['Trilha da Enseada',trilhaLua]
+      if(m.nadando)return ['Suba à superfície e nade até a praia',praiaLua,'cristal2']
+      if(p.z< -46)return ['Trilha da Enseada',trilhaLua,'cristal2']
     }
     for(const i of [1,0,2]){
-      if(i===2&&!this.tem('templo'))return ['Atrás da cachoeira do Bosque',arcoBosque]
+      if(i===2&&!this.tem('templo'))return ['Atrás da cachoeira do Bosque',arcoBosque,'templo']
       const [x,z,,,nome]=ilhas[[1,2,4][i]]
-      if(!this.tem('cristal'+i))return [(i===2?'Cristal da ':'Cristal do ')+nome,{x,z}]
+      if(!this.tem('cristal'+i))return [(i===2?'Cristal da ':'Cristal do ')+nome,{x,z},'cristal'+i]
     }
-    if(!this.completa)return ['Acenda o farol',vigilia]
-    return ['Farol aceso · B para abrir a campanha',null]
+    if(!this.completa)return ['Acenda o farol',vigilia,'farol']
+    return ['Farol aceso · B para abrir a campanha',null,'rotas']
   }
   acao(m,voo){
     const p=m.pos

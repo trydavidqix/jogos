@@ -13,8 +13,9 @@ export class Mecanismo {
   passo(dt){
     if(this.ligado)this.giro=Math.min(1,this.giro+dt/2.5)
   }
+  pertoDaRoda({x,z}){return distancia(x,z)<=2.25}
   acionar(x,z){
-    if(distancia(x,z)>2.25 || this.ligado)return false
+    if(!this.pertoDaRoda({x,z}) || this.ligado)return false
     this.ligado=true
     return true
   }
@@ -33,7 +34,7 @@ export class Mecanismo {
   }
   dica({x,z}){
     if(z>1.15)return 'F para voltar à Gruta das Correntes'
-    if(!this.ligado)return distancia(x,z)<=2.25?'F para girar a roda':'A roda de madeira controla a ponte'
+    if(!this.ligado)return this.pertoDaRoda({x,z})?'F para girar a roda':'A roda de madeira controla a ponte'
     if(!this.aberta)return 'A ponte está descendo…'
     if(z<g.mirante+2.6)return 'F para mergulhar na Catedral de Nácar'
     if(z<g.outra)return 'Mirante das Marés  ·  Siga em frente até o arco'
