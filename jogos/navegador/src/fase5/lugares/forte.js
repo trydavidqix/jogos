@@ -76,9 +76,9 @@ function construirRampa(T, grupo, luzes, m5) {
   for (const s of [328, 355]) {
     const qB = quadroFuga(s, W - 0.15, 0.65)
     addTuboArcoCor(bFerro, qB, [[0, 0, 0], [0, 0.75, 0], [0, 1.05, 0]], [0.14, 0.38, 0.46], 8, () => COR_FERRO)
-    addEsferaArcoCor(bLuz, quadroEm(qB, 0, 1.12, 0), 0.34, 0.28, 0.34, () => COR_FOGO, 8, 5)
+    addEsferaArcoCor(bLuz, quadroEm(qB, 0, 1.12, 0), 0.30, 0.10, 0.30, () => COR_FOGO, 8, 5)
     const pB = fuga(s, W - 0.15)
-    luzes.push({ x: pB.x, y: pB.y + 1.9, z: pB.z, cor: 0xff9a38, forca: 2.9 })
+    luzes.push({ x: pB.x, y: pB.y + 1.9, z: pB.z, cor: 0xff9a38, forca: 2.9, fogo: pB.y + 1.74 })
   }
 
   grupo.add(montarGrupoTrecho(T, 'trecho-rampa', { pedra: bPedra, ferro: bFerro, luzQuente: bLuz }, m5))
@@ -150,9 +150,9 @@ function construirMuralha(T, grupo, luzes, m5, rng, bandeiras) {
   for (const s of [405, 460]) {
     const qB = quadroFuga(s, W - 0.2, 1.45)
     addTuboArcoCor(bFerro, qB, [[0, 0, 0], [0, 0.55, 0]], [0.18, 0.42], 8, () => COR_FERRO)
-    addEsferaArcoCor(bLuz, quadroEm(qB, 0, 0.62, 0), 0.32, 0.24, 0.32, () => COR_FOGO, 8, 5)
+    addEsferaArcoCor(bLuz, quadroEm(qB, 0, 0.62, 0), 0.28, 0.09, 0.28, () => COR_FOGO, 8, 5)
     const pB = fuga(s, W - 0.2)
-    luzes.push({ x: pB.x, y: pB.y + 2.3, z: pB.z, cor: 0xff9a38, forca: 2.8 })
+    luzes.push({ x: pB.x, y: pB.y + 2.3, z: pB.z, cor: 0xff9a38, forca: 2.8, fogo: pB.y + 2.03 })
   }
 
   grupo.add(montarGrupoTrecho(T, 'trecho-muralha', { pedra: bPedra, madeira: bMad, ferro: bFerro, luzQuente: bLuz }, m5))
@@ -220,7 +220,7 @@ function construirPonteLevadica(T, grupo, m5) {
 function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
   const tx = TORRE.x, ty = TORRE.y, tz = TORRE.z, R = TORRE.r
   const qT = criarQuadro(tx, ty, tz, 0, 0, 0)
-  const bPedra = new BancoCor()
+  const bPedra = new BancoCor(), bPraca = new BancoCor()
   const bFerro = new BancoCor()
   const bMad = new BancoCor()
 
@@ -230,7 +230,7 @@ function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
     return [cos(a) * rr, -18.0 + 18.0 * v, -sin(a) * rr]
   }, (u, v) => mistCor(COR_FORTE_B, COR_FORTE_A, 0.3 + 0.6 * v), { inverter: true })
 
-  addSuperficieArco(bPedra, qT, 32, 6, (u, v) => {
+  addSuperficieArco(bPraca, qT, 48, 6, (u, v) => {
     const a = u * PI * 2, rr = R * 1.02 * v
     return [cos(a) * rr, 0, -sin(a) * rr]
   }, (u, v) => mistCor(COR_FORTE_LAJE, COR_FORTE_B, ((Math.floor(v * 6) + Math.floor(u * 24)) % 2) * 0.25), { inverter: false })
@@ -300,7 +300,7 @@ function construirTorreEPraca(T, grupo, colisores, luzes, m5) {
   }), 0.35, 1.35)
   const mFicha = bFicha.finalizar(T, matFicha, 'torre-ficha-frete', { sombra: false, recebeSombra: true })
 
-  const gTorre = montarGrupoTrecho(T, 'trecho-torre', { pedra: bPedra, ferro: bFerro, madeira: bMad }, m5)
+  const gTorre = montarGrupoTrecho(T, 'trecho-torre', { praca: bPraca, pedra: bPedra, ferro: bFerro, madeira: bMad }, m5)
   if (mFoco) gTorre.add(mFoco)
   if (mPortal) gTorre.add(mPortal)
   if (mFicha) { mFicha.visible = false; gTorre.add(mFicha) }

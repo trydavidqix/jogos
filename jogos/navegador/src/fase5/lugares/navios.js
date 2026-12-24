@@ -210,7 +210,7 @@ function construirNavioCurvo(T, grupo, luzes, m5, rng, cfg) {
 
   // 7. Mastros inclinados fora da faixa de corrida, vergas altas, enxárcias (cordame) e velas rasgadas!
   const gTrecho = montarGrupoTrecho(T, nome, {
-    madeiraCasco: bCasco, madeira: bConves, ferro: bFerro, corda: bCorda, luzQuente: bLuz,
+    madeiraCasco: bCasco, conves: bConves, ferro: bFerro, corda: bCorda, luzQuente: bLuz,
   }, m5)
 
   for (let mi = 0; mi < mastros.length; mi++) {
@@ -308,7 +308,7 @@ function construirChata(T, grupo, luzes, m5, rng, s0, s1, animBalan) {
   luzes.push({ x: pL.x, y: pL.y + 2.8, z: pL.z, cor: 0xffba54, forca: 2.6 })
 
   const g = montarGrupoTrecho(T, 'trecho-chata', {
-    madeiraCasco: bCasco, madeira: bConves, ferro: bFerro, luzQuente: bLuz,
+    madeiraCasco: bCasco, conves: bConves, ferro: bFerro, luzQuente: bLuz,
   }, m5)
   const fMeio = fuga((s0 + s1) * 0.5)
   animBalan.push({ grupo: g, x: fMeio.x, z: fMeio.z, ampY: 0.016 })
@@ -365,7 +365,7 @@ function construirDestrocos(T, grupo, m5, rng, s0, s1, animBalan) {
   }
 
   const g = montarGrupoTrecho(T, 'trecho-destrocos', {
-    madeiraCasco: bCasco, madeira: bConves, corda: bCorda,
+    madeiraCasco: bCasco, conves: bConves, corda: bCorda,
   }, m5)
   const fMeio = fuga((s0 + s1) * 0.5)
   animBalan.push({ grupo: g, x: fMeio.x, z: fMeio.z, ampY: 0.018 })

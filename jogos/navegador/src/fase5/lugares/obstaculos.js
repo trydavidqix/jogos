@@ -20,7 +20,7 @@ const COR_PEDRA_OB = hexLin(0x989082)
 const COR_PEDRA_ESC = hexLin(0x6e685e)
 const COR_FERRO = hexLin(0x3b3d42)
 const COR_VERGA = hexLin(0x6c4828)
-const COR_PANO_VERM = hexLin(0xb84232)
+const COR_PANO_VERM = hexLin(0x7c2c24)
 const COR_PANO_REDE = hexLin(0x6e7258)
 const COR_PANO_CREME = hexLin(0xe2d4b0)
 const COR_CONCHA_A = hexLin(0xffe494)
@@ -196,19 +196,16 @@ function construirColetaveis(T, grupo, rng) {
   const bCon = new BancoCor()
   const q0 = criarQuadro(0, 0, 0)
   for (const lado of [-1, 1]) {
-    addSuperficieArco(bCon, q0, 12, 5, (u, v) => {
-      const a = (u - 0.5) * PI * 1.15
-      const rr = 0.06 + v * 0.34
-      const gomo = 1 + 0.08 * sin(u * PI * 9)
-      const lx = sin(a) * rr * gomo
-      const ly = cos(a) * rr * gomo - 0.14
-      const lz = lado * (sin(v * PI) * 0.10 + 0.02)
-      return [lx, ly, lz]
-    }, (u, v) => mistCor(COR_CONCHA_A, COR_CONCHA_B, v * 0.45), { inverter: lado > 0 })
+    addSuperficieArco(bCon, q0, 44, 7, (u, v) => {
+      const a = (u - 0.5) * 2.5, gomo = cos(u * PI * 22)
+      const rr = (0.03 + v * 0.36) * (1 - 0.10 * (a / 1.25) ** 2) * (1 + 0.035 * gomo * v)
+      return [sin(a) * rr, cos(a) * rr - 0.17, lado * (sin(Math.min(1, v * 1.02) * PI * 0.94 + 0.06) * 0.115 * (1 - 0.45 * (a / 1.25) ** 2) + 0.012 * gomo * v * (1 - v) * 4 + 0.004)]
+    }, (u, v) => { const k = 0.5 + 0.5 * cos(u * PI * 22), c = mistCor(COR_CONCHA_A, COR_CONCHA_B, v * 0.8); return mistCor(hexLin(0x8a4a1c), c, 0.25 + 0.75 * k) }, { inverter: lado > 0 })
+    for (const sx of [-1, 1]) addCaixaBoleada(bCon, quadroEm(q0, sx * 0.075, -0.165, 0), 0.12, 0.075, 0.05, 0.01, COR_CONCHA_A)
   }
   const geo = bCon.construirGeo(T)
   const mat = brilhoVivo(new T.MeshStandardMaterial({
-    color: 0xd9be84, vertexColors: true, emissive: 0xffd268, emissiveIntensity: 1.15, roughness: 0.24, metalness: 0.22,
+    color: 0xd9be84, vertexColors: true, emissive: 0xffa838, emissiveIntensity: 0.62, roughness: 0.24, metalness: 0.22,
   }), 0.32, 1.65)
 
   const mVila = new T.InstancedMesh(geo, mat, CONCHINHAS.length)
@@ -247,7 +244,7 @@ function construirColetaveis(T, grupo, rng) {
       } else {
         const b = pFuga[i]
         _p.set(b.x, b.y + sin(t * 2.8 + b.f) * 0.14, b.z)
-        _e.set(0.15, t * 2.2 + b.f, 0, 'YXZ'); _q.setFromEuler(_e); _s.setScalar(1.1)
+        _e.set(0.15, t * 2.2 + b.f, 0, 'YXZ'); _q.setFromEuler(_e); _s.setScalar(.95)
         _m.compose(_p, _q, _s)
       }
       mFuga.setMatrixAt(i, _m)

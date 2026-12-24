@@ -20,9 +20,9 @@ export function criarCameraFuga(cam) {
     },
     /** Cena: primeiro o molinete e o menino, depois o polvo a subir. u: 0..1 */
     cena(dt, t, jogo, u) {
-      const b = jogo.polvo, v = suave(.12, .42, u), w = suave(.80, 1, u); o.set(mistura(3.6, 5.2, v), mistura(3.6, 5.0, v), mistura(34.5, 33.0, v)); a.set(mistura(MOLINETE.x, b.x, v * .88), mistura(2.4, 5.0 + b.y * .3, v), mistura(MOLINETE.z, b.z, v))
+      const b = jogo.polvo, v = suave(.20, .48, u), w = suave(.80, 1, u); o.set(mistura(3.4, 1.4, v), mistura(3.3, 3.0, v), mistura(34.2, 24.5, v)); a.set(mistura(MOLINETE.x, b.x, v * .88), mistura(2.4, 5.6, v), mistura(MOLINETE.z, b.z, v))
       const ini = fuga(0); o.lerp(new T.Vector3(ini.x + 1.5, ini.y + 3.0, ini.z - 7.4), w); a.lerp(new T.Vector3(ini.x, ini.y + 1.3, ini.z), w)
-      const q = novo ? 1 : 1 - exp(-dt * 5); olho.lerp(o, q); alvo.lerp(a, q); this.por(dt, t, mistura(44, 38, v) + 12 * w)
+      const q = novo ? 1 : 1 - exp(-dt * 5); olho.lerp(o, q); alvo.lerp(a, q); this.por(dt, t, mistura(46, 50, v) + 14 * w)
     },
     agarrado(dt, t, p) { const q = 1 - exp(-dt * 4); o.copy(olho).sub(a.set(p.x, p.y, p.z)).setY(0).normalize().multiplyScalar(7.5).add(a); o.y = p.y + 1.6; olho.lerp(o, q); alvo.lerp(a.setY(p.y + .5), 1 - exp(-dt * 8)); this.por(dt, t, 50) },
     por(dt, t, f) { treme *= exp(-dt * 6); cam.position.copy(olho); cam.position.x += sin(t * 61) * .07 * treme; cam.position.y += sin(t * 53 + 1) * .09 * treme; cam.up.set(0, 1, 0); cam.lookAt(alvo); fov += (f - fov) * (novo ? 1 : 1 - exp(-dt * 3)); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); novo = false },

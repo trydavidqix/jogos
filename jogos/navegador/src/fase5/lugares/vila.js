@@ -32,13 +32,13 @@ export function construirVila(ctx) {
 
   const bMad = new BancoCor()
   const bCal = new BancoCor()
-  const bPano = new BancoCor()
+  const bRede = new BancoCor(), bCasa = new BancoCor()
   const bCer = new BancoCor()
   const bLuz = new BancoCor()
 
   // 1. Quatro casas de pescadores tortas em CASAS
   for (let i = 0; i < CASAS.length; i++) {
-    construirCasaPescador(bMad, bCal, bLuz, CASAS[i], TONS_CASA[i % TONS_CASA.length], i, colisores, luzes, rng)
+    construirCasaPescador(bMad, bCasa, bCal, bLuz, CASAS[i], TONS_CASA[i % TONS_CASA.length], i, colisores, luzes, rng)
   }
 
   // 2. Dois barcos de madeira virados na areia nas prainhas laterais (longe da trilha!)
@@ -53,7 +53,7 @@ export function construirVila(ctx) {
     addTuboArcoCor(bMad, qR, [[-2.0, -0.3, 0], [-1.95, 2.25, 0]], [0.09, 0.07], 6, () => COR_MAD_ESC)
     addTuboArcoCor(bMad, qR, [[2.0, -0.3, 0], [1.95, 2.20, 0]], [0.09, 0.07], 6, () => COR_MAD_ESC)
     addTuboArcoCor(bMad, qR, [[-2.1, 2.15, 0], [2.1, 2.12, 0]], 0.06, 5, () => COR_MAD_VILA)
-    addSuperficieArco(bPano, qR, 8, 5, (u, v) => [(u - 0.5) * 3.8, 2.1 - v * 1.75 - sin(u * PI) * 0.25 * (1 - v), sin(v * PI) * 0.24],
+    addSuperficieArco(bRede, qR, 8, 5, (u, v) => [(u - 0.5) * 3.8, 2.1 - v * 1.75 - sin(u * PI) * 0.25 * (1 - v), sin(v * PI) * 0.24],
       (u, v) => mistCor(COR_REDE_V, COR_BOIA_B, v * 0.25), { inverter: false })
   }
 
@@ -82,12 +82,12 @@ export function construirVila(ctx) {
   }
 
   grupo.add(montarGrupoTrecho(T, 'trecho-vila', {
-    madeira: bMad, cal: bCal, pano: bPano, ceramica: bCer, luzQuente: bLuz,
+    madeira: bMad, cal: bCal, rede: bRede, casa: bCasa, ceramica: bCer, luzQuente: bLuz,
   }, m5))
 }
 
 /** Casa de pescador torta de madeira pintada gasta com base de pedra/cal, telhado de ripas e luz quente. */
-function construirCasaPescador(bMad, bCal, bLuz, casa, corTinta, idx, colisores, luzes, rng) {
+function construirCasaPescador(bMad, bCasa, bCal, bLuz, casa, corTinta, idx, colisores, luzes, rng) {
   const cx = casa.x, cz = casa.z, cy = chao(cx, cz)
   const L = 5.4 + rng.faixa(-0.3, 0.4)
   const P = 4.6 + rng.faixa(-0.3, 0.3)
@@ -104,7 +104,7 @@ function construirCasaPescador(bMad, bCal, bLuz, casa, corTinta, idx, colisores,
     const yf = 1.15 + (f + 0.5) * altF
     const salta = 0.04 * (f % 2)
     const cor = mistCor(corTinta, COR_CAL_VILA, 0.12 + 0.18 * (f / nFiadas))
-    addCaixaBoleada(bMad, quadroEm(q, 0, yf, 0), L + salta, altF + 0.03, P + salta, 0.06, cor)
+    addCaixaBoleada(bCasa, quadroEm(q, 0, yf, 0), L + salta, altF + 0.03, P + salta, 0.06, cor)
   }
   // Pilares de canto em madeira escura
   for (const sx of [-1, 1]) {
@@ -117,7 +117,7 @@ function construirCasaPescador(bMad, bCal, bLuz, casa, corTinta, idx, colisores,
   const yBeiral = H + 0.25, hCumeeira = 2.35
   for (const sz of [-1, 1]) {
     // Empena fechada (sem buraco sob o telhado!)
-    addSuperficieArco(bMad, quadroEm(q, 0, yBeiral, sz * (P * 0.5)), 4, 2, (u, v) => {
+    addSuperficieArco(bCasa, quadroEm(q, 0, yBeiral, sz * (P * 0.5)), 4, 2, (u, v) => {
       const lx = (u - 0.5) * L * (1 - v)
       const ly = v * hCumeeira
       return [lx, ly, 0]
@@ -133,7 +133,7 @@ function construirCasaPescador(bMad, bCal, bLuz, casa, corTinta, idx, colisores,
       const xm = (x0 + x1) * 0.5, ym = (y0 + y1) * 0.5
       const largR = Math.hypot(x1 - x0, y1 - y0) + 0.12
       const angR = Math.atan2(y1 - y0, x1 - x0)
-      addCaixaBoleada(bMad, quadroEm(q, xm, ym, 0, 0, 0, angR), largR, 0.16, P + 0.88, 0.03, r % 2 === 0 ? COR_RIPA_A : COR_RIPA_B)
+      addCaixaBoleada(bCasa, quadroEm(q, xm, ym, 0, 0, 0, angR), largR, 0.16, P + 0.88, 0.03, r % 2 === 0 ? COR_RIPA_A : COR_RIPA_B)
     }
   }
   // Chaminé torta de cal saindo do telhado
@@ -146,6 +146,11 @@ function construirCasaPescador(bMad, bCal, bLuz, casa, corTinta, idx, colisores,
     const qj = quadroEm(q, jx, 2.25, jz, rotJ)
     addCaixaBoleada(bMad, quadroEm(qj, 0, 0, 0.02), 1.08, 1.08, 0.16, 0.03, COR_MAD_ESC)
     addCaixaBoleada(bLuz, quadroEm(qj, 0, 0, 0.08), 0.82, 0.82, 0.08, 0.02, COR_JAN_VILA)
+    // caixilho em cruz, portadas abertas e peitoril
+    addCaixaBoleada(bMad, quadroEm(qj, 0, 0, 0.13), 0.06, 0.86, 0.05, 0.01, COR_MAD_ESC)
+    addCaixaBoleada(bMad, quadroEm(qj, 0, 0.08, 0.13), 0.86, 0.06, 0.05, 0.01, COR_MAD_ESC)
+    for (const sp of [-1, 1]) addCaixaBoleada(bCasa, quadroEm(qj, sp * 0.82, 0, 0.10, sp * 0.22), 0.48, 1.06, 0.06, 0.015, mistCor(corTinta, COR_CAL_VILA, 0.45))
+    addCaixaBoleada(bMad, quadroEm(qj, 0, -0.60, 0.16), 1.28, 0.10, 0.30, 0.02, COR_MAD_VILA)
   }
 
   colisores.push({ x: cx, z: cz, hx: L * 0.54, hz: P * 0.54, rot: casa.rot, y0: cy - 1.0, y1: cy + H + 2.0 })

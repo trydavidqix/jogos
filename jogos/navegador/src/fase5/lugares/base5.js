@@ -1,7 +1,7 @@
 // Base local da Fase 5 ("Forte da Ressaca"): terreno, helpers do caminho fuga(s, lado),
 // recorte automático dos VAOS, materiais partilhados (já corrigidos em base4.js/base3.js)
 // e utilitário para verificar peças/tábuas partidas em jogo.partidos.
-import { altura, normal, fuga, VAOS, TRECHOS, MEIA } from '../plano.js'
+import { altura, normal, fuga, VAOS, TRECHOS, MEIA, TORRE } from '../plano.js'
 export {
   criarRng, BancoMalhas, BancoCor, pegarMaterial, criarQuadro, quadroEm,
   addTabua, addTubo, addCilindroOrg, addTufo, addGrade, addGradeCor, addCristalCor,
@@ -150,20 +150,69 @@ export function foiPartido(jogo, s, idx = -1, tol = 1.4) {
   return false
 }
 
+/**
+ * Desenho de obra por cima de um material: 'conves' (tábuas ao comprido, em metros de UV), 'casco' (fiadas
+ * horizontais e telhas nas águas) ou 'laje' (blocos de pedra). Junta escura, tom por peça e relevo na junta.
+ */
+export function comObra(m, tipo) {
+  const antes = m.onBeforeCompile, chave = m.customProgramCacheKey?.bind(m)
+  m.customProgramCacheKey = () => 'obra5' + tipo + (chave ? chave() : '')
+  const padrao = {
+    conves: 'if(n.y>.55) o=tijolo(q.yx, vec2(3.1,.27), .009, .33); else o=vec3(1.,.5,.5);',
+    casco: 'if(abs(n.y)>.30&&n.y<.97) o=tijolo(q, vec2(.24,.42), .012, .5); else if(abs(n.y)<=.30){ float y=p.y/.23, k=floor(y), f=fract(y); o=vec3(smoothstep(0.,.10,f)*smoothstep(0.,.02,abs(fract(dot(p.xz,vec2(.7,.7))*.31+h5(vec2(k,3.)))-.5)*3.), h5(vec2(k,floor(dot(p.xz,vec2(.7,.7))*.31+h5(vec2(k,3.))))), f); } else o=vec3(1.,.5,.5);',
+    laje: 'if(abs(n.y)>.7) o=tijolo(q+vec2(sin(q.y*2.1),sin(q.x*1.7))*.035, vec2(1.15,.74), .020, .5); else o=tijolo(vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+1e-4)),p.y)+vec2(0.,sin(p.x*1.9+p.z)*.03), vec2(1.05,.52), .020, .5);',
+    praca: `vec2 c=p.xz-vec2(${TORRE.x.toFixed(2)},${TORRE.z.toFixed(2)}); float r=length(c), l=floor(r/1.02), nn=max(1.,floor(6.2832*(l+.5)*1.02/1.45)), a=(atan(c.y,c.x)/6.2832+h5(vec2(l,2.)))*nn, fr=fract(r/1.02)*1.02, fa=fract(a)*6.2832*r/nn; float d=min(min(fr,1.02-fr),l<.5?9.:min(fa,6.2832*r/nn-fa)), w=.012; o=vec3(smoothstep(.022-w,.036+w,d),h5(vec2(l,mod(floor(a),nn))+3.7),0.);`,
+  }
+  padrao.casa = padrao.casco
+  const obra = padrao[tipo], pedra = tipo === 'laje' || tipo === 'praca'
+  m.onBeforeCompile = (s, r) => {
+    antes?.call(m, s, r)
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vO5p, vO5n; varying vec2 vO5u;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vO5p=(modelMatrix*vec4(position,1.)).xyz; vO5n=mat3(modelMatrix)*normal; vO5u=uv;')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vO5p, vO5n; varying vec2 vO5u; vec3 obra5=vec3(1.,.5,.5);
+      float h5(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      // x: 0 na junta e 1 no meio da peça; y: sorte da peça
+      vec3 tijolo(vec2 q, vec2 t, float junta, float salto){ float l=floor(q.y/t.y); q.x+=t.x*fract(l*salto+h5(vec2(l,9.))*.22); vec2 i=vec2(floor(q.x/t.x),l), f=(q/t-i)*t; vec2 b=min(f,t-f); float d=min(b.x,b.y), w=fwidth(d)*.8; return vec3(smoothstep(junta-w,junta+.012+w,d),h5(i+3.7),0.); }
+      vec3 fazObra(vec2 q, vec3 p, vec3 n){ vec3 o; ${obra} return o; }
+      void main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      obra5=fazObra(vO5u,vO5p,normalize(vO5n)); { float longe=exp(-length(vViewPosition)*.022); float lz=dot(diffuseColor.rgb,vec3(.3,.59,.11));
+      ${pedra ? '' : tipo === 'casa' ? 'diffuseColor.rgb=mix(vec3(lz)*vec3(1.05,1.,.92),diffuseColor.rgb,1.25)*2.5;' : 'diffuseColor.rgb=mix(vec3(lz)*vec3(1.10,1.,.86),diffuseColor.rgb,.52)*1.55;'}
+      diffuseColor.rgb*=mix(1.,mix(${pedra ? '.42' : '.22'},1.,obra5.x),longe)*(${pedra ? '.74+.52' : '.66+.62'}*obra5.y); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float h=obra5.x*.016+obra5.y*.006; vec3 a=dFdx(-vViewPosition), b=dFdy(-vViewPosition), g1=cross(b,normal), g2=cross(normal,a); float de=dot(a,g1); normal=normalize(abs(de)*normal-sign(de)*(dFdx(h)*g1+dFdy(h)*g2)*exp(-length(vViewPosition)*.05)); }`)
+  }
+  return m
+}
+
+/** Rede de pesca: malha de fio recortada no próprio tecido. */
+function criarMatRede(T) {
+  const m = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .95, side: T.DoubleSide })
+  m.customProgramCacheKey = () => 'rede5'
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vRd;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vRd=uv;')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 vRd;\nvoid main() {\n { vec2 q=mat2(.707,.707,-.707,.707)*vRd/.115; vec2 f=abs(fract(q)-.5); float w=fwidth(q.x)*.55; if(max(f.x,f.y)<.44-w*.5) discard; }')
+  }
+  return m
+}
+
 /** Materiais partilhados da Fase 5 (poucos programas WebGL, UV sempre em metros, pano sem textura). */
 export function criarMatsFase5(T, mats) {
   return {
-    pedra: criarMatPedraTemplo(T, mats, T.FrontSide, true),
+    pedra: comObra(criarMatPedraTemplo(T, mats, T.FrontSide, true), 'laje'),
     cal: criarMatCal(T, mats, T.FrontSide, 1.0, 0.48),
     madeira: criarMatMadeiraCor(T, mats, 0.35),
-    madeiraCasco: criarMatMadeiraCor(T, mats, 0.26),
+    madeiraCasco: comObra(criarMatMadeiraCor(T, mats, 0.26), 'casco'),
+    conves: comObra(criarMatMadeiraCor(T, mats, 0.35), 'conves'),
+    casa: comObra(criarMatMadeiraCor(T, mats, 0.26), 'casa'),
+    praca: comObra(criarMatPedraTemplo(T, mats, T.FrontSide, true), 'praca'),
+    rede: criarMatRede(T),
     ferro: criarMatFerro(T),
     bronze: criarMatBronze(T),
     pano: criarMatPanoCor(T, mats),
     ceramica: criarMatCeramica(T, 0.65),
     nacar: criarMatNacar(T, mats),
     luzQuente: brilhoVivo(new T.MeshStandardMaterial({
-      color: 0x6e471a, vertexColors: true, emissive: 0xffb64c, emissiveIntensity: 1.75, roughness: 0.35,
+      color: 0x6e471a, vertexColors: true, emissive: 0xff9e3c, emissiveIntensity: 1.35, roughness: 0.35,
     }), 0.25, 1.65),
     corda: criarMatCeramica(T, 0.88),
   }
