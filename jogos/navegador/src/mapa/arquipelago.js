@@ -1,4 +1,5 @@
 import {esculpir} from './geologia.js'
+import {moradias} from './povoado.js'
 import {criarColisao} from './colisao.js'
 import {sinais} from './brisa.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -90,7 +91,13 @@ export function criarMundo(cena,mapas){
  }
 
  casa(moinho,true)
- for(const c of casas) casa(c,false)
+ if(mapas?.acervo){
+   moradias(cena,mapas)
+   for(const {x,y,z} of casas){
+     bloqueios.push([x,z,1.9])
+     por('disco',madeira,x,y-.39,z,3.16,.65,3.16)
+   }
+ }else for(const c of casas)casa(c,false)
  // Mercado dos pescadores. As bancas aproveitam os lotes de madeira do cais.
  for(const {x,y,z,cor} of mercado){
    bloqueios.push([x,z,1.47,y+3.45])
@@ -113,7 +120,7 @@ export function criarMundo(cena,mapas){
    }
    por('bola',0xffda73,x+frente*.87,y+1.67,z+.98,.31,.38,.31)
  }
- for(const {x,y,z,cor} of casas){
+ if(!mapas?.acervo)for(const {x,y,z,cor} of casas){
    por('disco',madeira,x,y+2.46,z,3.54,.16,3.54)
    por('disco',cor,x,y+.14,z,3.13,.25,3.13)
    for(const a of [-1,1]){

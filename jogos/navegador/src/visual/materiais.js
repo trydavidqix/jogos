@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {carregarAcervo} from '../mapa/acervo.js'
 import {criarPaleta,pigmento,horizonte} from './paletas.js'
 
 // Os mapas de dados ficam lineares. Apenas a pintura de cor usa sRGB.
@@ -6,7 +7,7 @@ export async function carregarMateriais(renderer){
   const loader=new T.TextureLoader()
   const nomes={rocha:'rocha',fenda:'fenda',trilha:'terra',relva:'relva',lenho:'madeira',casca:'casca',areia:'areia'}
   const mapas={exterior:{value:0},paleta:criarPaleta(),pes:{value:new T.Vector3(0,-10,0)},clima:{value:new T.Vector4()}}
-  await Promise.all(Object.entries(nomes).flatMap(([nome,arquivo])=>
+  const texturas=Object.entries(nomes).flatMap(([nome,arquivo])=>
     (nome==='areia'?['cor']:['cor','normal','arm']).map(async(tipo,i)=>{
       const mapa=await loader.loadAsync('/mapa/materiais/'+arquivo+'_'+tipo+'.jpg')
       if(i===0) mapa.colorSpace=T.SRGBColorSpace
@@ -14,7 +15,9 @@ export async function carregarMateriais(renderer){
       mapa.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
       mapas[nome+i]={value:mapa}
     })
-  ))
+  )
+  const [acervo]=await Promise.all([carregarAcervo(),...texturas])
+  mapas.acervo=acervo
   return mapas
 }
 
@@ -164,7 +167,7 @@ export function revestir(mat,tipo,mapas,tempo){
   const chao=tipo==='terreno', madeira=tipo==='bloco'||tipo==='tronco'
   mat.customProgramCacheKey=()=> 'ambar-'+tipo
   mat.onBeforeCompile=s=>{
-    const {paleta=criarPaleta(),...texturas}=mapas
+    const {paleta=criarPaleta(),acervo,...texturas}=mapas
     Object.assign(s.uniforms,texturas,{exterior:mapas.exterior??{value:0},segundos:tempo,tintaRocha:paleta.pedra,tintaRelva:paleta.capim,tintaTrilha:paleta.caminho})
     const entrada=chao?'attribute vec2 trilha; varying vec2 vTrilha;':''
     const rocha=madeira?'':horizonte('pedra')+'uniform vec4 tintaRocha; varying vec4 vPenha;\n'

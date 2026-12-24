@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {ampliarValdora} from '../mapa/povoado.js'
 import {cores,tingir} from './paletas.js'
 import {distanciaRota,suave} from '../mapa/relevo.js'
 
@@ -148,6 +149,7 @@ export function pintarRota(cena,r,mapas){
   const mar=cena.children.find(m=>m.material?.uniforms?.base&&m.material.uniforms.tempo)
   if(!mar)return
   prontas.add(cena)
+  if(r.i===1&&mapas.acervo)ampliarValdora(cena,r,mapas)
   mapas.exterior.value=0
   tingir(mapas.paleta,t,1)
   cena.userData.tintaCapim?.value.copy(mapas.paleta.capim.value)

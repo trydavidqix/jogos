@@ -84,6 +84,12 @@ export const casas=[
   {x:-6,y:1.45,z:2,cor:0xa4482b,plano:[3,1.8],teto:[3,6.6]},
   {x:6,y:1.45,z:2,cor:0x21536a,plano:[3,1.8],teto:[3,6.6]}
 ]
+// As casas permanecem dentro das reservas da praça. Medidas incluem o beiral.
+export const fachadas=[
+  {modelo:'Sobrado',largura:2.96,altura:3.68,fundo:2.98,giro:Math.PI},
+  {modelo:'Pousada',largura:3.12,altura:3.44,fundo:3.1,giro:-Math.PI/2}
+]
+export const aqueduto={x:0,y:2.6,z:-61,modulo:5.2}
 export const farol={x:0,y:5,z:-63,plano:[3,1.5],teto:[3,16]}
 export const subidaFarol={origem:ilhas[4],destino:farol,curva:.38}
 export const mercado=[
