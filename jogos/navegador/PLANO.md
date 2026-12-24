@@ -85,7 +85,7 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
-- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Etapa 2, A folha (diário com o bilhete), no jogo e aprovada em 24/12/2026. Etapa 3, Oito nós (conversas dos chefes e recibo da Mira), no jogo em 24/12/2026. Etapa 4, O verso e a volta (revelação e final), no jogo e aprovada em 24/12/2026. Etapa 5, Os desvios (doze missões secundárias, lendas e página das lembranças em M e L), no jogo e aprovada em 24/12/2026. Etapa 6, revisão com a criança (`REVISAO.md`): por ligar `src/sistemas/sons-historia.js` e corrigir o botão Acenar no final.
+- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Etapa 2, A folha (diário com o bilhete), no jogo e aprovada em 24/12/2026. Etapa 3, Oito nós (conversas dos chefes e recibo da Mira), no jogo em 24/12/2026. Etapa 4, O verso e a volta (revelação e final), no jogo e aprovada em 24/12/2026. Etapa 5, Os desvios (doze missões secundárias, lendas e página das lembranças em M e L), no jogo e aprovada em 24/12/2026. Etapa 6, revisão, sons da história e página das sessões (`revisao.html`), aprovada em 24/12/2026. Falta jogar com a criança, seguindo `REVISAO.md`, e ouvir a mistura dos sons.
 - [x] Noite, com seis lobos só de noite. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
 - [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.
