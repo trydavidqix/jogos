@@ -14,8 +14,26 @@
     Digit1: '1', Digit2: '2', Digit3: '3', Escape: 'Escape',
   };
   const premidas = new Set();
+  let audioPronto = false;
+
+  function menuCampanhaAberto() {
+    const rotas = document.getElementById('rotas');
+    return !!(rotas && !rotas.hidden);
+  }
+
+  function campoBloqueia(el) {
+    return !!(el && typeof el.matches === 'function' && el.matches('input, select, button, textarea'));
+  }
+
+  function libertarCampo() {
+    if (menuCampanhaAberto()) return;
+    const ativo = document.activeElement;
+    if (!campoBloqueia(ativo)) return;
+    if (typeof ativo.blur === 'function') ativo.blur();
+  }
 
   function enviar(tipo, code) {
+    if (tipo === 'keydown') libertarCampo();
     window.dispatchEvent(new KeyboardEvent(tipo, {
       key: TECLAS[code] || code,
       code,
@@ -41,12 +59,31 @@
     soltar(code);
   }
 
+  function reenviarPremidas() {
+    Array.from(premidas).forEach(function (code) {
+      enviar('keydown', code);
+    });
+  }
+
+  function soltarFoco() {
+    libertarCampo();
+  }
+
   function desbloquearAudio() {
+    if (audioPronto) return;
+    audioPronto = true;
     try {
       const audio = new Audio();
       audio.muted = true;
       const p = audio.play();
       if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        const ctx = new Ctx();
+        if (ctx.state === 'suspended') ctx.resume();
+      }
     } catch (e) {}
   }
 
@@ -66,36 +103,54 @@
   function botao(pai, rotulo, code, modo) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.tabIndex = -1;
     b.textContent = rotulo;
     b.dataset.code = code;
     let ativo = false;
+    let ponteiro = null;
     function baixo(ev) {
       ev.preventDefault();
       ev.stopPropagation();
       desbloquearAudio();
+      soltarFoco();
       b.classList.add('premido');
       if (modo === 'segurar') {
+        if (ponteiro !== null) return;
+        ponteiro = ev.pointerId;
         ativo = true;
+        try { b.setPointerCapture(ev.pointerId); } catch (e) {}
         apertar(code);
       } else {
         toqueCurto(code);
       }
+      soltarFoco();
+      reenviarPremidas();
     }
     function cima(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
+      if (modo === 'segurar') {
+        if (ponteiro === null || (ev && ev.pointerId !== ponteiro)) return;
+      } else if (ev && ev.currentTarget === window) {
+        return;
+      }
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
       b.classList.remove('premido');
       if (ativo) {
         ativo = false;
+        ponteiro = null;
         soltar(code);
       }
+      soltarFoco();
     }
     b.addEventListener('pointerdown', baixo);
     b.addEventListener('pointerup', cima);
     b.addEventListener('pointercancel', cima);
-    b.addEventListener('pointerleave', function (ev) {
-      if (ativo) cima(ev);
-    });
+    if (modo === 'segurar') {
+      window.addEventListener('pointerup', cima);
+      window.addEventListener('pointercancel', cima);
+    }
     pai.appendChild(b);
     return b;
   }
@@ -106,11 +161,13 @@
   botao(acoes, 'Atacar', 'KeyJ', 'segurar');
   const abrirMais = document.createElement('button');
   abrirMais.type = 'button';
+  abrirMais.tabIndex = -1;
   abrirMais.textContent = 'Mais';
   abrirMais.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     ev.stopPropagation();
     desbloquearAudio();
+    soltarFoco();
     mais.hidden = !mais.hidden;
   });
   acoes.appendChild(abrirMais);
@@ -163,7 +220,8 @@
     if (nx > zona) apertar('KeyD'); else soltar('KeyD');
   }
 
-  function soltarStick() {
+  function soltarStick(ev) {
+    if (ev && stickId !== null && ev.pointerId !== stickId) return;
     stickId = null;
     knob.style.transform = '';
     ['KeyW', 'KeyA', 'KeyS', 'KeyD'].forEach(soltar);
@@ -173,9 +231,12 @@
     ev.preventDefault();
     ev.stopPropagation();
     desbloquearAudio();
+    soltarFoco();
+    if (stickId !== null) return;
     stickId = ev.pointerId;
-    stick.setPointerCapture(ev.pointerId);
+    try { stick.setPointerCapture(ev.pointerId); } catch (e) {}
     moverStick(ev.clientX, ev.clientY);
+    reenviarPremidas();
   });
   stick.addEventListener('pointermove', function (ev) {
     if (stickId !== ev.pointerId) return;
@@ -184,9 +245,55 @@
   });
   stick.addEventListener('pointerup', soltarStick);
   stick.addEventListener('pointercancel', soltarStick);
+  window.addEventListener('pointerup', soltarStick);
+  window.addEventListener('pointercancel', soltarStick);
 
-  window.addEventListener('blur', function () {
+  function soltarTudo() {
     Array.from(premidas).forEach(soltar);
     soltarStick();
+    mais.hidden = true;
+  }
+
+  window.addEventListener('blur', soltarTudo);
+  document.addEventListener('focusin', function (ev) {
+    if (menuCampanhaAberto()) return;
+    if (ev.target && raiz.contains(ev.target)) {
+      soltarFoco();
+      reenviarPremidas();
+    }
   });
+
+  const rotas = document.getElementById('rotas');
+  function botaoDaCampanha(alvo) {
+    return alvo && typeof alvo.closest === 'function' ? alvo.closest('#rotas button') : null;
+  }
+  function sincronizarMenu() {
+    const aberto = !!(rotas && !rotas.hidden);
+    raiz.hidden = aberto;
+    if (aberto) soltarTudo();
+  }
+  if (rotas) {
+    new MutationObserver(sincronizarMenu).observe(rotas, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    sincronizarMenu();
+    // No WKWebView o toque pode ativar o cartão em foco, não o botão tocado.
+    document.addEventListener('pointerdown', function (ev) {
+      if (!menuCampanhaAberto()) return;
+      if (!botaoDaCampanha(ev.target) && !(ev.target && rotas.contains(ev.target))) return;
+      ev.preventDefault();
+    }, true);
+    document.addEventListener('pointerup', function (ev) {
+      if (!menuCampanhaAberto()) return;
+      const alvo = document.elementFromPoint(ev.clientX, ev.clientY);
+      const botao = botaoDaCampanha(alvo);
+      if (!botao || botao.disabled) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const ativo = document.activeElement;
+      if (ativo && ativo !== botao && typeof ativo.blur === 'function') ativo.blur();
+      botao.click();
+    }, true);
+  }
 })();

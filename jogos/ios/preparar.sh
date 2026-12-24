@@ -37,4 +37,7 @@ if "/ios/toque.js" not in html:
 pagina.write_text(html, encoding="utf-8")
 PY
 
+# O Xcode às vezes não recopía a pasta Web se só o conteúdo mudou.
+find "$WEB" -exec touch {} +
+
 echo "Jogo web preparado em $WEB"

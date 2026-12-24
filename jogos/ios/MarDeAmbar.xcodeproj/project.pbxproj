@@ -66,6 +66,7 @@
 			buildPhases = (
 				F70EAE7550D91FFDDACDAFE9 /* Preparar jogo web */,
 				C3D5E69C28FD657007E14F0B /* Sources */,
+				53D196F5DB56EBDA9B597764 /* Copiar jogo web */,
 				F655B69BAFEF2B3BE5235508 /* Resources */,
 			);
 			buildRules = (
@@ -125,6 +126,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		53D196F5DB56EBDA9B597764 /* Copiar jogo web */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copiar jogo web";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web\"\nrm -rf \"$DEST\"\nmkdir -p \"$(dirname \"$DEST\")\"\ncp -R \"$SRCROOT/MarDeAmbar/Web\" \"$DEST\"\n";
+		};
 		F70EAE7550D91FFDDACDAFE9 /* Preparar jogo web */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

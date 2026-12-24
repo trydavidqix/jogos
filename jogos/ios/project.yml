@@ -37,6 +37,14 @@ targets:
         script: |
           "$SRCROOT/preparar.sh"
         basedOnDependencyAnalysis: false
+    postCompileScripts:
+      - name: Copiar jogo web
+        script: |
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web"
+          rm -rf "$DEST"
+          mkdir -p "$(dirname "$DEST")"
+          cp -R "$SRCROOT/MarDeAmbar/Web" "$DEST"
+        basedOnDependencyAnalysis: false
 schemes:
   MarDeAmbar:
     build:
