@@ -104,7 +104,6 @@ Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/
 - [stylized cooking cast iron stove.](https://sketchfab.com/3d-models/none-3391abf601bd4a2891d228c748201e8f), de meumh: fogão.
 - [Fantasy Stylized Workbench](https://sketchfab.com/3d-models/none-f14c96bab08345ada35790be5a98bbb8), de jia0: bancada.
 - [Free Pack - Fruits](https://sketchfab.com/3d-models/none-ae101b55893843d7aacc6f2809fec387), de PolyOne Studio: frutas.
-- [A delicious fish with chop board and knife](https://sketchfab.com/3d-models/none-c97aa3f9de2c447aa22d4e478a00841e), de sanjay vadhaiya: tábua com peixe.
 - [Stylized basil pot plant](https://sketchfab.com/3d-models/none-ecc5bdf2230946f2a92cf5be4cf3a34c), de sauti: vasos.
 - [Utensils & Clutter Props](https://sketchfab.com/3d-models/none-0428a83f692a4fc191f183e9903c2009), de Hermit1_CG: utensílios.
 - [Meat](https://sketchfab.com/3d-models/none-7863fa8fb96c4028a67dccc882595c67), de leha_pu: carne.

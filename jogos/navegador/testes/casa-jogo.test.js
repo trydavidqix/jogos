@@ -14,7 +14,7 @@ const cana = () => ({ fase: 'solta', soltar() { this.fase = 'solta' }, largar(..
 const criar = (s = loja()) => new JogoCasa({ chao, mochila: new Mochila({ armas: new InventarioArmas({ storage: s }), storage: s }), pontos, cana: cana() })
 const andar = (j, s, e = {}, az = 0) => { for (let i = 0; i < s * 60; i++) j.passo(1 / 60, e, az) }
 const para = (j, x, z, s = 6) => { for (let i = 0; i < s * 60 && Math.hypot(x - j.mov.pos.x, z - j.mov.pos.z) > .2; i++) { const p = j.mov.pos, dx = x - p.x, dz = z - p.z; j.passo(1 / 60, { x: dx, z: -dz }) } }
-beforeEach(() => { globalThis.localStorage = loja() })
+beforeEach(() => { globalThis.localStorage = loja(); globalThis.window = globalThis })
 
 describe('andar na casa', () => {
   it('da areia sobe a escada, passa a porta e chega à sala', () => {
@@ -32,6 +32,10 @@ describe('andar na casa', () => {
       const q = { ...j.mov.pos }; let saiu = 0; for (let k = 0; k < 8; k++) { andar(j, .5, { x: Math.sin(k * .785), z: Math.cos(k * .785) }); saiu = Math.max(saiu, Math.hypot(j.mov.pos.x - q.x, j.mov.pos.z - q.z)) } expect(saiu, `passeio ${n} em ${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}`).toBeGreaterThan(.3)
     }
   })
+  it('a andar para na borda do deck; a saltar desce', () => {
+    const j = criar(), de = { x: 1.9, y: 3.13, z: 8.74 }; j.mov.colocar(de); andar(j, 1.5, { x: -1, z: 0 }); expect(j.mov.pos.y).toBeGreaterThan(2.7)
+    j.mov.colocar(de); andar(j, 1, { x: -1, z: 0, saltar: true }); andar(j, 1.5); expect(j.mov.pos.y).toBeLessThan(1.6)
+  })
   it('todos os lugares de itens são alcançáveis a pé', () => {
     const S = .16, y0 = chao.piso(INICIO.x, INICIO.z), q = [[0, 0, y0]], v = new Set(), falta = new Set(LUGARES.map((_, i) => i)), m = criar().mov
     for (let k = 0; k < q.length && falta.size; k++) { const [i, j, y] = q[k]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = INICIO.x + (i + a) * S, z = INICIO.z + (j + b) * S, h = m.piso(x, z, y); if (h == null || m.bloqueado(x, z, h)) continue; const c = `${i + a},${j + b},${Math.round(h / .3)}`; if (v.has(c)) continue; v.add(c); q.push([i + a, j + b, h]); for (const f of falta) { const l = LUGARES[f]; if (Math.hypot(l.x - x, l.z - z) < .55 && Math.abs(l.y - h) < .6) falta.delete(f) } } }
@@ -45,15 +49,15 @@ describe('jogar', () => {
     while (j.mochila.apanhar('maca'));
     const k = j.itens.find((x) => !x.levado && x.tipo === 'madeira'); j.mov.colocar({ x: k.x, y: k.y, z: k.z }); andar(j, .1); expect(k.levado).toBe(false); expect(j.eventos.some((e) => e.tipo === 'cheia')).toBe(true)
   })
-  it('percorre polvo, prato, baú e cama e depois pede outro prato', () => {
-    const j = criar(); expect(j.objetivo.id).toBe('polvo'); j.mov.colocar(pontos.fogao); andar(j, .1); expect(j.feitos.has('polvo')).toBe(true); expect(j.pedido.id).toBe('salada'); expect(j.objetivo.id).toBe('juntar')
+  it('percorre lagostas, prato, baú e cama e depois pede outro prato', () => {
+    const j = criar(); expect(j.objetivo).toMatchObject({ id: 'lagostas', x: 5.9, z: 12.2 }); j.mov.colocar(pontos.fogao); andar(j, .1); expect(j.feitos.has('lagostas')).toBe(true); expect(j.pedido.id).toBe('salada'); expect(j.objetivo.id).toBe('juntar')
     for (const t of ['maca', 'banana', 'melancia', 'madeira']) j.mochila.apanhar(t)
     expect(j.objetivo.id).toBe('cozinhar'); j.passo(1 / 60, { pescar: true }); expect(j.eventos.at(-1)).toMatchObject({ tipo: 'abrir', ecra: 'cozinha' })
     j.cozinhou(j.mochila.cozinhar(['maca', 'banana', 'melancia'])); expect(j.efeitos.tem('mola')).toBe(true); expect(j.objetivo.id).toBe('bau'); j.guardou(); expect(j.objetivo.id).toBe('cama')
     j.mov.colocar(pontos.cama); andar(j, .1); j.passo(1 / 60, { pescar: true }); expect(j.mochila.noite).toBe(true); expect(j.objetivo.id).toBe('juntar'); expect(j.pedido.id).toBe('espetinho')
   })
   it('acaba com os seis pratos, sem fechar a casa', () => {
-    const j = criar(); j.feitos = new Set(['polvo', 'cozinhar', 'bau', 'cama']); for (const r of RECEITAS) { for (const t of [...r.com, 'madeira']) j.mochila.apanhar(t); j.cozinhou(j.mochila.cozinhar(r.com)) }
+    const j = criar(); j.feitos = new Set(['lagostas', 'cozinhar', 'bau', 'cama']); for (const r of RECEITAS) { for (const t of [...r.com, 'madeira']) j.mochila.apanhar(t); j.cozinhou(j.mochila.cozinhar(r.com)) }
     expect(j.objetivo.id).toBe('fim'); expect(j.pedido).toBe(null); expect(j.terminada).toBe(false); expect(j.eventos.filter((e) => e.tipo === 'fim').length).toBe(1)
   })
   it('pesca à beira da água, com bónus de concha na hora certa', () => {
@@ -74,6 +78,6 @@ describe('gravar', () => {
     const j = criar(globalThis.localStorage), v = new Passeio(j, pronto()); const i = j.itens[3]; j.mov.colocar({ x: i.x, y: i.y, z: i.z }); andar(j, .5); expect(v.salvar()).toBe(true)
     const k = criar(globalThis.localStorage), w = new Passeio(k, pronto()); expect(retomar(w, ler(SAVE))).toBe(true); expect(k.itens.find((x) => x.i === i.i).levado).toBe(true); expect(k.mov.pos.x).toBeCloseTo(j.seguro.x, 3)
   })
-  it.each([null, 3, {}, { feitos: ['x'], levados: [], pos: { x: 2.4, y: .7, z: -13.2, rumo: 0 } }, { feitos: [], levados: [99], pos: { x: 2.4, y: .7, z: -13.2, rumo: 0 } }, { feitos: [], levados: [], pos: { x: 900, y: 0, z: 0, rumo: 0 } }])('recusa gravação estranha %#', (d) => { const j = criar(), v = new Passeio(j, pronto()); expect(retomar(v, d)).toBe(false); expect(j.objetivo.id).toBe('polvo') })
+  it.each([null, 3, {}, { feitos: ['x'], levados: [], pos: { x: 2.4, y: .7, z: -13.2, rumo: 0 } }, { feitos: [], levados: [99], pos: { x: 2.4, y: .7, z: -13.2, rumo: 0 } }, { feitos: [], levados: [], pos: { x: 900, y: 0, z: 0, rumo: 0 } }])('recusa gravação estranha %#', (d) => { const j = criar(), v = new Passeio(j, pronto()); expect(retomar(v, d)).toBe(false); expect(j.objetivo.id).toBe('lagostas') })
   it('duas misturas erradas chamam a raposa', () => { const j = criar(), v = new Passeio(j, pronto()); for (let n = 0; n < 2; n++) { j.eventos.length = 0; j.emitir('mistura', { motivo: 'mistura' }); v.observar(1 / 60) } expect(v.pedido).toBeGreaterThan(0) })
 })

@@ -19,7 +19,7 @@ const SVGS = {
   setaDir: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l10 10-10 10"/></svg>',
   estrelaCheia: '<svg viewBox="0 0 32 32"><path fill="#e8b64a" stroke="#7a4a2c" stroke-width="2" stroke-linejoin="round" d="M16 3l4 8 9 1-6.5 6.3 1.5 8.7L16 22.8 8 27l1.5-8.7L3 12l9-1Z"/></svg>',
   estrelaVazia: '<svg viewBox="0 0 32 32"><path fill="#e5cfa2" stroke="#9e7446" stroke-width="2" stroke-linejoin="round" d="M16 3l4 8 9 1-6.5 6.3 1.5 8.7L16 22.8 8 27l1.5-8.7L3 12l9-1Z"/></svg>',
-  polvo: '<svg viewBox="0 0 64 64" fill="none" stroke="#5b221c" stroke-width="2.6" stroke-linejoin="round"><path fill="#c45042" d="M16 28c0-11 7-19 16-19s16 8 16 19c0 6-3 10-7 12 4 3 10 2 11 8 1 5-6 8-11 4-2-2-4-4-5-6-1 5-2 10-4 10s-3-5-4-10c-1 2-3 4-5 6-5 4-12 1-11-4 1-6 7-5 11-8-4-2-7-6-7-12Z"/><circle cx="26" cy="27" r="3" fill="#fff4dc"/><circle cx="38" cy="27" r="3" fill="#fff4dc"/></svg>',
+  lagosta: '<svg viewBox="0 0 64 64" fill="#cf3b2e" stroke="#5b221c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M27 20C24 10 18 6 12 6M37 20c3-10 9-14 15-14M24 34l-9 4M24 40l-8 6M40 34l9 4M40 40l8 6"/><path d="M22 28C10 28 6 20 8 12c4 1 6 4 7 7 2-3 5-4 8-3 1 5-1 8-4 9ZM42 28c12 0 16-8 14-16-4 1-6 4-7 7-2-3-5-4-8-3-1 5 1 8 4 9Z"/><path d="M32 16c7 0 11 6 11 14 0 9-4 18-6 24H27c-2-6-6-15-6-24 0-8 4-14 11-14Z"/><path d="M27 54l-6 6h22l-6-6Z"/><path fill="none" d="M23 38h18M25 46h14"/><circle cx="28" cy="25" r="2" fill="#2a1512"/><circle cx="36" cy="25" r="2" fill="#2a1512"/></svg>',
   pecaChefe: '<svg viewBox="0 0 48 48" fill="none" stroke="#5c3318" stroke-width="2.5" stroke-linejoin="round"><path fill="#e8b64a" d="M24 5l15 9v20l-15 9-15-9V14Z"/><circle cx="24" cy="24" r="7" fill="#3f6f96"/></svg>',
   arma: '<svg viewBox="0 0 64 64" fill="none" stroke="#4f2d18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50L48 16"/><path fill="#3f6f96" d="M40 12l12 0 0 12-6-6Z"/><circle cx="14" cy="50" r="5" fill="#e8b64a"/></svg>',
   // Efeitos dos pratos
@@ -49,7 +49,7 @@ function criarSvg(chave, classe = '') {
   const txt = SVGS[chave] || SVGS.it_padrao
   let el
   if (parserSvg) {
-    const doc = parserSvg.parseFromString(txt, 'image/svg+xml')
+    const doc = parserSvg.parseFromString(txt.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml')
     el = document.importNode(doc.documentElement, true)
   } else {
     el = document.createElement('span')
@@ -487,7 +487,7 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
           const b = criarNo('span', i < retornoCozinha.certos ? 'cp-bola-c acesa' : 'cp-bola-c')
           bolas.append(b)
         }
-        areaRet.append(bolas, criarNo('span', '', 'Quase! Tenta outra mistura'))
+        areaRet.append(bolas, criarNo('span', '', 'Quase! Tente outra mistura'))
       } else if (retornoCozinha?.tipo === 'lenha') {
         areaRet.append(criarNo('span', '', 'Precisa de madeira para o fogo!'))
       } else {
@@ -707,7 +707,7 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
         { chave: 'concha', nome: 'Conchas', precisa: custo.conchas, tem: rec.conchas, svg: null },
         { chave: 'pecaChefe', nome: 'Peças', precisa: custo.pecasChefe, tem: rec.pecasChefe, svg: 'pecaChefe' },
       ]
-      for (const ic of itensCusto) {
+      for (const ic of itensCusto.filter((i) => i.precisa > 0)) {
         const falta = ic.tem < ic.precisa
         const pill = criarNo('div', falta ? 'cp-custo-item falta' : 'cp-custo-item')
         pill.append(
@@ -841,8 +841,8 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
       pedidoEl.hidden = true
       return
     }
-    const polvo = criarNo('div', 'cp-pedido-polvo')
-    polvo.append(criarSvg('polvo'))
+    const lagosta = criarNo('div', 'cp-pedido-lagosta')
+    lagosta.append(criarSvg('lagosta'))
 
     const prato = criarNo('div', 'cp-pedido-prato')
     prato.append(criarPratoSvg(rec.id, true))
@@ -859,7 +859,7 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
       lista.append(criarNo('span', 'cp-mini-ing duvida', '?'))
     }
 
-    pedidoEl.append(polvo, prato, lista)
+    pedidoEl.append(lagosta, prato, lista)
     pedidoEl.hidden = false
   }
 

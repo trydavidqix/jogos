@@ -6,6 +6,7 @@ import {
   addTabua, addTubo, addCilindroOrg, addTufo,
   geoPeixe, geoFruta,
 } from '../../fase1/aldeia/base.js'
+import { umaCoxa } from './separar.js'
 import { normalizarModelo, extrairNosComMalha } from './carregador.js'
 
 const { sin, cos, max, PI } = Math
@@ -17,11 +18,11 @@ export const TIPOS_ITEM = [
 
 // Regras de correspondência de nomes (PT/EN) para extrair as 5 frutas de frutas.glb
 const REGRAS_FRUTA = [
-  { tipo: 'maca', alt: 0.16, exato: /apple|maca|maçã/i, parecido: /pear|peach|plum|cherry|tomato|persimmon|berry|pomegranate/i },
+  { tipo: 'maca', alt: 0.16, exato: /(^|[^e])apple|maca/i, parecido: /pear|peach|plum|cherry|tomato|persimmon|berry|pomegranate/i },
   { tipo: 'banana', alt: 0.20, exato: /banana|plantain/i, parecido: /corn|pepper|chilli|lemon|mango|papaya/i },
-  { tipo: 'melancia', alt: 0.28, exato: /watermelon|melancia/i, parecido: /melon|cantaloupe|pumpkin|squash|gourd/i },
+  { tipo: 'melancia', alt: 0.28, exato: /watermelon.?2|melancia/i, parecido: /melon|cantaloupe|pumpkin|squash|gourd/i },
   { tipo: 'abacaxi', alt: 0.27, exato: /pineapple|abacaxi|ananas/i, parecido: /dragon|papaya|mango|pear|strawberry|avocado/i },
-  { tipo: 'coco', alt: 0.20, exato: /coconut|coco(?!a)/i, parecido: /kiwi|avocado|orange|cocoa|pomegranate|lime|nut|lemon/i },
+  { tipo: 'coco', alt: 0.20, exato: /coconut.?4|coco(?!a|n)/i, parecido: /kiwi|avocado|orange|cocoa|pomegranate|lime|nut|lemon/i },
 ]
 
 function limparTexto(s) {
@@ -169,7 +170,7 @@ export function criarFabricaItens(T, glbs, mats) {
   }
 
   if (glbs.carne) {
-    prototipos.set('carne', normalizarModelo(T, glbs.carne, 0.24, { nome: 'item-carne', clonar: true, porMaior: true }).grupo)
+    prototipos.set('carne', normalizarModelo(T, umaCoxa(T, glbs.carne), 0.26, { nome: 'item-carne', clonar: true, porMaior: true }).grupo)
   } else {
     prototipos.set('carne', criarItemReserva(T, 'carne', mats))
   }

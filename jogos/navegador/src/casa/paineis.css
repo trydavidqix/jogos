@@ -124,7 +124,7 @@
 /* Bolhas de efeitos ativos no canto superior esquerdo */
 .cp-efeitos {
   position: absolute;
-  top: 14px;
+  top: 196px;
   left: 16px;
   display: flex;
   gap: 10px;
@@ -185,12 +185,11 @@
   line-height: 1.2;
 }
 
-/* Balão de pedido do polvo */
+/* Balão de pedido das lagostas */
 .cp-pedido {
   position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 116px;
+  left: 2%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -201,7 +200,7 @@
   box-shadow: inset 0 0 0 2px #e4c995, 0 6px 18px rgba(26, 14, 8, 0.36);
 }
 
-.cp-pedido-polvo {
+.cp-pedido-lagosta {
   width: 38px;
   height: 38px;
   flex: 0 0 auto;

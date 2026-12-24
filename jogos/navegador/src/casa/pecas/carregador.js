@@ -11,7 +11,7 @@ export const ARQUIVOS_CASA = {
   bancada: 'bancada.glb',
   fogao: 'fogao.glb',
   panela: 'panela.glb',
-  peixe: 'peixe.glb',
+  peixe: '../mapa/acervo/cardume.glb',
   frutas: 'frutas.glb',
   carne: 'carne.glb',
   utensilios: 'utensilios.glb',

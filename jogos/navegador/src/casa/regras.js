@@ -13,11 +13,11 @@ export const ITENS = {
 export const TIPOS = Object.keys(ITENS)
 export const COMIDA = TIPOS.filter((t) => t !== 'madeira' && t !== 'concha')
 
-/** Cada prato dá um efeito bom e curto. pista: ingredientes que o polvo mostra; os outros ficam por descobrir. */
+/** Cada prato dá um efeito bom e curto. pista: ingredientes que as lagostas mostram; os outros ficam por descobrir. */
 export const RECEITAS = [
   { id: 'espetinho', nome: 'Espetinho do cais', com: ['peixe', 'tempero'], pista: ['peixe'], efeito: 'vento', dura: 60, diz: 'Pernas de vento!' },
   { id: 'salada', nome: 'Salada do sol', com: ['maca', 'banana', 'melancia'], pista: ['melancia'], efeito: 'mola', dura: 60, diz: 'Pulo de mola!' },
-  { id: 'moqueca', nome: 'Moqueca do polvo', com: ['peixe', 'coco', 'tempero'], pista: ['coco', 'peixe'], efeito: 'brilho', dura: 90, diz: 'Você está brilhando!' },
+  { id: 'moqueca', nome: 'Moqueca da ilha', com: ['peixe', 'coco', 'tempero'], pista: ['coco', 'peixe'], efeito: 'brilho', dura: 90, diz: 'Você está brilhando!' },
   { id: 'assado', nome: 'Assado da fogueira', com: ['carne', 'tempero'], pista: ['carne'], efeito: 'ima', dura: 60, diz: 'As coisas vêm até você!' },
   { id: 'suco', nome: 'Suco da tarde', com: ['abacaxi', 'coco'], pista: ['abacaxi'], efeito: 'pluma', dura: 60, diz: 'Leve como pluma!' },
   { id: 'bolo', nome: 'Bolo arco-íris', com: ['banana', 'coco', 'maca'], pista: ['banana', 'maca'], efeito: 'cores', dura: 90, diz: 'Um rastro de cores!' },

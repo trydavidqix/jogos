@@ -69,16 +69,16 @@ export async function carregarPecas(T, GLTFLoader, base = '/casa/') {
   const nivelAgua = 5 * ESCALA // 0,55 m
   const pisoSala = amostrarPiso(2.75, -0.80, 26 * ESCALA)
   const pisoAlpendre = amostrarPiso(2.97, -4.50, 27 * ESCALA)
-  const pisoDeck = amostrarPiso(1.55, 6.20, 29.5 * ESCALA)
+  const pisoDeck = amostrarPiso(-0.7, 6.60, 29.5 * ESCALA)
 
   // === 2. POSIÇÕES FINAIS EM METROS (conforme CONTRATO.md) ===
   // Baú dentro da sala encostado à parede oeste (x = 0,99..4,62; z = -2,75..1,43)
   const posBau = { x: 1.48, y: amostrarPiso(1.48, -0.75, pisoSala), z: -0.75 }
   // Bancada no alpendre encostada à parede da casa, a leste da porta (porta: x = 2,20..3,74)
   const posBancada = { x: 4.85, y: amostrarPiso(4.85, -3.45, pisoAlpendre), z: -3.45 }
-  // Fogão no deck de trás ao lado do polvo (polvo perto de x = 3,08, z = 5,72)
-  const posFogao = { x: 1.55, y: amostrarPiso(1.55, 5.45, pisoDeck), z: 5.45 }
-  const posPolvo = { x: 28 * ESCALA, y: pisoDeck, z: 52 * ESCALA }
+  // Fogão no deck de trás, ao lado da mesa das lagostas (perto de x = 3,08, z = 5,72)
+  const posFogao = { x: 0.75, y: pisoDeck, z: 5.0 }
+  const posMesa = { x: 28 * ESCALA, y: pisoDeck, z: 52 * ESCALA }
 
   // === 3. MONTAGEM DOS MÓVEIS GLB (medidos por Box3, assentados e centrados) ===
   const bau = montarBau(T, glbs, mats)
@@ -210,7 +210,7 @@ export async function carregarPecas(T, GLTFLoader, base = '/casa/') {
     { x0: -5.86, x1: -5.58, z0: 3.66, z1: 9.12, y0: pisoDeck, y1: pisoDeck + 1.2 },
     { x0: 5.80, x1: 6.08, z0: 3.66, z1: 9.12, y0: pisoDeck, y1: pisoDeck + 1.2 },
 
-    // Móveis: baú, cama no fundo da sala, bancada no alpendre, fogão e polvo no deck
+    // Móveis: baú, cama no fundo da sala, bancada no alpendre, fogão e mesa das lagostas no deck
     {
       x0: posBau.x - bau.tamanho.z * 0.52,
       x1: posBau.x + bau.tamanho.z * 0.52,
@@ -236,7 +236,7 @@ export async function carregarPecas(T, GLTFLoader, base = '/casa/') {
       y0: posFogao.y,
       y1: posFogao.y + 1.4,
     },
-    { x: posPolvo.x, z: posPolvo.z, r: 0.72, y0: pisoDeck, y1: pisoDeck + 1.2 },
+    { x: posMesa.x, z: posMesa.z, r: 0.72, y0: pisoDeck, y1: pisoDeck + 1.2 },
 
     // Postes do varal, apoio de preparo, barris e vasos
     ...vida.colisores,

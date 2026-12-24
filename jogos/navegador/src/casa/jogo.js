@@ -2,7 +2,7 @@
 import { Movimento } from '../heroi/controlo.js'
 import { Pesca } from '../sistemas/pesca.js'
 import { CORPO, DEGRAU, FUNDO, INICIO, LUGARES, rampa } from './plano.js'
-import { Efeitos, ITENS, RECEITAS, receita, sortear } from './regras.js'
+import { COMIDA, Efeitos, ITENS, RECEITAS, receita, sortear } from './regras.js'
 
 const { abs, atan2, cos, exp, hypot, max, min, sin } = Math
 const dist = (a, b) => hypot(a.x - b.x, a.z - b.z), alturaPulo = 1.16, FOLGA = .17
@@ -13,7 +13,7 @@ class Passo extends Movimento {
     const y = p.y ?? this.jogo.chao.piso(p.x, p.z) ?? 0
     Object.assign(this.fisica, { x: p.x, y, z: p.z }); Object.assign(this.pos, this.fisica); Object.assign(this.publicada, this.pos)
     this.angulo = p.rumo ?? 0; this.acumulador = this.saltoPendente = this.impacto = this.acelera = this.velocidade = this.vx = this.vy = this.vz = this.tempoAceno = this.fundo = 0
-    this.coyote = .12; this.noChao = true; this.fracaoSalto = 1; this.derrapa = this.molhado = false; this.estado = 'parado'; this.base = y
+    this.coyote = .12; this.noChao = true; this.fracaoSalto = 1; this.derrapa = this.molhado = false; this.estado = 'parado'; this.base = y; this.livre = null
   }
   /** Altura onde a sola assenta: chão, móveis e, dentro de água, um pouco mais fundo. */
   piso(x, z, y = Infinity) {
@@ -43,8 +43,11 @@ class Passo extends Movimento {
   mover(dt, alvo, direcao) {
     const p = this.fisica, { x, y, z } = p; this.fundo = this.noChao ? this.jogo.chao.agua(x, z, y) : 0; this.molhado = this.fundo > 1
     super.mover(dt, this.molhado ? alvo * .6 : alvo, direcao)
-    const cabe = (a, b) => { const h = this.piso(a, b, y); return h != null && !(!this.noChao && h > y + .02) && !this.bloqueado(a, b, this.noChao ? max(h, y - .05) : y) }
-    if (!cabe(p.x, p.z) && cabe(x, z)) {
+    // a andar para na borda do deck; para descer dali, salta-se
+    const cabe = (a, b) => { const h = this.piso(a, b, y); return h != null && !(!this.noChao && h > y + .02) && !(this.noChao && h < y - .9 && rampa(a, b) == null) && !this.bloqueado(a, b, this.noChao ? max(h, y - .05) : y) }
+    if (cabe(p.x, p.z)) this.livre = { x: p.x, z: p.z }
+    else if (!cabe(x, z)) { if (this.livre && cabe(this.livre.x, this.livre.z)) { p.x = this.livre.x; p.z = this.livre.z; this.vx = this.vz = this.velocidade = 0 } }
+    else {
       const dx = p.x - x, dz = p.z - z
       if (abs(dx) >= abs(dz) ? cabe(x + dx, z) : !cabe(x, z + dz) && cabe(x + dx, z)) p.z = z; else if (cabe(x, z + dz)) p.x = x; else { p.x = x; p.z = z }
       this.vx = (p.x - x) / dt; this.vz = (p.z - z) / dt; this.velocidade = hypot(this.vx, this.vz)
@@ -58,8 +61,9 @@ class Passo extends Movimento {
 }
 function fora(c, x, z) { if (c.r != null) return hypot(x - c.x, z - c.z) - c.r; const a = max(c.x0 - x, x - c.x1), b = max(c.z0 - z, z - c.z1); return hypot(max(0, a), max(0, b)) + min(0, max(a, b)) }
 
-const textos = { polvo: 'Quem mora no deck de trás?', juntar: 'O que falta para o prato?', cozinhar: 'Experimente na panela', bau: 'Guarde alguma coisa no baú', cama: 'A cama está pronta', fim: 'A casa é sua' }
-export const PARTES = ['polvo', 'cozinhar', 'bau', 'cama']
+const textos = { lagostas: 'Quem está à mesa lá atrás?', juntar: 'O que falta para o prato?', cozinhar: 'Experimente na panela', bau: 'Guarde alguma coisa no baú', cama: 'A cama está pronta', fim: 'A casa é sua' }
+const ESCADAS = { frente: { x: 2.4, y: .8, z: -10.6 }, tras: { x: 5.9, y: 1.2, z: 12.2 } }
+export const PARTES = ['lagostas', 'cozinhar', 'bau', 'cama']
 
 export class JogoCasa {
   /** pontos: {bau, cama, bancada, fogao}; volumes: móveis {x0,x1,z0,z1,y0,y1} ou {x,z,r,y0,y1}. */
@@ -78,18 +82,22 @@ export class JogoCasa {
   voltar(pedido = false) { this.largar(); this.mov.colocar(this.seguro); this.emitir('voltar', pedido ? { pedido } : {}) }
   largar() { if (this.pesca.fase && this.cana) this.pesca.largar(this.cana); this.forca = 0 }
   get modo() { return this.pesca.fase ? 'pesca' : this.mov.molhado ? 'agua' : 'pe' }
-  /** Prato que o polvo quer agora. */
-  get pedido() { return this.feitos.has('polvo') ? RECEITAS_ORDEM.find((r) => !this.mochila.receitas.includes(r.id)) ?? null : null }
+  /** Prato que as lagostas querem agora. */
+  get pedido() { return this.feitos.has('lagostas') ? RECEITAS_ORDEM.find((r) => !this.mochila.receitas.includes(r.id)) ?? null : null }
   /** O que falta e já se sabe: os ingredientes da pista e a lenha. O resto é para descobrir. */
   get falta() { const r = this.pedido; return r ? [...r.pista, 'madeira'].filter((t) => this.mochila.tem(t) < 1) : [] }
   get objetivo() {
     const f = this.feitos, { fogao, bau, cama } = this.pontos; let id = 'fim', a = fogao
-    if (!f.has('polvo')) id = 'polvo'
+    if (!f.has('lagostas')) id = 'lagostas'
     else if (f.has('cozinhar') && !f.has('bau')) { id = 'bau'; a = bau } else if (f.has('cozinhar') && !f.has('cama')) { id = 'cama'; a = cama }
     else if (this.pedido) {
       id = 'cozinhar'; const p = this.mov.pos, l = this.falta
-      if (l.length) { id = 'juntar'; const v = this.itens.filter((i) => !i.levado && l.includes(i.tipo)).sort((x, y) => dist(x, p) - dist(y, p)); a = v[0] ?? (l.includes('peixe') ? { x: 2, y: .9, z: -14 } : fogao) }
+      // sem comida que chegue, mostra a mais próxima, seja qual for: a escolha é de quem joga
+      const pouca = COMIDA.reduce((n, t) => n + min(1, this.mochila.tem(t)), 0) < this.pedido.com.length, serve = l.length ? l : COMIDA
+      if (l.length || pouca) { id = 'juntar'; const v = this.itens.filter((i) => !i.levado && serve.includes(i.tipo) && (l.length || !this.mochila.tem(i.tipo))).sort((x, y) => dist(x, p) - dist(y, p)); a = v[0] ?? (l.includes('peixe') ? { x: 2, y: .9, z: -14 } : fogao) }
     }
+    // a seta leva primeiro à escada certa, em vez de apontar através da casa
+    const p = this.mov.pos, zona = (q) => q.y < 2.6 ? '' : q.z > 3 ? 'tras' : 'frente', la = zona(a); if (la && la !== zona(p)) a = ESCADAS[la]
     return { id, texto: textos[id], x: a.x, y: a.y ?? 0, z: a.z }
   }
   /** Água à frente onde a boia pode cair. */
@@ -125,7 +133,7 @@ export class JogoCasa {
     }
     this.perto = null; let menor = 1.15; for (const [n, q] of Object.entries(this.pontos)) { if (n === 'porta') continue; const d = dist(p, q); if (d < menor && abs(q.y - p.y) < .9) { menor = d; this.perto = n } }
     if (!this.perto && m.noChao && !this.pesca.fase && m.velocidade < .3 && this.cana && this.aguaAFrente()) this.perto = 'agua'
-    if (this.perto === 'fogao') this.marcar('polvo')
+    if (this.perto === 'fogao') this.marcar('lagostas')
   }
   agir() {
     if (this.perto === 'agua') { this.boia = this.aguaAFrente(); if (this.boia) { this.pesca.lancar(this.cana); this.emitir('lancou') } return }
