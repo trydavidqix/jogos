@@ -1,5 +1,7 @@
 # Créditos
 
+Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta lista seguem a licença de cada um; o que fica de fora da MIT está no [README](README.md#licença).
+
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`, incluindo `movement-footstep.mp3`: gerados com ElevenLabs CLI no plano Free (elevenlabs.io), só para uso não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
 - Sons `weapon-*`, `element-*`, `vehicle-*` e `movement-dash`, `-slide`, `-roll`, `-climb` e `-vault`: feitos por síntese em `jogos/navegador/ferramentas/sons.py`, originais do projeto.
 - Céu, texturas e modelos de `jogos/base3d/arte`: [Poly Haven](https://polyhaven.com), CC0. Lista exata em `ferramentas/assets.json`.
