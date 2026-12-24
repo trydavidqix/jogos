@@ -140,6 +140,32 @@ export class Canais {
     }
   }
 
+  /** Só o relevo cavado, em texto curto. A água volta a correr sozinha desde a nascente. */
+  guardar() {
+    return Array.from(this.cava, h => h === 0 ? '.' : Math.round((h + .065) / (this.grade.funda + .065) * 35).toString(36))
+      .join('').replace(/\.{3,}/g, s => '(' + s.length + ')')
+  }
+
+  repor(texto) {
+    if (typeof texto !== 'string' || texto.length > this.cava.length) return false
+    const { funda } = this.grade, total = this.cava.length
+    let k = 0
+    const novo = new Float32Array(total)
+    for (const [parte, vazio] of texto.matchAll(/\((\d{1,5})\)|[0-9a-z.]|[^]/g)) {
+      if (vazio) k += +vazio
+      else if (!/^[0-9a-z.]$/.test(parte) || k >= total) return false
+      else { if (parte !== '.') novo[k] = parseInt(parte, 36) / 35 * (funda + .065) - .065; k++ }
+    }
+    if (k !== total) return false
+    for (k = 0; k < total; k++) {
+      if (this.pedra[k] || !novo[k] || this.cava[k] >= .1 && novo[k] < this.cava[k]) continue
+      if (this.cava[k] < .1 && novo[k] >= .1) this.abertos.push(k)
+      this.cava[k] = novo[k]
+    }
+    this.versao++; this.relevo++
+    return true
+  }
+
   passo(dt) {
     const passos = Math.ceil(dt * 30)
     for (let i = 0; i < passos; i++) this.avancar(dt / passos)

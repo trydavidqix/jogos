@@ -15,6 +15,7 @@ fase = {
   achados: [[nome, pergunta, desenho, som, (jogo, pos) => bool]], oito, o último é o peixe do lago
   estado(jogo), repor(jogo, dados) => bool
   quieto(jogo), cabe(jogo, pos)            opcionais: onde se pode parar (a nado, por exemplo) e onde se pode retomar
+  andou(jogo)                              opcional: está a correr bem sem se aproximar do objetivo
 }
 */
 export class Guia {
@@ -60,7 +61,7 @@ export class Guia {
     const d = Math.hypot(o.x - p.x, o.z - p.z)
     if (o.id !== this.alvo) { this.alvo = o.id; this.menor = d; this.parado = 0; this.sinal = false }
     // passear não conta como erro: só mostra o caminho, sem abrir nada
-    if (d < this.menor - 1) { this.menor = d; this.parado = 0; this.sinal = false } else if ((this.parado += dt) > 30) this.sinal = true
+    if (d < this.menor - 1 || f.andou?.(j)) { this.menor = d; this.parado = 0; this.sinal = false } else if ((this.parado += dt) > 30) this.sinal = true
     if (f.desafio(j)) this.rodada.tempo += dt
     if (f.errou(this, j)) { this.caidas++; falhar(this.rodada); if (this.caidas % 2 === 0) this.pedido = .5 }
     for (const { tipo } of j.eventos) {
@@ -76,8 +77,8 @@ export class Guia {
   recomecar() { this.confirma = false; this.tela = ''; this.jogo.reiniciar(); this.zerar(); this.aplicar(); this.salvar() }
   salvar() {
     if (!this.p.iniciado) return false
-    const j = this.jogo; gravar(CHAVE, this.p)
-    return gravar(this.fase.save, { segredos: this.segredos, ...(j.terminada ? { feitos: [], pos: null } : { feitos: [...j.feitos], ...this.fase.estado(j), pos: { ...j.seguro } }) })
+    const j = this.jogo, s = j.seguro; gravar(CHAVE, this.p)
+    return gravar(this.fase.save, { segredos: this.segredos, ...(j.terminada ? { feitos: [], pos: null } : { feitos: [...j.feitos], ...this.fase.estado(j), pos: { ...s, y: s.y ?? j.mov.piso(s.x, s.z) } }) })
   }
 }
 
