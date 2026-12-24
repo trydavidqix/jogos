@@ -28,6 +28,7 @@ import {criarLuz} from './visual/luz.js'
 import {criarVista} from './sistemas/vista.js'
 import {animar} from './sistemas/ritmo.js'
 import {criarPassagem} from './mapa/templo.js'
+import {criarVigilia} from './mapa/noturnos.js'
 import {criarAmbiente} from './mapa/ambiente.js'
 import {criarFauna} from './fauna/fauna.js'
 import {criarNado} from './heroi/nado.js'
@@ -87,6 +88,8 @@ let heroi, cana, painel, nado, poseForte, poseAgil, poseArma, naMao, trocando = 
 const mov=new Travessia(mundo.obstaculo,mundo.solo,mundo.rocha)
 const parametros=new URLSearchParams(location.search)
 const ambiente=criarAmbiente(cena,luz.sol,mundo.campina,materiais,parametros)
+let noturnos=null
+const vigilia=await criarVigilia(cena,mundo)
 const fauna=criarFauna(cena,materiais)
 const abismo=criarAbismo(cena,materiais)
 // Quatro pontos na superfície e quatro no mergulho. Reutiliza os programas
@@ -330,6 +333,8 @@ function quadro(dt) {
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
   if(campanha)expedicao.passo(dt,e)
+  if(!mov.galeria)ambiente.relogio.passo(dt)
+  noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
   armas.passo(dt,mov,campanha?mov.galeria:null,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos)
   if(armas.golpe){gesto=forcado=null}
@@ -446,7 +451,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { get noturnos(){return noturnos}, ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, voo, mundo, evo, armas, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.

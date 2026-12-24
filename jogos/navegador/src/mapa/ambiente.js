@@ -84,7 +84,6 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
     horizonte.setRGB(faixa.x,faixa.y,faixa.z)
     nevoa.color.copy(claro).lerp(horizonte,faixa.w*.87).lerp(cinza,clima.w)
     nevoa.density=.0104+.017*clima.w
-    if(!mov.galeria)relogio.passo(dt)
     relogio.luz(hora)
     if(submerso||mov.galeria)hora.set(0,0,0)
     const {x:tarde,y:noite,z:manha}=hora
@@ -100,6 +99,8 @@ export function criarAmbiente(cena,sol,campina,mapas,parametros){
       nevoa.color.copy(horizonte).multiplyScalar(1-.36*fundo)
       nevoa.density=.051+.015*fundo
     }
+    // Desenhar estrelas só nos pixels que o relevo deixou abertos.
+    campina.esfera.renderOrder=noite>0?5:-5
     campina.esfera.visible=!submerso
     campina.mostrarFundo(submerso)
     cena.background.copy(nevoa.color)
