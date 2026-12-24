@@ -8,6 +8,8 @@ export const rotas=[
   cores(0xb76f51,0x9ca837,0xe5a66c,0xed833b,0x286dd7,0xffcd86,0xffd49c),
   cores(0x287360,0x299868,0xdb9760,0x28ca89,0x1e72bb,0x85eac4,0xffe6a3),
   cores(0x81405a,0x674157,0xad6d5f,0xae4a42,0x552255,0xff784d,0xffb26d),
+  cores(0x4470c7,0xaed6f5,0x77afe7,0x93d2fa,0x214ab5,0x88d7ff,0xffedde),
+  cores(0x9372cd,0x62baa5,0xf0cd91,0xf678cc,0x4c46d3,0xffbee6,0xffede0),
 ]
 
 const ceu=`
@@ -36,11 +38,15 @@ const agua=`
   c=mix(c,vec3(1.36,1.6,1.55),1.-smoothstep(.3,.54,borda));`
 
 const canais={
+  5:`float banco=smoothstep(.04,.77,cos(v.x*.49)+sin(z*.72+tempo*.14)+.13*ondula);
+    vec3 c=mix(vec3(.36,.39,.91),vec3(1.48,1.22,1.63),banco);`,
   3:`float calor=.5+.24*ondula+.17*cos(.62*v.x+.4*z+tempo);
     vec3 c=mix(vec3(.64,.023,.009),vec3(2.5,.38,.015),smoothstep(.17,.57,calor));
     c+=vec3(1.7,.95,.1)*smoothstep(.67,.73,calor);`
 }
 const acabamento={
+  4:`float gelo=smoothstep(.48,.72,sin(vMapUv.x*3.1+vMapUv.y+tom)*cos(vMapUv.y*3.));
+     diffuseColor.rgb=mix(vec3(.85,.96,1.),vec3(.59,.82,1.),gelo)*(.87+.41*tom);`,
   3:`float calor=1.-smoothstep(.119,.155,tom);
      float pulso=.82+.17*sin(relogio*1.35+vMapUv.y*1.9);
      totalEmissiveRadiance+=vec3(1.98,.25,.012)*calor*calor*pulso;`
@@ -80,7 +86,7 @@ function pintarPiso(m,r,t,tempo,ponte){
   }
   color.needsUpdate=true
   const mat=m.material
-  mat.normalScale.setScalar(.24)
+  mat.normalScale.setScalar(r.i===4?.075:.24)
   mat.customProgramCacheKey=()=>`rota-pintada-${r.i}-${ponte}`
   mat.onBeforeCompile=s=>{
     s.uniforms.relogio=tempo
@@ -143,7 +149,8 @@ export function pintarRota(cena,r,mapas){
   mar.material.fragmentShader=superficie(canais[r.i]??agua)
   for(const m of cena.children){
     const mat=m.material,geo=m.geometry?.type
-    if(m.userData.peca==='penha'&&r.i===3)filtrarCascalho(m)
+    if(m.userData.peca==='penha'&&[3,4].includes(r.i))filtrarCascalho(m)
+    if(m.userData.peca==='penha'&&r.i===4)mat.defines.NEVE=1
     if(m.userData.peca==='penha'&&r.i===2)mat.defines.COPAS_VERDES=1
     if(m.userData.peca==='cristal'&&r.i===3){
       mat.emissive.set(0xff490a)
@@ -151,7 +158,7 @@ export function pintarRota(cena,r,mapas){
     }
     if(m.isDirectionalLight){
       m.color.copy(t.sol)
-      m.intensity=3.65
+      m.intensity=r.i===4?3.15:3.65
     }else if(m.isHemisphereLight){
       m.color.set(0xd0eeff).lerp(t.ceu,.23)
       m.groundColor.copy(t.caminho).lerp(t.ceu,.42)

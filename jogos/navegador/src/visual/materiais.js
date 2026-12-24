@@ -197,6 +197,13 @@ export function revestir(mat,tipo,mapas,tempo){
         detalhe=vec3(dn.x,dn.y,dn.y)*.55;
         cor=diffuseColor.rgb*(.37+1.69*fibra.r)*vec3(1.,1.01,1.02);
       `:`
+        #ifdef NEVE
+          if(diffuseColor.r>.54){
+            cor=mix(vec3(.26,.55,.92),vec3(.86,.95,1.),smoothstep(-.45,.82,nMundo.y));
+            detalhe=vec3(0.);
+            arm=vec2(1.,.55);
+          }else
+        #endif
         #ifdef COPAS_VERDES
           // Folhas da árvore-mãe no lote de rochas. A cor da instância
           // distingue as copas do granito esverdeado.
