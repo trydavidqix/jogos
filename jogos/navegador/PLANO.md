@@ -85,6 +85,7 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
+- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Desenhos do bilhete (`src/mapa/desenhos.js`, ver em `desenhos.html`) aprovados, por ligar nas etapas 2 a 4. Etapas 2 a 6 pendentes.
 - [x] Noite, com seis lobos só de noite. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
 - [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.
