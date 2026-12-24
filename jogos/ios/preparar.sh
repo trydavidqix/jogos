@@ -26,7 +26,7 @@ fi
 rm -rf "$WEB"
 mkdir -p "$WEB/ios"
 cp -R "$NAV/dist/." "$WEB/"
-cp "$IOS/web/toque.js" "$IOS/web/toque.css" "$WEB/ios/"
+cp "$IOS/web/toque.js" "$IOS/web/toque.css" "$IOS/web/qualidade.js" "$WEB/ios/"
 cp "$IOS/web/inicio.html" "$WEB/inicio.html"
 
 python3 - "$WEB" <<'PY'
@@ -39,6 +39,7 @@ injecao = (
     '<link rel="stylesheet" href="/ios/toque.css">\n'
     '<script src="/ios/toque.js"></script>\n'
 )
+qualidade = '<script src="/ios/qualidade.js"></script>\n'
 for nome in paginas:
     pagina = raiz / nome
     if not pagina.is_file():
@@ -48,9 +49,19 @@ for nome in paginas:
         'content="width=device-width, initial-scale=1"',
         'content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"',
     )
+    if "/ios/qualidade.js" not in html:
+        html = html.replace("<head>", "<head>\n" + qualidade, 1)
     if "/ios/toque.js" not in html:
         html = html.replace("</body>", injecao + "</body>")
     pagina.write_text(html, encoding="utf-8")
+
+# Sombras menores só na cópia do app. O visual do PC continua no jogo de navegador.
+for ficheiro in (raiz / "assets").glob("*.js"):
+    texto = ficheiro.read_text(encoding="utf-8")
+    novo = texto.replace("shadow.mapSize.set(4096,4096)", "shadow.mapSize.set(1024,1024)")
+    novo = novo.replace("shadow.mapSize.set(2560,2560)", "shadow.mapSize.set(1024,1024)")
+    if novo != texto:
+        ficheiro.write_text(novo, encoding="utf-8")
 PY
 
 # O Xcode às vezes não recopía a pasta Web se só o conteúdo mudou.

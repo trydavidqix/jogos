@@ -6,7 +6,7 @@ App Xcode que corre o mesmo jogo de `jogos/navegador`. A versão de navegador fi
 
 O jogo já é Three.js no navegador. O app iOS abre um ecrã de escolha num `WKWebView` e serve os arquivos empacotados pelo esquema `ambar://`, porque o Vite usa caminhos absolutos (`/mapa`, `/heroi`, `/assets`). De lá dá para abrir a travessia (`mundo.html`) e as fases 1 a 5.
 
-Os controlos de toque em `web/toque.js` disparam as teclas que o jogo já lê.
+Os controlos de toque em `web/toque.js` disparam as teclas que o jogo já lê. `web/qualidade.js` baixa a resolução e abre a travessia no modo leve já existente; `preparar.sh` reduz o tamanho das sombras só na cópia empacotada. O visual do PC não muda.
 
 Não há publicação na App Store.
 
