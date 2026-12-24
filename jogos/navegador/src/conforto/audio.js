@@ -19,7 +19,7 @@ export function audioDaPagina(p, criarSons, preparar, acoes) {
         limite.connect(ctx.destination); limitar()
       }
       const saida = !p ? ctx : {
-        destination: limite, get currentTime() { return ctx.currentTime }, get state() { return ctx.state },
+        destination: limite, sampleRate: ctx.sampleRate, createBuffer: (...a) => ctx.createBuffer(...a), get currentTime() { return ctx.currentTime }, get state() { return ctx.state },
         createGain: () => ctx.createGain(), createBufferSource: () => ctx.createBufferSource(), createStereoPanner: () => ctx.createStereoPanner(), decodeAudioData: (b) => ctx.decodeAudioData(b),
       }
       const mistura = criarMistura(saida, (url) => { const nome = url.split('/').pop().slice(0, -4); return fetch(acoes.includes(nome) ? '/mapa/acoes/' + nome + '.mp3' : url) })
