@@ -22,7 +22,8 @@ import './sistemas/painel.css'
 import {Travessia} from './sistemas/travessia.js'
 import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
 import {Pesca} from './sistemas/pesca.js'
-import {criarAudio,criarPassadas,eventosDeTransicao,sonsDasArmas} from './sistemas/audio.js'
+import {criarPassadas} from './sistemas/audio.js'
+import {avancarPesca,criarEfeitosDoJogo,sonsDeCombate,transicoesDoJogo} from './sistemas/efeitos.js'
 import {criarSonsMapa} from './sistemas/sons-mapa.js'
 import {criarSomMundo} from './sistemas/som-mundo.js'
 import {SonsHistoria} from './sistemas/sons-historia.js'
@@ -87,7 +88,7 @@ cena.traverse(o=>{
 })
 mundo.campina.ligar(renderer.domElement)
 const textos=criarTextos(clicar)
-const audio=criarAudio()
+const audio=criarEfeitosDoJogo()
 const sonsMapa=criarSonsMapa()
 const sonsHistoria=new SonsHistoria()
 let cliqueNoQuadro=false
@@ -209,12 +210,12 @@ function pescar() {
   }
   if (!margem()) return;
   heroi.expressao(null); heroi.estado('parado');
-  audio.tocar(pesca.lancar(cana)); forcado = 'lancar';
+  pesca.lancar(cana); forcado = 'lancar';
 }
 function passoPesca(dt) {
   pescaRecompensa = false
   if (!pesca.fase) return 0;
-  const { forca, xp, evento } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  const { forca, xp, evento } = avancarPesca(pesca, dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
   pescaRecompensa = evento === 'recompensa'
   if(evento)audio.tocar(evento)
   forcado = pesca.fase;
@@ -370,17 +371,18 @@ function estadoAtualAudio(){
     inimigosDerrotados:inimigos.filter(o=>!o.vida).length,
     avisos:inimigos.flatMap((o,i)=>o.fase==='aviso'?[i]:[]),
     atordoados:inimigos.flatMap((o,i)=>o.fase==='atordoado'?[i]:[]),
+    aparou:jogo?.aparou,
     conclusoes:jogo?.jornada.vitorias??0,
   }
 }
 let audioAnterior=estadoAtualAudio()
-function atualizarAudio(){
+function atualizarAudio(sonsArmas){
   const atual=estadoAtualAudio()
   if(!atual.campanha&&atual.avisos.some(i=>!audioAnterior.avisos.includes(i)))audio.tocar('avisoCombate')
   if(atual.campanha&&audioAnterior.campanha&&atual.disco<3&&atual.disco>audioAnterior.disco) somMundo.evento('disco')
   if(atual.cristais>audioAnterior.cristais) somMundo.evento('cristal')
   if(atual.perolas>audioAnterior.perolas) somMundo.evento('perola')
-  for(const evento of eventosDeTransicao(audioAnterior,atual)){
+  for(const evento of transicoesDoJogo(audioAnterior,atual,sonsArmas)){
     if((evento==='salto'||evento==='pouso')&&somMundo.movimento(evento))continue
     if(evento==='descoberta'&&atual.lanternas>audioAnterior.lanternas&&somMundo.evento('lanterna'))continue
     if(evento==='descoberta'&&atual.aros>audioAnterior.aros&&somMundo.evento('aro'))continue
@@ -445,7 +447,8 @@ function quadro(dt) {
   const saltoAnterior=armas.porte.salto
   const feitos=armas.passo(dt,mov,campanha?mov.galeria:noturnos,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos,mov.galeria?undefined:argolas)
   sonsMapa.argola(saltoAnterior,armas.porte.salto)
-  for(const som of sonsDasArmas(feitos))audio.tocar(som)
+  const sonsArmas=sonsDeCombate(feitos)
+  for(const som of sonsArmas)audio.tocar(som)
   // Na campanha estes dois sons vêm das vidas; de noite, dos lobos.
   if(!campanha&&feitos.some(a=>a.valeu))audio.tocar('golpe')
   if(armas.golpe){gesto=forcado=null}
@@ -470,10 +473,10 @@ function quadro(dt) {
   const ali=conduz.perto(mov)
   const parede=mov.tempo<mov.agil.dicaAte&&!voo.ativo&&!mov.nadando&&!textos.emAviso(mov.tempo)
     ?'Pule na parede e aperte Espaço de novo!':undefined
-  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),conduzindo:conduz.ativo,acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
   }else orbita.enabled=false
-  atualizarAudio()
+  atualizarAudio(sonsArmas)
   const andando=mov.noChao&&!mov.nadando&&!voo.ativo&&!passagem.ocupada&&!forcado&&!gesto&&!pesca.fase&&!conduz.ativo&&!mov.agil.modo&&(e.x||e.z)
   const passada=avancarPassada(mov.velocidade*dt,andando)
   if(passada&&!somMundo.movimento('passo'))audio.tocar('passo')

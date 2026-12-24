@@ -299,6 +299,7 @@ export class Confronto{
       if(acerto&&!o.acertou){
         o.acertou=true
         if(this.escudo>0){
+          this.aparou=true
           o.fase='atordoado';o.relogio=1.6
           this.avisar(this.soPisada?'Defesa perfeita  ·  Pule sobre ele!':'Defesa perfeita  ·  Dano em dobro',1.3)
           return
@@ -339,6 +340,7 @@ export class Confronto{
   }
   passo(m,dt,entrada){
     const p=m.pos,r=this.r
+    this.aparou=false
     // O voo e a postura de ataque também movem a superfície entre quadros.
     if(this.soPisada)for(const o of this.todos){
       o.topoAntes=m.vy<0&&this.sobPes(o,m.fisica)?dorso(o,r,this.tempo):undefined
