@@ -126,3 +126,27 @@ Ordem proposta, pela `HISTORIA.md`:
 - [ ] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água).
 - [ ] 4. Alto do Moinho e Enseada da Lua, com o farol.
 - [ ] 5 em diante. As oito rotas dos guardiões, do Forte da Ressaca ao Abismo Esquecido, e o final no Porto.
+
+## 10. As 14 brincadeiras que o David escolheu
+Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. Cada fase ganha uma brincadeira forte, com regra, arte, sons e nomes nossos. Os posts são inspiração: nenhum ficheiro, personagem, marca ou código deles entra sem licença que o permita.
+
+| Fase | Brincadeira no nosso mundo | De onde vem a ideia |
+|---|---|---|
+| 2. Bosque de Âmbar | Acender o cristal faz a floresta brotar numa onda de flores à volta do menino | [magia da floresta](https://x.com/andrew_dizenzo/status/2135822304135516455) |
+| 3. Santuário da Guardiã | Lavar com jato de água os mosaicos cobertos de lodo; o desenho limpo conta a história e abre a porta | [lavagem a jato](https://x.com/8x8x8_x/status/2136039681464672581) |
+| 4a. Alto do Moinho | Aviãozinho de corda dentro da cozinha do moinho, a proteger um trenzinho | [avião na cozinha](https://x.com/itsfazley/status/2135948587766890953) |
+| 4b. Enseada da Lua | Cavar canais na areia para levar a água até ao farol; por onde passa, a praia floresce | [canais na areia](https://x.com/wherewatergoes/status/2135791980697293127) |
+| 5. Forte da Ressaca | Fuga a correr pelo cais e pelos navios, com o polvo gigante atrás | [corrida do Kraken](https://x.com/VolcanicQT/status/2135908596668039212) |
+| 6a. Valdora, a feira | Tabuleiro vivo: saltar como o cavalo do xadrez, juntar cenouras e empurrar o rival | [tabuleiro de cavalos](https://x.com/threejs/status/2135897769172955434) |
+| 6b. Valdora, a banca da Mira | Arrumar gatos compridos numa caixa sem sobrar espaço, e fazer festas neles | [gatos na caixa](https://x.com/zuohai/status/2135733413290086516) |
+| 7a. Floresta dos Antigos | Furgão de corda do correio: lama, chuva e peso da carga mudam a condução | [entregas em miniatura](https://x.com/fuzzwaa/status/2135855222354546728) |
+| 7b. Floresta dos Antigos | Ver o mundo pelos olhos de uma formiga, entre a relva e as gotas | [olhos de formiga](https://x.com/Jeremybtc/status/2135816896213864585) |
+| 8. Coração Vulcânico | Corrida de carrinhos na bancada da forja, com rampas de ferramentas | [corrida de miniaturas](https://x.com/threejs/status/2135894179083587661) |
+| 9. Cordilheira de Cristal | O menino minúsculo numa trotinete, da cabana do batedor ao quintal com neve; o helicóptero de brinquedo vem buscar | [uma polegada de altura](https://x.com/j_h_h_3/status/2135912569659621801) |
+| 10. Arquipélago Celestial | Equilibrar-se numa roda por pontes estreitas acima das nuvens, contra o relógio | [roda nas nuvens](https://x.com/offxaii/status/2136036908019147244) |
+| 11. Deserto dos Ecos | Caça à tempestade: ganha quem chega mais perto do tornado sem ser levado | [caça ao tornado](https://x.com/Pixel369/status/2135591660533002438) |
+| 12. Abismo Esquecido | O menino vira desenho a giz na parede; o apagador gigante tenta apagar tudo | [corrida a giz](https://x.com/devteamdrew/status/2135798342521430476) |
+
+A corrida, o tornado e o tabuleiro pedem dois jogadores: primeiro contra rivais do computador e depois a dois no mesmo PC. Jogar pela internet precisa de servidor e fica para decidir com o David.
+
+Técnica a aproveitar: relva calculada na placa em vez de guardada, chão montado à volta do jogador e peças novas carregadas aos poucos.

@@ -35,7 +35,7 @@ export function construirToco(ctx) {
 
   // 1. Casca grossa monumental do salgueiro (enterrada -1.2 m até yTopo)
   {
-    const lados = 48, aneis = 10
+    const lados = 180, aneis = 14
     const pos = [], uv = [], idx = []
     const passo = lados + 1
     const perim = 2 * PI * r
@@ -56,7 +56,7 @@ export function construirToco(ctx) {
         idx.push(r0 + i, r0 + i + 1, r1 + i + 1, r0 + i, r1 + i + 1, r1 + i)
       }
     }
-    banco.anexar('casca', pos, uv, idx)
+    banco.anexar('cedro', pos, uv, idx)
   }
 
   // 2. Placas salientes de casca grossa ao redor do tronco (relevo forte visto de perto!)
@@ -65,24 +65,24 @@ export function construirToco(ctx) {
     const rr = raioCasca(a, 0.65) - 0.04
     const lx = cos(a) * rr, lz = -sin(a) * rr
     const altL = rng.faixa(h * 0.45, h * 0.92)
-    addTabua(banco, 'casca', quadroEm(q, lx, altL * 0.5, lz, atan2(lx, lz), rng.faixa(-0.06, 0.06), 0), rng.faixa(0.32, 0.56), altL, rng.faixa(0.14, 0.24), {
+    addTabua(banco, 'cedro', quadroEm(q, lx, altL * 0.5, lz, atan2(lx, lz), rng.faixa(-0.06, 0.06), 0), rng.faixa(0.32, 0.56), altL, rng.faixa(0.14, 0.24), {
       segX: 2, rug: 0.03, seed: k * 2.3,
     })
   }
 
   // 3. Topo plano exato em y = TOCO.y com 10 anéis de crescimento + rachaduras radiais
-  const nAneis = 10, ladosT = 40
+  const nAneis = 14, ladosT = 180
   for (let an = 0; an < nAneis; an++) {
     const f0 = an / nAneis, f1 = (an + 1) / nAneis
-    const chave = an === nAneis - 1 ? 'casca' : (an % 2 === 0 ? 'madeira' : 'tabua')
-    const dy = an === nAneis - 1 ? 0.018 : (an % 2 === 0 ? 0.0 : 0.009)
+    const chave = an === nAneis - 1 ? 'casca' : (an % 2 === 0 ? 'galho' : 'galhoLimpo')
+    const dy = 0
     const pos = [], uv = [], idx = []
     const passo = ladosT + 1
     for (let ring = 0; ring <= 1; ring++) {
       const f = ring === 0 ? f0 : f1
       for (let i = 0; i <= ladosT; i++) {
         const a = (i / ladosT) * PI * 2
-        const ond = f > 0 ? 1 + 0.045 * sin(a * 6 + an * 0.8) * (1 - f * 0.35) : 1
+        const ond = f > 0 ? 1 + 0.05 * sin(a * 6) * f * (1 - f) * 4 : 1
         const rr = raioCasca(a, 1.0) * f * ond
         const vx = cos(a) * rr, vz = -sin(a) * rr
         const pw = q(vx, h + dy, vz)
@@ -125,7 +125,7 @@ export function construirToco(ctx) {
       pts.push([cos(a) * rr, y, -sin(a) * rr])
       rs.push(0.55 * (1 - 0.72 * t))
     }
-    addTubo(banco, 'casca', q, pts, rs, 7, { rug: 0.16, seed: k * 2.1, achatarY: 1.35 })
+    addTubo(banco, 'cedro', q, pts, rs, 7, { rug: 0.16, seed: k * 2.1, achatarY: 1.35 })
 
     // Musgo nas raízes
     const aM = a0 + 0.20, rM = r + 0.9
@@ -136,7 +136,7 @@ export function construirToco(ctx) {
   // Dois galhos quebrados antigos saindo da borda oeste (longe da zona de pouso do cogumelo a leste!)
   for (const angG of [2.55, 3.65]) {
     const r0 = r - 0.15
-    addTubo(banco, 'casca', q, [
+    addTubo(banco, 'cedro', q, [
       [cos(angG) * r0, h - 0.55, -sin(angG) * r0],
       [cos(angG) * (r + 0.95), h + 0.55, -sin(angG) * (r + 0.95)],
       [cos(angG) * (r + 1.85), h + 1.35, -sin(angG) * (r + 1.85)],
@@ -153,16 +153,16 @@ export function construirToco(ctx) {
     const pts = [], rs = []
     for (let s = 0; s <= nSeg; s++) {
       const f = s / nSeg
-      const tAlt = 1.0 - f * compFrac
-      const rr = raioCasca(a + sin(f * 5 + k) * 0.03, tAlt) + 0.04
-      const y = h * tAlt
+      const tAlt = 0.95 - f * compFrac * 0.9
+      const rr = raioCasca(a + sin(f * 5 + k) * 0.03, tAlt) - 0.01
+      const y = (h + 1.2) * tAlt - 1.2
       pts.push([cos(a + sin(f * 5 + k) * 0.03) * rr, y, -sin(a + sin(f * 5 + k) * 0.03) * rr])
       // Engrossa em gota na ponta inferior!
-      rs.push(s === nSeg ? 0.15 : (0.095 - f * 0.03 + sin(f * PI * 3) * 0.02))
+      rs.push(s === nSeg ? 0.012 : s === 0 ? 0.02 : s === nSeg - 1 ? 0.12 : 0.065 - f * 0.02 + sin(f * PI * 3) * 0.015)
     }
     addTuboResina(bancoRes, q, pts, rs, corRes)
   }
-  const meshRes = bancoRes.finalizar(T, criarMatResina(T, 1.45), 'salgueiro-resina', { sombra: false, recebeSombra: false })
+  const meshRes = bancoRes.finalizar(T, criarMatResina(T, 1.0), 'salgueiro-resina', { sombra: false, recebeSombra: false })
   if (meshRes) grupo.add(meshRes)
 
   // 6. Cristal do salgueiro + remo amarrado em pano de vela em CRISTAL (-14.5, -29.4, 8.6)

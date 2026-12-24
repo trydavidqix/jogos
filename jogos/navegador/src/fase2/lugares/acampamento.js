@@ -165,10 +165,6 @@ function construirBarracas(ctx, fogX, fogZ, rng) {
     const corLona = (u, v) => {
       // v = 0 topo/cumeeira, v = 1 beira no chão; u = 0 fundo (-z), u = 1 frente (+z)
       let c = mistCor(COR_VELA_CREME, COR_VELA_SUJA, 0.35 + 0.45 * v)
-      // Remendos retangulares bem legíveis
-      if (u > 0.22 && u < 0.46 && v > 0.28 && v < 0.62) c = bi === 0 ? COR_REMENDO_AZUL : COR_REMENDO_OCRE
-      if (u > 0.60 && u < 0.84 && v > 0.48 && v < 0.82) c = bi === 2 ? COR_REMENDO_AZUL : COR_REMENDO_FERRUGEM
-      if (u > 0.36 && u < 0.58 && v > 0.68 && v < 0.90) c = COR_REMENDO_OCRE
       // Mofo/musgo subindo pela base úmida
       if (v > 0.78) c = mistCor(c, COR_MOFO, (v - 0.78) / 0.22 * 0.65)
       return c
@@ -176,7 +172,7 @@ function construirBarracas(ctx, fogX, fogZ, rng) {
 
     // Dois panos laterais (esquerdo e direito) descendo até -0.10 abaixo do chão (nunca flutua!)
     for (const lado of [-1, 1]) {
-      addGradeCor(panoCor, q, 10, 7, (u, v) => {
+      const lona = (u, v) => {
         const z = -hp + u * b.prof
         const topX = inclina * u
         const topY = b.alt + (b.estilo === 2 ? -0.10 : (u - 0.5) * 0.16)
@@ -193,7 +189,19 @@ function construirBarracas(ctx, fogX, fogZ, rng) {
         // Dobra leve na frente como aba aberta
         const ond = sin(u * 11 + bi) * 0.025 * sin(v * PI)
         return [x + lado * ond, y, z]
-      }, corLona, { escalaU: b.prof, escalaV: b.alt, inverter: lado === -1 })
+      }
+      addGradeCor(panoCor, q, 24, 16, lona, corLona, { escalaU: b.prof, escalaV: b.alt, inverter: lado === -1 })
+      // Remendos cosidos por cima da lona: bainha crua e pano de cor dentro
+      const remendos = [
+        [0.24, 0.45, 0.26, 0.58, bi === 0 ? COR_REMENDO_AZUL : COR_REMENDO_OCRE],
+        [0.62, 0.83, 0.44, 0.74, bi === 2 ? COR_REMENDO_AZUL : COR_REMENDO_FERRUGEM],
+      ].slice(lado === 1 ? 0 : 1)
+      for (const [u0, u1, v0, v1, tom] of remendos) for (const [folga, alt, c] of [[0, 0.012, COR_VELA_SUJA], [0.018, 0.022, mistCor(tom, COR_VELA_SUJA, 0.25)]]) {
+        addGradeCor(panoCor, q, 8, 8, (u, v) => {
+          const p = lona(u0 + folga + (u1 - u0 - 2 * folga) * u + 0.012 * sin(v * 5 + bi), v0 + folga + (v1 - v0 - 2 * folga) * v + 0.012 * sin(u * 4 + bi * 2))
+          return [p[0] + lado * alt, p[1] + alt, p[2]]
+        }, () => c, { inverter: lado === -1 })
+      }
     }
 
     // Fundo fechado (triângulo/parede traseira da tenda em z = -hp, sem buracos!)

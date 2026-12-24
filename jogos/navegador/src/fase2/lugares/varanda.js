@@ -135,13 +135,13 @@ function construirResinas(ctx, rng) {
   const n = RESINAS.length
   if (n === 0) return () => {}
 
-  const geoGota = criarGeoGota(T, 0.24, 0.34)
-  const geoNucleo = criarGeoGota(T, 0.11, 0.16)
-  const matCasca = criarMatResina(T, 1.85)
+  const geoGota = criarGeoGota(T, 0.17, 0.25)
+  const geoNucleo = criarGeoGota(T, 0.05, 0.07)
+  const matCasca = criarMatResina(T, 1.5)
   const matNucleo = new T.MeshStandardMaterial({
     color: 0xfff0a8,
     emissive: 0xffd25a,
-    emissiveIntensity: 3.4,
+    emissiveIntensity: 1.6,
     roughness: 0.15,
   })
 
@@ -197,7 +197,7 @@ function construirResinas(ctx, rng) {
 
 /** Geometria orgânica de gota/lágrima de âmbar facetada suavemente (faces voltadas para fora). */
 function criarGeoGota(T, raio, alt) {
-  const segU = 10, segV = 7
+  const segU = 20, segV = 14
   const pos = [], uv = [], idx = []
   const passo = segU + 1
   for (let j = 0; j <= segV; j++) {

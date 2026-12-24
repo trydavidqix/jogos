@@ -25,8 +25,8 @@ const COR_CHAPEU_TOPO = hexLin(0xc44820)
 const COR_CHAPEU_BORDA = hexLin(0xe68a2e)
 const COR_MANCHA = hexLin(0xf5e5bf)
 const COR_LAMELA = hexLin(0xd9be8c)
-const COR_CAULE_COG = hexLin(0xdfd0ae)
-const COR_CAULE_BASE = hexLin(0x9c8763)
+const COR_CAULE_COG = hexLin(0xb7a27c)
+const COR_CAULE_BASE = hexLin(0x6e5c3e)
 
 /** Constrói os 6 nenúfares e os 3 cogumelos, devolvendo o atualizador reativo. */
 export function construirPlataformas(ctx) {

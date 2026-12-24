@@ -168,6 +168,44 @@ export function addCristalCor(banco, q, rBase, h, corBase, corPonta, lados = 6) 
   banco.anexar(pos, uv, cor, idx)
 }
 
+const RUIDO = `float s1(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+float s2(vec3 p){ vec3 i=floor(p),q=fract(p); q=q*q*(3.-2.*q); return mix(mix(mix(s1(i),s1(i+vec3(1,0,0)),q.x),mix(s1(i+vec3(0,1,0)),s1(i+vec3(1,1,0)),q.x),q.y),mix(mix(s1(i+vec3(0,0,1)),s1(i+vec3(1,0,1)),q.x),mix(s1(i+vec3(0,1,1)),s1(i+vec3(1,1,1)),q.x),q.y),q.z); }`
+
+/** Manchas e relevo fino no lugar da textura; luz: quanto o sol atravessa; trama: fios de pano. */
+export function envelhecer(m, { manchas = 0.5, relevo = 0.4, escala = 1, luz = 0, trama = false } = {}) {
+  const f = (n) => n.toFixed(3)
+  m.customProgramCacheKey = () => `velho${manchas},${relevo},${escala},${luz},${trama}`
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vMu;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu = (modelMatrix * vec4(position, 1.)).xyz;')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vMu; ${RUIDO}\nvoid main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec3 p = vMu * ${f(escala)}; float a = s2(p*1.7)*.55 + s2(p*6.3)*.30 + s2(p*21.)*.15; diffuseColor.rgb *= mix(1., .45 + 1.05*a, ${f(manchas)});
+          ${trama ? 'vec2 w = sin(vec2(vMu.x+vMu.z*.7, vMu.y)*190.); float d = length(vMu-cameraPosition); diffuseColor.rgb *= 1. + .10*w.x*w.y*smoothstep(7.,2.,d);' : ''} }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 p = vMu * ${f(escala)} * ${trama ? '3.2' : '9.'}; vec3 g = vec3(s2(p+vec3(.2,0,0))-s2(p-vec3(.2,0,0)), s2(p+vec3(0,.2,0))-s2(p-vec3(0,.2,0)), s2(p+vec3(0,0,.2))-s2(p-vec3(0,0,.2))); normal = normalize(normal - (viewMatrix*vec4(g,0.)).xyz * ${f(relevo)}); }`)
+    if (luz) s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+      void RE_Pano(const in IncidentLight l, const in vec3 gp, const in vec3 gn, const in vec3 gv, const in vec3 gc, const in PhysicalMaterial mt, inout ReflectedLight rl){
+        RE_Direct_Physical(l,gp,gn,gv,gc,mt,rl); rl.directDiffuse += l.color*mt.diffuseColor*vec3(1.1,.95,.7)*RECIPROCAL_PI*saturate(dot(-gn,l.direction))*${f(luz)}; }
+      #undef RE_Direct
+      #define RE_Direct RE_Pano`)
+  }
+  return m
+}
+
+/** Brilho de âmbar e cristal: fundo escuro e fechado, borda acesa. A cor do vértice também tinge o brilho. */
+export function brilhoVivo(m, fundo = 0.3, borda = 1.7) {
+  m.customProgramCacheKey = () => `vivo${fundo},${borda}`
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { float k = pow(1. - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.6); totalEmissiveRadiance *= mix(vec3(${fundo.toFixed(3)}), vec3(1.15,1.,.9)*${borda.toFixed(3)}, k);
+      #ifdef USE_COLOR
+        totalEmissiveRadiance *= vColor.rgb * 1.6;
+      #endif
+      }`)
+  }
+  return m
+}
+
 /** Material pano com cor nos vértices (sem textura, conforme contrato da fase 2). */
 export function criarMatPanoCor(T, mats) {
   if (mats?.pano) {
@@ -175,14 +213,14 @@ export function criarMatPanoCor(T, mats) {
     m.color.setHex(0xffffff)
     m.vertexColors = true
     m.side = T.DoubleSide
-    return m
+    return envelhecer(m, { manchas: 0.55, relevo: 0.5, escala: 0.9, luz: 0.8, trama: true })
   }
   return new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: T.DoubleSide, vertexColors: true })
 }
 
 /** Material orgânico com vertexColors (para nenúfares e cogumelos detalhados). */
 export function criarMatOrganicoCor(T, opt = {}) {
-  return new T.MeshStandardMaterial({
+  const m = new T.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
     roughness: opt.roughness ?? 0.68,
@@ -191,6 +229,7 @@ export function criarMatOrganicoCor(T, opt = {}) {
     emissive: opt.emissive ?? 0x000000,
     emissiveIntensity: opt.emissiveIntensity ?? 0,
   })
+  return opt.emissive ? brilhoVivo(m, 0.5, 1.8) : envelhecer(m, { manchas: 0.6, relevo: 0.35, escala: 1.6, luz: 0.35 })
 }
 
 /** Material da rocha interna da gruta: azul-esverdeado fresco, só lado de dentro (FrontSide), UV em metros. */
@@ -223,23 +262,25 @@ export function criarMatRochaGruta(T, mats) {
 
 /** Material âmbar brilhante para resina escorrendo e bolhas flutuantes. */
 export function criarMatResina(T, intenso = 1.65) {
-  return new T.MeshStandardMaterial({
-    color: 0xffb838,
-    emissive: 0xe67e10,
+  return brilhoVivo(new T.MeshStandardMaterial({
+    color: 0xc4600c,
+    emissive: 0xff8a18,
     emissiveIntensity: intenso,
-    roughness: 0.22,
-    metalness: 0.05,
-  })
+    roughness: 0.12,
+    metalness: 0,
+    side: T.DoubleSide,
+  }), 0.22, 1.5)
 }
 
 /** Material de cristal/fungo bioluminescente verde-azulado da gruta. */
 export function criarMatCristalGruta(T, intenso = 1.9) {
-  return new T.MeshStandardMaterial({
+  return brilhoVivo(new T.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    emissive: 0x1fc7a8,
+    flatShading: true,
+    emissive: 0x3fe0c4,
     emissiveIntensity: intenso,
-    roughness: 0.28,
-    metalness: 0.08,
-  })
+    roughness: 0.16,
+    metalness: 0.0,
+  }), 0.35, 1.5)
 }

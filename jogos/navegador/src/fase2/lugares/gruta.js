@@ -41,7 +41,7 @@ export function construirGruta(ctx) {
   construirArcoSaida(bRocha, secoes)
 
   const matRocha = criarMatRochaGruta(T, mats)
-  const meshGruta = bRocha.finalizar(T, matRocha, 'gruta-rocha', { sombra: false, recebeSombra: true })
+  const meshGruta = bRocha.finalizar(T, matRocha, 'gruta-rocha', { sombra: true, recebeSombra: true })
   if (meshGruta) {
     meshGruta.frustumCulled = false // grande estrutura envolvente; evita recorte indevido dentro da gruta
     grupo.add(meshGruta)
@@ -61,9 +61,9 @@ export function construirGruta(ctx) {
   const bFungos = new BancoCor()
   construirCristaisEFungos(bCristais, bFungos, secoes, luzes, rng)
 
-  const meshCrist = bCristais.finalizar(T, criarMatCristalGruta(T, 2.0), 'gruta-cristais', { sombra: false, recebeSombra: false })
+  const meshCrist = bCristais.finalizar(T, criarMatCristalGruta(T, 1.5), 'gruta-cristais', { sombra: false, recebeSombra: false })
   if (meshCrist) grupo.add(meshCrist)
-  const meshFung = bFungos.finalizar(T, criarMatCristalGruta(T, 1.55), 'gruta-fungos', { sombra: false, recebeSombra: false })
+  const meshFung = bFungos.finalizar(T, criarMatCristalGruta(T, 1.2), 'gruta-fungos', { sombra: false, recebeSombra: false })
   if (meshFung) grupo.add(meshFung)
 
   // 6. Duas lanternas quentes antigas dentro da gruta (sobre a roda e junto à ponte) para contraste!

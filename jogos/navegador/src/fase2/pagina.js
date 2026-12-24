@@ -71,11 +71,11 @@ function quadro(dt, desenhar = true) {
 
   // dentro da gruta a claridade do céu quase some e o ar fica fresco
   const g = P.naGruta(p.x, p.z), fundo = P.coberto(p.x, p.z) ? T.MathUtils.smoothstep(P.PLANALTO.z - p.z, .5, 7) * T.MathUtils.smoothstep(p.x - P.MIRANTE.x, 3, 9) : 0; dentro += (fundo - dentro) * (1 - exp(-dt * 2.4))
-  cena.environmentIntensity = lerp(.85, .20, dentro); luz.hemi.intensity = lerp(1.25, .42, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro))
-  vista.atualizar(dt, m, modo, e); uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, heroi.modelo.position, cam); mata.atualizar(tempo, cam, dentro); lugares.atualizar(tempo, dt, jogo); agua.atualizar(tempo, cam)
+  cena.environmentIntensity = lerp(.85, .42, dentro); luz.hemi.intensity = lerp(1.25, 1.0, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro))
+  vista.atualizar(dt, m, modo, e); uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, heroi.modelo.position, cam); mata.atualizar(tempo, cam, dentro); mata.brotar(jogo.feitos.has('cristal'), dt); lugares.atualizar(tempo, dt, jogo); agua.atualizar(tempo, cam)
   mata.resina.emissiveIntensity = .55 + .15 * sin(tempo * .9)
   for (const l of acesas) l.d = l.ligada && !l.ligada() ? 1e9 : l.p.distanceToSquared(heroi.modelo.position); acesas.sort((a, b) => a.d - b.d)
-  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e8) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a) } const q = 7 * min(2, a.forca ?? 1) * (1 + dentro * .8) * (.9 + .1 * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(26 - Math.sqrt(a.d), 0, 8) - l.intensity) * (1 - exp(-dt * 5)) })
+  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e8) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a) } const q = 7 * min(2, a.forca ?? 1) * (1 + dentro * .15) * (.9 + .1 * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(26 - Math.sqrt(a.d), 0, 8) - l.intensity) * (1 - exp(-dt * 5)) })
   if (desenhar) { renderer.info.reset(); imagem.desenhar(tempo, vista.dist); triangulos = renderer.info.render.triangles; chamadas = renderer.info.render.calls }
 }
 diz('Pronto', 100); quadro(1 / 60); await renderer.compileAsync(cena, cam); quadro(1 / 60)
