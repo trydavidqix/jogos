@@ -130,6 +130,17 @@ const FUNDOS_SVG = Object.freeze({
   liso: SVG_FUNDO_LISO,
 })
 
+// A primeira pata assina o papel. A outra chega junto da mão no primeiro passo.
+export function htmlGesto(origem, cartao) {
+  if (origem === 'duasPartes') return cartao.desenho ? SVG_LINHA_SOLTA + desenho('noAberto') : ''
+  if (origem === 'p9Abertura' || origem === 'p9Sentou') return desenho('pata') + desenho('boia')
+  if (origem === 'p9Gesto' || origem === 'p9OutroGesto') {
+    return (cartao.desenho === 'boia' ? desenho('boia') : SVG_ACENO) + desenho('maoEPata')
+  }
+  if (origem === 'p9Fim' && cartao.desenho === 'maoEPata') return desenho('pata') + desenho('maoEPata')
+  return desenho(cartao.desenho)
+}
+
 // A folha virada: três imagens da revelação, uma de cada vez em destaque,
 // fala por baixo e as anteriores pequenas ao lado. Antes de R8 vencida devolve ''.
 export function htmlVerso(estado = {}) {
@@ -162,10 +173,11 @@ export function htmlVerso(estado = {}) {
   ).join('')
 
   const assinatura = passo >= 2
-    ? `<span class="fv-assinatura fv-carimbo">${desenho('pata')}</span>`
+    ? `<span class="fv-assinatura fv-carimbo${p8 ? ' fv-acesa' : ''}">${desenho('pata')}</span>`
     : ''
 
-  const resumo = passo === quadros.length - 1 ? resumoOitoLuzes({ r8: true, p8 }) : null
+  const resumo = estado.resumo || (estado.resumo !== false && passo === quadros.length - 1)
+    ? resumoOitoLuzes({ r8: true, p8 }) : null
   const rodape = resumo
     ? `<footer class="fv-rodape-verso">` +
         `<span class="fv-rodape-arte" aria-hidden="true">${svgDecorativo(desenho(resumo.desenho))}</span>` +
@@ -226,7 +238,9 @@ export function htmlFinal(estado = {}) {
     marcasGesto.push(`<div class="fv-gesto fv-gesto-pesca">${desenho('boia')}</div>`)
   }
 
-  const centroArte = segundaPata ? desenho('maoEPata') : desenho('pata')
+  const centroArte = segundaPata
+    ? '<div class="fv-primeira-pata">' + desenho('pata') + '</div>' + desenho('maoEPata')
+    : desenho('pata')
 
   const blocoNota = nota
     ? `<aside class="fv-nota-biscoito">` +

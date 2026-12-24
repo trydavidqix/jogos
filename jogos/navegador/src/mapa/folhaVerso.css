@@ -694,3 +694,73 @@
     text-align: center;
   }
 }
+
+/* Na partida o papel fica na lateral, entre a vida e os comandos. */
+#verso, #pagina-final {
+  position: fixed;
+  pointer-events: none;
+  z-index: 4;
+  width: min(37vw, 560px);
+  filter: drop-shadow(0 6px 12px #03252e66);
+}
+#verso { left: 1.55vw; top: max(124px, 16vh) }
+#pagina-final { right: 1.55vw; top: 48%; transform: translateY(-50%); width:clamp(300px, calc(48vw - 33vh - 92px), 540px) }
+@media (max-aspect-ratio: 2/1) {
+  #pagina-final .fv-folha { padding:16px }
+  #pagina-final .fv-titulo-final { font-size:24px }
+  #pagina-final .fv-centro-final { gap:12px }
+  #pagina-final .fv-gestos .fv-gesto { padding:4px; width:64px }
+  #pagina-final .fv-nota-biscoito { padding:8px; gap:6px }
+  #pagina-final .fv-biscoito-arte { width:68px }
+  #pagina-final .fv-texto-nota { font-size:17px }
+}
+#rotas:has(#verso-resumo:not([hidden])) {
+  grid-template-columns: minmax(0, 620px) minmax(0, 730px);
+  justify-content: center;
+  gap: 3vw;
+  padding-inline: 3vw;
+}
+#rotas:has(#verso-resumo:not([hidden])) > div { width: 100%; padding: 12px 0 }
+#verso-resumo { width: 100% }
+#verso-resumo .fv-etiqueta { color:#8c3b17 }
+:is(#verso,#verso-resumo) .fv-folha { padding: 18px 22px 22px }
+:is(#verso,#verso-resumo) .fv-com-anteriores .fv-corpo-verso { grid-template-columns: 19% 1fr; gap: 12px }
+:is(#verso,#verso-resumo) .fv-quadro > svg { max-height: min(28vh, 260px) }
+:is(#verso,#verso-resumo) .fv-texto { font-size: clamp(17px, 1.22vw, 20px) }
+#verso .fv-cabecalho { margin-bottom: 8px }
+#verso .fv-titulo { font-size: 24px }
+#verso .fv-quadro { padding: 8px }
+#verso .fv-assinatura { width: 44px }
+#verso .fv-fala { padding: 10px 12px }
+#pagina-final .fv-selo-final { width: 62% }
+#pagina-final .fv-centro-final { flex-wrap:nowrap }
+#pagina-final .fv-gesto { width: min(7vw,100px) }
+.fv-primeira-pata { position:absolute; width:32%; top:1%; right:-4%; transform:rotate(12deg) }
+.fv-acesa { --tinta:#a45017; filter: drop-shadow(0 0 6px #ffbd34) }
+.fv-selo-final { position:relative }
+#bilhete[data-cena^="p9"] article { grid-template-columns:30% 1fr }
+#bilhete[data-cena^="p9"] .fv-gesto-rota { display:grid; transform:none }
+#bilhete[data-cena^="p9"] .fv-gesto-rota svg { grid-area:1/1 }
+#bilhete[data-cena^="p9"] .fv-gesto-rota svg:first-child:not(:last-child) { width:58%; transform:translate(78%,-28%) }
+#bilhete[data-cena^="p9"] .fv-gesto-rota svg:last-child:not(:first-child) { width:88%; transform:translateY(15%) }
+@media (prefers-reduced-motion:no-preference) {
+  #bilhete[data-cena="duasPartes"] .fv-linha-svg { animation: fv-deslizar 2.4s ease-in both }
+  #bilhete[data-cena="farol"] article::before {
+    content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:soft-light;
+    background:linear-gradient(100deg, transparent 34%, #fff8ac 46%, white 50%, transparent 65%);
+    animation:fv-facho 2s both;
+  }
+  @keyframes fv-facho { from { transform:translateX(-70%) } to { transform:translateX(70%) } }
+  @keyframes fv-deslizar { to { transform:translate(-120%,70px) rotate(-35deg) } }
+  #bilhete[data-cena="p9Gesto"] .fv-gesto-svg { animation: convite .45s 4 alternate }
+  #bilhete[data-cena="p9Gesto"] svg:first-child:not(.fv-gesto-svg) { animation: cair .75s both }
+  #bilhete[data-cena="p9Gesto"] svg:last-child g:first-of-type { animation: aproximar 1.1s both }
+  #bilhete[data-cena="p9Fim"] svg:last-child g:last-of-type { transform-box:fill-box;transform-origin:center;animation: fv-carimbar .55s both }
+  #bilhete[data-cena="p9Sentou"] svg:last-child path:nth-last-of-type(3) { animation: luz-furos .8s alternate infinite }
+  #bilhete[data-cena="p9Fim"] svg:only-child { animation: puxar-fio .34s 4 }
+  @keyframes convite { to { transform:translate(78%,-28%) rotate(28deg) } }
+  @keyframes cair { from { opacity:0; transform:translate(78%,-80%) } }
+  @keyframes aproximar { from { opacity:0; transform:translateX(-40px) } }
+  @keyframes luz-furos { to { fill:#fff4ab; stroke:#d79122 } }
+  @keyframes puxar-fio { 50% { transform:translateY(-5px) } }
+}

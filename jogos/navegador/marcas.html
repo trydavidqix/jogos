@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcas dos Desvios • Mar de Âmbar</title>
+<style>
+:root {
+  --papel: #f5ecd6;
+  --borda: #d6c59f;
+  --tinta: #23414a;
+  --ambar: #e08a2e;
+  --aguada: #7aa9b2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 28px 20px 56px;
+  background: radial-gradient(circle at top, #e4dac0, #d4c6a3);
+  color: var(--tinta);
+  font: 500 14px/1.45 system-ui, sans-serif;
+}
+header {
+  max-width: 1180px;
+  margin: 0 auto 24px;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed var(--borda);
+}
+h1 {
+  margin: 0 0 6px;
+  font: italic 28px/1.15 Georgia, serif;
+}
+header p {
+  margin: 0;
+  color: #415f68;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.cartao {
+  background: radial-gradient(ellipse at 25% 20%, #fffaf0, var(--papel) 74%, #eadec1);
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 4px 14px rgba(35, 65, 74, .10), inset 0 0 24px rgba(176, 149, 102, .18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vistas {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.grande {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+}
+.grande svg {
+  width: 140px;
+  height: 140px;
+  display: block;
+}
+.pequena {
+  flex: 0 0 76px;
+  padding: 6px;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  background: #fff9eba8;
+  text-align: center;
+}
+.pequena svg {
+  width: 56px;
+  height: 56px;
+  display: block;
+  margin: 0 auto;
+}
+.pequena span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #526e77;
+}
+.legenda {
+  border-top: 1px solid #dfd3b5;
+  padding-top: 8px;
+}
+.topo-legenda {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.topo-legenda code {
+  font: 700 13px ui-monospace, Consolas, monospace;
+}
+.topo-legenda strong {
+  font: 700 14px Georgia, serif;
+}
+.legenda small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #526e77;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Marcas dos doze desvios</h1>
+  <p>Cada marca em 140 px e no tamanho pequeno de 56 px, sobre o papel do bilhete.</p>
+</header>
+<main id="grade"></main>
+<script type="module">
+import { marca } from './src/mapa/marcas.js'
+import { catalogoDesvios } from './src/mapa/desvios.js'
+
+const grade = document.getElementById('grade')
+for (const item of catalogoDesvios) {
+  const svg = marca(item.id)
+  const titulo = svg.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
+  const card = document.createElement('article')
+  card.className = 'cartao'
+  card.innerHTML =
+    `<div class="vistas">` +
+      `<div class="grande">${svg}</div>` +
+      `<div class="pequena">${svg}<span>56 px</span></div>` +
+    `</div>` +
+    `<div class="legenda">` +
+      `<div class="topo-legenda"><code>${item.id.toUpperCase()}</code><strong>${item.nome}</strong></div>` +
+      `<small>${titulo}</small>` +
+    `</div>`
+  grade.appendChild(card)
+}
+</script>
+</body>
+</html>

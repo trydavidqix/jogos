@@ -85,7 +85,7 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
-- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Etapa 2, A folha (diário com o bilhete), no jogo e aprovada em 24/12/2026. Etapa 3, Oito nós (conversas dos chefes e recibo da Mira), no jogo em 24/12/2026. Prontos e testados, por ligar: `src/mapa/verso.js` com `src/mapa/folhaVerso.js` (etapa 4) e `src/mapa/desvios.js` (etapa 5). Etapas 4 a 6 pendentes.
+- [x] História [A raposa que pescou um menino](HISTORIA.md) aprovada pelo David em 24/12/2026. Etapa 1, A aposta, no jogo e aprovada em 24/12/2026. Etapa 2, A folha (diário com o bilhete), no jogo e aprovada em 24/12/2026. Etapa 3, Oito nós (conversas dos chefes e recibo da Mira), no jogo em 24/12/2026. Etapa 4, O verso e a volta (revelação e final), no jogo e aprovada em 24/12/2026. Prontos e testados, por ligar na etapa 5: `src/mapa/desvios.js`, `src/mapa/resumoDesvios.js`, `src/mapa/marcas.js` e `htmlLembrancas` em `src/mapa/folhaVerso.js`. Etapas 5 e 6 pendentes.
 - [x] Noite, com seis lobos só de noite. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
 - [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.

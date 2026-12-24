@@ -143,6 +143,7 @@ body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
   width:clamp(330px,24vw,420px);transform:translateZ(0);border-radius:5px 5px 24px 5px;
   box-shadow:0 6px 14px -3px #11211c55}
 body.limpo #bilhete,#rotas:not([hidden])~#bilhete{display:none}
+body.limpo :is(#verso,#pagina-final), #rotas:not([hidden]) ~ :is(#verso,#pagina-final) { display:none }
 #bilhete article{display:grid;grid-template-columns:21% 1fr;align-items:center;gap:12px;padding:17px 24px 18px 12px;
   background:radial-gradient(ellipse at 30% 0%,#fffbea,#fff1ce 73%,#f9dfa6);
   clip-path:polygon(0 2%,24% 0,29% 1%,71% 0,100% 1%,99.6% 35%,100% 54%,99.7% calc(100% - 21px),
@@ -195,6 +196,7 @@ body.em-rota #bilhete{top:160px}
 </head>
 <body>
 <section id="rotas" hidden aria-labelledby="titulo-rotas">
+  <aside id="verso-resumo" role="status" hidden></aside>
   <div><small>MAPA 1 &nbsp; / &nbsp; CAMPANHA</small>
     <h1 id="titulo-rotas">Rotas de Âmbar</h1>
     <p id="nota-rotas"></p>
@@ -212,6 +214,7 @@ body.em-rota #bilhete{top:160px}
   <footer><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Pular e quicar <span id="comando-forte" hidden>· 2× Salto duplo <kbd>Q</kbd> Arrancada</span><span id="comando-luz"><kbd>Clique</kbd> Atacar <small>(segurar: golpe forte)</small> <kbd>1 2 3</kbd> Armas</span> <kbd>K</kbd> Defender <kbd>F</kbd> Usar <kbd>B</kbd> Rotas</footer>
 </section>
 <div id="aviso" role="status">Preparando as ilhas…</div>
+<aside id="verso" role="status" aria-atomic="true" hidden></aside>
 <aside id="bilhete" hidden role="status" aria-atomic="true">
   <article>
     <svg viewBox="0 0 84 84" aria-hidden="true">
@@ -249,7 +252,7 @@ body.em-rota #bilhete{top:160px}
         <path fill="#ffcc5e" d="M55 41L60 46L55 52L50 46Z"/>
       </g>
     </svg>
-    <div class="pista-rota" hidden></div>
+    <div class="pista-rota fv-gesto-rota" hidden></div>
     <div><strong></strong><p></p><small></small></div>
     <div class="corda" hidden><span aria-hidden="true"></span>Nó solto</div>
   </article>
@@ -257,6 +260,7 @@ body.em-rota #bilhete{top:160px}
 <div id="rumo"><span id="capitulo"></span><span id="seta">↑</span><span id="rota"></span></div>
 <div id="pulso" hidden><span id="agulha"></span><span id="batidas" hidden aria-hidden="true"><i></i><i></i><i></i><kbd>F</kbd></span></div>
 <aside id="diario" aria-label="O bilhete molhado" hidden></aside>
+<aside id="pagina-final" hidden></aside>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
 <p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Avançar hora <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>
