@@ -56,15 +56,13 @@
   function libertarCampo() {
     if (menuCampanhaAberto()) return;
     const ativo = document.activeElement;
+    // O jogo ignora letras e Espaço enquanto um botão está focado.
     if (!campoBloqueia(ativo)) return;
-    if (ativo.closest && ativo.closest('#toque')) return;
     if (typeof ativo.blur === 'function') ativo.blur();
   }
 
   function tecladoBloqueado() {
-    const ativo = document.activeElement;
-    if (ativo && ativo.closest && ativo.closest('#toque')) return false;
-    return campoBloqueia(ativo);
+    return campoBloqueia(document.activeElement);
   }
 
   function jogoPronto() {
@@ -178,6 +176,8 @@
       } else {
         toqueCurto(code);
       }
+      if (typeof b.blur === 'function') b.blur();
+      libertarCampo();
       reenviarPremidas();
     }
     function cima(ev) {
