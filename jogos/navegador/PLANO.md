@@ -122,7 +122,7 @@ Pedido do David em 2026-12-24: chegar ao nível de imagem do CRITTERZ com arte n
 Decisão do David em 2026-12-24: fazer o jogo inteiro assim, **fase por fase**. A seguinte só começa depois de ele aprovar a anterior. Antes de mostrar: jogar do começo ao fim, comparar em imagem com a fase 1 e testar.
 Ordem proposta, pela `HISTORIA.md`:
 - [x] 1. Porto das Velas e Jardim das Marés.
-- [ ] 2. Bosque de Âmbar e Gruta das Correntes (em curso; `src/fase2/CONTRATO.md`).
+- [x] 2. Bosque de Âmbar e Gruta das Correntes. Aprovada pelo David em 2026-12-24.
 - [ ] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água).
 - [ ] 4. Alto do Moinho e Enseada da Lua, com o farol.
 - [ ] 5 em diante. As oito rotas dos guardiões, do Forte da Ressaca ao Abismo Esquecido, e o final no Porto.
