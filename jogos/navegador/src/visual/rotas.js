@@ -7,6 +7,7 @@ export const rotas=[
   cores(0x397d91,0x71b340,0xf4b977,0x2cab85,0x126ed8,0x8feaff,0xffe6bc),
   cores(0xb76f51,0x9ca837,0xe5a66c,0xed833b,0x286dd7,0xffcd86,0xffd49c),
   cores(0x287360,0x299868,0xdb9760,0x28ca89,0x1e72bb,0x85eac4,0xffe6a3),
+  cores(0x81405a,0x674157,0xad6d5f,0xae4a42,0x552255,0xff784d,0xffb26d),
 ]
 
 const ceu=`
@@ -33,6 +34,17 @@ const agua=`
   vec3 c=mix(vec3(.015,.84,.71),vec3(.008,.127,.53),smoothstep(.2,6.,borda));
   c+=vec3(.12,.84,1.)*smoothstep(1.71,1.95,ondula);
   c=mix(c,vec3(1.36,1.6,1.55),1.-smoothstep(.3,.54,borda));`
+
+const canais={
+  3:`float calor=.5+.24*ondula+.17*cos(.62*v.x+.4*z+tempo);
+    vec3 c=mix(vec3(.64,.023,.009),vec3(2.5,.38,.015),smoothstep(.17,.57,calor));
+    c+=vec3(1.7,.95,.1)*smoothstep(.67,.73,calor);`
+}
+const acabamento={
+  3:`float calor=1.-smoothstep(.119,.155,tom);
+     float pulso=.82+.17*sin(relogio*1.35+vMapUv.y*1.9);
+     totalEmissiveRadiance+=vec3(1.98,.25,.012)*calor*calor*pulso;`
+}
 
 function superficie(pintura){
   return `
@@ -76,6 +88,7 @@ function pintarPiso(m,r,t,tempo,ponte){
       vec3 tinta=texture2D(map,vMapUv).rgb;
       float tom=dot(tinta,vec3(.22,.7,.08));
       diffuseColor.rgb*=clamp(.53+1.73*tom,.54,1.29);
+      ${ponte?'':acabamento[r.i]??''}
     `)
   }
 }
@@ -97,6 +110,21 @@ function esmaltar(mat){
   }
 }
 
+// Só as pedrinhas decorativas têm menos de 32 cm de altura.
+// Compactar o lote mantém as penhas, as árvores e os limites físicos intactos.
+function filtrarCascalho(m){
+  const matriz=new T.Matrix4(),cor=new T.Color()
+  let n=0
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,matriz)
+    if(Math.hypot(...matriz.elements.slice(4,7))<.32&&i%5!==0)continue
+    m.getColorAt(i,cor)
+    m.setMatrixAt(n,matriz)
+    m.setColorAt(n++,cor)
+  }
+  m.count=n
+}
+
 const prontas=new WeakSet()
 export function pintarRota(cena,r,mapas){
   const t=rotas[r.i]
@@ -112,10 +140,15 @@ export function pintarRota(cena,r,mapas){
   cena.fog.density=.0145
   const faixa={value:t.horizonte},tempo=mar.material.uniforms.tempo
   mar.material.uniforms.faixa=faixa
-  mar.material.fragmentShader=superficie(agua)
+  mar.material.fragmentShader=superficie(canais[r.i]??agua)
   for(const m of cena.children){
     const mat=m.material,geo=m.geometry?.type
+    if(m.userData.peca==='penha'&&r.i===3)filtrarCascalho(m)
     if(m.userData.peca==='penha'&&r.i===2)mat.defines.COPAS_VERDES=1
+    if(m.userData.peca==='cristal'&&r.i===3){
+      mat.emissive.set(0xff490a)
+      mat.color.set(0xff7c51)
+    }
     if(m.isDirectionalLight){
       m.color.copy(t.sol)
       m.intensity=3.65
