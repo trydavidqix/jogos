@@ -124,14 +124,20 @@ class Corpo extends Movimento {
 const ROTA = [[0, -6.5, 42], [0, -9.5, 28], [0, -11.5, 16], ...FENDA.linha.slice(0, -1).map(([x, z], i) => [x, i ? -14.5 : -12.5, z]), [0, -15.6, -37], [0, -14, -47], [0, PORTAO.chao + 1, -54.5], [0, -8.3, -62]]
 
 export class JogoFase3 {
-  constructor(opcoes = {}) { this.opcoes = opcoes; this.ouvintes = new Set(); this.reiniciar() }
+  constructor(opcoes = {}) {
+    this.opcoes = opcoes; this.ouvintes = new Set()
+    // ritmo.js troca estes valores conforme o ritmo escolhido; estes são os originais
+    this.ritmo = { concha: .5, medusa: 3.1, folga: .4, jato: 1, faixa: 70, volta: 3.2, anda: 0 }; this.reiniciar()
+  }
 
   reiniciar() {
     this.eventos = []; this.feitos = new Set(); this.perolas = new Set(); this.miudas = new Set(); this.tempo = this.retorno = this.portao = 0; this.terminada = false
     this.medusas = MEDUSAS.map((m) => ({ y: medusaY(m, 0), toque: 0, pausa: 0 })); this.mascaras = MOSAICOS.map(criarMascara); this.jato = null; this.pega = this.solto = false; this.antesAgir = false
-    this.altar = { ativo: false, angulo: 0, faixa: [2.2, 2.2 + 70 * PI / 180], voltas: 0, volta: 0, ultima: -1, trava: 0 }; this.concha = 0; this.seguro = { ...INICIO }; this.proximo = 0; this.fimEm = 0
+    this.altar = { ativo: false, angulo: 0, faixa: [0, 0], voltas: 0, volta: 0, ultima: -1, trava: 0 }; this.concha = 0; this.seguro = { ...INICIO }; this.proximo = 0; this.fimEm = 0; this.medirFaixa()
     const m = new Corpo(this, this.opcoes); if (this.mov) Object.assign(this.mov, m); else this.mov = m; this.emitir('inicio')
   }
+  /** O dourado do altar: largo ou estreito, e noutro sítio depois de cada acerto se o ritmo pedir. */
+  medirFaixa() { const r = this.ritmo, meio = 2.2 + 35 * PI / 180 + min(2, this.altar.voltas) * r.anda, l = r.faixa * PI / 360; this.altar.faixa[0] = meio - l; this.altar.faixa[1] = meio + l }
   ouvir(fn) { this.ouvintes.add(fn); return () => this.ouvintes.delete(fn) }
   emitir(tipo, dados = {}) { const v = { tipo, ...dados }; this.eventos.push(v); for (const f of this.ouvintes) f(v) }
   marcar(id) { if (this.feitos.has(id)) return; this.feitos.add(id); this.emitir(id) }
@@ -175,9 +181,9 @@ export class JogoFase3 {
     if (this.pega && (this.mov.nadando || p.z > SALA.rampa[1] + 1.5)) this.pega = false
     if (toque && this.juntoBomba) { this.pega = true; this.solto = false; this.emitir('bomba') }
     this.jato = this.pega && this.solto && agir ? apontar(p, this.mov.angulo, e.mira) : null
-    if (this.jato?.mosaico >= 0) { const i = this.jato.mosaico, k = this.mascaras[i]; if (!k.limpa) { k.lavar(this.jato.u, this.jato.v, dt); if (k.limpa) { this.emitir('mosaico', { indice: i }); if (this.limpos) { this.pega = false; this.jato = null; this.altar.ativo = true; this.marcar('raia') } } } }
+    if (this.jato?.mosaico >= 0) { const i = this.jato.mosaico, k = this.mascaras[i]; if (!k.limpa) { k.lavar(this.jato.u, this.jato.v, dt * this.ritmo.jato); if (k.limpa) { this.emitir('mosaico', { indice: i }); if (this.limpos) { this.pega = false; this.jato = null; this.altar.ativo = true; this.marcar('raia') } } } }
     const a = this.altar; if (!a.ativo || a.voltas === 3) return
-    a.angulo += dt * 2 * PI / 3.2; if (a.angulo >= 2 * PI) { a.angulo -= 2 * PI; a.volta++ } a.trava = max(0, a.trava - dt)
+    this.medirFaixa(); a.angulo += dt * 2 * PI / this.ritmo.volta; if (a.angulo >= 2 * PI) { a.angulo -= 2 * PI; a.volta++ } a.trava = max(0, a.trava - dt)
     if (!toque || !this.juntoAltar) return
     const certo = !a.trava && a.angulo >= a.faixa[0] && a.angulo <= a.faixa[1] && a.volta !== a.ultima
     if (certo) { a.voltas++; a.ultima = a.volta } else a.trava = .9
@@ -187,11 +193,11 @@ export class JogoFase3 {
   observar(dt, p) {
     const m = this.mov
     MIUDAS.forEach((a, i) => { if (!this.miudas.has(i) && dist3(p, a) < 1.15) { this.miudas.add(i); this.emitir('miuda', { indice: i }) } })
-    if (!this.perolas.has('nacar') && this.concha > .5 && dist3(p, PEROLA_NACAR) < 1.95) { this.perolas.add('nacar'); this.marcar('nacar') }
+    if (!this.perolas.has('nacar') && this.concha > this.ritmo.concha && dist3(p, PEROLA_NACAR) < 1.95) { this.perolas.add('nacar'); this.marcar('nacar') }
     if (!this.perolas.has('fogo') && dist3(p, PEROLA_FOGO) < 1.5) { this.perolas.add('fogo'); this.marcar('fogo') }
     if (m.nadando) MEDUSAS.forEach((q, i) => {
-      const s = this.medusas[i], dx = p.x - q.x, dz = p.z - q.z, d = hypot(dx, dz) || .01, dy = p.y + .35 - s.y; if (d > q.r + .4 || dy > q.r * .7 || dy < -q.r * 1.9 || s.pausa) return
-      const f = 3.1; m.vx = dx / d * f; m.vz = dz / d * f; m.vy += dy > 0 ? 1 : -.8; s.toque = 1; s.pausa = .7; this.emitir('medusa', { indice: i })
+      const s = this.medusas[i], dx = p.x - q.x, dz = p.z - q.z, d = hypot(dx, dz) || .01, dy = p.y + .35 - s.y; if (d > q.r + this.ritmo.folga || dy > q.r * .7 || dy < -q.r * 1.9 || s.pausa) return
+      const f = this.ritmo.medusa; m.vx = dx / d * f; m.vz = dz / d * f; m.vy += dy > 0 ? 1 : -.8; s.toque = 1; s.pausa = .7; this.emitir('medusa', { indice: i })
     })
     if (this.tempo > this.proximo && this.medusas.every((s) => s.toque < .3)) { this.proximo = this.tempo + .7; const h = altura(p.x, p.z); if (m.nadando ? p.y > h + .4 && p.y < tecto(p.x, p.z) - .02 + (naSala(p.x, p.z) ? .1 : 0) : m.noChao && p.y > SALA.agua + .3) this.seguro = { x: p.x, y: p.y, z: p.z, rumo: m.angulo } }
   }

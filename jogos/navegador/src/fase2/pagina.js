@@ -15,6 +15,9 @@ import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
+import { preferencias, ler } from '../conforto/regras.js'
+import { ligarGuia } from '../conforto/ligar.js'
+import { Passeio, retomar, SAVE } from './ritmo.js'
 
 const { min, max, exp, atan2, sin, cos, PI } = Math, IDADE = 2, lerp = T.MathUtils.lerp
 const abre = document.getElementById('abre'), passoTexto = document.getElementById('passo'), diz = (t, p) => { passoTexto.textContent = t; abre.style.setProperty('--p', p + '%') }, folga = () => new Promise((r) => setTimeout(r))
@@ -31,7 +34,8 @@ const lugares = criarLugares(T, M, mata.pecas); cena.add(lugares.grupo)
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 desfaz(mata.grupo); desfaz(lugares.grupo)
-const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase2({ colisores }), hud = criarHud(document.getElementById('hud'))
+const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase2({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
+if (pref.iniciado) retomar(passeio, ler(SAVE))
 const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 })), { ...P.TOCO, y0: -5, y1: P.TOCO.y }], P.altura, (x, z) => P.coberto(x, z) ? P.GRUTA.chao + 4.2 : null, 3.2), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
 const corpo = criarArticulacao(heroi); let forca = 0
@@ -40,12 +44,13 @@ const corpo = criarArticulacao(heroi); let forca = 0
 const NL = 6, pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffa04a, 0, 9, 1.8); cena.add(l); return l })
 const acesas = lugares.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z) }))
 
-const entradas = ligarEntradas(window), teclas = new Set(); let voltar = false
+let entradas = ligarEntradas(window), voltar = false, congelado = false; const teclas = new Set()
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.code === 'KeyR' && !e.repeat) voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
-vista.por(P.INICIO.rumo + PI, .16)
+vista.por(jogo.mov.angulo + PI, .16)
+const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); teclas.clear(); voltar = false }, () => vista.por(P.INICIO.rumo + PI, .16))
 
 let escala = 1, larg = 0, alt = 0
-function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h) }
+function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h); if (congelado) imagem.desenhar(tempo, vista.dist) }
 addEventListener('resize', medir); medir()
 
 // a raposa vê o mundo por esta janela
@@ -54,10 +59,11 @@ const olhoRaposa = { get pos() { return jogo.mov.pos }, get angulo() { return jo
 let tempo = 0, dentro = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }
 function quadro(dt, desenhar = true) {
-  dt = min(dt, .05); tempo += dt; const e = entradas.ler(), m = jogo.mov; e.agir = e.agir || teclas.has('KeyF'); if (voltar) { e.voltar = true; voltar = false }
-  jogo.passo(dt, e, vista.az); const { modo } = jogo, p = m.pos, mexe = e.x || e.z, roda = modo === 'agir'
+  dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
+  tempo += dt; const e = entradas.ler(), m = jogo.mov; e.agir = e.agir || teclas.has('KeyF'); if (voltar) { e.voltar = true; voltar = false }
+  jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, p = m.pos, mexe = e.x || e.z, roda = modo === 'agir'
   for (const v of jogo.eventos) { if (v.tipo === 'lanternas' || v.tipo === 'cristal' || v.tipo === 'ponte') { heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } if (v.tipo === 'fim') fazer('festejar') }
-  hud.atualizar(jogo, dt, vista.az); jogo.eventos.length = 0
+  hud.atualizar(jogo, dt, vista.az); if (passeio.som) { hud.tocar(passeio.som); passeio.som = '' } jogo.eventos.length = 0
 
   // corpo do menino
   const aterrou = m.noChao && !antes.chao ? max(0, -antes.vy) : 0
@@ -75,17 +81,17 @@ function quadro(dt, desenhar = true) {
 
   // dentro da gruta a claridade do céu quase some e o ar fica fresco
   const g = P.naGruta(p.x, p.z), fundo = P.coberto(p.x, p.z) ? T.MathUtils.smoothstep(P.PLANALTO.z - p.z, .5, 7) * T.MathUtils.smoothstep(p.x - P.MIRANTE.x, 3, 9) : 0; dentro += (fundo - dentro) * (1 - exp(-dt * 2.4))
-  cena.environmentIntensity = lerp(.85, .58, dentro); luz.hemi.intensity = lerp(1.25, 1.3, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro))
+  cena.environmentIntensity = lerp(.85, .58, dentro); luz.hemi.intensity = lerp(1.25, 1.3, dentro); cena.fog.density = lerp(.0145, .0035, dentro); imagem.fim.tinta.value.set(lerp(1.03, 1.35, dentro), lerp(.99, 1.5, dentro), lerp(.92, 1.55, dentro)).multiplyScalar(.78 + .22 * pref.brilho / 100); imagem.fim.forca.value = pref.calmo ? 0 : pref.desfoque / 100
   vista.atualizar(dt, m, modo, e); uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, heroi.modelo.position, cam); mata.atualizar(tempo, cam, dentro); mata.brotar(jogo.feitos.has('cristal'), dt); lugares.atualizar(tempo, dt, jogo); agua.atualizar(tempo, cam)
   mata.resina.emissiveIntensity = .55 + .15 * sin(tempo * .9)
   for (const l of acesas) l.d = l.ligada && !l.ligada() ? 1e9 : l.p.distanceToSquared(heroi.modelo.position); acesas.sort((a, b) => a.d - b.d)
-  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e8) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a) } const q = 7 * min(2, a.forca ?? 1) * (1 + dentro * .15) * (.9 + .1 * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(26 - Math.sqrt(a.d), 0, 8) - l.intensity) * (1 - exp(-dt * 5)) })
+  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e8) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a) } const q = 7 * min(2, a.forca ?? 1) * (1 + dentro * .15) * (.9 + (pref.calmo ? 0 : .1) * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(26 - Math.sqrt(a.d), 0, 8) - l.intensity) * (1 - exp(-dt * 5)) })
   if (desenhar) { renderer.info.reset(); imagem.desenhar(tempo, vista.dist); triangulos = renderer.info.render.triangles; chamadas = renderer.info.render.calls }
 }
 diz('Pronto', 100); quadro(1 / 60); await renderer.compileAsync(cena, cam); quadro(1 / 60)
-abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); tela.focus()
+abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); if (!passeio.tela) tela.focus()
 
 // resolução adapta-se devagar para não descer dos 60 quadros
 let ant = performance.now(), media = 14, conta = 0
-renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
-if (import.meta.env.DEV) window.jogo = { quadro, jogo, vista, cam, cena, renderer, luz, imagem, mata, lugares, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }
+renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (congelado) return; if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
+if (import.meta.env.DEV) window.jogo = { quadro, jogo, passeio, vista, cam, cena, renderer, luz, imagem, mata, lugares, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }

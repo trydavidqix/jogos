@@ -49,14 +49,18 @@ export function prepararBrasa(T, m8) {
   const bAvental = new BancoCor()
   addSuperficieArco(bAvental, criarQuadro(0, 2.25, 0.10), 12, 10, (u, v) => {
     const a = (u - 0.5) * PI * 0.72
-    const rr = 1.48 + sin(v * PI) * 0.42 + v * 0.12
+    const rr = 1.65 + sin(v * PI) * 0.58 + v * 0.08
     return [sin(a) * rr, -v * 2.65, cos(a) * rr]
   }, (u, v) => (abs(u - 0.5) > 0.40 || v > 0.88 ? COR_COURO_B : COR_COURO_A), { inverter: false })
   // Alças sobre os ombros + bolso frontal de ferramentas
   for (const sx of [-1, 1]) {
     addTuboArcoCor(bAvental, q0, [[sx * 0.72, 2.20, 1.25], [sx * 0.88, 2.72, 0.25], [sx * 0.72, 1.85, -1.15]], 0.13, 6, () => COR_COURO_B)
   }
-  addCaixaBoleada(bAvental, criarQuadro(0, 0.88, 1.88), 1.15, 0.62, 0.16, 0.05, COR_COURO_B)
+  addCaixaBoleada(bAvental, criarQuadro(0, 0.88, 2.37), 1.15, 0.62, 0.16, 0.05, COR_COURO_B)
+  for (const sx of [-1,1]) {
+    addEsferaArcoCor(bAvental,criarQuadro(.47*sx,1.08,2.46),.055,.055,.04,()=>COR_COBRE,8,6)
+    addTuboArcoCor(bAvental,q0,[[.27*sx,1,2.38],[.43*sx,1.54,2.25]],.062,8,()=>COR_CABO)
+  }
   const geoAvental = bAvental.construirGeo(T)
 
   // 3. Cabeça rabugenta e simpática de Brasa (y local 0..1,60 -> topo ~6,45 m!): focinho largo, chifres rombudos e sobrancelhas grossas!
@@ -96,8 +100,12 @@ export function prepararBrasa(T, m8) {
 
   const bMartCab = new BancoCor()
   // Cabeça pesada e bem plana no topo (+y) para servir de plataforma firme ao menino quando preso!
-  addCaixaBoleada(bMartCab, quadroEm(q0, 0, 0, 3.85), 2.15, 1.05, 1.38, 0.14, (nx, ny) => (abs(nx) > 0.72 ? COR_COBRE : COR_FERRO_M))
+  addCaixaBoleada(bMartCab, quadroEm(q0, 0, 0, 3.85), 2.15, 1.05, 1.38, 0.14, COR_FERRO_M)
   addCaixaBoleada(bMartCab, quadroEm(q0, 0, 0, 3.85), 0.52, 1.14, 1.46, 0.08, COR_COBRE)
+  for (const sx of [-1,1]) {
+    addCaixaBoleada(bMartCab,quadroEm(q0,sx*.88,0,3.85),.16,1.11,1.43,.04,COR_COBRE)
+    addEsferaArcoCor(bMartCab,criarQuadro(sx*.56,.53,3.85),.12,.025,.12,()=>COR_COBRE,10,5)
+  }
   const geoMartCab = bMartCab.construirGeo(T)
 
   // Resina de âmbar prendendo a mão ao cabo do martelo (profunda e translúcida!)
@@ -143,6 +151,11 @@ export function prepararBrasa(T, m8) {
       o.position.set(sx * 0.36, 0.86, 1.04)
       const sob = malhaPeca(T, geoSobr, matBasalto, `brasa-sobr-${sx > 0 ? 'e' : 'd'}`, false)
       sob.position.set(sx * 0.36, 1.10, 1.12)
+      const pupila=malhaPeca(T,geoOlho,m8.olhoEscuro,'pupila',false)
+      pupila.scale.set(.44,.67,.42)
+      pupila.position.set(-sx*.024,0,.118)
+      o.position.z=1.145
+      o.add(pupila)
       cab.add(o, sob)
       return { o, sob, sx }
     })
@@ -155,8 +168,11 @@ export function prepararBrasa(T, m8) {
     bracoDir.add(malhaPeca(T, geoBraco, matBasalto, 'brasa-braco-d'))
     const punhoDir = new T.Group()
     punhoDir.position.set(0, -2.42, 0.24)
-    punhoDir.add(malhaPeca(T, geoMartCabo, m8.madeira, 'brasa-martelo-cabo'))
-    punhoDir.add(malhaPeca(T, geoMartCab, m8.metalForja, 'brasa-martelo-cabeca'))
+    const cabo = malhaPeca(T, geoMartCabo, m8.madeira, 'brasa-martelo-cabo')
+    const topo = malhaPeca(T, geoMartCab, m8.metalForja, 'brasa-martelo-cabeca')
+    punhoDir.add(cabo, topo)
+    const alvo = new T.Vector3(), eixo = new T.Vector3(0,0,1)
+    const giro = new T.Quaternion(), repouso = new T.Quaternion(), centro = new T.Vector3()
     const matRes = m8.ambar.clone()
     const resina = malhaPeca(T, geoResina, matRes, 'brasa-resina', false)
     punhoDir.add(resina)
@@ -239,6 +255,27 @@ export function prepararBrasa(T, m8) {
       bracoDir.rotation.set(bDirX, 0, bDirZ)
       punhoDir.rotation.x = pDirX
       bracoEsq.rotation.set(bEsqX, 0, bEsqZ)
+
+      // A mão pode tremer. A face de apoio fica horizontal no mesmo lugar.
+      const apoio = fase === 'preso' ? 1 : fase === 'bate' ? suave(.62,1,u) :
+        fase === 'sobe' ? 1-suave(0,.52,u) : 0
+      cabo.quaternion.identity()
+      cabo.scale.z = 1
+      topo.quaternion.identity()
+      topo.position.set(0,0,0)
+      if (apoio) {
+        tronco.updateMatrix()
+        bracoDir.updateMatrix()
+        punhoDir.updateMatrix()
+        _inv.multiplyMatrices(tronco.matrix,bracoDir.matrix).multiply(punhoDir.matrix).invert()
+        alvo.set(-.75,.57,5.55).applyMatrix4(_inv)
+        centro.set(0,0,3.85).lerp(alvo,apoio)
+        cabo.scale.z = centro.length()/3.85
+        cabo.quaternion.setFromUnitVectors(eixo,alvo.copy(centro).normalize())
+        giro.setFromRotationMatrix(_inv)
+        topo.quaternion.slerpQuaternions(repouso,giro,apoio)
+        topo.position.set(0,0,-3.85).applyQuaternion(topo.quaternion).add(centro)
+      }
 
       // Resina de âmbar moderada, encolhe com pisadas (0..3) e some em solto
       const inteiro = max(0.001, (1 - pisadas * 0.28) * (1 - suave(0, 0.45, solto)))

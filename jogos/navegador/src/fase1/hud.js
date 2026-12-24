@@ -1,5 +1,5 @@
 import './hud.css'
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 import { ALDEIA, ARGOLAS, CASCATA, COSTA, MIRANTE, PALCO, PEDRAS, PLANALTO, RAIZES,
   RIACHO, VENTO, altura, larguraRiacho, perto, suave, trilha } from './plano.js'
 
@@ -54,7 +54,7 @@ export function criarHud(raiz,conforto=null) {
       <h2>De volta à praça</h2><p></p><button type="button">Jogar de novo</button>
     </section>`
   raiz.append(el)
-  const sons=audioDaPagina(conforto)
+  const sons=audioDaPagina(conforto,criarSonsFase1,preparar,acoes)
   const buscar=s=>el.querySelector(s)
   const fim=buscar('.f1-fim'), rosa=buscar('.f1-rosa'), papel=buscar('.f1-papel')
   const teclas=buscar('.f1-teclas'), meta=buscar('strong'), metros=buscar('span')
@@ -208,65 +208,5 @@ export function criarSonsFase1(mistura) {
       pe=m.noChao
     },
     desligar(){ desligar?.();mistura.ajustar({}) }
-  }
-}
-
-function audioDaPagina(p) {
-  let ctx,som,ultimo,mix,limite
-  // 80 é o volume de sempre. O modo calmo baixa mais um pouco.
-  const nivel=k=>p?p[k]/80*(p.calmo?.62:1):1
-  const limitar=()=>{ if(limite) limite.threshold.value=p.limite||p.calmo?-14:0 }
-  function ativar() {
-    if(!window.AudioContext || document.hidden) return
-    if(!ctx) {
-      try { ctx=new AudioContext() } catch { return }
-      if(p) {
-        limite=ctx.createDynamicsCompressor()
-        limite.knee.value=6;limite.ratio.value=14;limite.attack.value=.003
-        limite.connect(ctx.destination)
-        limitar()
-      }
-      const mistura=criarMistura(!p?ctx:{
-        destination:limite,get currentTime(){return ctx.currentTime},get state(){return ctx.state},
-        createGain:()=>ctx.createGain(),createBufferSource:()=>ctx.createBufferSource(),
-        createStereoPanner:()=>ctx.createStereoPanner(),decodeAudioData:b=>ctx.decodeAudioData(b)
-      },url=>{
-        const nome=url.split('/').pop().slice(0,-4)
-        return fetch(acoes.includes(nome)?'/mapa/acoes/'+nome+'.mp3':url)
-      })
-      mix={
-        ajustar:v=>mistura.ajustar(Object.fromEntries(Object.entries(v).map(([k,x])=>[k,x*nivel('ambiente')]))),
-        tocar:(nome,volume,...resto)=>{ const f=nivel('efeitos');if(f) mistura.tocar(nome,volume*f,...resto) }
-      }
-      som=criarSonsFase1(mix)
-      if(ultimo) som.atualizar(ultimo,0)
-      for(const nome of preparar) mistura.carregar(nome)
-    }
-    if(ctx.state==='suspended') ctx.resume().catch(()=>{})
-  }
-  function visibilidade() {
-    if(!ctx) return
-    if(document.hidden) ctx.suspend().catch(()=>{})
-    else ativar()
-  }
-  window.addEventListener('keydown',ativar)
-  window.addEventListener('pointerdown',ativar)
-  document.addEventListener('visibilitychange',visibilidade)
-  return {
-    atualizar(j,dt){ultimo=j;if(p)limitar();som?.atualizar(j,dt)},
-    tocar(nome){mix?.tocar(nome,.36)},
-    congelar(nome,lago){
-      if(!mix) return
-      limitar()
-      mix.ajustar({bosque:lago?.2:.1,riacho:lago?.22:0})
-      if(nome) mix.tocar(nome,.36)
-    },
-    desligar(){
-      window.removeEventListener('keydown',ativar)
-      window.removeEventListener('pointerdown',ativar)
-      document.removeEventListener('visibilitychange',visibilidade)
-      som?.desligar()
-      ctx?.close().catch(()=>{})
-    }
   }
 }

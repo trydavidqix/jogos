@@ -43,7 +43,7 @@ Na raiz de `src/` ficam só as entradas `main.js` (bancada) e `mundo.js` (mapa).
 
 ## Divisão atual (2026-12-23)
 - **Claude (personagem):** `index.html`, `src/main.js`, `src/heroi/heroi.js`, `src/heroi/rosto.js`, `src/heroi/molas.js`, `src/heroi/controlo.js`, `src/heroi/roupas/`, `ferramentas/heroi/`, `src/companheiro/raposa.js`, `src/companheiro/companheiro.js`, `ferramentas/raposa.py`, `public/bichos/raposa.glb`, `testes/companheiro.test.js`, `public/heroi/heroi*` e `public/heroi/roupas/`.
-- **Fase 1 (MVP, página separada):** `fase1.html`, `src/fase1/`, `public/fase1/`, `ferramentas/fase1/`. Claude: página, luz, câmera, mata, cristal e escalada. Codex: `jogo.js`, `hud.js`, `agua.js` e `testes/fase1.test.js`. Antigravity: `aldeia/`. Não muda o jogo atual. `ritmo.js` (Claude) liga a fase a `src/conforto`: ajuda por degrau, descobertas e gravação em `porto-v1`.
+- **Fase 1 (MVP, página separada):** `fase1.html`, `src/fase1/`, `public/fase1/`, `ferramentas/fase1/`. Claude: página, luz, câmera, mata, cristal e escalada. Codex: `jogo.js`, `hud.js`, `agua.js` e `testes/fase1.test.js`. Antigravity: `aldeia/`. Não muda o jogo atual. `ritmo.js` em `src/fase1`, `src/fase2` e `src/fase3` (Claude) descrevem a ajuda por degrau e as descobertas; a parte comum está em `src/conforto/guia.js`, `ligar.js` e `audio.js` (Claude).
 - **Fase 2:** `fase2.html` e `src/fase2/`; donos em `src/fase2/CONTRATO.md`.
 - **Antigravity (veículos):** `veiculos.html`, `src/veiculos/`, `ferramentas/veiculos/`, `public/veiculos/`, `testes/kart.test.js`.
 - **Copilot (som):** `src/sistemas/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` são dele, com o mínimo de linhas.

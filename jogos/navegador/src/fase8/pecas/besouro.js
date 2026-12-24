@@ -58,7 +58,7 @@ export function prepararBesouro(T, m8) {
   const bOlhos = new BancoCor()
   const q0 = criarQuadro(0, 0, 0)
   for (const sx of [-1, 1]) {
-    addEsferaArcoCor(bOlhos, quadroEm(q0, sx * 0.072, 0.155, 0.168), 0.028, 0.026, 0.022, () => COR_OLHO_BS, 7, 5)
+    addEsferaArcoCor(bOlhos, quadroEm(q0, sx * 0.062, 0.147, 0.189), 0.028, 0.026, 0.022, () => COR_OLHO_BS, 7, 5)
   }
   const geoOlhos = bOlhos.construirGeo(T)
 
@@ -69,17 +69,17 @@ export function prepararBesouro(T, m8) {
     if (idx === 0) {
       // Tipo 0 — Carvão-bolinha: carapaça redonda lisa com duas pinças-chifre curvas na frente (~388 + 140 = 528 tris!)
       addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.155, 0), 0.18, 0.145, 0.19,
-        (u, v) => (v > 0.72 ? COR_BRASA_Q : mistCor(COR_CARVAO_B, COR_CARVAO_A, v)), 14, 8)
+        (u, v) => (v < 0.34 ? hexLin(0x24bba2) : mistCor(COR_CARVAO_B, COR_CARVAO_A, v)), 14, 8)
       for (const sx of [-1, 1]) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.11, 0.036, 0.02), 0.044, 0.036, 0.055, () => COR_CARVAO_A, 6, 4)
-        addTuboArcoCor(bCorpo, q0, [[sx * 0.07, 0.14, 0.16], [sx * 0.11, 0.19, 0.24], [sx * 0.05, 0.23, 0.28]], [0.024, 0.018, 0.008], 5, () => COR_BRONZE_CH)
+        addTuboArcoCor(bCorpo, q0, [[sx * 0.12, 0.1, 0.13], [sx * 0.16, 0.18, 0.23], [sx * 0.12, 0.26, 0.26]], [0.024, 0.018, 0.008], 5, () => COR_BRONZE_CH)
       }
     } else if (idx === 1) {
       // Tipo 1 — Carapaça-placas: corpo mais largo e achatado com 3 cristas transversais de basalto (~444 + 140 = 584 tris!)
       addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.135, 0), 0.22, 0.125, 0.21,
         (u, v) => (v > 0.68 ? COR_BRASA_Q : COR_CARVAO_A), 14, 8)
       for (let k = -1; k <= 1; k++) {
-        addCaixaBoleada(bCorpo, quadroEm(q0, 0, 0.22 - Math.abs(k) * 0.025, k * 0.09), 0.30 - Math.abs(k) * 0.04, 0.055, 0.055, 0.014, COR_CARVAO_B)
+        addCaixaBoleada(bCorpo, quadroEm(q0, 0, 0.267 - Math.abs(k) * 0.025, k * 0.09), 0.30 - Math.abs(k) * 0.04, 0.055, 0.055, 0.014, COR_BRONZE_CH)
       }
       for (const sx of [-1, 1]) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.14, 0.034, 0), 0.045, 0.034, 0.060, () => COR_CARVAO_A, 6, 4)
@@ -87,7 +87,7 @@ export function prepararBesouro(T, m8) {
     } else {
       // Tipo 2 — Fagulha-rinoceronte: cúpula alta com um único chifre curvo grande voltado para cima (~404 + 140 = 544 tris!)
       addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.175, -0.01), 0.165, 0.175, 0.185,
-        (u, v) => (v < 0.25 ? COR_BRASA_Q : mistCor(COR_CARVAO_A, COR_CARVAO_B, v)), 14, 8)
+        (u, v) => (v < 0.33 ? hexLin(0x95c336) : mistCor(COR_CARVAO_A, COR_CARVAO_B, v)), 14, 8)
       addTuboArcoCor(bCorpo, q0, [[0, 0.16, 0.15], [0, 0.24, 0.25], [0, 0.38, 0.24]], [0.038, 0.026, 0.008], 6, () => COR_BRONZE_CH)
       for (const sx of [-1, 1]) {
         addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.10, 0.036, 0.02), 0.044, 0.036, 0.056, () => COR_CARVAO_A, 6, 4)
