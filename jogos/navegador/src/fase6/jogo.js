@@ -13,13 +13,13 @@ class Caminhada extends Movimento {
     this.piso = piso
     this.colocar(INICIO)
   }
-  colocar({x,z}) {
+  colocar({x,z,rumo=PI}) {
     for(const p of [this.pos,this.fisica,this.publicada]) Object.assign(p,{x,z,y:0})
     this.vx=this.vy=this.vz=this.velocidade=this.saltoPendente=this.acumulador=0
     this.fracaoSalto=1
     this.estado='parado'
     this.noChao=true
-    this.angulo=PI
+    this.angulo=rumo
   }
   bloqueado(x,z) {
     if(!livre(x,z,this.j.feitos))return true
@@ -79,14 +79,44 @@ export function resolver(c) {
   return null
 }
 
+// Primeiro salto do caminho mais curto até vencer o rival.
+export function sugestao(j) {
+  const cheia=(1<<CENOURAS.length)-1
+  const rota=t=>ROTA[t%ROTA.length]
+  const fila=[{i:j.indice,t:j.turno%ROTA.length,m:CENOURAS.reduce((s,c,k)=>s|(j.cenouras.has(c)?1<<k:0),0)}]
+  const vistos=new Set()
+  for(const s of fila){
+    for(const i of destinos(s.i)){
+      const primeiro=s.primeiro??i
+      if(s.m===cheia){
+        if(i===rota(s.t))return primeiro
+      }else if(i===rota(s.t)||i===rota(s.t+1))continue
+      const k=CENOURAS.indexOf(i),m=k<0?s.m:s.m|1<<k
+      const t=m===cheia?s.t:(s.t+1)%ROTA.length
+      const id=i+':'+t+':'+m
+      if(!vistos.has(id)){vistos.add(id);fila.push({i,t,m,primeiro})}
+    }
+  }
+  return null
+}
+
 const novoDuelo=()=>({fase:'espera',t:0,x:0,z:ARENA.z-2,rumo:0})
 export class JogoFase6 {
   constructor(){
-    this.feitos=new Set()
     this.eventos=[]
+    this.mov=new Caminhada(this)
+    // ritmo.js troca estes valores conforme o ritmo escolhido; estes são os originais
+    this.ritmo={perto:false,alto:false,passo:1,aviso:1.35,investida:.44,joelho:4.8,pisa:1.24}
+    this.guia=false
+    this.zerar()
+  }
+  reiniciar(){ this.zerar();this.mov.colocar(INICIO);this.emitir('inicio') }
+  zerar(){
+    this.feitos=new Set()
+    this.seguro={...INICIO}
+    this.caixa=undefined
     this.tempo=this.pisadas=this.grade=this.arco=this.festa=0
     this.amuleto=this.terminada=false
-    this.mov=new Caminhada(this)
     this.modo='rua'
     this.chefe=novoDuelo()
     this.cenouras=new Set()
@@ -96,7 +126,13 @@ export class JogoFase6 {
   marcar(tipo) {
     if(!this.feitos.has(tipo)){this.feitos.add(tipo);this.emitir(tipo)}
   }
+  /** O mesmo lugar, com o nome do que falta fazer agora. */
   get objetivo(){
+    const {id,x,z}=this.destino
+    return {x,z,id:this.terminada?'fim':this.modo==='mesa'?(this.aviso===null?'rival':'mesa'):
+      this.modo==='gatos'||this.modo==='cheia'?'gatos':id}
+  }
+  get destino(){
     if(!this.feitos.has('sino'))return SINO
     if(!this.feitos.has('grade'))return BANCA
     return this.pisadas<3 ? ARENA : ARCO
@@ -109,6 +145,18 @@ export class JogoFase6 {
     this.turno=0
     this.salto=null
     this.saida=0
+  }
+  juntos(liga=this.guia){
+    this.guia=liga
+    if(!liga)return
+    if(this.modo==='mesa'&&!this.salto&&!this.saida)this.cursor=sugestao(this)??this.cursor
+    if(this.modo!=='gatos')return
+    const c=this.caixa
+    let sol
+    // Sem saída, os últimos gatos descem da caixa até voltar a dar.
+    while(!(sol=resolver(c)))c.gatos[c.gatos.findLastIndex(Boolean)]=null
+    c.ativo=c.gatos.indexOf(null)
+    c.vertical=sol[c.ativo].vertical;c.cursor=sol[c.ativo].pos
   }
   mesa(dt,e){
     const m=this.mov
@@ -138,6 +186,7 @@ export class JogoFase6 {
       m.fracaoSalto=t
       if(t<1)return
       m.colocar(b)
+      const de=this.indice
       this.indice=s.alvo
       this.salto=null
       if(this.indice===this.rival && this.aviso===null){
@@ -145,12 +194,13 @@ export class JogoFase6 {
       }
       if(this.indice===this.aviso || this.indice===this.rival){
         this.emitir('esbarrou')
-        this.indice=this.cursor=LARGADA
-        m.colocar(casa(LARGADA))
+        this.indice=this.cursor=this.ritmo.perto&&de!==this.aviso&&de!==this.rival?de:LARGADA
+        m.colocar(casa(this.indice))
       } else if(CENOURAS.includes(this.indice)&&!this.cenouras.has(this.indice)){
         this.cenouras.add(this.indice);this.emitir('cenoura')
       }
       if(this.aviso!==null)this.turno++
+      this.juntos()
       return
     }
     if(e.repor){this.iniciarMesa();m.colocar(casa(LARGADA));return}
@@ -200,7 +250,7 @@ export class JogoFase6 {
     c.ativo=c.gatos.indexOf(null)
     this.emitir('encaixou')
     if(c.ativo<0){this.festa=1.2;this.modo='cheia';this.emitir('cheia')}
-    else {c.vertical=false;c.cursor=0}
+    else {c.vertical=false;c.cursor=0;this.juntos()}
   }
   luta(dt,e,antes){
     const m=this.mov,p=m.pos,b=this.chefe
@@ -211,15 +261,15 @@ export class JogoFase6 {
       const d=hypot(p.x-b.x,p.z-b.z)
       b.rumo=atan2(p.x-b.x,p.z-b.z)
       if(d>4.5){
-        b.x+=Math.sin(b.rumo)*dt*2.35;b.z+=Math.cos(b.rumo)*dt*2.35
+        b.x+=Math.sin(b.rumo)*dt*2.35*this.ritmo.passo;b.z+=Math.cos(b.rumo)*dt*2.35*this.ritmo.passo
         return
       }
       b.de={x:b.x,z:b.z}
       b.alvo={x:p.x,z:p.z}
       mudar('aviso')
-    } else if(b.fase==='aviso' && b.t>=1.35)mudar('investida')
+    } else if(b.fase==='aviso' && b.t>=this.ritmo.aviso)mudar('investida')
     else if(b.fase==='investida'){
-      const u=curva(min(1,b.t/.44))
+      const u=curva(min(1,b.t/this.ritmo.investida))
       b.x=b.de.x+(b.alvo.x-b.de.x)*u
       b.z=b.de.z+(b.alvo.z-b.de.z)*u
       if(u===1){
@@ -237,14 +287,14 @@ export class JogoFase6 {
         mudar('ajoelhado')
       }
     } else if(b.fase==='ajoelhado'){
-      if(antes>=.61 && p.y<.61 && m.vy<0 && perto(p,b,1.24)){
+      if(antes>=.61 && p.y<.61 && m.vy<0 && perto(p,b,this.ritmo.pisa)){
         this.pisadas++
         m.fisica.y=m.pos.y=m.publicada.y=.61
         m.vy=4.4;m.fracaoSalto=.19;m.apice=0;m.cortado=m.cortePendente=false
         this.emitir('pisada')
         if(this.pisadas===3){this.marcar('solta');this.modo='rua';m.angulo=PI;mudar('livre')}
         else mudar('recupera')
-      } else if(b.t>4.8)mudar('recupera')
+      } else if(b.t>this.ritmo.joelho)mudar('recupera')
     } else if(b.fase==='recupera'){
       const u=b.t<.24?0:min(1,dt*3.8)
       b.x*=1-u;b.z+=(-24-b.z)*u
@@ -262,7 +312,7 @@ export class JogoFase6 {
       if(e.carinho){this.festa=.9;this.emitir('carinho')}
       if(e.agir||e.confirmar||e.saltar){
         if(this.caixa.indice+1<CAIXAS.length){
-          this.caixa=caixa(this.caixa.indice+1);this.modo='gatos'
+          this.caixa=caixa(this.caixa.indice+1);this.modo='gatos';this.juntos()
         }else{this.marcar('grade');this.modo='rua'}
       }
       return
@@ -282,6 +332,7 @@ export class JogoFase6 {
     }
     const antes=p.y
     const saltos=m.saltos
+    if(this.ritmo.alto&&this.modo==='luta')e={...e,segurarSalto:true}
     m.passo(dt,e,0)
     if(m.saltos!==saltos)this.emitir('salto')
 
@@ -300,12 +351,15 @@ export class JogoFase6 {
     if(this.grade===1&&p.z< -17&&this.pisadas<3){
       this.modo='luta';this.emitir('duelo');return
     }
+    if(m.noChao&&!m.bloqueado(p.x,p.z))this.seguro={x:p.x,y:0,z:p.z,rumo:m.angulo}
     if(!e.agir||!m.noChao)return
     if(this.juntoMira){if(!this.feitos.has('mira')){this.marcar('mira');this.amuleto=true}this.emitir('recibo')}
-    else if(this.objetivo===SINO&&perto(p,SINO,3.3)){
+    else if(this.destino===SINO&&perto(p,SINO,3.3)){
       this.modo='mesa';m.colocar(casa(LARGADA));this.emitir('mesa')
-    } else if(this.objetivo===BANCA&&perto(p,BANCA,3.5)){
-      this.caixa=caixa(0);this.modo='gatos';this.emitir('banca')
+    } else if(this.destino===BANCA&&perto(p,BANCA,3.5)){
+      // parado: com a caixa aberta o corpo não anda, e a velocidade ficaria presa
+      m.vx=m.vz=m.velocidade=0
+      this.caixa??=caixa(0);this.modo='gatos';this.emitir('banca')
     } else if(this.arco===1&&perto(p,ARCO)){
       this.terminada=true;this.marcar('fim')
     }
