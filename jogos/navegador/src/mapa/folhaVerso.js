@@ -14,6 +14,7 @@
 // Segurança: nada vindo do progresso salvo é interpolado no HTML sem corresponder a um id conhecido.
 
 import { desenho } from './desenhos.js'
+import { marca, varal } from './marcas.js'
 import {
   tituloHistoria,
   fundoFinal,
@@ -306,16 +307,14 @@ export function htmlLembrancas(estado = {}) {
 
   const itensDesvios = catalogoDesvios.map(d => {
     if (!desviosFeitos.has(d.id)) {
+      const meias = d.id === 's6' && varal(estado.pousos)
+      if (meias) return `<li class="fv-item fv-item-desvio fv-parcial">${meias}</li>`
       return `<li class="fv-item fv-vazio" aria-label="Desvio ainda não encontrado"><span class="fv-lacuna" aria-hidden="true">○</span></li>`
     }
-    const detalhe = d.id !== 's11' && d.cartao
-      ? `<p class="fv-item-texto">${d.cartao.texto}</p>`
-      : ''
     return (
-      `<li class="fv-item fv-item-desvio">` +
-        `<strong class="fv-item-titulo"><span class="fv-feito" aria-hidden="true">✓</span>${d.nome}</strong>` +
-        `<small class="fv-item-lugar">${d.lugar}</small>` +
-        detalhe +
+      `<li class="fv-item fv-item-desvio" data-marca="${d.id}">${marca(d.id)}` +
+        `<div><strong class="fv-item-titulo">${d.nome}</strong>` +
+        `<small class="fv-item-lugar">${d.lugar}</small></div>` +
       `</li>`
     )
   }).join('')
@@ -346,6 +345,10 @@ export function htmlLembrancas(estado = {}) {
     )
   }).join('')
 
+  const abas = [['desvios','Desenhos'], ['lendas','Lendas'], ['reliquias','Relíquias'], ['idades','Idades']]
+  if (recibo) abas.push(['recibo','Recibo de Mira'])
+  const navegacao = abas.map(([id,nome]) =>
+    `<button type="button" data-aba="${id}" aria-pressed="${id==='desvios'}">${nome}</button>`).join('')
   return (
     `<article class="fv-folha fv-lembrancas">` +
       `<header class="fv-cabecalho fv-cabecalho-lembrancas">` +
@@ -353,28 +356,22 @@ export function htmlLembrancas(estado = {}) {
           `<small class="fv-etiqueta">Diário do Mar de Âmbar</small>` +
           `<h2 class="fv-titulo">Lembranças</h2>` +
         `</div>` +
-        `<div class="fv-resumo-contas">` +
-          `<span class="fv-conta">${lendasVistas.size}/${lendas.length} lendas</span>` +
-          `<span class="fv-conta">${reliquiasVistas.size}/${reliquias.length} relíquias</span>` +
-          `<span class="fv-conta">${desviosFeitos.size}/${catalogoDesvios.length} desvios</span>` +
-        `</div>` +
+        `<nav aria-label="Páginas das lembranças">${navegacao}</nav>` +
       `</header>` +
       `<div class="fv-grade-lembrancas">` +
-        `<section class="fv-secao">` +
-          `<h3 class="fv-subtitulo">Lendas <span class="fv-contagem">${lendasVistas.size}/${lendas.length}</span></h3>` +
+        `<section class="fv-secao" data-folha="lendas" hidden>` +
+          `<button type="button" class="fv-virar" aria-pressed="false">Ler o verso</button>` +
           `<ul class="fv-lista fv-lista-lendas">${itensLendas}</ul>` +
         `</section>` +
-        `<section class="fv-secao">` +
-          `<h3 class="fv-subtitulo">Relíquias <span class="fv-contagem">${reliquiasVistas.size}/${reliquias.length}</span></h3>` +
+        `<section class="fv-secao" data-folha="reliquias" hidden>` +
           `<ul class="fv-lista fv-lista-reliquias">${itensReliquias}</ul>` +
         `</section>` +
-        `<section class="fv-secao">` +
-          `<h3 class="fv-subtitulo">Desvios <span class="fv-contagem">${desviosFeitos.size}/${catalogoDesvios.length}</span></h3>` +
+        `<section class="fv-secao" data-folha="desvios">` +
           `<ul class="fv-lista fv-lista-desvios">${itensDesvios}</ul>` +
-          blocoRecibo +
         `</section>` +
-        `<section class="fv-secao">` +
-          `<h3 class="fv-subtitulo">Tamanhos de mão <span class="fv-contagem">${idadesVistas.size}/${IDADES.length}</span></h3>` +
+        (recibo ? `<section class="fv-secao" data-folha="recibo" hidden>${blocoRecibo}</section>` : '') +
+        `<section class="fv-secao" data-folha="idades" hidden>` +
+          `<h3 class="fv-subtitulo">Tamanhos de mão</h3>` +
           `<ol class="fv-lista fv-lista-idades">${itensIdades}</ol>` +
         `</section>` +
       `</div>` +

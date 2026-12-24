@@ -144,6 +144,7 @@ body.limpo>:is(#rumo,#conquista,#diario,#pulso){display:none}
   box-shadow:0 6px 14px -3px #11211c55}
 body.limpo #bilhete,#rotas:not([hidden])~#bilhete{display:none}
 body.limpo :is(#verso,#pagina-final), #rotas:not([hidden]) ~ :is(#verso,#pagina-final) { display:none }
+body.limpo :is(#abrir-lembrancas,#lembrancas),body.lendo-lembrancas :is(#atlas,#diario,#pagina-final,#rumo){display:none}
 #bilhete article{display:grid;grid-template-columns:21% 1fr;align-items:center;gap:12px;padding:17px 24px 18px 12px;
   background:radial-gradient(ellipse at 30% 0%,#fffbea,#fff1ce 73%,#f9dfa6);
   clip-path:polygon(0 2%,24% 0,29% 1%,71% 0,100% 1%,99.6% 35%,100% 54%,99.7% calc(100% - 21px),
@@ -261,6 +262,8 @@ body.em-rota #bilhete{top:160px}
 <div id="pulso" hidden><span id="agulha"></span><span id="batidas" hidden aria-hidden="true"><i></i><i></i><i></i><kbd>F</kbd></span></div>
 <aside id="diario" aria-label="O bilhete molhado" hidden></aside>
 <aside id="pagina-final" hidden></aside>
+<button id="abrir-lembrancas" type="button" aria-controls="lembrancas" aria-expanded="false" hidden><kbd>L</kbd> <span>Lembranças</span></button>
+<aside id="lembrancas" hidden aria-label="Lembranças"></aside>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
 <p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Interagir <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Avançar hora <kbd>M</kbd> Mapa <kbd>B</kbd> Campanha <kbd>H</kbd> Ocultar</p>

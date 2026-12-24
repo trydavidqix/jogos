@@ -764,3 +764,57 @@
   @keyframes luz-furos { to { fill:#fff4ab; stroke:#d79122 } }
   @keyframes puxar-fio { 50% { transform:translateY(-5px) } }
 }
+
+/* Caderno aberto sobre o mapa M. O rodapé de comandos continua livre. */
+#abrir-lembrancas {
+  position:fixed; z-index:9; top:22px; left:50%; transform:translateX(-50%);
+  font:700 16px system-ui; color:#fff6db; background:#103d46; border:1px solid #e8c78a;
+  padding:9px 18px; border-radius:24px; cursor:pointer; box-shadow:0 3px 8px #082c394d
+}
+#abrir-lembrancas kbd { margin-right:6px; color:#ffe09a }
+#abrir-lembrancas:hover { background:#126059 }
+#lembrancas {
+  position:fixed; inset:0; z-index:7; display:grid; place-items:center;
+  box-sizing:border-box; padding:76px 2vw 115px; background:#092e3d99; backdrop-filter:blur(5px);
+  overflow:auto; color:#123d46
+}
+#lembrancas .fv-lembrancas { width:min(86vw,1160px); padding:24px 36px 32px }
+#lembrancas .fv-cabecalho { margin-bottom:18px }
+#lembrancas .fv-titulo { font-size:clamp(28px,2.4vw,36px) }
+#lembrancas nav { display:flex; gap:4px; flex-wrap:wrap }
+#lembrancas button {
+  font:700 16px system-ui; color:#155153; border:1px solid transparent;
+  background:none; padding:10px 16px; border-radius:20px; cursor:pointer
+}
+#lembrancas button:hover { border-color:#327b76 }
+#lembrancas button[aria-pressed=true], #lembrancas .fv-virar { background:#125456; color:#fff6db }
+#lembrancas .fv-grade-lembrancas { display:block }
+#lembrancas .fv-lista { gap:12px; grid-template-columns:repeat(4,1fr) }
+#lembrancas .fv-lista-desvios { grid-auto-rows:clamp(126px,16vh,165px) }
+#lembrancas .fv-lista-desvios li { text-align:center; display:grid; align-content:center; justify-items:center; padding:6px }
+#lembrancas .fv-item-desvio { background:radial-gradient(ellipse at 50% 30%,#fffcf2, #fbebca); border-color:#cea865 }
+#lembrancas .fv-item-desvio svg { width:clamp(72px,10vh,106px); --aguada:#438992; --ambar:#d5741b }
+#lembrancas .fv-item-desvio:nth-child(odd) svg { transform:rotate(-4deg) }
+#lembrancas .fv-item-titulo { font:700 18px/1.15 Georgia,serif }
+#lembrancas .fv-item-lugar { font-size:13px }
+#lembrancas .fv-vazio { border:1px dashed #bda573; background:#c9ae6510 }
+#lembrancas .fv-lacuna { font-size:24px; opacity:.5 }
+#lembrancas :is(.fv-lista-reliquias,.fv-lista-lendas,.fv-lista-idades) { grid-auto-rows:minmax(155px,auto) }
+#lembrancas :is(.fv-item-reliquia,.fv-item-lenda,.fv-item-idade) { padding:18px }
+#lembrancas :is(.fv-item-texto,.fv-lenda-frente,.fv-lenda-verso,.fv-recibo-linha) { font:500 17px/1.35 Georgia,serif; margin-top:9px }
+#lembrancas .fv-recibo { padding:20px 34px }
+#lembrancas .fv-virar { display:block; margin:0 auto 14px; padding:6px 20px }
+#lembrancas .fv-virar[aria-pressed=false]~ul .fv-lenda-verso,
+#lembrancas .fv-virar[aria-pressed=true]~ul .fv-lenda-frente { display:none }
+#lembrancas .fv-virar[aria-pressed=true]~ul .fv-item-lenda { background:#d9ebde }
+@media(max-height:810px){
+  #lembrancas .fv-lembrancas { padding:16px 27px 22px }
+  #lembrancas .fv-cabecalho { margin-bottom:12px; padding-bottom:9px }
+  #lembrancas .fv-lista-desvios { grid-auto-rows:124px }
+  #lembrancas .fv-item-desvio svg { width:72px }
+  #lembrancas .fv-item-titulo { font-size:17px }
+}
+@media(max-width:1100px){
+  #lembrancas .fv-lista { grid-template-columns:repeat(3,1fr) }
+  #lembrancas { align-items:start }
+}
