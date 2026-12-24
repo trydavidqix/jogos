@@ -41,11 +41,12 @@ Cuidados:
 
 ## 4. Visual pintado e colorido
 Provas em `_downloads/estilo` (texturas e simulação de cor).
-- [ ] Texturas pintadas: relva, terra, rocha, madeira, areia e casca. Corrigir as pedrinhas cortadas da terra.
-- [ ] Água: turquesa no raso, azul no fundo, espuma branca limpa na margem, brilhos desenhados, salpicos e rasto ao nadar; debaixo de água mais claro.
-- [ ] Relva em tufos largos da cor do chão; copas das árvores cheias.
-- [ ] Luz: sol quente, sombra azulada, céu limpo; tirar as bordas escuras e a névoa cinzenta.
-- [ ] Uma ilha primeiro, aprovação do David, depois o resto. Medir antes e depois: mínimo de 60 quadros por segundo.
+- [x] Texturas pintadas: relva, terra, rocha, madeira, areia e casca. Corrigir as pedrinhas cortadas da terra.
+- [x] Água: turquesa no raso, azul no fundo, espuma branca limpa na margem, brilhos desenhados, salpicos e rasto ao nadar; debaixo de água mais claro.
+- [x] Relva em tufos largos da cor do chão; copas das árvores cheias.
+- [x] Luz: sol quente, sombra azulada, céu limpo; tirar as bordas escuras e a névoa cinzenta.
+- [x] Porto das Velas aprovado pelo David em 2026-12-24 (ramo codex).
+- [ ] Levar o mesmo estilo às outras ilhas, com cor própria em cada uma. Mínimo de 60 quadros por segundo.
 
 ## 5. Armas de pescador
 Ideias do arpão, da lança e das iscas: Axa. Modelos 68 a 103 em `_downloads/modelos/LISTA.md` (imagem `selecao-armas.jpg`), a baixar com os outros.
