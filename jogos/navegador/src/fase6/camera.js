@@ -18,8 +18,8 @@ export function criarCamera(){
         a.set(0,1.55,BANCA.z)
         o.set(0,1.55+h,BANCA.z+.88)
       }else if(j.modo==='luta'){
-        a.set(.6*p.x+.4*j.chefe.x,.94,.6*p.z+.4*j.chefe.z)
-        o.set(a.x,8*r,Math.min(-14.4,a.z+7.7*r))
+        a.set(.6*p.x+.4*j.chefe.x,1.4,.6*p.z+.4*j.chefe.z)
+        o.set(a.x,8.45*r,Math.min(-14.4,a.z+7.9*r))
       }else{
         const y=.18*Math.max(0,p.y)
         a.set(p.x,1.25+y,p.z-1.6)
