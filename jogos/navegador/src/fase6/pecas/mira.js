@@ -45,9 +45,9 @@ export function prepararMira(T, m6) {
 
   // Avental creme na frente + bolsa de moedas gorducha pendurada no cinto!
   const bAvental = new BancoCor()
-  addSuperficieArco(bAvental, criarQuadro(0, 0.72, 0), 10, 8, (u, v) => {
+  addSuperficieArco(bAvental, criarQuadro(0, 0.70, 0), 10, 8, (u, v) => {
     const a = (u - 0.5) * PI * 0.78
-    const rr = 0.21 + v * 0.14
+    const rr = 0.229 + v * 0.13
     return [sin(a) * rr, -v * 0.52, cos(a) * rr]
   }, (u, v) => (v > 0.86 ? COR_LENCO : COR_AVENTAL), { inverter: false })
   // Peitilho do avental sobre a blusa
@@ -70,6 +70,7 @@ export function prepararMira(T, m6) {
   for (const sx of [-1, 1]) {
     addEsferaArcoCor(bCab, quadroEm(q0, sx * 0.105, 0.165, 0.15), 0.042, 0.026, 0.022, () => COR_BOCHECHA, 7, 5)
   }
+  addTuboArcoCor(bCab, q0, [[-.04,.148,.182],[0,.138,.184],[.04,.148,.182]],.006,6,()=>hexLin(0x9b4838))
   const geoCab = bCab.construirGeo(T)
 
   // Cabelo com coque + lenço de feirante
@@ -133,7 +134,7 @@ export function prepararMira(T, m6) {
       const fala = typeof estado?.fala === 'number' ? lim(estado.fala) : (estado?.fala ? 1 : 0)
 
       const resp = sin(t * 2.1)
-      corpo.position.y = abs(sin(t * 5.2)) * fala * 0.03
+      corpo.scale.y = 1 + sin(t * 5.2) * fala * 0.009
       corpo.rotation.y = sin(t * 1.1) * (0.04 + fala * 0.08)
       corpo.rotation.z = sin(t * 2.8) * fala * 0.04
 
