@@ -1,4 +1,4 @@
-import {criarPaleta} from '../visual/paletas.js'
+import {criarPaleta,pigmento,horizonte} from '../visual/paletas.js'
 import {criarReflexo,superficieAgua} from '../visual/reflexo.js'
 import {revestir} from '../visual/materiais.js'
 import {criarCampina} from './campina.js'
@@ -187,7 +187,7 @@ function superficie(cena,mapas,tempo){
   return submerso=>geo.setDrawRange(0,submerso?Infinity:idx.length)
 }
 
-function prado(cena,rand,tempo){
+function prado(cena,rand,tempo,exterior){
   const pontos=[],cores=[],indices=[],tom=new T.Color()
   // Cada tufo tem raízes escuras, pontas que se curvam e movimento no vento.
   for(let i=0;i<148000;i++){
@@ -211,8 +211,11 @@ function prado(cena,rand,tempo){
   const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
   mat.onBeforeCompile=s=>{
     s.uniforms.tempo=tempo
-    s.vertexShader='uniform float tempo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    s.uniforms.exterior=exterior
+    s.vertexShader=horizonte('capim')+pigmento+'uniform float tempo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
+      vec4 tinta=distante(position.xz,vec4(0.));
+      vColor.rgb=pintar(vColor.rgb,tinta,.84);
       if(gl_VertexID%3==2){
         transformed.x+=.078*sin(position.x*.96-position.z*.43-tempo*2.2)+.18;
         transformed.y-=.034;
@@ -226,6 +229,6 @@ export function paisagem(cena,rand,tempo,mapas){
   const paleta=mapas?.paleta??criarPaleta()
   const oceano=atmosfera(cena,tempo,clima,paleta)
   const mostrarFundo=superficie(cena,mapas,tempo)
-  prado(cena,rand,tempo)
+  prado(cena,rand,tempo,mapas?.exterior??{value:0})
   return {...criarCampina(cena,tempo,clima,terreno,paleta.capim),...oceano,mostrarFundo}
 }

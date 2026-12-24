@@ -238,6 +238,8 @@ export function revestir(mat,tipo,mapas,tempo){
           float sedimento=smoothstep(.55,.93,nMundo.y+.24*(campo(vP.xz*.85)-.5));
           vec3 areia=texture2D(areia0,vP.xz*.31).rgb*vec3(.94,1.1,1.47);
           vec3 rocha=texture2D(rocha0,vP.xz*.24).rgb;
+          rocha=pintar(rocha,vPenha,.53);
+          areia=pintar(areia,tintaTrilha,.37);
           diffuseColor.rgb=mix(diffuseColor.rgb,mix(rocha,areia,sedimento),smoothstep(.0,.91,-vP.y));
           roughnessFactor=.84;
         }`:''}

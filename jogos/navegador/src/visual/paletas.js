@@ -68,8 +68,8 @@ const portal=cores(0x198c87,0x2da4bd,0xecce70,0x67fffa,0x0785ab,0x048296,0xffdfa
 
 export function luzLocal(paleta,sol,x,z,submerso=false,galeria=false){
   for(const k in paleta)paleta[k].value.set(0,0,0,0)
-  function zona(tom,dist,centro,limite){
-    const peso=1-T.MathUtils.smoothstep(dist,centro,limite)
+  function zona(tom,dist,centro,limite,forca=1){
+    const peso=forca*(1-T.MathUtils.smoothstep(dist,centro,limite))
     if(peso<=0)return 0
     tingir(paleta,tom,peso)
     sol.lerp(tom.sol,peso)
@@ -88,13 +88,16 @@ export function luzLocal(paleta,sol,x,z,submerso=false,galeria=false){
     zona(portal,Math.hypot(x-santuario.x,z-santuario.z),5,9)
     return 0
   }
+  // Limite da costa do Porto. A mudança começa na travessia das pontes.
+  const longe=T.MathUtils.smoothstep(Math.hypot(x,z),16,21)
+  if(longe===0)return 0
   function ilha(tom,[a,b,r]){
-    zona(tom,Math.hypot(x-a,z-b),r*.89,r+5)
+    zona(tom,Math.hypot(x-a,z-b),r*.89,r+5,longe)
   }
   for(const [tom,lugar] of ilhasPintadas)ilha(tom,lugar)
   const verde=zona(lagoa,Math.hypot(Math.abs(x)-xGruta,z+33),4,8)
   const roxo=zona(gruta,Math.hypot(Math.abs(x)-eixo(1,z),.52*(z+24)),1.9,3.8)
-  return T.MathUtils.smoothstep(Math.hypot(x,z),16,21)*(1-verde)*(1-roxo)
+  return longe*(1-verde)*(1-roxo)
 }
 
 // Preserva o desenho, as luzes e os escuros da textura, sem tingir os objetos.
