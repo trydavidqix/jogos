@@ -16,14 +16,14 @@ export function criarRngLuta(semente = 1) {
   }
 }
 
-// Perfis dos 5 degraus: degrau 1 mais lento/largo no aviso; degrau 5 ágil, oportunista e preciso.
+// Perfis dos 5 degraus: Passeio (degrau 1) avisa bem antes e pausa bastante; rondas de 20 a 35 s.
 const DEGRAUS = [
   null,
-  { avisoExtra: 0.28, pausaMin: 0.72, pausaMax: 1.35, chanceCombo: 0.16, chanceApara: 0.04, chanceDef: 0.12, chancePegar: 0.18, ritmoPasso: 0.52 },
-  { avisoExtra: 0.20, pausaMin: 0.54, pausaMax: 1.05, chanceCombo: 0.34, chanceApara: 0.14, chanceDef: 0.26, chancePegar: 0.36, ritmoPasso: 0.68 },
-  { avisoExtra: 0.12, pausaMin: 0.38, pausaMax: 0.78, chanceCombo: 0.56, chanceApara: 0.28, chanceDef: 0.44, chancePegar: 0.55, ritmoPasso: 0.82 },
-  { avisoExtra: 0.06, pausaMin: 0.24, pausaMax: 0.54, chanceCombo: 0.76, chanceApara: 0.46, chanceDef: 0.64, chancePegar: 0.74, ritmoPasso: 0.94 },
-  { avisoExtra: 0.00, pausaMin: 0.14, pausaMax: 0.34, chanceCombo: 0.92, chanceApara: 0.66, chanceDef: 0.80, chancePegar: 0.90, ritmoPasso: 1.00 },
+  { avisoExtra: 0.42, pausaMin: 0.90, pausaMax: 1.50, chanceCombo: 0.22, chanceApara: 0.04, chanceDef: 0.14, chancePegar: 0.20, ritmoPasso: 0.56 },
+  { avisoExtra: 0.26, pausaMin: 0.64, pausaMax: 1.12, chanceCombo: 0.44, chanceApara: 0.12, chanceDef: 0.22, chancePegar: 0.36, ritmoPasso: 0.72 },
+  { avisoExtra: 0.16, pausaMin: 0.50, pausaMax: 0.92, chanceCombo: 0.54, chanceApara: 0.20, chanceDef: 0.28, chancePegar: 0.56, ritmoPasso: 0.84 },
+  { avisoExtra: 0.07, pausaMin: 0.38, pausaMax: 0.72, chanceCombo: 0.72, chanceApara: 0.36, chanceDef: 0.34, chancePegar: 0.74, ritmoPasso: 0.94 },
+  { avisoExtra: 0.00, pausaMin: 0.26, pausaMax: 0.54, chanceCombo: 0.88, chanceApara: 0.52, chanceDef: 0.36, chancePegar: 0.90, ritmoPasso: 1.00 },
 ]
 
 /** Inteligência do computador (degraus 1..5), alimentada apenas com estado visível. */

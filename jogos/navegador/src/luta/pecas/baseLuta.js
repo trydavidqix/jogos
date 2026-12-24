@@ -34,8 +34,12 @@ export function criarMatsLuta(T, mats = {}) {
     ceramica: criarMatCeramica(T, 0.32),
     ferro: criarMatFerro(T),
     metal: envelhecer(new T.MeshStandardMaterial({
-      color: 0xffffff, vertexColors: true, roughness: 0.32, metalness: 0.74,
-    }), { manchas: 0.20, relevo: 0.14, escala: 2.2 }),
+      color: 0xffffff, vertexColors: true, roughness: 0.30, metalness: 0.78,
+    }), { manchas: 0.22, relevo: 0.14, escala: 2.2 }),
+    janelaLuz: new T.MeshStandardMaterial({
+      color: 0xf4dca4, vertexColors: true, emissive: 0xeeb862,
+      emissiveIntensity: 0.58 * brilho, roughness: 0.45,
+    }),
     pano: criarMatPanoCor(T, mats),
     olhoBranco: new T.MeshStandardMaterial({ color: 0xeae4d6, roughness: 0.26 }),
     olhoEscuro: new T.MeshPhysicalMaterial({ color: 0x181a20, roughness: 0.10, clearcoat: 0.95 }),

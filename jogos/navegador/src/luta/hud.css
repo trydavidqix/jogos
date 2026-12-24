@@ -1,11 +1,22 @@
-/* Interface da Luta de Legumes — letra grande, contraste quente, sem blocos de texto. */
+/* Interface da Luta de Legumes — visual creme, verde-jade e laranja do painel de conforto. */
 .luta-hud {
   position: fixed;
   inset: 0;
   pointer-events: none;
   font-family: system-ui, -apple-system, sans-serif;
-  color: #fff6e6;
+  color: #fff4d5;
   user-select: none;
+}
+
+.luta-hud [hidden] {
+  display: none !important;
+}
+
+.luta-aviso-topo:empty,
+.luta-frase:empty,
+.luta-raposa:empty,
+.luta-teclas:empty {
+  display: none !important;
 }
 
 .luta-hud button,
@@ -17,7 +28,7 @@
 /* Topo: barras de fôlego, bolinhas de rondas e relógio central */
 .luta-topo {
   position: absolute;
-  top: 16px;
+  top: 14px;
   left: 20px;
   right: 20px;
   display: grid;
@@ -40,9 +51,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: clamp(18px, 2.2vw, 24px);
+  font-size: clamp(18px, 2.1vw, 24px);
   font-weight: 800;
-  text-shadow: 0 2px 6px rgba(24, 14, 8, 0.72);
+  color: #fff7e2;
+  text-shadow: 0 2px 6px rgba(10, 28, 25, 0.85);
 }
 
 .luta-bolas {
@@ -54,12 +66,13 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid #f7d684;
-  background: rgba(24, 16, 10, 0.55);
+  border: 2px solid #f8d78e;
+  background: rgba(16, 46, 43, 0.72);
 }
 
 .luta-bola.ganha {
-  background: #f5b942;
+  background: #e88c34;
+  border-color: #fff4d5;
 }
 
 .luta-barra {
@@ -67,10 +80,11 @@
   max-width: 390px;
   height: 24px;
   border-radius: 14px;
-  background: rgba(28, 18, 12, 0.72);
-  border: 2px solid rgba(250, 224, 174, 0.65);
+  background: rgba(16, 46, 43, 0.84);
+  border: 2px solid rgba(248, 215, 142, 0.72);
   overflow: hidden;
   padding: 2px;
+  box-shadow: 0 4px 12px rgba(9, 20, 19, 0.35);
 }
 
 .luta-barra i {
@@ -78,49 +92,49 @@
   height: 100%;
   width: 100%;
   border-radius: 10px;
-  background: linear-gradient(90deg, #e88e36, #f5c654);
+  background: linear-gradient(90deg, #d86e26, #f4be4c);
   transition: width 0.14s ease-out;
 }
 
 .luta-lado.dir .luta-barra i {
   margin-left: auto;
-  background: linear-gradient(270deg, #56a87a, #9bd464);
+  background: linear-gradient(270deg, #2e8e66, #8cd062);
 }
 
 .luta-relogio {
   min-width: 96px;
-  padding: 10px 18px;
+  padding: 9px 18px;
   border-radius: 18px;
-  background: rgba(34, 22, 14, 0.82);
-  border: 2px solid #f2cc78;
+  background: rgba(16, 46, 43, 0.90);
+  border: 2px solid #f8d78e;
   text-align: center;
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 900;
   line-height: 1;
-  color: #ffe8b0;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: #fff4d5;
+  box-shadow: 0 6px 20px rgba(9, 20, 19, 0.40);
 }
 
 .luta-ronda-tag {
   display: block;
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: 3px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #e8cfa0;
+  color: #f6d48a;
 }
 
 /* Botão discreto de conforto no canto superior direito abaixo da barra */
 .luta-btn-conf {
   position: absolute;
-  top: 88px;
+  top: 86px;
   right: 20px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 2px solid rgba(250, 224, 174, 0.55);
-  background: rgba(34, 22, 14, 0.78);
-  color: #fff2d6;
+  border: 2px solid rgba(248, 215, 142, 0.62);
+  background: rgba(16, 46, 43, 0.88);
+  color: #fff4d5;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -128,56 +142,70 @@
 
 .luta-btn-conf:hover,
 .luta-btn-conf:focus-visible {
-  background: #5c3a22;
-  outline: 3px solid #f7ca62;
+  background: #145e57;
+  outline: 3px solid #d16626;
+  outline-offset: 2px;
 }
 
-/* Aviso de aparar (nível 3 de ajuda da raposa) */
-.luta-aviso-apara {
+/* Avisos durante a luta: sempre no topo, logo abaixo do relógio, em UMA linha, sem tapar as caras */
+.luta-aviso-topo {
   position: absolute;
-  top: 112px;
+  top: 94px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 10px 24px;
+  padding: 8px 22px;
   border-radius: 999px;
-  background: rgba(44, 28, 12, 0.90);
-  border: 3px solid #f5c24c;
-  color: #ffe8a2;
-  font-size: clamp(20px, 2.5vw, 28px);
-  font-weight: 900;
+  background: linear-gradient(130deg, #ffe7b4, #fff5dc);
+  border: 2px solid #d16626;
+  color: #184b41;
+  font-size: clamp(15px, 1.8vw, 20px);
+  font-weight: 800;
+  white-space: nowrap;
+  max-width: min(92vw, 760px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(9, 20, 19, 0.34);
 }
 
-/* Frase curta e engraçada no fim da ronda */
+.luta-aviso-topo.apara {
+  background: #145e57;
+  border-color: #f8d78e;
+  color: #fffce3;
+}
+
+/* Frase curta e engraçada SOMENTE no fim da ronda, acima das caras dos lutadores */
 .luta-frase {
   position: absolute;
-  top: 42%;
+  top: 23%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 16px 32px;
+  padding: 14px 30px;
   border-radius: 22px;
-  background: rgba(36, 22, 14, 0.88);
-  border: 3px solid #f4c668;
+  background: radial-gradient(ellipse at 20% 0, #fff9e6 0, transparent 58%), linear-gradient(130deg, #ffe6af, #fff3d4 54%, #f7d796);
+  border: 3px solid #fff4d8;
+  box-shadow: inset 0 0 0 2px rgba(198, 149, 83, 0.42), 0 12px 32px rgba(9, 16, 25, 0.42);
   text-align: center;
-  font-size: clamp(22px, 3vw, 34px);
-  font-weight: 800;
-  color: #fff4d8;
-  max-width: min(90vw, 680px);
+  font: italic 700 clamp(22px, 2.8vw, 32px)/1.18 Georgia, serif;
+  color: #184b41;
+  max-width: min(88vw, 660px);
 }
 
 /* Cartão da raposa (ajuda após 2 derrotas seguidas ou fala curta) */
 .luta-raposa {
   position: absolute;
-  bottom: 78px;
+  bottom: 72px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 20px;
+  gap: 12px;
+  padding: 10px 18px;
   border-radius: 20px;
-  background: rgba(38, 24, 15, 0.92);
-  border: 2px solid #f2bd62;
-  font-size: clamp(17px, 2vw, 21px);
+  background: linear-gradient(130deg, #ffe9b8, #fff5dc);
+  border: 3px solid #fff4d8;
+  box-shadow: inset 0 0 0 2px rgba(198, 149, 83, 0.38), 0 10px 26px rgba(9, 16, 25, 0.38);
+  color: #253e3c;
+  font-size: clamp(16px, 1.8vw, 19px);
   font-weight: 700;
   max-width: min(92vw, 720px);
 }
@@ -190,69 +218,96 @@
 
 .luta-raposa-acoes {
   display: flex;
-  gap: 10px;
-  margin-left: 8px;
+  gap: 8px;
+  margin-left: 6px;
 }
 
 /* Barra de teclas no rodapé */
 .luta-teclas {
   position: absolute;
-  bottom: 16px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 10px 22px;
+  padding: 9px 20px;
   border-radius: 999px;
-  background: rgba(26, 17, 11, 0.82);
-  border: 1px solid rgba(248, 220, 172, 0.40);
-  font-size: clamp(15px, 1.6vw, 18px);
+  background: rgba(16, 46, 43, 0.88);
+  border: 1px solid rgba(248, 215, 142, 0.42);
+  font-size: clamp(14px, 1.5vw, 17px);
   font-weight: 600;
-  color: #f6e7c8;
+  color: #fff4d5;
   white-space: nowrap;
 }
 
-/* Modais: escolha inicial, fim de partida e conforto */
+/* Modais no estilo creme, verde-jade e laranja do painel de conforto */
 .luta-modal {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(20, 13, 9, 0.66);
+  background: rgba(10, 26, 24, 0.56);
   pointer-events: auto;
-  padding: 16px;
+  padding: 18px;
 }
 
-.luta-modal[hidden] {
-  display: none;
+/* No menu inicial, o cartão fica à esquerda para mostrar o lutador escolhido em 3D à direita */
+.luta-modal.escolha {
+  place-items: center start;
+  padding-left: clamp(18px, 4vw, 52px);
+  background: linear-gradient(90deg, rgba(16, 46, 43, 0.58) 0%, rgba(16, 46, 43, 0.24) 50%, rgba(16, 46, 43, 0.02) 100%);
 }
 
 .luta-cartao {
-  width: min(94vw, 680px);
-  padding: 26px 28px;
-  border-radius: 26px;
-  background: #2b1c13;
-  border: 3px solid #e9ba62;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  width: min(94vw, 600px);
+  padding: 24px 26px;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 18% 0, #fff9e6 0, transparent 58%), linear-gradient(130deg, #ffe6af, #fff3d4 54%, #f7d796);
+  border: 4px solid #fff4d8;
+  box-shadow: inset 0 0 0 2px rgba(198, 149, 83, 0.42), 0 18px 48px rgba(9, 16, 25, 0.44);
+  color: #253e3c;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 15px;
   text-align: center;
+}
+
+.luta-modal.escolha .luta-cartao {
+  width: min(92vw, 510px);
+  text-align: left;
+}
+
+.luta-cab-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.luta-modal.escolha .luta-cab-modal {
+  justify-content: flex-start;
+}
+
+.luta-cab-modal svg {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
 }
 
 .luta-cartao h2 {
   margin: 0;
-  font-size: clamp(26px, 3.6vw, 38px);
-  color: #ffe9b4;
+  font: italic 700 clamp(26px, 3.2vw, 36px)/1.06 Georgia, serif;
+  color: #184b41;
 }
 
 .luta-cartao h3 {
   margin: 0;
-  font-size: clamp(18px, 2.2vw, 22px);
-  color: #e8cfa0;
+  font-size: clamp(16px, 1.9vw, 19px);
+  font-weight: 800;
+  color: #4f5e48;
 }
 
 .luta-grade {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -260,62 +315,112 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.luta-modal.escolha .luta-linha {
+  justify-content: flex-start;
 }
 
 .luta-btn {
-  padding: 13px 18px;
+  padding: 11px 16px;
   border-radius: 16px;
-  border: 2px solid #b88a4a;
-  background: #422b1d;
-  color: #fff4dd;
-  font-size: clamp(17px, 2vw, 20px);
+  border: 2px solid rgba(188, 151, 92, 0.46);
+  background: #fff9e6;
+  color: #253e3c;
+  box-shadow: 0 3px rgba(149, 104, 68, 0.28);
+  font-size: clamp(16px, 1.8vw, 19px);
   font-weight: 800;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.luta-btn svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
 }
 
 .luta-btn:hover,
 .luta-btn:focus-visible {
-  background: #5e3d28;
-  border-color: #ffd068;
-  outline: 3px solid #ffd068;
+  background: #fff2c8;
+  border-color: #d16626;
+  outline: 3px solid #d16626;
+  outline-offset: 2px;
 }
 
-.luta-btn[aria-pressed="true"],
+.luta-btn[aria-pressed="true"] {
+  background: #145e57;
+  border-color: #0f5145;
+  box-shadow: 0 3px #093b36;
+  color: #fffce3;
+}
+
 .luta-btn.principal {
-  background: #c97c2b;
-  border-color: #ffe294;
-  color: #201208;
+  background: #d16626;
+  border-color: #a94e18;
+  box-shadow: 0 3px #853c11;
+  color: #fffce8;
 }
 
 .luta-btn.principal:hover,
 .luta-btn.principal:focus-visible {
-  background: #e5983c;
+  background: #e17632;
+  outline-color: #145e57;
 }
 
 .luta-cor-chip {
   display: inline-block;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  margin-right: 8px;
-  vertical-align: -2px;
-  border: 2px solid rgba(255, 255, 255, 0.65);
+  border: 2px solid rgba(37, 62, 60, 0.35);
+  flex: 0 0 auto;
+}
+
+.luta-btn[aria-pressed="true"] .luta-cor-chip {
+  border-color: rgba(255, 252, 227, 0.82);
+}
+
+.luta-fala-fim {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 249, 230, 0.85);
+  border: 2px solid rgba(188, 151, 92, 0.42);
+  color: #184b41;
+  font-weight: 700;
+}
+
+.luta-fala-fim svg {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
 }
 
 .luta-faixas {
   display: grid;
   gap: 12px;
   text-align: left;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
+  color: #184b41;
 }
 
 .luta-faixas label {
   display: grid;
-  grid-template-columns: 120px 1fr 48px;
+  grid-template-columns: 112px 1fr 44px;
   align-items: center;
   gap: 12px;
+}
+
+.luta-faixas input[type="range"] {
+  accent-color: #145e57;
 }
 
 body.calmo .luta-barra i {

@@ -1,5 +1,6 @@
 // HUD, escolha de lutador/modo, painel de conforto e frases da Luta de Legumes (pt-BR).
-// Tudo navegável por teclado (setas + Enter/Espaço) e por rato. Letra grande, sem blocos de texto.
+// Visual creme, verde-jade e laranja com o desenho da raposa; avisos durante a luta sempre no topo
+// em uma linha abaixo do relógio; fim de ronda acima das caras; nenhuma pastilha vazia visível.
 import './hud.css'
 import { icone as svg } from '../conforto/arte.js'
 
@@ -27,14 +28,14 @@ export function criarHudLuta(el, ritmo, acoes) {
         <div class="luta-cab"><span data-nome="0">Batata</span><div class="luta-bolas" data-bolas="0"><span class="luta-bola"></span><span class="luta-bola"></span></div></div>
         <div class="luta-barra"><i data-folego="0"></i></div>
       </div>
-      <div class="luta-relogio"><span data-tempo>45</span><small class="luta-ronda-tag" data-ronda>Ronda 1</small></div>
+      <div class="luta-relogio"><span data-tempo>60</span><small class="luta-ronda-tag" data-ronda>Ronda 1</small></div>
       <div class="luta-lado dir">
         <div class="luta-cab"><div class="luta-bolas" data-bolas="1"><span class="luta-bola"></span><span class="luta-bola"></span></div><span data-nome="1">Cenoura</span></div>
         <div class="luta-barra"><i data-folego="1"></i></div>
       </div>
     </div>
     <button class="luta-btn-conf" data-cmd="conforto" hidden>☰ Conforto · O</button>
-    <div class="luta-aviso-apara" hidden>K · Apara agora!</div>
+    <div class="luta-aviso-topo" hidden></div>
     <div class="luta-frase" hidden></div>
     <div class="luta-raposa" hidden aria-live="polite"></div>
     <div class="luta-teclas" hidden></div>
@@ -44,7 +45,7 @@ export function criarHudLuta(el, ritmo, acoes) {
   const $ = (s) => el.querySelector(s)
   const topo = $('.luta-topo')
   const btnConf = $('.luta-btn-conf')
-  const avisoApara = $('.luta-aviso-apara')
+  const avisoTopoEl = $('.luta-aviso-topo')
   const fraseEl = $('.luta-frase')
   const raposaEl = $('.luta-raposa')
   const teclasEl = $('.luta-teclas')
@@ -53,6 +54,8 @@ export function criarHudLuta(el, ritmo, acoes) {
 
   let tela = 'escolha' // 'escolha' | 'jogando' | 'fim' | 'conforto'
   let telaAntes = 'jogando'
+  let avisoTexto = ''
+  let tempoAviso = 0
   let fraseTexto = ''
   let tempoFrase = 0
   let contadorFrase = 0
@@ -66,13 +69,33 @@ export function criarHudLuta(el, ritmo, acoes) {
     alvo?.focus({ preventScroll: true })
   }
 
+  function limparAvisos() {
+    avisoTexto = ''
+    tempoAviso = 0
+    avisoTopoEl.textContent = ''
+    avisoTopoEl.classList.remove('apara')
+    avisoTopoEl.hidden = true
+    fraseTexto = ''
+    tempoFrase = 0
+    fraseEl.textContent = ''
+    fraseEl.hidden = true
+  }
+
   function desenharModal(selFoco = '') {
     document.body.classList.toggle('calmo', ritmo.p.calmo)
     const aberto = tela !== 'jogando'
     modal.hidden = !aberto
+    modal.classList.toggle('escolha', tela === 'escolha')
     topo.hidden = tela === 'escolha'
     btnConf.hidden = tela === 'escolha' || tela === 'conforto'
     teclasEl.hidden = tela !== 'jogando'
+    if (aberto) {
+      raposaEl.replaceChildren()
+      raposaEl.hidden = true
+      ultimaRaposa = ''
+      avisoTopoEl.textContent = ''
+      avisoTopoEl.hidden = true
+    }
     if (!aberto) {
       cartao.replaceChildren()
       acoes.focarTela()
@@ -87,13 +110,13 @@ export function criarHudLuta(el, ritmo, acoes) {
         `<button class="luta-btn" data-leg2="${i}" aria-pressed="${ritmo.tipo2 === i}"><span class="luta-cor-chip" style="background:${CORES_CHIP[i]}"></span>${nome}</button>`
       ).join('')
       cartao.innerHTML = `
-        <h2>Luta de Legumes</h2>
+        <div class="luta-cab-modal">${svg('raposa')}<div><h2>Luta de Legumes</h2><h3>Feira de Valdora</h3></div></div>
         <h3>Escolha seu lutador</h3>
         <div class="luta-grade">${botoesJ1}</div>
         <h3>Como quer jogar?</h3>
         <div class="luta-linha">
           <button class="luta-btn" data-modo="solo" aria-pressed="${ritmo.modo === 'solo'}">Contra o rival</button>
-          <button class="luta-btn" data-modo="dupla" aria-pressed="${ritmo.modo === 'dupla'}">Dois jogadores no mesmo teclado</button>
+          <button class="luta-btn" data-modo="dupla" aria-pressed="${ritmo.modo === 'dupla'}">Dois jogadores</button>
         </div>
         ${ritmo.modo === 'dupla' ? `<h3>Lutador 2</h3><div class="luta-grade">${botoesJ2}</div>` : `
         <div class="luta-linha">
@@ -114,9 +137,9 @@ export function criarHudLuta(el, ritmo, acoes) {
       const sub = ganhouJ1 ? 'A feira inteira vibrou na bancada!' : 'Sem problema! A tábua já está pronta.'
       const blocoAjuda = ritmo.ofertaAjuda
         ? `<div class="luta-linha"><button class="luta-btn" data-cmd="ajuda-sim">${svg('raposa')} Quero uma ajuda da raposa</button></div>`
-        : (ritmo.falaRaposa ? `<div class="luta-linha"><span>${svg('raposa')} ${ritmo.falaRaposa}</span></div>` : '')
+        : (ritmo.falaRaposa ? `<div class="luta-linha"><span class="luta-fala-fim">${svg('raposa')}<span>${ritmo.falaRaposa}</span></span></div>` : '')
       cartao.innerHTML = `
-        <h2>${titulo}</h2>
+        <div class="luta-cab-modal">${svg('raposa')}<h2>${titulo}</h2></div>
         <h3>${sub}</h3>
         ${blocoAjuda}
         <div class="luta-linha">
@@ -126,7 +149,7 @@ export function criarHudLuta(el, ritmo, acoes) {
       `
     } else if (tela === 'conforto') {
       cartao.innerHTML = `
-        <h2>Conforto e ritmo</h2>
+        <div class="luta-cab-modal">${svg('raposa')}<h2>Conforto e ritmo</h2></div>
         <div class="luta-linha">
           ${[['passeio', 'Passeio'], ['aventura', 'Aventura'], ['desafio', 'Desafio']].map(([v, t]) =>
             `<button class="luta-btn" data-ritmo="${v}" aria-pressed="${ritmo.p.combate === v}">${t}</button>`
@@ -156,7 +179,15 @@ export function criarHudLuta(el, ritmo, acoes) {
     $('[data-nome="1"]').textContent = ritmo.modo === 'solo' ? `${NOMES_LEGUMES[ritmo.tipo2]} (Rival)` : NOMES_LEGUMES[ritmo.tipo2]
   }
 
-  function mostrarFrase(texto, dur = 2.1) {
+  function mostrarAvisoTopo(texto, dur = 1.6) {
+    avisoTexto = texto
+    tempoAviso = dur
+    avisoTopoEl.textContent = texto
+    avisoTopoEl.classList.remove('apara')
+    avisoTopoEl.hidden = false
+  }
+
+  function mostrarFraseRonda(texto, dur = 1.8) {
     fraseTexto = texto
     tempoFrase = dur
     fraseEl.textContent = texto
@@ -205,12 +236,15 @@ export function criarHudLuta(el, ritmo, acoes) {
     } else if (d.cmd === 'comecar' || d.cmd === 'mais-uma') {
       tela = 'jogando'
       ultimoFim = null
+      limparAvisos()
       atualizarLegenda()
       acoes.iniciarPartida()
       desenharModal()
     } else if (d.cmd === 'trocar') {
       tela = 'escolha'
+      limparAvisos()
       acoes.pausar()
+      acoes.trocarVisual()
       desenharModal()
     } else if (d.cmd === 'conforto') {
       telaAntes = tela
@@ -265,9 +299,18 @@ export function criarHudLuta(el, ritmo, acoes) {
     get tela() { return tela },
     get pausado() { return tela !== 'jogando' },
     atualizar(est, dt, avisarApara = false) {
+      if (tempoAviso > 0) {
+        tempoAviso -= dt
+        if (tempoAviso <= 0) { avisoTexto = ''; tempoAviso = 0 }
+      }
       if (tempoFrase > 0) {
         tempoFrase -= dt
-        if (tempoFrase <= 0) { fraseEl.hidden = true; fraseTexto = '' }
+        if (tempoFrase <= 0) {
+          fraseTexto = ''
+          tempoFrase = 0
+          fraseEl.textContent = ''
+          fraseEl.hidden = true
+        }
       }
 
       // Atualiza barras de fôlego, bolinhas e relógio
@@ -284,46 +327,66 @@ export function criarHudLuta(el, ritmo, acoes) {
         bolinhas.forEach((b, k) => b.classList.toggle('ganha', k < est.vitorias[i]))
       }
 
-      // Eventos de fim de ronda e fim de partida
+      // Avisos durante a luta ficam na faixa superior; só fim de ronda usa a faixa central acima das caras
       for (const ev of est.eventos) {
         if (ev.tipo === 'fim_ronda') {
           const nome = NOMES_LEGUMES[ev.vencedor === 0 ? ritmo.tipo1 : ritmo.tipo2]
-          mostrarFrase(`${nome}! ${FRASES_VITORIA[contadorFrase++ % FRASES_VITORIA.length]}`, 1.7)
+          mostrarFraseRonda(`${nome}! ${FRASES_VITORIA[contadorFrase++ % FRASES_VITORIA.length]}`, 1.75)
         } else if (ev.tipo === 'empate_ronda') {
-          mostrarFrase(FRASES_EMPATE[contadorFrase++ % FRASES_EMPATE.length], 1.7)
+          mostrarFraseRonda(FRASES_EMPATE[contadorFrase++ % FRASES_EMPATE.length], 1.75)
         } else if (ev.tipo === 'aparou') {
-          mostrarFrase('Apara perfeita!', 1.0)
+          mostrarAvisoTopo('Apara perfeita!', 1.2)
         } else if (ev.tipo === 'membro_solto') {
-          mostrarFrase('Ops! Voou um pedaço! Aperte F para pegar!', 1.5)
+          mostrarAvisoTopo('Ops! Voou um pedaço! Aperte F para pegar!', 2.0)
         } else if (ev.tipo === 'fim_luta' && tela === 'jogando') {
           ultimoFim = ev.vencedor
           tela = 'fim'
+          limparAvisos()
           desenharModal('.principal')
         }
       }
 
-      // Aviso pontual no momento de aparar (nível 3 de ajuda da raposa)
-      avisoApara.hidden = !(tela === 'jogando' && avisarApara)
+      // Aviso no topo (uma linha abaixo do relógio): prioriza dica de aparar quando ativa
+      if (tela === 'jogando' && avisarApara) {
+        avisoTopoEl.textContent = 'K · Apara agora!'
+        avisoTopoEl.classList.add('apara')
+        avisoTopoEl.hidden = false
+      } else if (tela === 'jogando' && avisoTexto) {
+        avisoTopoEl.textContent = avisoTexto
+        avisoTopoEl.classList.remove('apara')
+        avisoTopoEl.hidden = false
+      } else {
+        avisoTopoEl.textContent = ''
+        avisoTopoEl.classList.remove('apara')
+        avisoTopoEl.hidden = true
+      }
 
-      // Cartão da raposa durante o jogo (oferta após 2 derrotas seguidas ou fala ativa)
+      // Cartão da raposa durante o jogo (escondido e vazio sempre que não há fala nem oferta)
       const chaveRap = tela === 'jogando'
-        ? (ritmo.ofertaAjuda ? 'OFERTA' : ritmo.falaRaposa)
+        ? (ritmo.ofertaAjuda ? 'OFERTA' : (ritmo.falaRaposa || ''))
         : ''
       if (chaveRap !== ultimaRaposa) {
         ultimaRaposa = chaveRap
-        raposaEl.hidden = !chaveRap
-        if (chaveRap === 'OFERTA') {
+        if (!chaveRap) {
+          raposaEl.replaceChildren()
+          raposaEl.hidden = true
+        } else if (chaveRap === 'OFERTA') {
           raposaEl.innerHTML = `${svg('raposa')}<span>Vamos tentar juntos?</span>
             <div class="luta-raposa-acoes">
               <button class="luta-btn principal" data-cmd="ajuda-sim">Quero uma ajuda</button>
               <button class="luta-btn" data-cmd="ajuda-nao">Tento de novo</button>
             </div>`
-        } else if (chaveRap) {
+          raposaEl.hidden = false
+        } else {
           raposaEl.innerHTML = `${svg('raposa')}<span></span>`
           raposaEl.querySelector('span').textContent = chaveRap
+          raposaEl.hidden = false
         }
       }
-      if (!fraseTexto) fraseEl.hidden = true
+      if (!fraseTexto) {
+        fraseEl.textContent = ''
+        fraseEl.hidden = true
+      }
     },
   }
 }

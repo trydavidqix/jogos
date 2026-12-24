@@ -17,12 +17,12 @@ describe('Luta de legumes — regras e rival', () => {
     aproximar(luta, 1.15)
     luta.consumirEventos()
 
-    // P1 inicia soco1 (aviso = 0,13 s)
+    // P1 inicia soco1 (aviso = 0,20 s)
     luta.passo(PASSO_FIXO, { atacar: true }, {})
     // P2 espera metade do aviso e apara no momento certo!
-    for (let i = 0; i < 8; i++) luta.passo(PASSO_FIXO, {}, {})
+    for (let i = 0; i < 12; i++) luta.passo(PASSO_FIXO, {}, {})
     luta.passo(PASSO_FIXO, {}, { aparar: true })
-    for (let i = 0; i < 16; i++) luta.passo(PASSO_FIXO, {}, {})
+    for (let i = 0; i < 20; i++) luta.passo(PASSO_FIXO, {}, {})
 
     const evs = luta.consumirEventos()
     expect(evs.some((e) => e.tipo === 'aparou' && e.defensor === 1 && e.atacante === 0)).toBe(true)
@@ -37,7 +37,7 @@ describe('Luta de legumes — regras e rival', () => {
 
     const combosAcertados = []
     let prevAtacar = false
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 280; i++) {
       const p1 = luta.estado.lutadores[0]
       const p2 = luta.estado.lutadores[1]
       const perto = Math.abs(p2.x - p1.x) <= 1.35
@@ -55,7 +55,7 @@ describe('Luta de legumes — regras e rival', () => {
     expect(combosAcertados).toContain(1)
     expect(combosAcertados).toContain(2)
     expect(combosAcertados).toContain(3)
-    expect(luta.estado.lutadores[1].energia).toBeLessThan(70)
+    expect(luta.estado.lutadores[1].energia).toBeLessThan(90)
   })
 
   it('solta membro em golpe forte, permite apanhar como arma e volta a crescer depois', () => {
@@ -65,8 +65,8 @@ describe('Luta de legumes — regras e rival', () => {
 
     let soltou = false
     let prevAtacar = false
-    // Bate até soltar um membro de P2
-    for (let i = 0; i < 260; i++) {
+    // Bate até soltar um membro de P2 (perto de metade do fôlego!)
+    for (let i = 0; i < 1400; i++) {
       const [p1, p2] = luta.estado.lutadores
       const perto = Math.abs(p2.x - p1.x) <= 1.32
       const querAtacar = perto && (!p1.faseAtaque || p1.faseAtaque === 'golpe')
@@ -77,12 +77,13 @@ describe('Luta de legumes — regras e rival', () => {
       if (evs.some((e) => e.tipo === 'membro_solto')) { soltou = true; break }
     }
     expect(soltou).toBe(true)
+    expect(luta.estado.lutadores[1].energia).toBeLessThanOrEqual(55)
     expect(luta.estado.lutadores[1].semBraco || luta.estado.lutadores[1].semPerna).toBeTruthy()
     expect(luta.estado.membros.length).toBeGreaterThan(0)
 
     // Espera o membro cair no chão e P1 caminha até ele e apanha como arma!
     let apanhou = false
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 360; i++) {
       const m = luta.estado.membros[0]
       if (!m) break
       const p1 = luta.estado.lutadores[0]
@@ -99,7 +100,7 @@ describe('Luta de legumes — regras e rival', () => {
 
     // Avança o tempo até o membro voltar a crescer em P2
     let cresceu = false
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 1100; i++) {
       luta.passo(PASSO_FIXO, {}, {})
       if (luta.consumirEventos().some((e) => e.tipo === 'cresceu' && e.lutador === 1)) {
         cresceu = true
@@ -112,10 +113,10 @@ describe('Luta de legumes — regras e rival', () => {
   })
 
   it('encerra rondas em melhor de três e deixa o vencido sentado e tonto (sem morte)', () => {
-    const luta = new Luta({ tempoRonda: 30, pausaRonda: 0.2, vitoriasAlvo: 2 })
+    const luta = new Luta({ tempoRonda: 60, pausaRonda: 0.2, vitoriasAlvo: 2 })
     let prevAtacar = false
 
-    for (let i = 0; i < 3600; i++) {
+    for (let i = 0; i < 9600; i++) {
       if (luta.estado.fase === 'fim') break
       const [p1, p2] = luta.estado.lutadores
       const perto = Math.abs(p2.x - p1.x) <= 1.32
@@ -154,12 +155,12 @@ describe('Luta de legumes — regras e rival', () => {
     function simularPartida(degrau, semente) {
       const rival = new RivalLuta(degrau, semente)
       const rngJog = criarRngLuta(9000 + semente)
-      const luta = new Luta({ tempoRonda: 25, pausaRonda: 0.15, vitoriasAlvo: 2, avisoExtra2: rival.avisoExtra })
-      let esperaJ = 0.2
+      const luta = new Luta({ tempoRonda: 60, pausaRonda: 0.15, vitoriasAlvo: 2, avisoExtra2: rival.avisoExtra })
+      let esperaJ = 0.25
       let pulsoJ = false
       const dt = 1 / 60
 
-      for (let f = 0; f < 3600; f++) {
+      for (let f = 0; f < 9000; f++) {
         const est = luta.estado
         if (est.fase === 'fim') break
         const [p1, p2] = est.lutadores
@@ -169,13 +170,13 @@ describe('Luta de legumes — regras e rival', () => {
 
         const c1 = { mover: 0, atacar: false, defender: false, aparar: false, pegar: false }
         if (est.fase === 'luta') {
-          if (p2.faseAtaque === 'aviso' && dist < 1.8 && !p1.faseAtaque && rngJog() < 0.18) {
+          if (p2.faseAtaque === 'aviso' && dist < 1.8 && !p1.faseAtaque && rngJog() < 0.20) {
             c1.aparar = true
           } else if (dist > 1.32) {
             c1.mover = dx >= 0 ? 1 : -1
           } else if (!p1.faseAtaque && esperaJ <= 0) {
             c1.atacar = true
-            esperaJ = 0.34 + rngJog() * 0.24
+            esperaJ = 0.55 + rngJog() * 0.35
             pulsoJ = false
           } else if (p1.faseAtaque === 'golpe' && p1.combo < 2 && !pulsoJ) {
             c1.atacar = true
@@ -232,5 +233,38 @@ describe('Luta de legumes — regras e rival', () => {
     expect(r.ofertaAjuda).toBe(true)
     expect(r.aceitarAjuda()).toBe(3)
     expect(r.mostraAvisoAparar).toBe(true)
+  })
+
+  it('mantém uma ronda normal entre 20 e 35 segundos no Passeio e na Aventura com dois lutadores simulados', () => {
+    function medirRonda(degrau1, degrau2, semente) {
+      const a = new RivalLuta(degrau1, semente)
+      const b = new RivalLuta(degrau2, semente + 31)
+      const luta = new Luta({ tempoRonda: 60, vitoriasAlvo: 1, avisoExtra1: a.avisoExtra, avisoExtra2: b.avisoExtra })
+      const dt = 1 / 60
+      let dur = 0
+      for (let f = 0; f < 3600; f++) {
+        const est = luta.estado
+        if (est.fase !== 'luta') break
+        const c1 = a.decidir(est, dt, 0)
+        const c2 = b.decidir(est, dt, 1)
+        luta.passo(dt, c1, c2)
+        dur += dt
+      }
+      return dur
+    }
+
+    // Simula lutadores em Passeio (degrau 1 vs degrau 2) e Aventura (degrau 3 vs degrau 3)
+    const medias = [
+      [1, 2],
+      [3, 3],
+    ].map(([d1, d2]) => {
+      const durs = [7, 19, 41, 67].map((s) => medirRonda(d1, d2, s))
+      return durs.reduce((x, y) => x + y, 0) / durs.length
+    })
+
+    for (const media of medias) {
+      expect(media).toBeGreaterThanOrEqual(20)
+      expect(media).toBeLessThanOrEqual(35)
+    }
   })
 })

@@ -189,17 +189,24 @@ export function prepararLutador(T, mL) {
       const semBraco = estado?.semBraco ?? null
       const semPerna = estado?.semPerna ?? null
       const humor = estado?.humor ?? 'alegre'
+      const impacto = lim(Number.isFinite(estado?.impacto) ? estado.impacto : 0)
+      const estica = lim(Number.isFinite(estado?.estica) ? estado.estica : 0)
+      const preview = Boolean(estado?.preview)
 
-      // Na vista de lado: vira = 1 olha para +x (rotation.y = +PI/2), vira = -1 olha para -x (-PI/2)
-      raiz.rotation.y = vira * PI * 0.5
+      // Roda ~31 graus para a câmera (+z) sem mudar a física, para a cara se ler em todos os golpes!
+      raiz.rotation.y = preview ? sin(tt * 0.9) * 0.22 : vira * (PI * 0.5 - 0.54)
       bracoE.visible = semBraco !== 'E'
       bracoD.visible = semBraco !== 'D'
       pernaE.visible = semPerna !== 'E'
       pernaD.visible = semPerna !== 'D'
 
-      // Reset base
+      // Reset base + achatar e esticar no impacto/golpe (tátil e sem clarões!)
       tronco.position.set(0, 0, 0)
       tronco.rotation.set(0, 0, 0)
+      const sxE = 1 + impacto * 0.24 - estica * 0.12
+      const syE = 1 - impacto * 0.22 + estica * 0.16
+      const szE = 1 + impacto * 0.18 + estica * 0.14
+      tronco.scale.set(sxE, syE, szE)
       bracoE.position.set(g.ombroX, 0.74, 0.02)
       bracoD.position.set(-g.ombroX, 0.74, 0.02)
       bracoE.rotation.set(0, 0, 0.15)
@@ -217,45 +224,45 @@ export function prepararLutador(T, mL) {
         bracoE.rotation.x = -p * 0.45
         bracoD.rotation.x = p * 0.45
       } else if (pose === 'soco1') {
-        const av = sin(u * PI)
-        tronco.rotation.y = av * 0.35
-        bracoD.position.z = 0.02 + av * 0.52
+        const av = estado?.faseAtaque === 'aviso' ? -0.25 : sin(u * PI)
+        tronco.rotation.y = vira * 0.12 + av * 0.22
+        bracoD.position.z = 0.02 + max(-0.14, av * 0.54)
         bracoD.rotation.x = -av * 0.55
       } else if (pose === 'soco2') {
-        const av = sin(u * PI)
-        tronco.rotation.y = -av * 0.40
-        bracoE.position.z = 0.02 + av * 0.58
+        const av = estado?.faseAtaque === 'aviso' ? -0.28 : sin(u * PI)
+        tronco.rotation.y = -vira * 0.08 - av * 0.24
+        bracoE.position.z = 0.02 + max(-0.14, av * 0.60)
         bracoE.rotation.x = -av * 0.65
       } else if (pose === 'soco3') {
-        const av = sin(u * PI)
-        tronco.rotation.x = av * 0.28
-        tronco.position.z = av * 0.24
-        bracoD.position.z = 0.02 + av * 0.68
-        bracoE.position.z = 0.02 + av * 0.62
+        const av = estado?.faseAtaque === 'aviso' ? -0.35 : sin(u * PI)
+        tronco.rotation.x = av * 0.22
+        tronco.position.z = av * 0.20
+        bracoD.position.z = 0.02 + max(-0.18, av * 0.70)
+        bracoE.position.z = 0.02 + max(-0.18, av * 0.64)
         bracoD.rotation.x = -av * 0.85
         bracoE.rotation.x = -av * 0.85
       } else if (pose === 'defende') {
         tronco.position.y = -0.06
-        bracoE.position.set(0.18, 0.82, 0.28)
-        bracoD.position.set(-0.18, 0.82, 0.28)
-        bracoE.rotation.set(-0.9, 0, -0.3)
-        bracoD.rotation.set(-0.9, 0, 0.3)
+        bracoE.position.set(0.24, 0.78, 0.22)
+        bracoD.position.set(-0.24, 0.78, 0.22)
+        bracoE.rotation.set(-0.65, 0, -0.22)
+        bracoD.rotation.set(-0.65, 0, 0.22)
       } else if (pose === 'apara') {
         const s = sin(u * PI)
         tronco.rotation.x = -0.14 * s
-        bracoE.position.set(0.24, 0.86, 0.34)
-        bracoD.position.set(-0.24, 0.86, 0.34)
-        bracoE.rotation.set(-1.2, 0.35, -0.4)
-        bracoD.rotation.set(-1.2, -0.35, 0.4)
+        bracoE.position.set(0.28, 0.82, 0.28)
+        bracoD.position.set(-0.28, 0.82, 0.28)
+        bracoE.rotation.set(-1.0, 0.35, -0.35)
+        bracoD.rotation.set(-1.0, -0.35, 0.35)
       } else if (pose === 'tonto') {
-        tronco.rotation.z = sin(tt * 7.0) * 0.24
-        tronco.rotation.x = -0.10 + cos(tt * 5.0) * 0.08
+        tronco.rotation.z = sin(tt * 7.0) * 0.22
+        tronco.rotation.x = -0.08 + cos(tt * 5.0) * 0.08
         estrelas.visible = true
         estrelas.rotation.y = tt * 3.2
       } else if (pose === 'cai') {
         // Sentado e tonto no chão da bancada (cómico e sem sangue!)
         tronco.position.y = -0.26
-        tronco.rotation.x = -0.22
+        tronco.rotation.x = -0.18
         pernaE.rotation.x = -1.25
         pernaD.rotation.x = -1.25
         bracoE.rotation.z = 0.65
@@ -268,7 +275,11 @@ export function prepararLutador(T, mL) {
         bracoE.rotation.set(-2.5, 0, 0.35)
         bracoD.rotation.set(-2.5, 0, -0.35)
       } else {
-        tronco.position.y = sin(tt * 3.0) * 0.03
+        tronco.position.y = sin(tt * 2.8) * 0.035
+        if (preview) {
+          bracoE.rotation.z = 0.25 + sin(tt * 2.8) * 0.14
+          bracoD.rotation.z = -0.25 - sin(tt * 2.8) * 0.14
+        }
       }
 
       // Expressões de humor nos olhos e sobrancelhas

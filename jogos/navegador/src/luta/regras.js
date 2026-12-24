@@ -6,20 +6,20 @@
 const { abs, max, min } = Math
 
 export const PASSO_FIXO = 1 / 120
-export const LIMITE_ARENA = 4.2
+export const LIMITE_ARENA = 2.85
 const RAIO_CORPO = 0.56
-const VEL_ANDAR = 3.8
-const JANELA_APARA = 0.18
+const VEL_ANDAR = 3.5
+const JANELA_APARA = 0.22
 const RECARGA_APARA = 0.42
-const TEMPO_TONTO = 1.25
-const TEMPO_CRESCER = 5.5
+const TEMPO_TONTO = 1.35
+const TEMPO_CRESCER = 6.5
 
-// Tabela dos três golpes do combo: aviso (telegrafo), golpe (ativo), fim (recuperação), dano, empurrão e alcance
+// Tabela dos três golpes do combo afinada para rondas legíveis de ~20 a 35 s no Passeio/Aventura
 const GOLPES = [
   null,
-  { pose: 'soco1', aviso: 0.13, golpe: 0.08, fim: 0.16, dano: 8, empurrao: 1.9, alcance: 1.38, solta: false },
-  { pose: 'soco2', aviso: 0.15, golpe: 0.09, fim: 0.19, dano: 11, empurrao: 2.6, alcance: 1.48, solta: false },
-  { pose: 'soco3', aviso: 0.21, golpe: 0.11, fim: 0.28, dano: 17, empurrao: 5.4, alcance: 1.62, solta: true },
+  { pose: 'soco1', aviso: 0.20, golpe: 0.09, fim: 0.24, dano: 3, empurrao: 2.0, alcance: 1.38, solta: false },
+  { pose: 'soco2', aviso: 0.24, golpe: 0.10, fim: 0.28, dano: 4, empurrao: 2.7, alcance: 1.48, solta: false },
+  { pose: 'soco3', aviso: 0.34, golpe: 0.12, fim: 0.42, dano: 6, empurrao: 5.0, alcance: 1.62, solta: true },
 ]
 
 function normalizarComando(c) {
@@ -74,7 +74,7 @@ function criarLutador(id, tipo, x, vira, avisoExtra) {
 export class Luta {
   constructor(opcoes = {}) {
     this.passoFixo = Number.isFinite(opcoes.passoFixo) && opcoes.passoFixo > 0 ? opcoes.passoFixo : PASSO_FIXO
-    this.tempoRondaMax = Number.isFinite(opcoes.tempoRonda) && opcoes.tempoRonda > 0 ? opcoes.tempoRonda : 45
+    this.tempoRondaMax = Number.isFinite(opcoes.tempoRonda) && opcoes.tempoRonda > 0 ? opcoes.tempoRonda : 60
     this.vitoriasAlvo = Number.isFinite(opcoes.vitoriasAlvo) && opcoes.vitoriasAlvo >= 1 ? opcoes.vitoriasAlvo : 2
     this.pausaRondaMax = Number.isFinite(opcoes.pausaRonda) && opcoes.pausaRonda >= 0 ? opcoes.pausaRonda : 1.6
     this.tipos = [
@@ -102,8 +102,8 @@ export class Luta {
     this.membros = []
     this.eventos = []
     this.lutadores = [
-      criarLutador(0, this.tipos[0], -1.6, 1, this.avisosExtras[0]),
-      criarLutador(1, this.tipos[1], 1.6, -1, this.avisosExtras[1]),
+      criarLutador(0, this.tipos[0], -1.15, 1, this.avisosExtras[0]),
+      criarLutador(1, this.tipos[1], 1.15, -1, this.avisosExtras[1]),
     ]
     this.emitir({ tipo: 'inicio_ronda', ronda: this.ronda })
   }
@@ -371,7 +371,7 @@ export class Luta {
 
     // Consome uso da arma de legume se estava segurando uma
     const comArma = Boolean(at.arma)
-    const danoBase = g.dano + (comArma ? 5 : 0)
+    const danoBase = g.dano + (comArma ? 2 : 0)
     if (at.arma) {
       at.arma.usos -= 1
       if (at.arma.usos <= 0) {
@@ -402,12 +402,10 @@ export class Luta {
     }
     this.emitir({ tipo: 'acerto', atacante: at.id, defensor: def.id, combo: at.combo, dano, comArma })
 
-    // Solta um braço ou perna de legume de forma cómica em golpe forte ou ao cruzar marcos de energia!
+    // O primeiro membro só se solta perto de metade da ronda (<= 55 de fôlego); o segundo perto do fim
     const deveSoltar = !def.semBraco && !def.semPerna && def.energia > 0 && (
-      g.solta ||
-      estavaTonto ||
-      (def.membrosSoltos === 0 && def.energia <= 68) ||
-      (def.membrosSoltos === 1 && def.energia <= 34)
+      (def.membrosSoltos === 0 && def.energia <= 55 && (g.solta || estavaTonto || def.energia <= 50)) ||
+      (def.membrosSoltos === 1 && def.energia <= 24)
     )
     if (deveSoltar) this._soltarMembro(def, at.vira)
   }
@@ -519,8 +517,8 @@ export class Luta {
     this.tempo = this.tempoRondaMax
     this.membros = []
     this.lutadores = [
-      criarLutador(0, this.tipos[0], -1.6, 1, this.avisosExtras[0]),
-      criarLutador(1, this.tipos[1], 1.6, -1, this.avisosExtras[1]),
+      criarLutador(0, this.tipos[0], -1.15, 1, this.avisosExtras[0]),
+      criarLutador(1, this.tipos[1], 1.15, -1, this.avisosExtras[1]),
     ]
     this.emitir({ tipo: 'inicio_ronda', ronda: this.ronda })
   }
