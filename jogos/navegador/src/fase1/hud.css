@@ -1,0 +1,48 @@
+.f1-guia {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  color: #fff9db;
+  font: 600 clamp(15px,1.15vw,19px)/1.35 system-ui,sans-serif;
+  --tinta: #39251c;
+  --papel: linear-gradient(103deg,#efd8a7,#ffefc9 20%,#fae3b4 86%,#ebca8b);
+}
+.f1-guia [hidden] {display:none}
+.f1-rosa,.f1-teclas,.f1-fim {position:absolute;left:50%;transform:translateX(-50%)}
+.f1-rosa {
+  top:0;width:min(520px,66vw);text-align:center;padding:1.35em 3em 2em;
+  background:radial-gradient(ellipse at 50% 0,#121817bf,transparent 71%);
+  text-shadow:0 2px 4px #0e191d,0 1px 9px #0e191d;
+}
+.f1-missao {display:flex;align-items:baseline;justify-content:center;gap:.8em}
+.f1-missao span {color:#ffd588;font-variant-numeric:tabular-nums;font-size:.86em}
+.f1-fio {position:relative;margin:10px auto 0;width:90%;height:13px;filter:drop-shadow(0 1px 2px #122)}
+.f1-fio i {
+  display:block;height:8px;
+  background:repeating-linear-gradient(90deg,#ffedcbaa 0 1px,transparent 1px 17px);
+  border-top:1px solid #fff3cd;
+  mask-image:linear-gradient(to right,transparent,#000 22% 78%,transparent);
+}
+.f1-fio b {position:absolute;top:-7px;width:13px;height:15px;background:#ffbc5f;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.f1-teclas {bottom:5%;border-radius:1.4em;background:#18262ad9;padding:.6em 1.25em;white-space:pre;box-shadow:0 3px 14px #19110b33}
+.f1-papel,.f1-fim {color:var(--tinta);background:var(--papel);box-shadow:0 6px 24px #100f164d,inset 0 0 0 1px #fff3d4}
+.f1-papel {
+  position:absolute;bottom:6%;left:3%;width:min(27vw,350px);
+  display:flex;align-items:center;gap:8px;padding:1em 1.25em 1em .45em;
+  border-radius:4px 12px 4px 9px;transform:rotate(-1.5deg)
+}
+.f1-boia {flex:0 0 auto;width:3.4em;overflow:visible}
+.f1-guia small {font-size:.7em;text-transform:uppercase;letter-spacing:.13em;color:#8f4325}
+.f1-guia p {margin:.3em 0 0;line-height:1.36}
+.f1-guia:not(.f1-mordida) .f1-dentes {display:none}
+.f1-fim {bottom:7%;text-align:center;padding:1.4em 3em 1.25em;border-radius:12px 6px 15px 9px}
+.f1-fim .f1-boia {position:absolute;top:-1em;left:-1em;transform:rotate(-32deg)}
+.f1-fim h2 {margin:.2em 0;font:700 1.85em Georgia,serif}
+.f1-fim button {
+  pointer-events:auto;cursor:pointer;background:#22544e;color:#fff4d8;
+  font:inherit;border:none;border-radius:2em;padding:.6em 1.4em;margin-top:1em
+}
+.f1-fim button:hover {background:#143f3c}
+.f1-fim button:focus-visible {outline:3px solid #a34a21;outline-offset:3px}
+@media (max-width:1250px){.f1-papel{bottom:15%;width:300px}}
