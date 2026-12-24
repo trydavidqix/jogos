@@ -20,7 +20,11 @@ export class Rumo {
 // Câmera do mapa: segue a pé, persegue em voo, mostra rosto ou corpo e desvia de rochas.
 // A órbita segue o rumo e mantém o zoom. A lente acompanha a órbita até o primeiro obstáculo.
 export function criarSeguimento(camera,orbita,mundo,mov){
-  const reduzir=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  // Ler a preferência só quando muda. Consultar a mídia depois de atualizar
+  // o HUD a cada quadro pode forçar o navegador a recalcular os estilos.
+  const media=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  let reduzir=!!media?.matches
+  media?.addEventListener('change',e=>{reduzir=e.matches})
   const lente=camera.clone()
   const ant=new THREE.Vector3(),agora=new THREE.Vector3(),v=new THREE.Vector3()
   const olho=new THREE.Vector3(),destino=new THREE.Vector3()
@@ -115,12 +119,12 @@ export function criarSeguimento(camera,orbita,mundo,mov){
     atualizar(dt,voo,heroi,tam){
       const {x,y,z}=mov.pos
       const aPe=!voo.ativo&&!mov.galeria&&!mov.nadando&&!mov.saidaRocha
-      const suave=aPe&&reduzir?.matches
+      const suave=aPe&&reduzir
       // Na queda alta o alvo ainda vem de cima. Dissipar esse atraso sem
       // afundar abaixo dos pés, deslocar o zoom ou simular uma segunda queda.
       if(!aPe||suave||!mov.noChao)pouso=0
       else if(mov.impacto>7.4)pouso=1
-      else pouso*=exp(-dt*9)
+      else if(pouso)pouso=pouso<.001?0:pouso*exp(-dt*9)
       altura+=((mov.noChao||voo.ativo||mov.nadando?y:y-.35)-altura)*(1-exp(-dt*(10-6*pouso)))
       agora.set(x,altura,z)
       v.subVectors(agora,ant);ant.copy(agora)

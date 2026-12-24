@@ -44,11 +44,13 @@ it('o pouso alto converge sem passar abaixo do piso nem amortecer saltos curtos'
   expect(pousar(9)).toBeGreaterThan(pousar(6.8))
 })
 it('responde à mudança de preferência sem recarregar e conserva a câmera do templo',()=>{
-  const media={matches:false}
+  const media=new EventTarget()
+  media.matches=false
   vi.stubGlobal('matchMedia',()=>media)
   const {m,camera,orbita,passo}=cena()
   m.velocidade=4.8;passo(60)
   media.matches=true
+  media.dispatchEvent(Object.assign(new Event('change'),{matches:true}))
   m.agil.modo='deslizar';passo(90)
   expect(camera.fov).toBeCloseTo(51,2)
   expect(orbita.target.y).toBeCloseTo(m.pos.y+.96,2)
