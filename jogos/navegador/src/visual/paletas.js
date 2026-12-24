@@ -19,7 +19,9 @@ export function cores(pedra,capim,caminho,folha,ceu,horizonte,sol){
 const bosque=cores(0xb76759,0xe89a28,0xffbc6d,0xff7725,0x3784ee,0xffc28c,0xffce88)
 const jardim=cores(0x429aaa,0x29c78b,0xffbd9b,0xfb79bd,0x2479db,0x86ffed,0xfff0cf)
 
-const ilhasPintadas=[[bosque,ilhas[1]],[jardim,ilhas[2]]]
+const alto=cores(0xbb8764,0xc0cf31,0xea9858,0xacc72e,0x2d76ef,0xffe6a3,0xffe9ad)
+const lua=cores(0x8264bb,0x3da1a7,0xf7a2be,0xd78de3,0x4938bd,0xffb9dc,0xffd5ec)
+const ilhasPintadas=[[bosque,ilhas[1]],[jardim,ilhas[2]],[alto,ilhas[3]],[lua,ilhas[4]]]
 
 // Cor por vértice para manter a silhueta de cada ilha no horizonte.
 // O Porto conserva a vista aprovada. Nas salas e na campanha vale a tinta local.
