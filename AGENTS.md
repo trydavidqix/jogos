@@ -70,8 +70,8 @@ Quatro agentes no jogo de navegador, cada um na sua área (lista de ficheiros no
 | Agente | Área | Ramo | Pasta | Prefixo do commit |
 |---|---|---|---|---|
 | Claude | Personagem, integração e verificação final | `claude` | `E:/Jogos/_agentes/claude` | `personagem` |
-| Codex | Cenário, mapa, sistemas e testes | `codex` | `E:/Jogos/_agentes/codex` | `mapa` |
-| Copilot (app do GitHub) | Efeitos sonoros | `copilot` | `E:/Jogos/_agentes/copilot` | `som` |
+| Codex | Cenário, mapa, sistemas, testes e efeitos sonoros (som desde 2026-12-24) | `codex` | `E:/Jogos/_agentes/codex` | `mapa` |
+| Copilot (app do GitHub) | Sem área; o som passou ao Codex | `copilot` | `E:/Jogos/_agentes/copilot` | `som` |
 | Antigravity (agy) | Veículos | `antigravity` | `E:/Jogos/_agentes/antigravity` | `veiculos` |
 
 - **Só existem cinco ramos: `main` e um por agente.** Não criar outros. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.

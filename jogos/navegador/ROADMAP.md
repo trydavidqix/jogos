@@ -28,7 +28,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Fase 8: Coração Vulcânico
 - [x] Fase 9: Cordilheira de Cristal
 - [x] Fase 10: Arquipélago Celestial
-- [ ] Fase 11: Deserto dos Ecos
+- [ ] Fase 11: Deserto dos Ecos (`fase11.html`, pronta, à espera da aprovação do David)
 - [ ] Fase 12: Abismo Esquecido
 - [ ] Final no Porto
 - [ ] Cena final em vídeo
