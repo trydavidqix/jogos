@@ -93,6 +93,25 @@
   right: calc(env(safe-area-inset-right, 0px) + 176px);
 }
 body.ios-toque .combate .golpes { display: none; }
+body.ios-toque .combate .energia {
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  top: calc(env(safe-area-inset-top, 0px) + 132px);
+  width: min(168px, 26vw);
+}
+body.ios-toque .combate .placar {
+  right: calc(env(safe-area-inset-right, 0px) + 118px);
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  text-align: right;
+}
+body.ios-toque .combate .serie {
+  right: calc(env(safe-area-inset-right, 0px) + 118px);
+  top: calc(env(safe-area-inset-top, 0px) + 108px);
+}
+body.ios-toque:has(#toque.em-batalha) .f1-rosa {
+  right: calc(env(safe-area-inset-right, 0px) + 118px);
+  top: calc(env(safe-area-inset-top, 0px) + 168px);
+  width: min(168px, 28vw);
+}
 #toque button.premido { background: #1f8a83; border-color: #ffe6a0; }
 #toque-itens {
   pointer-events: none;
