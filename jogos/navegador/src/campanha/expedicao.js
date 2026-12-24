@@ -15,6 +15,25 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   const lente=camera.clone(),direcao=id('direcao-expedicao'),vida=id('vida-expedicao')
   const teclas=new Set()
   const recibo=id('recibo-mira')
+  const caderno=id('falas-guardadas'),anotadas=new Set()
+  function anotar(destino,fala){
+    if(!fala||anotadas.has(fala))return
+    anotadas.add(fala)
+    const linha=document.createElement('p'),voz=document.createElement('b')
+    voz.textContent=fala.titulo
+    linha.append(voz,' — '+fala.texto)
+    destino.append(linha)
+    destino.hidden=false
+  }
+  // Só para releitura nesta sessão. Nunca prende a saída pelo arco.
+  function guardarPistas(){
+    if(!conversa)return
+    for(const fala of conversa.guardadas)anotar(caderno,fala)
+    if(jogo.estado===3){
+      anotar(caderno,conversa.roteiro.queda)
+      anotar(caderno,conversa.roteiro.arco)
+    }
+  }
   let jogo,mundo,conversa,volta,abrir=false,defesa=false,final=false,troca=null,escolhida=0
   function moverHeroi(){
     const h=heroi()
@@ -23,6 +42,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     h.cana(!jogo)
   }
   function transicao(i){
+    guardarPistas()
     menu.hidden=true
     teclas.clear()
     defesa=false
@@ -71,7 +91,8 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
   }
   function apresentar(fim=false){
     final=fim
-    recibo.open=false
+    guardarPistas()
+    recibo.open=caderno.open=false
     menu.hidden=false
     document.body.classList.remove('limpo')
     escolhida=jogo?.r.i??progresso.ultima
@@ -163,15 +184,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     e.atacar=false
     e.defender=defesa;defesa=false
     const resultado=j.passo(mov,dt,e)
-    if(j.mercador&&recibo.hidden){
-      for(const fala of mira.recibo){
-        const linha=document.createElement('p'),voz=document.createElement('b')
-        voz.textContent=fala.titulo
-        linha.append(voz,' — '+fala.texto)
-        recibo.append(linha)
-      }
-      recibo.hidden=false
-    }
+    if(j.mercador&&recibo.hidden)for(const fala of mira.recibo)anotar(recibo,fala)
     if(!troca&&resultado==='seguir')transicao(r.i+1)
     if(!troca&&resultado==='final')apresentar(true)
     const [objetivo,v]=j.objetivo(p),perto=d(p,v)
@@ -198,6 +211,9 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     texto(id('defesa-expedicao'),(j.escudo?'Defendendo':j.recarga?'Escudo em '+j.recarga.toFixed(1)+' s':'Escudo pronto')+(j.pulso?'  ·  ◆ Amuleto':''))
     hud.classList.toggle('ferido',j.efeitoDano>0)
   }
+  function perigo(){
+    return jogo.queimadura>0||jogo.lentidao>0||mov.emRecuo||jogo.efeitoDano>0
+  }
   // Depois das armas, para a barra e a pista lerem o mesmo último golpe.
   function cartao(dt,oculto){
     const j=jogo,r=j.r,o=j.boss,p=mov.pos
@@ -211,7 +227,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
       estado:j.estado,naArena,noArco:j.estado===3&&d(p,r.marco)<2.6,
       mercador:j.mercador,reliquia:j.reliquia,inimigos:j.todos,
       oculto:oculto||!menu.hidden||!!troca,
-      perigo:j.queimadura>0||j.lentidao>0||mov.emRecuo||j.efeitoDano>0
+      perigo:perigo()
     })
   }
   function renderizar(){
@@ -222,6 +238,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     renderer.render(mundo.cena,lente)
   }
   return {controle,passo,cartao,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
+    get inicioLivre(){return jogo?.estado===0&&!perigo()&&!jogo.guardas.some(o=>o.vida&&o.fase==='persegue')},
     get vitorias(){return progresso.vitorias},
     get jogo(){return jogo}}
 }

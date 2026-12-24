@@ -449,16 +449,17 @@ function quadro(dt) {
   raposa?.atualizar(dt,mov,heroi,voo.ativo||conduz.ativo)
   const oculto = document.body.classList.contains('limpo') || vista.aberta ||
     passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo
-  // A folha continua registrando os nós mesmo quando a rota ocupa o cartão.
+  const fala = campanha ? expedicao.cartao(dt, oculto) : null
+  // B direto ainda abre o bilhete original na primeira pausa segura da chegada.
   const ilha = folha.passo(dt, {
     raposa, andando: mexe, noChao: mov.noChao, campanha, pescando: pesca.fase,
     vitorias: expedicao.vitorias, inimigos: (expedicao.jogo ?? noturnos)?.todos,
-    oculto: oculto || campanha,
+    oculto: oculto || !!fala || (campanha && !expedicao.inicioLivre),
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
   })
-  textos.bilhete(campanha ? expedicao.cartao(dt, oculto) : ilha)
+  textos.bilhete(fala ?? ilha)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)

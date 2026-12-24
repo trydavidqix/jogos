@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { test, expect, vi } from 'vitest'
 import { criarExpedicao } from '../src/campanha/expedicao.js'
-import { Conversa, falas, mira, reliquias } from '../src/campanha/falas.js'
+import { Conversa, falas, mira, reliquias, avisoForte } from '../src/campanha/falas.js'
 import { desenho } from '../src/mapa/desenhos.js'
 import { criarTextos } from '../src/sistemas/textos.js'
 import { Travessia } from '../src/sistemas/travessia.js'
@@ -19,9 +19,12 @@ test('o mesmo bilhete troca o nó pela pista, sem deixar a pista na fala seguint
   document.body.innerHTML = html
   const { bilhete } = criarTextos()
   const papel = el('bilhete'), pista = papel.querySelector('.pista-rota'), corda = papel.querySelector('.corda')
+  bilhete(avisoForte)
+  expect(papel.matches('.pisada')).toBe(true)
   for (const r of falas) {
     const conversa = new Conversa(r.rota, { estado: 2 })
     bilhete(conversa.passo(.01, { estado: 2, naArena: true }))
+    expect(papel.matches('.pisada')).toBe(false)
     expect(pista.textContent).toContain('Nó apertado')
     expect(corda.hidden).toBe(true)
     bilhete(conversa.passo(.01, { estado: 3 }))
@@ -81,5 +84,14 @@ test('Valdora retoma no disco e troca a barra pela pista no próprio quadro da a
   expect(el('batalha').hidden).toBe(true)
   expect(el('nome-chefe').textContent).toBe('')
   expect(rota.vitorias).toBe(2)
-  expect(rota.cartao(6)).toBe(falas[1].arco)
+  mov.mudarArea(j, j.r.marco, 0)
+  expect(rota.cartao(6)).toBeNull()
+  for(let n=0;n<2;n++){
+    tecla('KeyB')
+    rota.controle(.01, {}, true)
+    const pistas = [...el('falas-guardadas').querySelectorAll('p')].map(p => p.textContent)
+    expect(pistas.filter(s => s.includes(falas[1].arco.texto))).toHaveLength(1)
+    expect(pistas.join(' ')).not.toContain(mira.posR8.texto)
+    tecla('Escape')
+  }
 })

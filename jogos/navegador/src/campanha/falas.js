@@ -48,6 +48,7 @@ export const avisoForte = cartao(
   'papel',
   'Forte da Ressaca',
   'Caia por cima. Encostar de lado machuca!',
+  { pisada: true },
 )
 
 function rota(i, regiao, guardiao, desenho, textos) {

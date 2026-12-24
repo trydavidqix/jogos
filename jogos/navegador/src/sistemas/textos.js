@@ -21,6 +21,7 @@ export function criarTextos(){
       papel.hidden = !cartao
       if (!cartao) return
       const solto = cartao.no === 'noAberto'
+      papel.classList.toggle('pisada', !!cartao.pisada)
       papel.classList.toggle('com-no', !!cartao.no)
       papel.classList.toggle('solto', solto)
       corda.hidden = !solto
