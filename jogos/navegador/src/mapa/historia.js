@@ -250,13 +250,13 @@ export class Folha {
       const final = this.final
       const antes = final.versoVisto, gestos = final.gestos.size, pata = final.segundaPata
       const luz = final.versoVisto && (this.atual?.id === 'luz' || this.fila.includes('luz'))
-      const fala = final.passo(dt, {
+      this.falaFinal = final.passo(dt, {
         ...c, p6:f.tem('guardia'), p8:f.completa,
         oculto:c.oculto || luz || (c.campanha && !c.revelar)
       })
       if (antes !== final.versoVisto || pata !== final.segundaPata || gestos !== final.gestos.size) this.salvar()
-      if (fala) return fala
       if (c.pescaRecompensa && !f.completa) this.incluir('boia')
+      if (this.falaFinal) return this.falaFinal
     }
     if (this.visita && !c.campanha && f.completa && this.vitorias < 8) this.incluir('lembrar')
     this.visita = c.campanha

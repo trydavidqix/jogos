@@ -93,6 +93,7 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     final=fim
     guardarPistas()
     recibo.open=caderno.open=false
+    if(progresso.completa&&!recibo.hidden)anotar(recibo,mira.posR8)
     menu.hidden=false
     document.body.classList.remove('limpo')
     escolhida=jogo?.r.i??progresso.ultima
@@ -238,6 +239,8 @@ export function criarExpedicao({mov,cena,mapas,marcos,seguimento,renderer,camera
     renderer.render(mundo.cena,lente)
   }
   return {controle,passo,cartao,renderizar,moverHeroi,get ativo(){return !!jogo},get transicao(){return !!troca},
+    get resumo(){return final&&!menu.hidden},
+    get ultimoNo(){return jogo?.r.i===7&&jogo.estado===3},
     get inicioLivre(){return jogo?.estado===0&&!perigo()&&!jogo.guardas.some(o=>o.vida&&o.fase==='persegue')},
     get vitorias(){return progresso.vitorias},
     get jogo(){return jogo}}

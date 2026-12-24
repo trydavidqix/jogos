@@ -14,7 +14,7 @@ import { carregarRaposa } from './companheiro/raposa.js';
 import { Evolucao, IDADES } from './heroi/evolucao.js';
 import { ligarEntradas } from './heroi/controlo.js';
 import { criarMundo } from './mapa/arquipelago.js';
-import {piso} from './mapa/relevo.js'
+import {piso,ponteEm} from './mapa/relevo.js'
 import {partidas,galeria,arcoBosque,juntoAoArco,eixo,pontoMergulho} from './mapa/lugares.js'
 import { criarPainel } from './sistemas/painel.js';
 import './sistemas/painel.css'
@@ -168,6 +168,7 @@ function agir(id) {
 }
 
 const pesca = new Pesca();
+let pescaRecompensa = false
 function largarPesca() {
   if (!pesca.fase) return;
   pesca.largar(cana);
@@ -181,8 +182,10 @@ function pescar() {
   audio.tocar(pesca.lancar(cana)); forcado = 'lancar';
 }
 function passoPesca(dt) {
+  pescaRecompensa = false
   if (!pesca.fase) return 0;
   const { forca, xp, evento } = pesca.passo(dt, cana, mov.angulo, 1.5 * VISUAL[heroi.idade].escala + 0.5);
+  pescaRecompensa = evento === 'recompensa'
   if(evento)audio.tocar(evento)
   forcado = pesca.fase;
   if (evento === 'recompensa' && !folha.abertura) folha.aposta.encontrar()
@@ -338,7 +341,8 @@ function quadro(dt) {
   const rotaAberta=!menuRotas.hidden
   if(rotaAberta!==menuRotasAberto){audio.tocar('ui');menuRotasAberto=rotaAberta}
   if(controle){
-    textos.bilhete(null)
+    if(expedicao.resumo) resumoFinal(dt)
+    else textos.historia(folha,null)
     avancarPassada(0,false)
     audioAnterior=estadoAtualAudio()
     return
@@ -392,7 +396,7 @@ function quadro(dt) {
   // O controle fixa o rumo até soltar o analógico, mas a bússola precisa
   // acompanhar a rotação que aparece na tela durante a curva.
   const azVisivel=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
-  const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias)
+  const guia=marcos.passo(voo.ativo,vista.aberta,azVisivel,expedicao.vitorias,folha.final)
   const ali=conduz.perto(mov)
   textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),acao:conduz.ativo?undefined:passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
@@ -451,15 +455,22 @@ function quadro(dt) {
     passagem.ocupada || expedicao.transicao || voo.ativo || conduz.ativo
   const fala = campanha ? expedicao.cartao(dt, oculto) : null
   // B direto ainda abre o bilhete original na primeira pausa segura da chegada.
-  const ilha = folha.passo(dt, {
+  const ilha = !expedicao.resumo && folha.passo(dt, {
     raposa, andando: mexe, noChao: mov.noChao, campanha, pescando: pesca.fase,
     vitorias: expedicao.vitorias, inimigos: (expedicao.jogo ?? noturnos)?.todos,
-    oculto: oculto || !!fala || (campanha && !expedicao.inicioLivre),
+    oculto: oculto || !!fala || (campanha && !expedicao.inicioLivre && !expedicao.ultimoNo),
+    revelar: expedicao.ultimoNo, menu:vista.aberta || passagem.ocupada || expedicao.transicao || rotaAberta,
+    pos:mov.pos, naPonte:folha.completa && !!ponteEm(x,z), emPlataforma:!!mov.plataforma,
+    nadando:mov.nadando, voo:voo.ativo, veiculo:conduz.ativo, galeria:!!mov.galeria,
+    perigo:mov.emRecuo || marcos.acao==='pulso' || marcos.fase.mira,
+    acenar:mov.estado==='acenar', pescaRecompensa, margem:folha.completa && margem(),
+    interacaoPrioritaria:!!marcos.acao || !!passagem.dica() || (folha.completa && !!conduz.perto(mov)),
     foraDeTerra: mov.nadando || mov.galeria, acao: campanha ? null : marcos.acao,
     arco: !folha.atravessou && !mov.galeria && juntoAoArco(x,z),
     roda: mov.galeria?.pertoDaRoda?.(mov.pos)
   })
-  textos.bilhete(fala ?? ilha)
+  if(expedicao.resumo) resumoFinal(dt)
+  else textos.historia(folha,fala ?? ilha,false,vista.aberta)
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   if(campanha){
     pintarRota(heroi.modelo.parent,expedicao.jogo.r,materiais)
@@ -498,6 +509,12 @@ function quadro(dt) {
   mundo.campina.refletir(renderer,cena,lente,luz.sol,!vista.aberta&&!leve&&!abaixo)
   if(vista.aberta) vista.fotografar(fotografar,camera.aspect)
   else fotografar(cena,lente,lente.position.distanceTo(orbita.target),voo.ativo,mov.tempo)
+}
+// O menu pausa a simulação, mas o verso ainda pode virar enquanto a criança lê.
+function resumoFinal(dt){
+  const fala = folha.passo(dt,{vitorias:expedicao.vitorias,campanha:true,menu:false,
+    revelar:!folha.final.versoVisto,oculto:document.body.classList.contains('limpo')})
+  textos.historia(folha,fala,true)
 }
 if(parametros.has('foto')) quadro(.016)
 else {

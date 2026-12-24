@@ -332,10 +332,6 @@ export class Final {
     if (!this.versoVisto && this.origem !== 'verso') {
       this._tocar('verso', quadrosDoVerso({ r8, p6, p8 }))
     }
-    if (this.origem === 'verso' && this.indice === 4) {
-      // O jogador pode acender a luz ou terminar o altar durante a leitura.
-      this.sequencia = quadrosDoVerso({ r8, p6, p8 })
-    }
     if (p8 && this.origem === 'r8AntesP8') this.origem = this.sequencia = null
     if (!emPorto && this.origem?.startsWith('p9') && !menu) {
       if (!this.gestos.size) this._etapaP9 = 'inicio'
@@ -417,6 +413,10 @@ export class Final {
     if (pausado) return null
 
     const res = this._avancar(passoDt)
+    if (this.origem === 'verso' && this.indice === 4) {
+      // O jogador pode acender a luz ou terminar o altar durante a leitura.
+      return p8 ? SEGUINTE_COM_P8 : p6 ? SEGUINTE_COM_P6 : SEGUINTE_SEM_P6
+    }
     if (res?.terminou === 'verso') {
       this.versoVisto = true
       if (!p8 && !this._avisouR8AntesP8) {
