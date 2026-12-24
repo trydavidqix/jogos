@@ -85,8 +85,8 @@ Melhorias:
 - [x] Peso: uma arma carregada de cada vez, até 5 mil triângulos e textura de 1024.
 
 ## 6. Depois
-- [x] Noite, com seis lobos só de noite. Feito em 2026-12-24, por aprovar.
+- [x] Noite, com seis lobos só de noite. Feito em 2026-12-24. Aprovado pelo David.
 - [x] Casas, forjas, aqueduto, naufrágio e animais do mar. Aprovado pelo David em 2026-12-24.
-- [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24, por aprovar.
-- [x] Kart, barco e nave no mapa. Feito em 2026-12-24, por aprovar. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
-- [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Por ouvir e aprovar.
+- [x] Seis argolas no mapa para o gancho puxar o herói. Feito em 2026-12-24. Aprovado pelo David.
+- [x] Kart, barco e nave no mapa. Feito em 2026-12-24. Aprovado pelo David. O vagonete ficou só em `veiculos.html`: nenhuma ilha tem espaço para o trilho.
+- [x] Sons das armas, dos movimentos novos e dos veículos (`ferramentas/sons.py`). Aprovado pelo David em 2026-12-24.
