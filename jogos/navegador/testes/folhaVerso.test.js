@@ -88,9 +88,9 @@ describe('folhaVerso • pureza, prefixo fv-, acessibilidade e sigilo pré-R8', 
     expect(hLemb).not.toContain('<script')
     expect(hLemb).not.toContain('lenda-inventada')
     expect(hLemb).not.toContain('s99')
-    expect(hLemb).toContain('1/8 lendas')
-    expect(hLemb).toContain('1/8 relíquias')
-    expect(hLemb).toContain('1/12 desvios')
+    expect(hLemb.match(/class="fv-item fv-item-lenda"/g)).toHaveLength(1)
+    expect(hLemb.match(/class="fv-item fv-item-reliquia"/g)).toHaveLength(1)
+    expect(hLemb.match(/data-marca=/g)).toHaveLength(1)
   })
 })
 
@@ -175,9 +175,8 @@ describe('htmlFinal • fundos, gestos, título inteiro e nota do biscoito', () 
 describe('htmlLembrancas • estado vazio, a meio e completo', () => {
   test('estado vazio mostra apenas espaços vazios sem dizer o que falta', () => {
     const html = htmlLembrancas({})
-    expect(html).toContain('0/8 lendas')
-    expect(html).toContain('0/8 relíquias')
-    expect(html).toContain('0/12 desvios')
+    expect(html).not.toMatch(/\d+\/(8|12)\b/)
+    expect(html).not.toContain('data-marca=')
     // 8 lendas + 8 relíquias + 12 desvios + 4 idades = 32 espaços vazios
     expect((html.match(/fv-vazio/g) ?? [])).toHaveLength(32)
     // Nenhum texto de item não descoberto pode vazar
@@ -205,9 +204,9 @@ describe('htmlLembrancas • estado vazio, a meio e completo', () => {
       feitos: ['s1', 's7'],
       idades: [2],
     })
-    expect(html).toContain('2/8 lendas')
-    expect(html).toContain('2/8 relíquias')
-    expect(html).toContain('2/12 desvios')
+    expect(html.match(/data-marca="s\d+"/g)).toEqual(['data-marca="s1"','data-marca="s7"'])
+    expect(html.match(/class="fv-item fv-item-lenda"/g)).toHaveLength(2)
+    expect(html.match(/class="fv-item fv-item-reliquia"/g)).toHaveLength(2)
 
     expect(html).toContain(lendas[0].titulo)
     expect(html).toContain(lendas[0].frente)

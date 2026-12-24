@@ -1,7 +1,55 @@
 import {dicaDoLugar} from '../mapa/lugares.js'
 import {desenho} from '../mapa/desenhos.js'
-import {htmlVerso,htmlFinal,htmlGesto} from '../mapa/folhaVerso.js'
+import {htmlVerso,htmlFinal,htmlGesto,htmlLembrancas} from '../mapa/folhaVerso.js'
 import '../mapa/folhaVerso.css'
+
+function criarLembrancas(){
+  const botao=document.querySelector('#abrir-lembrancas'), livro=document.querySelector('#lembrancas')
+  let folha, tesouros, revisao
+  function selecionar(id){
+    for(const aba of livro.querySelectorAll('[data-aba]')) aba.setAttribute('aria-pressed',String(aba.dataset.aba===id))
+    for(const pagina of livro.querySelectorAll('[data-folha]')) pagina.hidden=pagina.dataset.folha!==id
+  }
+  function preencher(){
+    const aba=livro.querySelector('[data-aba][aria-pressed=true]')?.dataset.aba
+    livro.innerHTML=htmlLembrancas({...folha.desvios.estado(),tesouros,vitorias:folha.vitorias})
+    revisao=folha.desvios.revisao
+    if(aba)selecionar(aba)
+  }
+  function alternar(){
+    livro.hidden=!livro.hidden
+    botao.setAttribute('aria-expanded',String(!livro.hidden))
+    botao.querySelector('span').textContent=livro.hidden?'Lembranças':'Voltar ao mapa'
+    if(!livro.hidden)preencher()
+    else livro.replaceChildren()
+  }
+  botao.onclick=()=>{botao.blur();alternar()}
+  livro.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    b.blur()
+    if(b.dataset.aba)selecionar(b.dataset.aba)
+    if(b.classList.contains('fv-virar')){
+      const verso=b.getAttribute('aria-pressed')!=='true'
+      b.setAttribute('aria-pressed',String(verso))
+      b.textContent=verso?'Ler a frente':'Ler o verso'
+    }
+  }
+  addEventListener('keydown',e=>{
+    if(botao.hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey||document.body.classList.contains('limpo'))return
+    if(e.code==='KeyL'||(!livro.hidden && e.code==='Escape'))alternar()
+  })
+  return (aberto,f,t)=>{
+    if(botao.hidden===aberto)botao.hidden=!aberto
+    if(!aberto){
+      if(!livro.hidden)alternar()
+      return
+    }
+    folha=f
+    tesouros=t
+    if(!livro.hidden && revisao!==f.desvios.revisao)preencher()
+  }
+}
 
 // Textos sobre a imagem: nome do lugar, contagem, dica, velocidade e teclas.
 export function criarTextos(){
@@ -10,6 +58,7 @@ export function criarTextos(){
   const papel = document.querySelector('#bilhete')
   const verso = document.querySelector('#verso'), luzes = document.querySelector('#verso-resumo')
   const pagina = document.querySelector('#pagina-final')
+  const lembrar = criarLembrancas()
   let anteriorVerso, folhaAberta
   const pista = papel.querySelector('.pista-rota')
   const corda = papel.querySelector('.corda')
@@ -20,7 +69,8 @@ export function criarTextos(){
   })
   const situacao={puxar:'F agora!',lancar:'Aguarde a fisgada…',esperar:'Aguarde a fisgada…'}
   return {
-    historia(folha, cartao, resumo = false, diario = false) {
+    historia(folha, cartao, resumo = false, diario = false, tesouros = 0) {
+      lembrar(diario,folha,tesouros)
       const {final, vitorias, fase} = folha
       const origem = cartao && cartao === folha.falaFinal ? final.origem : null
       const lendo = origem === 'verso'
