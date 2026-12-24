@@ -21,7 +21,7 @@ import './sistemas/painel.css'
 import {Travessia} from './sistemas/travessia.js'
 import {Voo,criarAsa,criarEsteira} from './sistemas/asa.js'
 import {Pesca} from './sistemas/pesca.js'
-import {criarAudio,criarPassadas,eventosDeTransicao} from './sistemas/audio.js'
+import {criarAudio,criarPassadas,eventosDeTransicao,sonsDasArmas} from './sistemas/audio.js'
 import {criarSeguimento,Rumo} from './sistemas/camera.js'
 import {criarTextos} from './sistemas/textos.js'
 import {criarLuz} from './visual/luz.js'
@@ -280,7 +280,7 @@ let menuRotasAberto=!menuRotas.hidden
 function estadoAtualAudio(){
   const jogo=expedicao.jogo, fase=marcos.fase, inimigos=jogo?.todos??[]
   return {
-    saltos:mov.saltos,noChao:mov.noChao,derrapa:mov.derrapa,nadando:mov.nadando,
+    saltos:mov.saltos,modo:mov.agil.modo,correndo:mov.agil.correndo&&mov.velocidade>1,noChao:mov.noChao,derrapa:mov.derrapa,nadando:mov.nadando,
     submerso:mov.submerso,quedas:mov.quedas,voo:voo.ativo,passagem:passagem.ocupada,
     mapa:vista.aberta,lanternas:fase.lanterna,aros:fase.aereo,pulsos:fase.pulsos,
     descobertas:mundo.segredos.filter(l=>!l.m.visible).length,medalhas:fase.medalhas,
@@ -330,7 +330,7 @@ function quadro(dt) {
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
   if(campanha)expedicao.passo(dt,e)
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
-  armas.passo(dt,mov,campanha?mov.galeria:null,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos)
+  for(const som of sonsDasArmas(armas.passo(dt,mov,campanha?mov.galeria:null,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos)))audio.tocar(som)
   if(armas.golpe){gesto=forcado=null}
   if(mov.saltos!==antes.saltos) gesto=null
   const {x,y,z}=mov.pos
