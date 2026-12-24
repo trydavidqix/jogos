@@ -225,6 +225,7 @@
     botao(atalhos, 'Defender', 'KeyK', 'toque');
     botao(atalhos, 'Rotas', 'KeyB', 'toque');
   } else {
+    itens.hidden = true;
     atalhos.hidden = true;
   }
 
@@ -418,6 +419,23 @@
       const guia = document.querySelector('.f1-missao');
       if (guia) missao.hidden = true;
     }
+    if (atual === 'mundo') atualizarItens();
+  }
+
+  function atualizarItens() {
+    const barra = document.querySelectorAll('#armas b');
+    const botoes = itens.querySelectorAll('button');
+    botoes.forEach(function (b, i) {
+      const caixa = barra[i];
+      if (!caixa) {
+        b.textContent = String(i + 1);
+        b.classList.remove('ativa');
+        return;
+      }
+      const nome = (caixa.textContent || '').replace(/^\s*\d+\s*/, '').replace(/★+/g, '').trim();
+      b.textContent = nome || String(i + 1);
+      b.classList.toggle('ativa', caixa.classList.contains('ativa'));
+    });
   }
 
   setInterval(atualizarHud, 250);
