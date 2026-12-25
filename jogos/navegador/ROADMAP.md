@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 92%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 93%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -74,7 +74,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 
 ### Cenários que mudam de estilo • 50%
 - [x] Quadros que se atravessam e mudam o mundo (fase 12)
-- [ ] Trechos em que a câmera sobe e o caminho vira um mapa de brinquedo
+- [x] Caminho de Brinquedo entre as fases 6 e 7: a câmera sobe e o caminho vira um mapa de brinquedo (`brinquedo.html`)
 
 ### Juntar e acabar • 57%
 - [x] Ritmo, ajuda e modo calmo nas fases 1 a 9

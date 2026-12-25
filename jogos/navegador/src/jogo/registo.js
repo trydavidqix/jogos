@@ -1,11 +1,11 @@
 // Gravação comum: que lugares já foram concluídos, onde o jogador estava e a cópia de tudo.
 // Cada fase continua dona da sua chave; aqui só se regista o que é do jogo inteiro. Sem DOM.
-import { LUGARES } from './lugares.js'
+import { LUGARES, TRAVESSIA } from './lugares.js'
 
 export const CHAVE_JOGO = 'oito-ilhas-v1'
 /** Só estas chaves entram e saem numa cópia. */
 export const CHAVES = [
-  CHAVE_JOGO, ...LUGARES.map((l) => l.save), 'geada-semente', 'celeste-semente', 'ecos-semente', 'abismo-semente', 'volta-semente',
+  CHAVE_JOGO, ...LUGARES.map((l) => l.save), TRAVESSIA.save, 'geada-semente', 'celeste-semente', 'ecos-semente', 'abismo-semente', 'volta-semente',
   'conforto-v1', 'mochila-v1', 'casa-v1', ...['forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos'].map((i) => `casa-${i}-v1`), 'mar-v1', 'montarias-v1', 'animais-fase-v1', 'luta-v1', 'olhos-abelha-v1', 'olhos-esquilo-v1', 'olhos-peixe-v1', 'ilha-v1', 'reino-v1', 'formas-mapa-v1',
   'heroi-xp-v1', 'armas-v1', 'ambar-bilhete-v1', 'ambar-expedicoes-v1', 'ambar-fase-1-v1',
 ]
@@ -31,6 +31,8 @@ export function concluir(id, loja = casa()) {
 }
 /** Lugar a seguir na história a partir de um deles; null no fim. */
 export const seguinte = (id) => LUGARES[LUGARES.findIndex((l) => l.id === id) + 1] ?? null
+/** O que o cartão de fim oferece: a travessia, quando há uma pelo caminho, ou o lugar a seguir. */
+export const proximo = (id) => id === TRAVESSIA.de ? TRAVESSIA : id === TRAVESSIA.id ? LUGARES.find((l) => l.id === TRAVESSIA.para) : seguinte(id)
 /** Para onde o botão "Continuar" leva: o que ficou a meio ou o primeiro por fazer. */
 export function continuar(e) {
   if (e.ultima && !e.feitas.includes(e.ultima)) return LUGARES.find((l) => l.id === e.ultima)

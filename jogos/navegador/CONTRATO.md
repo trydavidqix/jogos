@@ -18,6 +18,8 @@ Three.js + Vite, JavaScript em módulos ES. Um personagem de cada vez: agora só
 
 `src/mochila/`: `painel.js`, `painel.css`, `pecas.js` (Antigravity); `regras.js`, `lugares.js`, `ligar.js`, `sons.js` (Codex). A fase chama `ligarMochila({ fase, cena, jogo, plano, guia, tela, save, retomou })` e começa `quadro` com `if (mochila.passo(dt)) return`. Os itens vão para a `Mochila` de `src/casa/regras.js` (`mochila-v1`).
 
+`src/brinquedo/`: `cena-*.js`, `cenario.js`, `pedras.js` (Antigravity); `jogo.js`, `camera.js`, `hud.js`, `sons.js`, `pagina.js`, `provisorio.js` (Codex); `plano.js` diz onde fica cada coisa. A passagem entre as fases 6 e 7 é a `TRAVESSIA` de `src/jogo/lugares.js` (Claude): não conta como fase.
+
 `src/heroi/cana.js` (Claude): linha, boia e curvatura da cana (ossos `cana0`..`cana3`). A pesca (lançar, esperar, puxar, recolher, XP) está em `main.js`.
 
 Modelos: `sh ferramentas/gerar.sh [idades]` cria `public/heroi/heroi1..4.glb` e as texturas `_cor`/`_parte`. Caminho: desenho do personagem (frente, costas, lado) -> forma 3D com TripoSG -> `malha.py` (limpa, põe a mesma cabeça nas 4 idades, UV) -> `pinta.py` (projeta os desenhos) -> `monta.py` (mãos, cana, chapéu, esqueleto, animações). Marcas de cada desenho em `dados.py`. A cara (globos, pálpebras, boca, sobrancelhas) é malha feita em `cara.py`; `src/heroi/rosto.js` comanda-a e só pinta a íris. Desenhos e formas estão em `_downloads` (fora do Git). As fotos de referência nunca entram no projeto.

@@ -15,6 +15,8 @@ export const LUGARES = [
   { id: 'abismo', pagina: 'fase12.html', save: 'abismo-v1', nome: 'Abismo Esquecido', frase: 'Cada quadro leva a um mundo.', x: 13, z: 13.5 },
   { id: 'volta', pagina: 'final.html', save: 'volta-v1', nome: 'A vez de voltar', frase: 'Oito lanternas esperam no cais.', x: 5.5, z: 19.5 },
 ]
+/** Caminho que se joga entre duas aventuras. Não é uma fase nem conta para o total. */
+export const TRAVESSIA = { id: 'brinquedo', pagina: 'brinquedo.html', save: 'brinquedo-v1', nome: 'Caminho de Brinquedo', de: 'valdora', para: 'floresta' }
 /** O que se joga quando apetece, sem ordem. */
 export const PASSEIOS = [
   { id: 'mapa', pagina: 'mundo.html', nome: 'Mapa aberto', desenho: 'trilha' },
@@ -26,6 +28,7 @@ export const PASSEIOS = [
   { id: 'olhos', pagina: 'olhos.html', nome: 'Olhos de bicho', desenho: 'flor' },
   { id: 'ilha', pagina: 'ilha.html', nome: 'A Minha Ilha', desenho: 'caixa' },
   { id: 'reino', pagina: 'reino.html', nome: 'O Reino', desenho: 'cog' },
+  { id: TRAVESSIA.id, pagina: TRAVESSIA.pagina, nome: TRAVESSIA.nome, desenho: 'folha' },
 ]
 /** Página da casa de cada ilha; null onde não há casa. */
 const COM_CASA = ['porto', 'forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos']
