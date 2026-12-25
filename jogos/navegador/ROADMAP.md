@@ -72,7 +72,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Olhos de bicho em várias fases: abelha, esquilo e peixe (`olhos.html`)
 - [x] Bichos que brincam, rolam e descansam (oásis da fase 11)
 
-### Cenários que mudam de estilo • 50%
+### Cenários que mudam de estilo • 100%
 - [x] Quadros que se atravessam e mudam o mundo (fase 12)
 - [x] Caminho de Brinquedo entre as fases 6 e 7: a câmera sobe e o caminho vira um mapa de brinquedo (`brinquedo.html`)
 
