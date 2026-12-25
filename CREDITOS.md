@@ -1,5 +1,7 @@
 # Créditos d’O Segredo das Oito Ilhas
 
+Licenças dos modelos do Sketchfab confirmadas uma a uma em 25 de dezembro de 2026. Tudo o que vem da Poly Haven é CC0.
+
 Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta lista seguem a licença de cada um; o que fica de fora da MIT está no [README](README.md#licença).
 
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`, incluindo `movement-footstep.mp3`: gerados com ElevenLabs CLI no plano Free (elevenlabs.io), só para uso não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
@@ -17,25 +19,23 @@ Efeitos originais do Reino da ilha em `jogos/navegador/public/mapa/sons/reino-*.
 Alternativas de escuta em `jogos/navegador/public/mapa/novos/` geradas com OpenAI Sound, com edição de duração, timbre e volume para comparação em `sons.html`.
 Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para O Segredo das Oito Ilhas. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.
 
-Paredões e pedras do Mar de Âmbar — [Rock Face 04](https://polyhaven.com/a/rock_face_04) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais` (cor, normal e ARM em 2K).
+Texturas do Mar de Âmbar em `jogos/navegador/public/mapa/materiais`: pinturas originais feitas por código em `jogos/navegador/src/visual/pintar.py`, sem imagens de entrada.
 
-Casca das árvores do Mar de Âmbar — [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) da Poly Haven, [CC0](https://polyhaven.com/license), em `jogos/navegador/public/mapa/materiais`.
-
-Cenário e texturas da bancada feitos por código em `jogos/navegador/ferramentas`. Motor Three.js (licença MIT).
-
-No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Leafy Grass](https://polyhaven.com/a/leafy_grass) e [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) são da Poly Haven, [CC0](https://polyhaven.com/license). Os mapas de cor, normal OpenGL, oclusão, rugosidade e metalicidade estão em `jogos/navegador/public/mapa/materiais`.
+Cenário e texturas da bancada e do herói (`public/heroi/tecidos`) feitos por código em `jogos/navegador/ferramentas`. Motor Three.js (licença MIT).
 
 - Raposa companheira: [Stylized Fox | Rigged & Animated](https://sketchfab.com/3d-models/stylized-fox-rigged-animated-7a60da544da841cdbd1e83b790946aed), de Talariand31, licença Sketchfab Free Standard, marcada NoAI (não usar em IA generativa nem treino, nem redistribuir solta). Cenário retirado e cores reforçadas por `jogos/navegador/ferramentas/raposa.py`.
+- Veículos em `jogos/navegador/public/veiculos` (barco, kart, nave e vagonete): modelos originais feitos por código nosso em `jogos/navegador/ferramentas/veiculos`.
+- Roupas do herói em `jogos/navegador/public/heroi/roupas`: modelos originais do projeto, feitos em `jogos/navegador/ferramentas/heroi`.
 - Herói: desenhos originais gerados com IA (Codex) a partir de descrições nossas; forma 3D feita no PC com [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (código e pesos MIT); pintura, esqueleto, cana, chapéu e animações por código nosso.
 - Inimigos em `jogos/navegador/public/bichos`, do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com malha, texturas e animações reduzidas por nós:
   - alce/cervo da Floresta: [Realistic Animated Elk 3D Model](https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7), de WildMesh 3D.
   - lobisomem azul e lobos: [Werewolf Stylized Animated](https://sketchfab.com/3d-models/werewolf-stylized-animated-16cefdf83e5e457eb6e53f1fbd97edb5), de imitate.
   - lobisomem escuro (`pesadelo`): [Stylized Nightmarish Werewolf](https://sketchfab.com/3d-models/stylized-nightmarish-werewolf-53e21af08b8c495cb67a9fbd95750071), de Stylized Builder.
-  - crocodilo: [Crockie VGDC](https://sketchfab.com/3d-models/crockie-vgdc-6796169a50144a598991b81bca162378), de MooKorea; a página diz "free for personal use".
+  - crocodilo: [Crockie VGDC](https://sketchfab.com/3d-models/crockie-vgdc-6796169a50144a598991b81bca162378), de MooKorea; a descrição diz "free for personal use": manter só em uso pessoal.
   - dragão: [Animated Dragon Three Motion Loops](https://sketchfab.com/3d-models/animated-dragon-three-motion-loops-eca98cf6cd084c1596cecf716e110c29), de LasquetiSpice.
   - leviatã: [Emerald Leviathan](https://sketchfab.com/3d-models/emerald-leviathan-stylized-animated-model-1edc6281744846eca9924ce3dd2d19b5), de Meleagors.
   - cogumelo: [Mushroom Creature](https://sketchfab.com/3d-models/mushroom-creature-e8bf595e106242e9b2e094f6f84402f0), de len.rocketdan.
-  - espírito: [Servant of Spirits](https://sketchfab.com/3d-models/servant-of-spirits-07810783d2a644c1b09df1ed9c2fdff6), de gabriel.dutrafraga.
+  - espírito: [Servant of Spirits](https://sketchfab.com/3d-models/servant-of-spirits-07810783d2a644c1b09df1ed9c2fdff6), de gabriel.dutrafraga, inspirado num desenho de Olekzandr Zahorulko.
   - vespa: [Flying Hornet](https://sketchfab.com/3d-models/flying-hornet-7f095f24fa284cf1bb6be19c3ee800f4), de Ashley Aslett.
 - Formas de animal (`animais.html`), em `jogos/navegador/public/bichos`, do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com texturas e animações reduzidas por nós:
   - urso: [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1), de WildMesh 3D.
@@ -81,12 +81,12 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
     - `bolhas_2.glb`: [The Super Bubbler](https://sketchfab.com/3d-models/none-7c7f055848d14bf182872b0c947b595c), de maddhattpatt (bolhas soltas removidas por nós).
     - `lanca_agua_1.glb`: [Water gun sketch](https://sketchfab.com/3d-models/none-183248090e3b48a880baedeb9aa2e2f6), de Yratz (contornos e textura removidos e pintado com cores lisas por nós).
     - `lanca_agua_2.glb`: [Water Gun](https://sketchfab.com/3d-models/none-3fd818df2fa740dea108ca3b8bb1a5d0), de Tomas Peralta (logótipo removido e pintado com cores lisas por nós).
-    - `baiacu_1.glb` e `baiacu_2.glb`: [Pufferfish from Poly by Google](https://sketchfab.com/3d-models/none-e1126f79f86741b4a209d4ff3d1778f6), de IronEqual (`baiacu_2.glb` ampliado, inchado, com espinhos alongados e recolorido por nós).
+    - `baiacu_1.glb` e `baiacu_2.glb`: [Pufferfish from Poly by Google](https://sketchfab.com/3d-models/none-e1126f79f86741b4a209d4ff3d1778f6), cópia guardada por IronEqual do modelo do Google Poly (`baiacu_2.glb` ampliado, inchado, com espinhos alongados e recolorido por nós).
     - `remo_1.glb`: [Boat Oar](https://sketchfab.com/3d-models/none-4ef4122011094310b3e8e415782d12da), de Zach Varmette.
     - `escudo_1.glb`: [Tower Shield (Stylized Shield)](https://sketchfab.com/3d-models/none-c5761deee7e94ff787d45d58fea891c4), de Moon Cube Studios.
     - `gancho_1.glb`: [Grappling Hook](https://sketchfab.com/3d-models/none-86e25eac0bce48f8a03bacf48c4ec468), de Leafdroid.
   - Modelo base do Sketchfab em domínio público (CC0 Public Domain):
-    - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).
+    - `ancora_1.glb` e cabeça de `ancora_2.glb`: [Pirate Ship Anchor](https://sketchfab.com/3d-models/none-eda31f8630934737b17a44aa343fcb32), de Stuffin3D.com, marcado pelo autor como gerado com IA (em `ancora_2.glb`, com punho, corrente e detalhes de latão adicionados por nós).
 
 - [Infernal Magma Hound](https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46), de Yury Misiyuk, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Brasa, o cão de lava; malha reduzida.
 
@@ -94,7 +94,8 @@ No Mar de Âmbar, os materiais [Rock Face 03](https://polyhaven.com/a/rock_face_
 
 Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
 
-- [Pirate building](https://sketchfab.com/3d-models/pirate-building-158b1c2284464854b1ae5c333e9b0544), de makcutka250. Sobrado do Porto das Velas.
+- [Medieval village scene](https://sketchfab.com/3d-models/medieval-village-scene-5203eda39dcc4eb9a9395efe4c9a4351), de Speed. Feira e casario de Valdora (`public/mapa/valdora/feira.glb`), no mapa e na fase 6: seleção de peças, malha e texturas reduzidas, materiais e escala ajustados.
+- [Pirate building](https://sketchfab.com/3d-models/pirate-building-158b1c2284464854b1ae5c333e9b0544), de makcutka250, com desenho de base de krzyma. Sobrado do Porto das Velas.
 - [Casual Village Buildings Pack](https://sketchfab.com/3d-models/none-3c4999b06eb04e89bea65144302cebcb), de Kelni. Casa azul do Porto e forjas de Valdora.
 - [Temple Ruins Asset Pack](https://sketchfab.com/3d-models/none-d1e25cdbe51e467a87baf94ead0afa63), de Bl4ckGh0st. Arcos, cornijas e panos de muralha montados no aqueduto de Valdora.
 - [Stylized Pirate Ship](https://sketchfab.com/3d-models/none-1c62191534174bf7a67470fb02b97db1), de Maksim Batyrev. Escuna naufragada, sem o mar original, velame e canhões. Mastro quebrado e materiais reunidos em um atlas.
@@ -122,8 +123,8 @@ Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/
 - [Sea House](https://sketchfab.com/3d-models/sea-house-bc4782005e9646fb9e6e18df61bfd28d), de Alyona Shek: casa, ilhota e cais; malha simplificada, céu escondido.
 - [Stylized Treasure Chest](https://sketchfab.com/3d-models/none-dbeae8db89eb433f832d0ef48f12480e), de Tom Verbeeck: baú.
 - [Stylised Treasure Chest](https://sketchfab.com/3d-models/none-c492e72b752d47c480232eb572eac308), de ElliotGriffiths: baú de reserva.
-- [Stylised Asset - Cooking Pot](https://sketchfab.com/3d-models/none-b50f00df58024a68851c6fd9af0a3998), de Lucie Borgmann: panela.
-- [stylized cooking cast iron stove.](https://sketchfab.com/3d-models/none-3391abf601bd4a2891d228c748201e8f), de meumh: fogão.
+- [Stylised Asset - Cooking Pot](https://sketchfab.com/3d-models/none-b50f00df58024a68851c6fd9af0a3998), de Lucie Borgmann, com desenho de base de Bryan van der Linden: panela.
+- [stylized cooking cast iron stove.](https://sketchfab.com/3d-models/none-3391abf601bd4a2891d228c748201e8f), de meumh: fogão, gerado com IA (Meshy) segundo o autor.
 - [Fantasy Stylized Workbench](https://sketchfab.com/3d-models/none-f14c96bab08345ada35790be5a98bbb8), de jia0: bancada.
 - [Free Pack - Fruits](https://sketchfab.com/3d-models/none-ae101b55893843d7aacc6f2809fec387), de PolyOne Studio: frutas.
 - [Stylized basil pot plant](https://sketchfab.com/3d-models/none-ecc5bdf2230946f2a92cf5be4cf3a34c), de sauti: vasos.
@@ -150,5 +151,5 @@ Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reu
 
 Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do projeto. Reutiliza a aldeia, as plantas, as pedras, os materiais e os guardiões das fases anteriores, já creditados.
 
-## Luta de Legumes e ilha-maquete
-Modelos, texturas e sons originais, gerados por código. A ilha usa a luz e os desenhos já existentes do jogo. Sem ficheiros de terceiros.
+## Luta de Legumes, ilha-maquete, A Minha Ilha, O Reino e Caminho de Brinquedo
+Modelos e texturas originais, gerados por código. Sons por código ou do acervo creditado acima. Usam a luz, os desenhos, o menino e a raposa já existentes do jogo. Sem outros ficheiros de terceiros.
