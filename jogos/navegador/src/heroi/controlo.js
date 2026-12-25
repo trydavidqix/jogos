@@ -1,3 +1,5 @@
+import { lerControle } from '../sistemas/comando.js'
+
 const zonaMorta = 0.18
 const passoFixo = 1 / 240
 const gravidadeSubida = 16
@@ -67,7 +69,7 @@ export function ligarEntradas(alvo = window) {
   function obterControle() {
     if (!ativo || !comFoco || documento?.hidden) return
     try {
-      return navegador?.getGamepads?.().find(pad => pad && pad.connected !== false)
+      return lerControle(navegador)
     } catch {
       // O navegador pode bloquear a Gamepad API.
       return null

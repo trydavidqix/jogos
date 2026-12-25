@@ -1,3 +1,5 @@
+import { preferencias } from './conforto/regras.js'
+import { comando, impacto as pulsar } from './sistemas/comando.js'
 import {criarOptica} from './visual/optica.js'
 import {pintarRota} from './visual/rotas.js'
 import {dadosLivres,prepararLivre} from './campanha/livre.js'
@@ -401,6 +403,7 @@ function estadoAtualAudio(){
     conclusoes:jogo?.jornada.vitorias??0,
   }
 }
+const confortoControle=preferencias()
 let audioAnterior=estadoAtualAudio()
 function atualizarAudio(sonsArmas){
   const atual=estadoAtualAudio()
@@ -409,6 +412,7 @@ function atualizarAudio(sonsArmas){
   if(atual.cristais>audioAnterior.cristais) somMundo.evento('cristal')
   if(atual.perolas>audioAnterior.perolas) somMundo.evento('perola')
   for(const evento of transicoesDoJogo(audioAnterior,atual,sonsArmas)){
+    if(evento==='golpe'||evento==='danoJogador')pulsar(confortoControle,evento==='danoJogador')
     if((evento==='salto'||evento==='pouso')&&somMundo.movimento(evento))continue
     if(evento==='descoberta'&&atual.lanternas>audioAnterior.lanternas&&somMundo.evento('lanterna'))continue
     if(evento==='descoberta'&&atual.aros>audioAnterior.aros&&somMundo.evento('aro'))continue
@@ -421,6 +425,7 @@ function atualizarAudio(sonsArmas){
   audioAnterior=atual
 }
 function quadro(dt) {
+  if (comando(dt, mov)) return
   const entrada=entradas.ler(), anterior=mov.galeria
   const controle=expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!conduz.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase)
   const rotaAberta=!menuRotas.hidden
@@ -481,7 +486,7 @@ function quadro(dt) {
   if(!mov.galeria)ambiente.relogio.passo(dt)
   const protegido=noturnos?.imunidade??0
   noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
-  if((noturnos?.imunidade??0)>protegido)audio.tocar('danoJogador')
+  if((noturnos?.imunidade??0)>protegido){audio.tocar('danoJogador');pulsar(confortoControle,true)}
   const podeAtacar=podeLutar()&&!mov.agil.modo&&!mov.emRecuo
   const saltoAnterior=armas.porte.salto
   const feitos=armas.passo(dt,mov,campanha?mov.galeria:noturnos,podeAtacar,campanha&&e.acenar,heroi.alturaOlhos,mov.galeria?undefined:argolas)
@@ -489,7 +494,7 @@ function quadro(dt) {
   const sonsArmas=sonsDeCombate(feitos)
   for(const som of sonsArmas)audio.tocar(som)
   // Na campanha estes dois sons vêm das vidas; de noite, dos lobos.
-  if(!campanha&&feitos.some(a=>a.valeu))audio.tocar('golpe')
+  if(!campanha&&feitos.some(a=>a.valeu)){audio.tocar('golpe');pulsar(confortoControle,false)}
   if(armas.golpe){gesto=forcado=null}
   if(mov.saltos!==antes.saltos) gesto=null
   const {x,y,z}=mov.pos

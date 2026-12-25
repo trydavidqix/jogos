@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Página do Reino: luz, chão com seis ambientes, fontes, obras, ajudantes e o Grande Farol num só ciclo.
 import * as T from 'three'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
@@ -155,6 +156,7 @@ function acontecer(v) {
   if (['abriu', 'etapa', 'festa', 'inicio'].includes(v.tipo)) mudou()
 }
 function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, governo)) return
   conforto(); if (governo.tela) { congelado = true; sons.congelar(governo.som); governo.som = ''; governo.tempo(dt); return } congelado = false
   dt = max(0, min(dt, .05)); tempo += dt; const t = (...x) => +x.some((k) => teclas.has(k)), a = dt * vista.real.dist * .75
   vista.andar((t('KeyD', 'ArrowRight') - t('KeyA', 'ArrowLeft')) * a, (t('KeyS', 'ArrowDown') - t('KeyW', 'ArrowUp')) * a); if (t('KeyQ', 'KeyE')) vista.girar((t('KeyE') - t('KeyQ')) * dt * 1.6, 0)

@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { ler, gravar } from '../conforto/regras.js'
@@ -20,7 +21,7 @@ async function carregar() {
 
 export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, retomou }, partes = null) {
   partes ??= await carregar()
-  if (!partes) return { passo: () => false }
+  if (!partes) return { passo: dt => comando(dt, jogo, guia) }
   const pecas = await partes.carregarItens(T, GLTFLoader)
   // Nas primeiras cinco fases, até o primeiro marco, retomar() ignora a
   // posição inicial. Um item recolhido antes desse marco ainda é da partida.
@@ -45,6 +46,8 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
     if (guia.tela === 'mochila') guia.tela = ''
     if (painel.aberto) painel.fechar()
     tela.focus()
+    // Equilibra o blur da abertura para a leitura do controle voltar com o jogo.
+    if (document.hasFocus()) window.dispatchEvent(new Event('focus'))
   }
   function mudar(acao, tipo) {
     if (!painel.aberto || !coleta[acao](tipo)) return
@@ -113,6 +116,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
   window.addEventListener('keydown', bloquear)
 
   function passo(dt) {
+    if (comando(dt, jogo, guia)) return true
     // A pausa normal da fase também reduz o fundo, os motores e o vento.
     if (guia.tela) return false
     conferirPartida()

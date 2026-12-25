@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import { limitar } from './plano.js'
 export function criarCamera(){
@@ -46,6 +47,7 @@ export function criarCamera(){
         anterior!==modo&&[modo,anterior].some(m=>['especial','formiga','acordou','semente','fim'].includes(m))
       const k=corte?1:1-Math.exp(-dt*7.7)
       anterior=modo
+      orbitar(o,a,p,j,modo)
       cam.position.lerp(o,k);olha.lerp(a,k)
       const c=j.conforto
       if(c?.tremor&&!c.calmo&&j.batalha.ataque&&!f)
