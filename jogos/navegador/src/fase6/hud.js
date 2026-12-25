@@ -76,8 +76,8 @@ export function criarHud(el,enviar){
     $('small').textContent=nome
     $('.f1-papel p').textContent=frase
   }
-  contar(notas.chegada)
   return {atualizar(j,dt){
+    if(!velha&&!j.feitos.has('sino'))contar(notas.chegada)
     tempo-=dt
     const gatos=j.modo==='gatos',cheia=j.modo==='cheia',mesa=j.modo==='mesa'
     for(const ev of j.eventos){

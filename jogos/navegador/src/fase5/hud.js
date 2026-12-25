@@ -28,7 +28,7 @@ function dica(j,aviso) {
     if(aviso) return 'Saia da sombra!'
     const c=j.corrida, a=desafios.find(o=>o.s>=c.s && !j.partidos.has(o.s))
     if(a && a.s-c.s<max(10,c.velocidade*2.35)) return dicas[a.tipo]
-    return ''
+    return c.s<12?'Agora Shift faz você deslizar!':''
   }
   if(j.juntoMolinete) return 'F   Girar o molinete'
   if(j.juntoLanterna) return 'F   Acender a lanterna'

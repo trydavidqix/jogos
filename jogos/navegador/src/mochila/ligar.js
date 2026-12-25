@@ -42,6 +42,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
   const avisos = []
   let tempo = 0, feitos = jogo.feitos, pista = false
   function fechar() {
+    if (guia.tela === 'mochila') guia.tela = ''
     if (painel.aberto) painel.fechar()
     tela.focus()
   }
@@ -90,7 +91,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
   }
 
   function tecla(e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || guia.tela) return
+    if (e.altKey || e.ctrlKey || e.metaKey || (guia.tela && !painel.aberto)) return
     if (e.code === TECLA || (painel.aberto && e.code === 'Escape')) {
       e.stopImmediatePropagation()
       e.preventDefault()
@@ -100,6 +101,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
       if (document.pointerLockElement) document.exitPointerLock()
       window.dispatchEvent(new Event('blur'))
       painel.abrir(coleta.estado())
+      guia.tela = 'mochila'
       sons.tocar('abrir')
     } else if (painel.aberto && (e.code === 'KeyO' || !(e.target instanceof Node && raiz.contains(e.target)))) {
       e.stopImmediatePropagation()
@@ -111,7 +113,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
   window.addEventListener('keydown', bloquear)
 
   function passo(dt) {
-    if (painel.aberto) return true
+    // A pausa normal da fase também reduz o fundo, os motores e o vento.
     if (guia.tela) return false
     conferirPartida()
     tempo += dt
@@ -154,6 +156,7 @@ export async function ligarMochila({ fase, cena, jogo, plano, guia, tela, save, 
     // O guia ainda grava no mesmo pagehide, depois deste ouvinte.
     if (!aoSair) guia.salvar = salvar
     for (const p of pontos) cena.remove(p.objeto)
+    if (guia.tela === 'mochila') guia.tela = ''
     painel.liberar()
     raiz.remove()
     pecas.liberar()

@@ -168,7 +168,7 @@ export class Viagem{
       if(i!==undefined&&!this.segredos.includes(i)){this.lembrar(i);this.som=''}
       const texto={
         todas:'O cais se abriu!',cedo:'Espere os três puxões fortes.',tarde:'Solte no terceiro puxão.',
-        falso:'Esse foi fraquinho!',senta:'Ah. Agora é a minha vez de ir até você.',
+        falso:'Esse foi fraquinho!',
         aceno:'Vem comigo? Vou bem devagar.',peixe:'Guardei o melhor lugar pra você.',
         escapou:'A gente tenta de novo. Dessa vez eu seguro.',veio:'Você veio!'
       }[ev]

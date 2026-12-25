@@ -6,6 +6,17 @@ import * as T from 'three'
 import { criarAgua } from '../src/fase2/agua.js'
 import { JogoFase2 } from '../src/fase2/jogo.js'
 
+test('o fio contorna a proteção antes de apontar para a varanda',()=>{
+  const j=new JogoFase2()
+  j.feitos.add('lagoa').add('cristal')
+  j.lanternas=new Set(P.LANTERNAS.keys())
+  j.roda=j.ponte=1
+  Object.assign(j.mov.pos,{x:-29.4,z:-61.9})
+  expect(j.objetivo).toMatchObject({x:-27,z:-59})
+  Object.assign(j.mov.pos,{x:-27,z:-59})
+  expect(j.objetivo).toMatchObject({x:P.MIRANTE.x,z:P.MIRANTE.z})
+})
+
 // O percurso só enxerga o estado publicado e só envia teclas. A câmera não gira.
 function partida(opcoes,hz=60) {
   const j=new JogoFase2(opcoes),m=j.mov,p=m.pos

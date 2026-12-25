@@ -135,7 +135,7 @@ export function painel(v,telaJogo,extras,missao,limpar){
   }
   raiz.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)acao(b.dataset)})
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey)return
+    if(v.tela==='mochila'||e.ctrlKey||e.altKey||e.metaKey)return
     if(e.code==='KeyO'){
       e.stopImmediatePropagation();e.preventDefault()
       if(!e.repeat)menu()
@@ -171,6 +171,7 @@ export function painel(v,telaJogo,extras,missao,limpar){
   },true)
   return function atualizar(){
     const t=v.tela,j=v.j
+    if(t==='mochila')return
     if(t!==antiga){
       if(t==='pausa')pilha.push(v.antes)
       mostrar()

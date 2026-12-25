@@ -5,6 +5,15 @@ import {mudarCalmo,padrao} from '../src/conforto/regras.js'
 import {Viagem,estado,retomar} from '../src/fase12/viagem.js'
 import {JogoFase12} from '../src/fase12/jogo.js'
 
+import {catalogo} from '../src/fase12/sons.js'
+
+it('a lembrança do primeiro desenho usa o risco de giz disponível',()=>{
+  const v=new Viagem(new JogoFase12(),padrao(),1)
+  v.lembrar(5)
+  expect(v.som).toBe('risco')
+  expect(catalogo).toContain(v.som)
+})
+
 const dt=1/60
 const ritmos=['passeio','aventura','desafio']
 function partida(ritmo='aventura'){

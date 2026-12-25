@@ -4,7 +4,7 @@ import {mesa,colocar,completa,rodadas} from './enigmas.js'
 import {areas,ARENA,CAVALETE,DOBRA,GIZ,centro,meia,estiloEm,MUROS,distancia,zonas} from './plano.js'
 export const SAVE='abismo-v1'
 export const achados=['Tinta viajante','Pegada de papel','Giz de sol','Giz de mar','Giz de rosa','Ponte de bolso','Elo de gelo','Peixe de tinta']
-const toques=['papel','papel','giz','giz','giz','desenho','corrente','gota']
+const toques=['papel','papel','giz','giz','giz','risco','corrente','gota']
 const frases=['O mesmo lugar, com outra tinta!','Pegue a corrente pelas partes frias.']
 const pistas={
   galeria:['O que brilha nas bordas do quadro?','Procure os gizes nas laterais.','Vamos rever os quadros juntos!'],
