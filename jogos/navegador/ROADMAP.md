@@ -9,7 +9,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | História, fase por fase | 40 | 13 de 14 • **93%** | █████████░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
-| Minijogos extra | 8 | 3 de 5 • **60%** | ██████░░░░ |
+| Minijogos extra | 8 | 4 de 5 • **80%** | ████████░░ |
 | Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
 | Animais | 8 | 5 de 6 • **83%** | ████████░░ |
 | Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
@@ -49,7 +49,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Voo rasante no mapa
 - [ ] Formas de animal no mapa
 
-### Minijogos extra • 60%
+### Minijogos extra • 80%
 - [x] Batalha contra multidões
 - [x] Mar Aberto com barco à vela e quatro pescas (`mar.html`)
 - [x] Luta de legumes (`luta.html`)
