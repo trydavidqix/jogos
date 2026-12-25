@@ -51,3 +51,41 @@ Tipos de item: `maca, banana, melancia, abacaxi, coco, peixe, carne, tempero, co
 - O chão vem medido da malha: `ferramentas/casa/chao.mjs` gera `public/casa/chao.bin`, lido por `plano.js`. Frestas entre tábuas são tapadas ao carregar.
 - A andar não se cai do deck; para descer dali, salta-se.
 - Dentro da sala a câmara olha da porta (`verSala` em `pagina.js`): atrás do menino não cabe.
+
+# Casas das outras ilhas
+A mesma página: `casa.html?ilha=<id>`. Sem `ilha`, é a do Porto, que não muda em nada. O baú, a mochila e o caderno de receitas são os mesmos em todas.
+
+| id | Ilha | Casa (`public/casa/<id>.glb`) | Quem tem fome | Ingrediente só dali | Prato (efeito) |
+|---|---|---|---|---|---|
+| `forte` | Forte da Ressaca | cabana de pescador sobre o mar | Tenaz | `alga` | Caldo da maré: alga + peixe + tempero (`bolhas`) |
+| `valdora` | Reino de Valdora | loja da feira | os gatos da Mira | `queijo` | Torta da feira: queijo + maca + tempero (`estrelas`) |
+| `floresta` | Floresta dos Antigos | casa na árvore | o cervo | `cogumelo` | Ensopado da raiz: cogumelo + tempero (`pequeno`) |
+| `forja` | Coração Vulcânico | loja das lanternas | Brasa | `pimenta` | Churrasco do vulcão: pimenta + carne (`brasas`) |
+| `geada` | Cordilheira de Cristal | cabana na neve | o lobo da geada | `amora` | Geleia da neve: amora + maca + coco (`neve`) |
+| `celeste` | Arquipélago Celestial | casa flutuante | a Serpe | `nuvem` | Suspiro de nuvem: nuvem + banana (`pluma`, já existe) |
+| `ecos` | Deserto dos Ecos | casa de barro | Mandíbula | `tamara` | Doce das dunas: tamara + coco (`gigante`) |
+
+Prato da viagem, que ninguém pede e se descobre: Torta das ilhas: queijo + amora + tamara (`cores`), `ilha: 'viagem'`.
+
+## Donos
+| Quem | Ficheiros |
+|---|---|
+| Claude | `ilhas.js` (medidas e textos de cada casa), `plano.js`, `jogo.js`, `ritmo.js`, `pagina.js`, `fora.js`, `ferramentas/casa/`, `public/casa/` |
+| Codex | `regras.js`, `sons.js`, `testes/casa-regras.test.js` |
+| Antigravity | `arredores.js` e `arredores/`, `pecas/itens.js`, `paineis.js`, `paineis.css` |
+
+## Regras (`regras.js`)
+- `ITENS[t].ilha` e `RECEITAS[i].ilha` (`'porto'` nas seis antigas). `receitasDe(ilha)`.
+- `new Mochila({ armas, storage, ilha = 'porto' })`: `visitas` e `noite` são de cada ilha. Gravações antigas continuam a valer.
+- `sortear(lugares, visita, ilha = 'porto')`: no Porto, o resultado é igual ao de hoje. Nas outras há sempre o que cozinhar o prato da ilha, com 3 do ingrediente de lá.
+- Efeitos novos são só de ver, com 60 a 90 s: a página desenha.
+
+## Sons (`sons.js`)
+`criarSonsCasa(mix, ilha)`. Fora do Porto, `jogo.casa.piso(pos)` diz o que se pisa: `madeira`, `areia`, `pedra`, `neve`, `folhas` ou `terra`, e `jogo.casa.dentro(pos)` se está dentro de casa.
+
+## Arredores (`arredores.js`)
+```js
+export function criarArredores(T, id) // forte, valdora, floresta, forja, geada, celeste, ecos
+// { grupo, atualizar(t, dt, { noite 0..1, calmo bool, camera }), liberar() }
+```
+Metros, Y para cima. A casa ocupa um círculo de 17 m à volta de (2,5; 0; 2,5), feito pelo Claude: nada ali, a não ser partículas no ar.
