@@ -15,6 +15,7 @@ import { criarCriaturas } from './criaturas3.js'
 import { criarHud } from './hud.js'
 import { JogoFase3, tecto } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { criarNado } from '../heroi/nado.js'
@@ -33,13 +34,14 @@ const fundo = await criarFundo(cena, M); diz('Acordando as medusas', 60); await 
 const lugares = criarLugares(T, M, {}); cena.add(lugares.grupo); diz('Assentando as pastilhas', 75); await folga()
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL }); cena.add(agua.grupo); const lavar = criarLavar(T); cena.add(lavar.grupo); const sala = criarSala(M); cena.add(sala.grupo); const portao = criarPortao(M); cena.add(portao.grupo); const bichos = criarCriaturas(); cena.add(bichos.grupo); desfaz(lugares.grupo)
 const heroi = await chegaHeroi, colisores = [...fundo.colisores, ...lugares.colisores], jogo = new JogoFase3({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
-if (pref.iniciado) retomar(passeio, ler(SAVE))
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const chaoCam = (x, z) => P.naSala(x, z) ? max(P.altura(x, z), P.SALA.chao - 3.4) : P.altura(x, z)
 const vista = criarCamera(tela, colisores, chaoCam, (x, z) => P.naSala(x, z) ? P.SALA.teto - 1 : tecto(x, z) + 1.2, 2.2), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true }); const corpo = criarArticulacao(heroi), nado = criarNado(heroi), osCabeca = heroi.ossos('cabeca'); let mira = 0
 const brilho = new T.PointLight(0xffe2b8, 0, 7, 1.5); cena.add(brilho) // as pérolas que ele leva
 const NL = 5, pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffa04a, 0, 10, 1.7); cena.add(l); return l }), acesas = [...lugares.luzes, ...sala.luzes, ...portao.luzes, ...bichos.luzes].map((l) => Object.assign(l, { p: new T.Vector3(l.x, l.y, l.z) }))
 
+const mochila = await ligarMochila({ fase: 3, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
 let entradas = ligarEntradas(window), voltar = false, rato = false, congelado = false; const teclas = new Set()
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.code === 'KeyR' && !e.repeat) voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => { teclas.clear(); rato = false })
 tela.addEventListener('pointerdown', (e) => { if (e.button === 0) rato = true }); addEventListener('pointerup', () => { rato = false }); vista.por(jogo.mov.angulo + PI, .1)
@@ -57,6 +59,7 @@ const raioMira = new T.Vector3(), cab = new T.Vector3(), clara = new T.Vector3(1
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, quieto = 0, sopro = 0, triangulos = 0, chamadas = 0, derrapava = false, antesModo = 'nadar', vira = 0
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }
 function quadro(dt, desenhar = true) {
+  if (mochila.passo(dt)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; const e = entradas.ler(), m = jogo.mov; e.agir = teclas.has('KeyF') || rato && jogo.pega; e.subir = m.nadando && (teclas.has('Space') || e.segurarSalto); e.descer = teclas.has('KeyQ') || !!e.deslizar && m.nadando; if (voltar) { e.voltar = true; voltar = false }
   cam.getWorldDirection(raioMira); e.mira = { x: cam.position.x, y: cam.position.y, z: cam.position.z, dx: raioMira.x, dy: raioMira.y, dz: raioMira.z }

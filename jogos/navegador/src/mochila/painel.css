@@ -1,0 +1,577 @@
+/* Painel da Mochila Única (O Segredo das Oito Ilhas).
+ * Mochila de pano aberta com bolsos costurados, na mesma paleta dos painéis da casa:
+ * azul gasto #3f6f96, vermelho #a8463c, creme #f6e6c0, madeira #7a4a2c, dourado #e8b64a.
+ * Cabe em 1280x720 e 1920x1080 sem barra de rolagem. Animação <= 0,3 s, respeitando prefers-reduced-motion. */
+
+.mp-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 16px 20px;
+  background: rgba(24, 15, 9, 0.48);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #3a2416;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.mp-fundo[hidden],
+.mp-fundo [hidden] {
+  display: none !important;
+}
+
+.mp-fundo.aberta {
+  opacity: 1;
+}
+
+.mp-fundo *,
+.mp-fundo *::before,
+.mp-fundo *::after {
+  box-sizing: border-box;
+}
+
+/* Sem peso extra: cada botão pode escolher a sua cor. */
+:where(.mp-fundo button) {
+  color: inherit;
+}
+
+.mp-fundo button {
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 52px;
+  min-height: 52px;
+  transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.mp-fundo button:focus-visible {
+  outline: 4px solid #e8b64a;
+  outline-offset: 3px;
+}
+
+.mp-fundo button:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+/* ==================== CORPO DA MOCHILA DE PANO ABERTA ==================== */
+
+.mp-bolsa {
+  position: relative;
+  width: min(94vw, 1020px);
+  max-height: min(92vh, 668px);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(14px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.22s ease;
+}
+
+.mp-fundo.aberta .mp-bolsa {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* Aba superior dobrada de lona e couro com alça e duas fivelas douradas */
+.mp-aba {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px 14px;
+  background: repeating-linear-gradient(
+      95deg,
+      rgba(79, 45, 24, 0.08) 0 10px,
+      rgba(255, 232, 190, 0.07) 10px 22px
+    ),
+    #8c5a34;
+  border: 4px solid #4f2d18;
+  border-bottom: 3px dashed #e8b64a;
+  border-radius: 30px 24px 12px 14px / 22px 26px 10px 10px;
+  box-shadow: inset 0 3px 0 rgba(246, 230, 192, 0.26), 0 8px 20px rgba(18, 10, 4, 0.38);
+  color: #f6e6c0;
+  z-index: 2;
+}
+
+.mp-aba::before,
+.mp-aba::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  width: 24px;
+  height: 18px;
+  background: #e8b64a;
+  border: 3px solid #5a341c;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #8c5a34;
+  pointer-events: none;
+}
+
+.mp-aba::before {
+  left: 110px;
+}
+
+.mp-aba::after {
+  right: 110px;
+}
+
+.mp-aba-esq {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mp-titulo {
+  margin: 0;
+  font: italic 700 clamp(24px, 2.5vw, 32px) / 1.05 Georgia, serif;
+  color: #fff6dc;
+  text-shadow: 0 2px 0 rgba(48, 24, 10, 0.45);
+}
+
+.mp-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 14px 10px 15px 11px;
+  background: #f6e6c0;
+  border: 2.5px solid #5c361d;
+  color: #4f2d18;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.mp-etiqueta.cheia {
+  background: #ffd996;
+  border-color: #a8463c;
+  color: #7c241b;
+}
+
+.mp-etiqueta.bau {
+  background: #3f6f96;
+  border-color: #274864;
+  color: #f6e6c0;
+}
+
+.mp-aba-dir {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Marcador dos 3 itens escondidos da fase (sem dizer onde estão) */
+.mp-fase-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(54, 30, 14, 0.36);
+  border: 2px solid rgba(246, 230, 192, 0.55);
+  border-radius: 15px 12px 16px 13px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f6e6c0;
+}
+
+.mp-bolinhas {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mp-bolinha {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(246, 230, 192, 0.72);
+  background: rgba(52, 28, 12, 0.42);
+}
+
+.mp-bolinha.achado {
+  border-style: solid;
+  border-color: #5b3319;
+  background: #e8b64a;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 224, 0.75);
+}
+
+.mp-fechar {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 16px 12px 17px 13px;
+  background: #a8463c;
+  border: 3px solid #63221c;
+  box-shadow: 0 3px 0 #4f1a15;
+  color: #f6e6c0;
+  display: grid;
+  place-items: center;
+}
+
+.mp-fechar:hover {
+  background: #be5449;
+}
+
+.mp-fechar svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Corpo principal de pano forrado */
+.mp-interior {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: -6px;
+  padding: 18px 18px 16px;
+  background: radial-gradient(ellipse at 18% 0, #e6c690 0, transparent 58%), #c99c62;
+  border: 4px solid #4f2d18;
+  border-top: 0;
+  border-radius: 10px 10px 28px 24px / 10px 10px 24px 28px;
+  box-shadow: inset 0 0 0 3px #b08046, 0 20px 44px rgba(16, 9, 4, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.mp-aviso-cheia {
+  padding: 7px 14px;
+  border-radius: 13px 10px 14px 11px;
+  background: #fff2cc;
+  border: 2.5px solid #a8463c;
+  color: #6c241c;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+.mp-colunas {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.55fr 0.85fr;
+  gap: 14px;
+}
+
+/* ==================== BOLSO PRINCIPAL DE ITENS ==================== */
+
+.mp-bolso-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f6e6c0;
+  border: 3px dashed #8c5c34;
+  border-radius: 18px 14px 20px 16px;
+  box-shadow: inset 0 3px 8px rgba(79, 45, 24, 0.14);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mp-bolso-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.mp-subtitulo {
+  font: italic 700 20px / 1.1 Georgia, serif;
+  color: #63381e;
+}
+
+.mp-livres-tag {
+  padding: 4px 10px;
+  border-radius: 11px;
+  background: #e8cfa0;
+  border: 2px solid #a97c47;
+  font-size: 15px;
+  font-weight: 800;
+  color: #54321c;
+}
+
+.mp-grade {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(86px, 1fr);
+  grid-template-rows: repeat(3, minmax(86px, 1fr));
+  gap: 9px;
+  align-content: start;
+}
+
+.mp-grade.cheia-grade {
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: minmax(76px, 1fr);
+  grid-template-rows: repeat(3, minmax(76px, 1fr));
+  gap: 7px;
+}
+
+.mp-bolsinho {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 6px 5px;
+  border-radius: 15px 12px 17px 13px;
+  background: #fff6df;
+  border: 2.5px solid #ad814e;
+  box-shadow: inset 0 -3px 0 rgba(122, 74, 44, 0.14);
+  text-align: center;
+}
+
+.mp-bolsinho:hover {
+  background: #fffbf0;
+  border-color: #3f6f96;
+  transform: translateY(-2px);
+}
+
+.mp-bolsinho.selecionado {
+  background: #fff3c8;
+  border-color: #3f6f96;
+  box-shadow: 0 0 0 3px #e8b64a, inset 0 -3px 0 rgba(63, 111, 150, 0.22);
+}
+
+.mp-bolsinho.livre {
+  background: rgba(190, 150, 98, 0.22);
+  border: 2.5px dashed rgba(122, 74, 44, 0.40);
+  box-shadow: none;
+  cursor: default;
+  color: rgba(107, 67, 40, 0.55);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mp-item-svg {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.mp-grade.cheia-grade .mp-item-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.mp-item-nome {
+  font-size: 14px;
+  font-weight: 800;
+  color: #4d2c18;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-qtd {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #7a4a2c;
+  color: #f6e6c0;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Estado vazio simpático */
+.mp-vazia {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+}
+
+.mp-vazia-ico {
+  width: 72px;
+  height: 72px;
+  opacity: 0.85;
+}
+
+.mp-vazia-frase {
+  margin: 0;
+  font: italic 700 22px / 1.3 Georgia, serif;
+  color: #63381e;
+  max-width: 380px;
+}
+
+.mp-vazia-sub {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #7a5233;
+}
+
+/* ==================== BOLSO LATERAL DE DETALHES E AÇÕES ==================== */
+
+.mp-bolso-acao {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  background: #edd7aa;
+  border: 3px solid #8c5c34;
+  border-radius: 18px 15px 20px 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 246, 220, 0.55);
+  min-height: 0;
+}
+
+.mp-detalhe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 10px 8px;
+  background: #fff5dc;
+  border: 2.5px dashed #b4864f;
+  border-radius: 16px 13px 17px 14px;
+}
+
+.mp-detalhe-ico {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.mp-detalhe-ico svg {
+  width: 74px;
+  height: 74px;
+}
+
+.mp-detalhe-nome {
+  margin: 0;
+  font: italic 700 24px / 1.1 Georgia, serif;
+  color: #542e18;
+}
+
+.mp-detalhe-qtd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #3f6f96;
+}
+
+.mp-detalhe-desc {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #6b4328;
+  line-height: 1.25;
+}
+
+.mp-retorno {
+  min-height: 28px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #2f5b3a;
+  text-align: center;
+}
+
+.mp-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mp-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 15px 12px 17px 13px;
+  border: 3px solid #59331c;
+  background: #3f6f96;
+  box-shadow: 0 4px 0 #2b4e6b;
+  color: #f6e6c0;
+  font-size: 19px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mp-btn:hover:not(:disabled) {
+  background: #4d80aa;
+}
+
+.mp-btn.comer {
+  background: #a8463c;
+  border-color: #6a261f;
+  box-shadow: 0 4px 0 #591f19;
+}
+
+.mp-btn.comer:hover:not(:disabled) {
+  background: #bc5449;
+}
+
+.mp-dica-teclado {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b4328;
+  text-align: center;
+}
+
+/* ==================== ACESSIBILIDADE E REDUÇÃO DE MOVIMENTO ==================== */
+
+@media (max-height: 750px) {
+  .mp-fundo {
+    padding: 10px 14px;
+  }
+  .mp-aba {
+    padding: 9px 14px 10px;
+  }
+  .mp-interior {
+    padding: 14px 14px 12px;
+  }
+  .mp-detalhe-ico {
+    width: 64px;
+    height: 64px;
+  }
+  .mp-detalhe-ico svg {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-fundo,
+  .mp-bolsa,
+  .mp-fundo button {
+    transition: none !important;
+    animation: none !important;
+  }
+  .mp-bolsa {
+    transform: none !important;
+  }
+}
+
+body.calmo .mp-fundo,
+body.calmo .mp-bolsa,
+body.calmo .mp-fundo button {
+  transition: none !important;
+  animation: none !important;
+}
+
+body.calmo .mp-bolsa {
+  transform: none !important;
+}
