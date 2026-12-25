@@ -1,6 +1,7 @@
 // Som de uma página de fase, com os volumes e o limite escolhidos no painel de conforto.
 import { criarMistura } from '../sistemas/mistura.js'
 import { pedirSom, largarSom } from '../sistemas/contexto-som.js'
+import { ouvir } from '../trilha/trilha.js'
 
 /**
  * criarSons(mistura, saida) -> { atualizar(jogo, dt), desligar(), congelar?() }; acoes: nomes que vivem em /mapa/acoes.
@@ -37,10 +38,10 @@ export function audioDaPagina(p, criarSons, preparar, acoes) {
   function visibilidade() { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else ativar() }
   window.addEventListener('keydown', ativar, true); window.addEventListener('pointerdown', ativar, true); document.addEventListener('visibilitychange', visibilidade)
   return {
-    atualizar(j, dt) { ultimo = j; if (p) limitar(); som?.atualizar(j, dt) },
+    atualizar(j, dt) { ouvir(j?.j ?? j, !!j?.pausa); ultimo = j; if (p) limitar(); som?.atualizar(j, dt) },
     tocar(nome) { mix?.tocar(nome, .36) },
     /** Com um cartão aberto fica só um fundo baixo. */
-    congelar(nome, lago) { if (!mix) return; limitar(); som?.congelar?.(); mix.ajustar({ bosque: lago ? .2 : .1, riacho: lago ? .22 : 0 }); if (nome) mix.tocar(nome, .36) },
+    congelar(nome, lago) { ouvir(null, true); if (!mix) return; limitar(); som?.congelar?.(); mix.ajustar({ bosque: lago ? .2 : .1, riacho: lago ? .22 : 0 }); if (nome) mix.tocar(nome, .36) },
     desligar() {
       window.removeEventListener('keydown', ativar, true); window.removeEventListener('pointerdown', ativar, true); document.removeEventListener('visibilitychange', visibilidade)
       som?.desligar(); limite?.disconnect?.(); if (ctx) largarSom()
