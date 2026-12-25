@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Segredo das Oito Ilhas • O caminho de brinquedo</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#133e35;color:#fff4d5;font:500 15px/1.4 system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;outline:0}
+#hud button{pointer-events:auto}
+#gestos{position:absolute;bottom:2.4%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102e2be8;border:1px solid #f8d78e4f;color:#fff4d5;padding:.48em .92em;border-radius:1.55em;font-size:.94em}
+kbd{font:inherit;background:#ffe4ae;color:#56351e;padding:.06em .35em;border-radius:.32em}
+#abre,#corte{position:fixed;inset:0;background:#163e36;pointer-events:none;z-index:20}
+#abre{display:grid;place-items:center;align-content:center;gap:14px;transition:opacity .8s;text-align:center}
+#abre.sai,#corte{opacity:0}
+#abre h1{margin:0;font:italic 500 clamp(32px,5vw,60px)/1.05 Georgia,serif;color:#ffdf91}
+#abre p{margin:0}
+#abre i{display:block;width:220px;height:3px;background:#ffffff1c}
+#abre i::after{content:"";display:block;height:100%;width:var(--p,0%);background:#ffd082;transition:width .4s}
+</style>
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="O caminho de brinquedo"></canvas>
+<div id="corte"></div>
+<div id="hud" class="f1-guia"></div>
+<div id="abre"><small>O Segredo das Oito Ilhas</small><h1>O caminho de brinquedo</h1><p id="passo">Abrindo a caixa</p><i></i></div>
+<script type="module" src="/src/brinquedo/pagina.js"></script>
+</body>
+</html>

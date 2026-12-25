@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
-import { LUGARES, PASSEIOS, porPagina } from '../src/jogo/lugares.js'
-import { lerJogo, visitar, concluir, seguinte, continuar, copiar, repor, CHAVE_JOGO } from '../src/jogo/registo.js'
+import { LUGARES, PASSEIOS, TRAVESSIA, porPagina } from '../src/jogo/lugares.js'
+import { lerJogo, visitar, concluir, seguinte, proximo, continuar, copiar, repor, CHAVE_JOGO } from '../src/jogo/registo.js'
 
 const loja = (d = {}) => { const m = new Map(Object.entries(d)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m } }
 
@@ -22,6 +22,12 @@ describe('registo', () => {
     concluir('nacar', s); concluir('nacar', s); concluir('porto', s)
     expect(lerJogo(s).feitas).toEqual(['nacar', 'porto']); expect(continuar(lerJogo(s)).id).toBe('bosque')
     expect(seguinte('abismo').id).toBe('volta'); expect(seguinte('volta')).toBe(null)
+  })
+  it('entre Valdora e a Floresta passa-se pelo caminho de brinquedo, sem contar como fase', () => {
+    expect(proximo('valdora')).toBe(TRAVESSIA); expect(proximo('brinquedo').id).toBe('floresta'); expect(proximo('forte').id).toBe('valdora'); expect(proximo('volta')).toBe(null)
+    const s = loja({ 'brinquedo-v1': '{"a":1}' }); visitar('brinquedo', s); concluir('brinquedo', s)
+    expect(lerJogo(s)).toEqual({ feitas: [], ultima: '' }); expect(copiar(s)).toContain('brinquedo-v1')
+    concluir('valdora', s); expect(seguinte('valdora').id).toBe('floresta')
   })
   it('aguenta gravação estragada ou sem loja', () => {
     expect(lerJogo(loja({ [CHAVE_JOGO]: '{x' })).feitas).toEqual([])

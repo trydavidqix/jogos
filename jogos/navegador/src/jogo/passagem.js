@@ -1,14 +1,14 @@
 // Liga cada fase ao jogo inteiro: regista a visita, marca a fase quando o cartão de fim
 // aparece e põe nele o caminho para a fase seguinte e para a ilha-maquete.
 // É importado pelo painel de conforto, que todas as fases já usam.
-import { porPagina } from './lugares.js'
-import { visitar, concluir, seguinte } from './registo.js'
+import { porPagina, TRAVESSIA } from './lugares.js'
+import { visitar, concluir, proximo } from './registo.js'
 
 export const MAPA = 'jogo.html'
 export const irParaIlhas = () => { location.href = MAPA }
 
 export function ligarPassagem(doc = document) {
-  const lugar = porPagina(doc.location?.pathname ?? '')
+  const caminho = doc.location?.pathname ?? '', lugar = porPagina(caminho) ?? (/(^|\/)brinquedo(\.html)?$/.test(caminho) ? TRAVESSIA : null)
   if (!lugar) return null
   visitar(lugar.id)
   let feito = false
@@ -16,7 +16,7 @@ export function ligarPassagem(doc = document) {
     const fim = doc.querySelector('.f1-fim')
     if (feito || !fim || fim.hidden) return
     feito = true; olho.disconnect(); concluir(lugar.id)
-    const prox = seguinte(lugar.id), linha = doc.createElement('div')
+    const prox = proximo(lugar.id), linha = doc.createElement('div')
     linha.style.cssText = 'display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.7em'
     const botao = (texto, pagina) => {
       const b = doc.createElement('button'); b.type = 'button'; b.textContent = texto

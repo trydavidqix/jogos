@@ -35,6 +35,8 @@ const lugares = criarLugares(T, M, mata.pecas); cena.add(lugares.grupo)
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 desfaz(mata.grupo); desfaz(lugares.grupo)
+// Folhas, chão e céu por último: o que fica tapado já não se pinta.
+cena.traverse((o) => { const m = o.isMesh && [o.material].flat()[0]; if (m && !m.transparent && !o.renderOrder && m.alphaTest > 0) o.renderOrder = 10 }); chao.renderOrder = 20; luz.ceu.renderOrder = 30
 const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase2({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
 const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 })), { ...P.TOCO, y0: -5, y1: P.TOCO.y }], P.altura, (x, z) => P.coberto(x, z) ? P.GRUTA.chao + 4.2 : null, 3.2), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
