@@ -23,5 +23,5 @@ const recursosDoJogo = {
 export default defineConfig({
   server: { port, strictPort: true },
   plugins: [recursosDoJogo],
-  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'jogo.html', 'mundo.html', 'fase1.html', 'fase2.html', 'fase3.html', 'fase4.html', 'fase5.html', 'fase6.html', 'fase7.html', 'fase8.html', 'fase9.html', 'fase10.html', 'fase11.html', 'fase12.html', 'final.html', 'casa.html', 'olhos.html', 'animais.html', 'montarias.html', 'mar.html', 'luta.html'] } },
+  build: { copyPublicDir: false, rolldownOptions: { input: ['index.html', 'jogo.html', 'mundo.html', 'fase1.html', 'fase2.html', 'fase3.html', 'fase4.html', 'fase5.html', 'fase6.html', 'fase7.html', 'fase8.html', 'fase9.html', 'fase10.html', 'fase11.html', 'fase12.html', 'final.html', 'casa.html', 'olhos.html', 'ilha.html', 'animais.html', 'montarias.html', 'mar.html', 'luta.html'] } },
 });

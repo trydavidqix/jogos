@@ -24,6 +24,7 @@ export const PASSEIOS = [
   { id: 'casa', pagina: 'casa.html', nome: 'A casa', desenho: 'arco' },
   { id: 'luta', pagina: 'luta.html', nome: 'Luta de legumes', desenho: 'fruto' },
   { id: 'olhos', pagina: 'olhos.html', nome: 'Olhos de bicho', desenho: 'flor' },
+  { id: 'ilha', pagina: 'ilha.html', nome: 'A Minha Ilha', desenho: 'caixa' },
 ]
 /** Página da casa de cada ilha; null onde não há casa. */
 const COM_CASA = ['porto', 'forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos']
