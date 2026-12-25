@@ -25,10 +25,10 @@ function carregarUm(loader, url) {
 }
 
 /** Carrega todos os modelos em paralelo. Opcionais que falharem retornam null com console.warn. */
-export async function carregarGlbsCasa(GLTFLoader, base = '/casa/') {
+export async function carregarGlbsCasa(GLTFLoader, base = '/casa/', sem = []) {
   const prefixo = base.endsWith('/') ? base : `${base}/`
   const loader = new GLTFLoader()
-  const entradas = Object.entries(ARQUIVOS_CASA)
+  const entradas = Object.entries(ARQUIVOS_CASA).filter(([chave]) => !sem.includes(chave))
 
   const resultados = await Promise.all(
     entradas.map(async ([chave, arquivo]) => {

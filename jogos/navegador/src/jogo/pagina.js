@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
 import { criarMaquete } from './maquete.js'
-import { LUGARES, PASSEIOS } from './lugares.js'
+import { LUGARES, PASSEIOS, casaDe } from './lugares.js'
 import { lerJogo, continuar, comecou, copiar, repor } from './registo.js'
 import { preferencias } from '../conforto/regras.js'
 import { icone } from '../conforto/arte.js'
@@ -30,7 +30,7 @@ const maquete = criarMaquete(cena)
 let estado = lerJogo(), escolhido = LUGARES.indexOf(continuar(estado)), tempo = 0
 hud.innerHTML = `<div class="marcas"></div>
   <div class="titulo"><h1>O Segredo das Oito Ilhas</h1><p></p></div>
-  <section class="lugar" aria-live="polite"><small></small><h2></h2><p></p><div class="linha"><button data-ir="-1" aria-label="Lugar anterior">←</button><button class="principal" data-cmd="entrar"></button><button data-ir="1" aria-label="Lugar seguinte">→</button></div></section>
+  <section class="lugar" aria-live="polite"><small></small><h2></h2><p></p><div class="linha"><button data-ir="-1" aria-label="Lugar anterior">←</button><button class="principal" data-cmd="entrar"></button><button data-cmd="casa">Casa</button><button data-ir="1" aria-label="Lugar seguinte">→</button></div></section>
   <nav class="passeios"><h3>Passeios, sem ordem</h3>${PASSEIOS.map((p) => `<button data-pagina="${p.pagina}">${icone(p.desenho)}${p.nome}</button>`).join('')}</nav>
   <div class="copia"><button data-cmd="copiar">Guardar cópia</button><button data-cmd="abrir">Usar uma cópia</button><input type="file" accept=".json,application/json" hidden></div>
   <div class="recado" role="status"></div>
@@ -44,6 +44,7 @@ function desenhar() {
   $('.lugar small').textContent = `${escolhido + 1} de ${LUGARES.length}${feita ? ' • completa' : comecou(l) ? ' • a meio do caminho' : ''}`
   $('.lugar h2').textContent = l.nome; $('.lugar p').textContent = l.frase
   $('[data-cmd=entrar]').textContent = (feita ? 'Visitar' : comecou(l) ? 'Continuar' : 'Entrar') + ' ↵'
+  $('[data-cmd=casa]').hidden = !casaDe(l.id)
   marcas.forEach((b, i) => { b.className = (i === escolhido ? 'aqui ' : '') + (estado.feitas.includes(LUGARES[i].id) ? 'feita' : ''); b.textContent = estado.feitas.includes(LUGARES[i].id) && i !== escolhido ? '✓' : i + 1 })
 }
 function escolher(i) { escolhido = (i + LUGARES.length) % LUGARES.length; desenhar() }
@@ -55,6 +56,7 @@ hud.addEventListener('click', (e) => {
   if (d.ir) escolher(escolhido + Number(d.ir))
   else if (d.pagina) location.href = d.pagina
   else if (d.cmd === 'entrar') entrar()
+  else if (d.cmd === 'casa') location.href = casaDe(LUGARES[escolhido].id)
   else if (d.cmd === 'copiar') {
     const u = URL.createObjectURL(new Blob([copiar()], { type: 'application/json' })), a = document.createElement('a')
     a.href = u; a.download = 'oito-ilhas-copia.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); recado('Cópia guardada nos downloads')

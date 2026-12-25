@@ -127,6 +127,18 @@ Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/
 - [Utensils & Clutter Props](https://sketchfab.com/3d-models/none-0428a83f692a4fc191f183e9903c2009), de Hermit1_CG: utensílios.
 - [Meat](https://sketchfab.com/3d-models/none-7863fa8fb96c4028a67dccc882595c67), de leha_pu: carne.
 
+## Casas das outras ilhas
+
+Todas do Sketchfab, CC BY 4.0, com o chão retirado, medidas e texturas ajustadas ao jogo.
+
+- [Viking fisherman house](https://sketchfab.com/3d-models/none-009e0fdee2d2499e9596c2115d7a9ae3), de Johan Pindeville: Forte da Ressaca, malha simplificada.
+- [The Neko Stop-off](https://sketchfab.com/3d-models/the-neko-stop-off-hand-painted-diorama-a5ea0bf252884fceabf1007e8050f3fc), de Art by Kidd: Reino de Valdora.
+- [Treehouse concept](https://sketchfab.com/3d-models/none-2cb9edf4c11a4d52b4e3b0e8ac0d4fd9), de Piotr Pisiak: Floresta dos Antigos.
+- [Chinese Fireworks Shop](https://sketchfab.com/3d-models/chinese-fireworks-shop-8acedb4adb1841979de9031e369c9072), de Salome_Vandereyt: Coração Vulcânico.
+- [Cabin On The Edge](https://sketchfab.com/3d-models/none-f37c87c9bf2d417d927f8859e057eacb), de Keppu: Cordilheira de Cristal, areia trocada por neve.
+- [stylised sky player home dioroma](https://sketchfab.com/3d-models/none-6597e6c9a5184f07a638ac33c08c2ad5), de Sander Vander Meiren: Arquipélago Celestial.
+- [Stylized Egyptian Embalmer](https://sketchfab.com/3d-models/stylized-egyptian-embalmer-6baf039826e242a69dbb44d643b84002), de BenVanhaelst: Deserto dos Ecos.
+
 ## Arquipélago Celestial • Fase 10
 
 Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reutiliza a vegetação, as texturas e os materiais já creditados, o menino, a raposa e os efeitos do acervo do jogo.

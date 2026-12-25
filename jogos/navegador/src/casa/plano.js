@@ -1,4 +1,5 @@
 // Medidas da ilhota e chão da casa, em metros. O chão vem de public/casa/chao.bin (ferramentas/casa/chao.mjs).
+import { CASAS, MEIO, fundo } from './ilhas.js'
 export const ESCALA = .11
 const X0 = -144, Z0 = -156, C = 1.6, N = 208, CAMADAS = 4, { floor, min, max } = Math
 export const INICIO = { x: 2.4, z: -13.2, rumo: 0 }
@@ -14,8 +15,15 @@ export function rampa(x, z) {
   const q = z / ESCALA; return min(27, 14 + (q + 87.6) * .94 + max(0, q + 81) * 1.2) * ESCALA
 }
 
+/** O que o chão e as regras precisam de saber sobre cada casa. */
+export function planoDe(id = 'porto') {
+  const c = CASAS[id]; if (!c) return { id: 'porto', inicio: INICIO, lugares: LUGARES, rampa, sala: SALA }
+  return { id, casa: c, inicio: c.inicio, lugares: null, rampa: () => null, sala: null }
+}
+
 export class Chao {
-  constructor(buffer) {
+  constructor(buffer, plano = planoDe()) {
+    this.plano = plano; this.casa = plano.casa ?? null
     if (buffer.byteLength !== N * N * 9) throw new Error('chao.bin estragado')
     this.pisos = new Uint8Array(buffer, 0, N * N * CAMADAS); this.azul = new Uint8Array(buffer, N * N * CAMADAS, N * N)
     const d = new DataView(buffer, N * N * 5); this.cheio = Uint32Array.from({ length: N * N }, (_, i) => d.getUint32(i * 4, true))
@@ -33,6 +41,9 @@ export class Chao {
       }
     }
   }
+  rampa(x, z) { return this.plano.rampa(x, z) }
+  /** Terra à volta das casas das ilhas, sem contar com a casa. null fora da ilha. */
+  terra(x, z) { const c = this.casa; return !c || Math.hypot(x - MEIO.x, z - MEIO.z) > c.raio ? null : c.terreno(x, z) }
   coluna(x, z) { const i = floor((x / ESCALA - X0) / C), j = floor((z / ESCALA - Z0) / C); return i < 1 || j < 1 || i > N - 2 || j > N - 2 ? -1 : j * N + i }
   /** Distância à areia, em colunas, só para a água. Manchas pequenas (poças, tinta) não contam. */
   medirAgua() {
@@ -42,16 +53,17 @@ export class Chao {
   }
   /** Piso mais alto até `teto`, ou null. */
   piso(x, z, teto = Infinity) {
-    const r = rampa(x, z); if (r != null && r <= teto) return r
+    const r = this.rampa(x, z); if (r != null && r <= teto) return r
     const c = this.coluna(x, z); if (c < 0) return null
-    let h = null; for (let k = 0; k < CAMADAS; k++) { const v = this.pisos[c * CAMADAS + k]; if (!v) break; const y = (v - 1) / 4 * ESCALA; if (y <= teto) h = y }
+    let h = null; if (this.casa) { h = this.terra(x, z); if (h == null) return null; if (h > teto) h = null }
+    for (let k = 0; k < CAMADAS; k++) { const v = this.pisos[c * CAMADAS + k]; if (!v) break; const y = (v - 1) / 4 * ESCALA; if (y <= teto && (h == null || y > h)) h = y }
     const t = this.tapa[c]; if (t && t <= teto && (h == null || t > h)) h = t
     // junto às paredes a malha do soalho tem frestas: dentro da sala há sempre chão
-    if (teto >= SALA.y - .4 && (h == null || h < SALA.y - .3) && x > SALA.x0 && x < SALA.x1 && z > SALA.z0 && z < SALA.z1) h = SALA.y
+    if (!this.casa && teto >= SALA.y - .4 && (h == null || h < SALA.y - .3) && x > SALA.x0 && x < SALA.x1 && z > SALA.z0 && z < SALA.z1) h = SALA.y
     return h
   }
   /** Colunas de água entre este ponto e a areia; 0 em terra ou num piso de madeira por cima da água. */
-  agua(x, z, y = 0) { const c = this.coluna(x, z); return c < 0 || y > 1.6 ? 0 : this.longe[c] }
+  agua(x, z, y = 0) { if (this.casa) { const h = this.terra(x, z); return h != null && y > h + .12 ? 0 : fundo(this.casa, h) } const c = this.coluna(x, z); return c < 0 || y > 1.6 ? 0 : this.longe[c] }
   ocupado(x, z, de, ate) {
     const c = this.coluna(x, z); if (c < 0) return true
     const a = max(0, floor(de / ESCALA / 2)), b = min(31, floor(ate / ESCALA / 2)); for (let i = a; i <= b; i++) if (this.cheio[c] >>> i & 1) return true
