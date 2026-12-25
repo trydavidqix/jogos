@@ -1,0 +1,45 @@
+@import '../ilha/hud.css';
+.r-bens{position:absolute;left:50%;top:2.4%;translate:-50% 0;display:flex;gap:.2em;padding:.35em .7em;border-radius:20px 17px 22px 16px;background:var(--p);border:3px solid var(--b);box-shadow:0 6px 16px #0004}
+.r-bens div{display:grid;justify-items:center;width:4.1em;border-radius:12px;transition:background .3s}
+.r-bens div.sobe{background:#ffd98a}.r-bens div.cheio b{color:#b8432a}
+.r-bens img{width:3em;height:2.8em;object-fit:contain}
+.r-bens b{font:800 1.05em/1.1 system-ui;font-variant-numeric:tabular-nums}
+.r-meta{position:absolute;left:1.6%;top:18%;max-width:19em;padding:.6em 1em;border-radius:18px 15px 20px 14px;background:#102e2be8;color:#fff4d5}
+.r-meta small{display:block;color:#ffd77c;font-weight:700}
+.r-terras{position:absolute;left:1.6%;top:30%;display:grid;gap:.45em}
+#hud .r-terras button{display:flex;align-items:center;gap:.6em;min-width:9.6em;padding:.28em .9em .28em .35em;border-radius:22px;background:var(--p);border:2.5px solid var(--b);box-shadow:0 4px 10px #0003;text-align:left}
+#hud .r-terras button[aria-pressed=true]{background:#ffd98a}
+.r-terras i{width:2em;height:2em;border-radius:50%;background:var(--c);border:2px solid #0003;display:grid;place-items:center;font-style:normal;color:#fff;text-shadow:0 1px 2px #0008}
+.r-terras .fechada i{filter:grayscale(.6) brightness(.85)}
+.r-terras small{display:block;font:600 .8em system-ui;opacity:.8}
+.r-carta{position:absolute;left:calc(1.6% + 11.6em);top:27.5%;width:25em;max-height:55vh;overflow:auto;padding:1em 1.2em;border-radius:22px 18px 25px 17px;background:var(--p);border:3px solid var(--b);box-shadow:0 8px 22px #0005;pointer-events:auto}
+.r-carta header{display:flex;align-items:center;gap:.7em}.r-carta h2{margin:0;font-size:1.4em;flex:1}
+.r-carta blockquote{margin:.7em 0;font:italic 600 1.15em/1.4 Georgia,serif}
+.r-carta .dica{background:#fff6dc;border-left:4px solid #e0a93f;padding:.5em .7em;border-radius:8px}
+.r-carta footer{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.9em}
+#hud .r-carta footer button,#hud .r-obra button{padding:.5em 1em;border-radius:12px;background:#7a4a2c;color:#fff0d0}
+#hud .r-carta footer .forte{background:#c8603a}
+.r-escolhas{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin:.7em 0}
+#hud .r-escolhas button{display:grid;justify-items:center;padding:.35em .2em;border-radius:14px;background:#ead6a8;border:3px solid transparent}
+#hud .r-escolhas button[aria-pressed=true]{background:#fff6dc;border-color:#c8603a}
+.r-escolhas img{width:3.1em;height:2.9em;object-fit:contain}
+.r-escolhas small{font:700 .8em system-ui}
+.r-custo{display:inline-flex;gap:.35em;align-items:center;font:700 .82em system-ui}
+.r-custo span{display:inline-flex;align-items:center}.r-custo img{width:1.8em;height:1.7em;object-fit:contain}
+.r-custo .falta{color:#b8432a}
+.i-caixa button{width:6em}.i-caixa .r-custo{min-height:1.7em;flex-wrap:wrap;justify-content:center;gap:0 .3em;width:6em}
+.r-arvore{z-index:3;position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(64em,92vw);max-height:86vh;overflow:auto;padding:1.2em 1.5em;border-radius:26px 22px 28px 20px;background:var(--p);border:3px solid var(--b);box-shadow:0 14px 50px #0008;pointer-events:auto}
+.r-arvore header{display:flex;align-items:center}.r-arvore h2{margin:0;flex:1;font-size:1.5em}
+.r-arvore>div{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em;margin-top:.9em}
+.r-par{padding:.7em;border-radius:16px;background:#ead6a8;border-top:7px solid var(--c)}
+.r-par h3{margin:0 0 .4em;display:flex;justify-content:space-between;gap:.5em}
+.r-par.fechada{opacity:.55}
+#hud .r-par button{display:block;width:100%;text-align:left;margin-top:.4em;padding:.55em .8em;border-radius:12px;background:#fff6dc;border:3px solid transparent}
+#hud .r-par button[aria-pressed=true]{border-color:#5d8f45;background:#eaf3d2}
+.r-par button b{display:block}
+.r-par button small{font:500 .88em/1.3 system-ui}
+.r-obra ul{list-style:none;margin:.8em 0;padding:0;display:grid;gap:.4em}
+.r-obra li{display:flex;align-items:center;gap:.7em;font-size:1.1em}.r-obra li img{width:2.4em;height:2.2em;object-fit:contain}
+.r-obra li.sim b{color:#3f7a35}.r-obra li b{font:800 1em system-ui}
+#hud:has(.r-arvore:not([hidden])) :is(.i-caixa,.r-terras,.r-carta,.r-meta){visibility:hidden}
+@media (max-width:1150px){.r-bens div{width:3.3em}.i-caixa button{width:5em}}

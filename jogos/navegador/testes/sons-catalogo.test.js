@@ -7,7 +7,7 @@ const sons = PARTES.flatMap(p => p.sons)
 
 it('as partes estão na ordem da escuta e os cartões são únicos', () => {
   expect(PARTES.map(p => p.id)).toEqual([
-    'casa','luta','mar','montarias','fase11','fase12','final','olhos','ilha',
+    'casa','luta','mar','montarias','fase11','fase12','final','olhos','ilha','reino',
     ...Array.from({ length: 10 }, (_, i) => 'fase' + (i + 1)), 'mapa','armas','veiculos',
   ])
   expect(new Set(sons.map(s => s.id)).size).toBe(sons.length)

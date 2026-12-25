@@ -8,18 +8,20 @@ float cf(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*cn(p); p=mat2(1.6,
 vec2 pedras(vec2 p){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.,k=0.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),q=g+.15+.7*vec2(ch(i+g),ch(i+g+7.7))-f; float d=dot(q,q); if(d<a){b=a;a=d;k=ch(i+g+3.);}else b=min(b,d);} return vec2(sqrt(b)-sqrt(a),k); }
 float danca(vec2 p,float t){ float a=cn(p*1.1+vec2(t*.35,-t*.2)), b=cn(p*1.3-vec2(t*.25,t*.3)+9.); return pow(1.-abs(a-b)*1.6,9.); }`
 
-export function criarTerreno() {
-  const grupo = new T.Group(), u = { t: { value: 0 }, noite: { value: 0 }, fundo: { value: null } }
+/** bioma (só no Reino): { erva, areia: texturas N × N com a cor e a força; tufo(c): { cor, forca, quanto } }. Sem ele, o chão é o de A Minha Ilha. */
+export function criarTerreno(bioma = null) {
+  const grupo = new T.Group(), u = { t: { value: 0 }, noite: { value: 0 }, fundo: { value: null }, ...(bioma && { bErva: { value: bioma.erva }, bAreia: { value: bioma.areia } }) }
   const pos = new Float32Array(L * L * 3), solo = new Float32Array(L * L * 4), alvo = new Float32Array(L * L), idx = []
   for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) { const k = j * L + i; pos[k * 3] = i * Q - MEIO; pos[k * 3 + 1] = -1.9; pos[k * 3 + 2] = j * Q - MEIO; if (i < L - 1 && j < L - 1) idx.push(k, k + L, k + 1, k + 1, k + L, k + L + 1) }
   const g = new T.BufferGeometry(), gp = new T.BufferAttribute(pos, 3), gn = new T.BufferAttribute(new Float32Array(L * L * 3), 3), gs = new T.BufferAttribute(solo, 4); g.setAttribute('position', gp); g.setAttribute('normal', gn); g.setAttribute('solo', gs); g.setIndex(idx); g.boundingSphere = new T.Sphere(new T.Vector3(), MEIO * 1.5)
   const meia = new Uint16Array(L * L), tf = new T.DataTexture(meia, L, L, T.RedFormat, T.HalfFloatType); tf.minFilter = tf.magFilter = T.LinearFilter; u.fundo.value = tf
   const mat = new T.MeshStandardMaterial({ roughness: .96 }); mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 solo; varying vec4 vs; varying vec3 vw;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvs=solo; vw=position;')
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vs; varying vec3 vw; uniform float t,noite; ${RUIDO} float gAlt=0.;\nvoid main() {`).replace('#include <map_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vs; varying vec3 vw; uniform float t,noite; ${bioma ? 'uniform sampler2D bErva,bAreia;' : ''} ${RUIDO} float gAlt=0.;\nvoid main() {`).replace('#include <map_fragment>', `
       { vec2 q=vw.xz; float A=cf(q*.35+3.), B=cf(q*1.6-5.), f=cn(q*13.), perto=1.-smoothstep(12.,50.,length(vViewPosition));
-        vec3 areia=mix(vec3(.72,.55,.33),vec3(.86,.71,.47),A)*(.88+.2*f); float o=sin(q.x*3.+q.y*5.+B*8.); areia*=1.+.05*o*perto;
-        vec3 erva=mix(vec3(.13,.27,.045),vec3(.27,.41,.075),smoothstep(.3,.7,A)); erva=mix(erva,vec3(.42,.45,.11),smoothstep(.55,.75,B)*.55); erva*=.78+.44*mix(.5,f,perto);
+        vec3 areia=mix(vec3(.72,.55,.33),vec3(.86,.71,.47),A)*(.88+.2*f); float o=sin(q.x*3.+q.y*5.+B*8.); areia*=1.+.05*o*perto;${bioma ? `
+        vec2 bu=(q+${MEIO.toFixed(1)}+(vec2(cf(q*.9),cf(q*.9+31.))-.5)*2.2)/${(N * CELULA).toFixed(1)}; vec4 bE=texture2D(bErva,bu), bA=texture2D(bAreia,bu); areia=mix(areia,bA.rgb*(.72+.34*A+.16*f),bA.a);` : ''}
+        vec3 erva=mix(vec3(.13,.27,.045),vec3(.27,.41,.075),smoothstep(.3,.7,A)); erva=mix(erva,vec3(.42,.45,.11),smoothstep(.55,.75,B)*.55); ${bioma ? 'erva=mix(erva,bE.rgb*(.74+.5*A)*(1.-.16*smoothstep(.5,.75,B)),bE.a);' : ''}erva*=.78+.44*mix(.5,f,perto);
         float e=smoothstep(.75,1.25,vs.x+(B-.5)*1.1); vec3 k=mix(areia,erva,e);
         float gasto=smoothstep(.62,.18,vs.z+(B-.5)*.7); k=mix(k,mix(vec3(.45,.33,.20),vec3(.58,.45,.29),f)*(.85+.3*A),gasto*.8);
         float cal=smoothstep(.30,.05,vs.w+(B-.5)*.35); vec2 pe=pedras(q*2.1); float junta=smoothstep(.03,.14,pe.x); k=mix(k,mix(vec3(.24,.21,.14),mix(vec3(.50,.44,.36),vec3(.70,.63,.52),pe.y)*(.85+.3*f),junta),cal); gAlt=cal*junta*.035*perto+f*.012*perto;
@@ -44,7 +46,7 @@ export function criarTerreno() {
       float crista=smoothstep(.74,.80,cn(q*vec2(.55,1.5)+vec2(t*.25,0.)))*smoothstep(.5,.62,cn(q*2.6+t*.2))*largo*.4*p; esp=clamp(esp+crista,0.,1.);
       c=mix(c,vec3(.93,.97,.95),esp*.85); alfa=max(alfa,esp*.9); c+=vec3(1.7,1.4,.95)*br*(1.-noite)*.35*p; c=mix(c,c*vec3(.10,.16,.32)+br*vec3(.05,.07,.1),noite); if(h>.05)discard;
       vec3 borda=mix(vec3(.42,.69,.86),vec3(.05,.09,.20),noite); float lo=smoothstep(70.,400.,d); gl_FragColor=vec4(mix(c,borda,lo),max(alfa,lo)); }` })); mar.renderOrder = 2; mar.frustumCulled = false; grupo.add(mar)
-  const relva = criarRelva(u); grupo.add(relva.o)
+  const relva = criarRelva(u, bioma); grupo.add(relva.o)
   let mexe = false, primeira = true
   function normais() {
     const n = gn.array, y = (i, j) => pos[(Math.min(L - 1, Math.max(0, j)) * L + Math.min(L - 1, Math.max(0, i))) * 3 + 1]
@@ -69,7 +71,7 @@ export function criarTerreno() {
 }
 
 /** Tufos de erva nas células livres. Os de perto dão vida quando se anda a pé. */
-function criarRelva(u) {
+function criarRelva(u, bioma) {
   const V = [], I = [], F = 8; for (let k = 0; k < F; k++) { const a = k / F * 2 * PI + .5 * sin(k * 5), l = .026, h = .15 + .12 * abs(sin(k * 3.1)), d = .04 + .05 * abs(sin(k * 2.7)), x = cos(a) * d, z = sin(a) * d, n = V.length / 3; V.push(x - sin(a) * l, 0, z + cos(a) * l, x + sin(a) * l, 0, z - cos(a) * l, x * 1.8 - sin(a) * l * .7, h * .6, z * 1.8 + cos(a) * l * .7, x * 1.8 + sin(a) * l * .7, h * .6, z * 1.8 - cos(a) * l * .7, x * 3, h, z * 3); I.push(n, n + 1, n + 2, n + 1, n + 3, n + 2, n + 2, n + 3, n + 4) }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(V.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I)
   const m = new T.MeshStandardMaterial({ roughness: .95, side: T.DoubleSide }); m.onBeforeCompile = (s) => {
@@ -78,7 +80,7 @@ function criarRelva(u) {
   const MAX = 9000, o = new T.InstancedMesh(g, m, MAX), M = new T.Matrix4(), q = new T.Quaternion(), E = new T.Euler(), A = new T.Vector3(), S = new T.Vector3(), cor = new T.Color(), a0 = new T.Color(.20, .36, .06), a1 = new T.Color(.46, .52, .13); o.receiveShadow = true; o.frustumCulled = false; o.count = 0; const az = (n) => { const v = sin(n * 127.1) * 43758.5453; return v - floor(v) }
   return { o, refazer(ilha, pavi) {
     let n = 0; const mar = (c) => c < 0 || !ilha.terra[c], casa = (c) => c >= 0 && !!ilha.alto[c]
-    for (let c = 0; c < N * N && n < MAX; c++) { if (!ilha.terra[c] || ilha.alto[c] || pavi.has(c)) continue; const p = centro(c); for (let i = 0; i < 46 && n < MAX; i++) { const s = c * 57 + i, x = p.x + (az(s) - .5) * CELULA, z = p.z + (az(s + .37) - .5) * CELULA; if (az(s + .7) > .35 + .6 * (sin(x * 1.1 + z * .6) * .5 + .5)) continue; if (distancia(x, z, mar) < 1.0 + az(s + .2) * .4 || distancia(x, z, casa) < .5) continue; const e = .6 + az(s + .9) * .7; M.compose(A.set(x, altura(ilha, x, z) - .01, z), q.setFromEuler(E.set(0, az(s + .1) * 6.3, 0)), S.set(e, e * (.8 + .5 * az(s + .6)), e)); o.setMatrixAt(n, M); o.setColorAt(n++, cor.copy(a0).lerp(a1, az(s + .8))) } }
+    for (let c = 0; c < N * N && n < MAX; c++) { if (!ilha.terra[c] || ilha.alto[c] || pavi.has(c)) continue; const p = centro(c), b = bioma?.tufo(c); for (let i = 0; i < 46 && n < MAX; i++) { const s = c * 57 + i, x = p.x + (az(s) - .5) * CELULA, z = p.z + (az(s + .37) - .5) * CELULA; if (az(s + .7) > .35 + .6 * (sin(x * 1.1 + z * .6) * .5 + .5)) continue; if (b && az(s + .55) > b.quanto) continue; if (distancia(x, z, mar) < 1.0 + az(s + .2) * .4 || distancia(x, z, casa) < .5) continue; const e = .6 + az(s + .9) * .7; M.compose(A.set(x, altura(ilha, x, z) - .01, z), q.setFromEuler(E.set(0, az(s + .1) * 6.3, 0)), S.set(e, e * (.8 + .5 * az(s + .6)), e)); o.setMatrixAt(n, M); cor.copy(a0).lerp(a1, az(s + .8)); o.setColorAt(n++, b ? cor.lerp(b.cor, b.forca) : cor) } }
     o.count = n; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true
   } }
 }
