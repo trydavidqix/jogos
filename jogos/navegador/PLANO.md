@@ -150,7 +150,7 @@ Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. C
 | 9. Cordilheira de Cristal | O menino minúsculo numa trotinete, da cabana do batedor ao quintal com neve; o helicóptero de brinquedo vem buscar | [uma polegada de altura](https://x.com/j_h_h_3/status/2135912569659621801) |
 | 10. Arquipélago Celestial | Equilibrar-se numa roda por pontes estreitas acima das nuvens, contra o relógio | [roda nas nuvens](https://x.com/offxaii/status/2136036908019147244) |
 | 11. Deserto dos Ecos (**feita e aprovada em 2026-12-24**) | Caça à tempestade: ganha quem chega mais perto do tornado sem ser levado | [caça ao tornado](https://x.com/Pixel369/status/2135591660533002438) |
-| 12. Abismo Esquecido | O menino vira desenho a giz na parede; o apagador gigante tenta apagar tudo | [corrida a giz](https://x.com/devteamdrew/status/2135798342521430476) |
+| 12. Abismo Esquecido (**feita e aprovada em 2026-12-25**) | O menino vira desenho a giz na parede; o apagador gigante tenta apagar tudo | [corrida a giz](https://x.com/devteamdrew/status/2135798342521430476) |
 
 A corrida, o tornado e o tabuleiro pedem dois jogadores: primeiro contra rivais do computador e depois a dois no mesmo PC. Jogar pela internet precisa de servidor e fica para decidir com o David.
 
