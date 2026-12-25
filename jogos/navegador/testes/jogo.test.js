@@ -46,3 +46,8 @@ describe('registo', () => {
     expect(b.getItem('porto-v1')).toBe('{"a":1}'); expect(b.getItem('bosque-v1')).toBe(null)
   })
 })
+
+it('o mapa aberto e o Virar bicho têm um caminho de volta à ilha-maquete', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const [p, id] of [['mundo.html', 'voltar-ilha'], ['animais.html', 'voltarIlha']]) expect(readFileSync(p, 'utf8')).toContain(`<a id="${id}" href="jogo.html">`)
+})

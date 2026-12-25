@@ -94,7 +94,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 4. **Fase 11, Deserto dos Ecos.** Feita e aprovada. Caça ao tornado, já com casa e montaria.
 5. **Fase 12, Abismo Esquecido.** Feita e aprovada. Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.** Feito e aprovado. Oito lanternas, a última linha e a vez de voltar.
-7. **Um jogo só.** Feito e aprovado; falta o botão de volta no mapa aberto e em Virar bicho. Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
+7. **Um jogo só.** Feito e aprovado, com botão de volta no mapa aberto e em Virar bicho. Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
 8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar; falta ouvir os sons. Por fazer: o voo rasante e as formas de animal no mapa.
 9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
 10. **A Minha Ilha.** Reino e criador de mapas: um clique põe uma casa, segurar faz uma torre.
