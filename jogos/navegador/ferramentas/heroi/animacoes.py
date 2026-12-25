@@ -239,7 +239,7 @@ def _pernas(d, desloc, pes):
     ds = Vector(desloc)
     juntas = {}
     for s, sg in _LADOS:
-        alvo, ang = pes[s]
+        alvo = pes[s][0]
         topo = _PIVO + base @ (_p("coxa"+s)-_PIVO)
         a, b = _B["coxa"+s].length, _B["perna"+s].length
         # Abaixar a bacia inteira antes de resolver as duas pernas preserva
@@ -252,8 +252,8 @@ def _pernas(d, desloc, pes):
         juntas[s] = topo, a, b
     for s, sg in _LADOS:
         topo, a, b = juntas[s]
-        alvo, ang = pes[s]
-        d["ponta"+s] = (-(1 if _PLANTA else .6)*max(0, ang), 0, 0)
+        alvo, ang, *dedo = pes[s]
+        d["ponta"+s] = (-(dedo[0] if dedo else (1 if _PLANTA else .6)*max(0, ang)), 0, 0)
         eixo = alvo - (topo + ds)
         dist = eixo.length
         eixo.normalize()
@@ -279,6 +279,23 @@ def _arco(s, y, altura, ang=0, x=0):
     borda = _BICO[s] if ang > 0 else _CALCANHAR[s]
     folga = abs(math.sin(a))*borda - (1-math.cos(a))*_p("pe"+s).z
     return _SOLO[s] + Vector((x*_L, y*_L, max(altura*_L, folga))), ang
+
+
+def _rola(s, ang, dedo):
+    """Quanto o tornozelo muda para o ponto de apoio ficar parado no chão.
+
+    `ang` < 0: apoia o calcanhar. `ang` > 0: apoia a planta e os dedos dobram `dedo` graus."""
+    pe = _p("pe"+s)
+    chao = _SOLO[s].z - .00015  # altura do tornozelo sobre a própria sola
+    r = giro(ang)
+    junta = _p("ponta"+s) - pe
+    sola = Vector((0, 0, -(chao + junta.z)))
+    ponta = Vector((0, -max(0, _BICO[s]+junta.y), sola.z))
+    pontos = [(Vector((0, _CALCANHAR[s], -chao)), r @ Vector((0, _CALCANHAR[s], -chao)))]
+    pontos += [(junta+q, r @ junta + giro(ang-dedo) @ q) for q in (sola, ponta)]
+    sobe = max(-b.z for _, b in pontos) - chao
+    a, b = pontos[0] if ang < 0 else pontos[1]
+    return Vector((0, a.y-b.y, sobe))
 
 
 # Braços em referenciais do peito. Frente e abertura são independentes.
@@ -369,22 +386,30 @@ def _fixo(d, x=0, y=0, z=-.043):
 
 
 def parado(t):
-    ar = _s(t) - .18*_s(2*t)
-    troca = _s(t+.08) + .21*_s(2*t+.13)
-    d = _corpo((1, -1.6*troca, -2+1.6*troca), (1+.9*ar, 1.8*_s(t), 1),
-               (-1-1.6*_s(t-.05), .9*_s(t-.07), 1-2*_s(t-.045)),
-               (-1.6*_s(t-.08), -2*_s(t-.12), 4*_s(t-.1)+1.2*_s(2*t)),
-               (5+3*_s(t-.14), 14, -12+4*_s(t-.18), 9, 73),
-               (1, -22, -61-2*_s(t-.11), -8),
-               (44+2.6*_s(t-.145), 21+1.5*_s(t)), (1.5*ar, ar))
-    return _fixo(d, .043*troca*_BAL, .009*ar, _idade(-.026, -.018, -.012, -.006)+.006*ar*_BAL)
+    # O peso fica numa perna, demora-se e só depois passa para a outra. A
+    # respiração tem o seu próprio ritmo; cabeça e braços chegam atrasados.
+    def lado(x):
+        x = (x+.07) % 1 - .07
+        return _curva(x, (-.07, -.9), (.07, 1), (.13, .94), (.43, .94), (.57, -.96), (.63, -.9), (.93, -.9))
+    troca, segue, fim = lado(t), lado(t-.018), lado(t-.034)
+    ar, ar2 = _s(2*t), _s(2*t-.09)
+    vaga = .6*_s(t+.2) + .4*_s(3*t)
+    d = _corpo((1, -2.6*troca, -2+2.6*troca), (1+.8*ar, 2.9*segue, 1-1.2*segue),
+               (-1-1.5*ar2, 1.1*segue, 1-1.4*fim),
+               (-1.2*ar2+.8*vaga, -2.2*fim, 3.4*fim+1.6*vaga),
+               (5+1.6*ar2+1.2*fim, 14+.8*ar, -12+2*ar2-1.6*fim, 9, 73),
+               (1, -22, -61-2*ar2, -8),
+               (44+1.6*ar2, 21+1.2*fim), (1.5*ar, ar))
+    return _fixo(d, .062*troca*_BAL, .007*ar, _idade(-.026, -.018, -.012, -.006)
+                 +.005*ar*_BAL-.010*(1-troca*troca))
 
 
 # Duração quantizada ANTES de calcular a distância de apoio. Para a criança
 # de 3 anos, usar estas nominais também no jogo (pernas de apenas 19,8 cm).
 _QUADROS = tuple(round(n*FPS/30) for n in (_idade(20, 18, 22, 26), _idade(16, 16, 18, 20)))
 _NOMINAL = (_idade(.65, 1.3, 1.3, 1.3), _idade(1.6, 3.2, 3.2, 3.2))
-_APOIO = (.5, round(_idade(4, 3, 4, 4)*FPS/30)/_QUADROS[1])
+# A andar, cada pé fica 60% do ciclo no chão: há sempre um instante com os dois.
+_APOIO = (.6, round(_idade(4, 3, 4, 4)*FPS/30)/_QUADROS[1])
 
 
 def _quadril(t, corrida):
@@ -410,10 +435,19 @@ def _passo(s, t, corrida):
     fase = (t + (.5 if s == "D" else 0)) % 1
     ritmo = _NOMINAL[corrida]*_QUADROS[corrida]/FPS
 
+    def rolo(f):
+        """O pé pousa de calcanhar, assenta, e empurra com a planta até sair."""
+        u = f/apoio
+        if corrida:
+            a = _curva(u, (0, -7), (.22, 0), (.45, 0), (1, 27), (1.3, 45))
+        else:
+            a = _curva(u, (0, -17), (.17, 0), (.52, 0), (.80, 13), (1, _idade(27, 31, 31, 31)), (1.3, 46))
+        return a, max(0, a)
+
     def contato(f):
-        return _SOLO[s] + Vector((0, (f-apoio*.5)*ritmo, 0))
+        return _SOLO[s] + Vector((0, (f-apoio*.5)*ritmo, 0)) + _rola(s, *rolo(f))
     if fase <= apoio:
-        return contato(fase), 0
+        return contato(fase), *rolo(fase)
 
     # Interpolar o arco livre em coordenadas polares da anca evita
     # atravessar a esfera de alcance na passagem e na extensão da perna.
@@ -429,18 +463,20 @@ def _passo(s, t, corrida):
     if corrida:
         arco = _curva(u, (0, ini), (.15, ini+13), (.34, 24), (.69, fim-12), (1, fim))
         dobra = _curva(u, (0, sai), (.16, 81), (.34, 111), (.56, 95), (.84, 55), (1, chega))
-        ang = _curva(u, (0, 0), (.29, 47), (.56, 24), (.83, -11), (1, 0))
+        ang = _curva(u, (-.12, 12), (0, 27), (.26, 50), (.56, 24), (.83, -10), (1, -7))
     else:
         arco = _curva(u, (0, ini), (.10, ini+3), (.85, fim-3), (1, fim))
         dobra = _curva(u, (0, sai), (.35, 72), (.53, 65), (.84, 39), (1, chega))
-        ang = _curva(u, (0, 0), (.32, 18), (.54, 7), (.80, -8), (1, 0))
+        sai_pe = _idade(27, 31, 31, 31)
+        ang = _curva(u, (-.12, sai_pe-9), (0, sai_pe), (.14, sai_pe+7), (.50, 6), (.80, -15), (1, -17))
     topo = _topo(s, t, corrida)
     x = _SOLO[s].x + (.04 if s == "E" else -.04)*_L*_s(u*.5)**2
     raio = math.sqrt(a*a+b*b+2*a*b*math.cos(math.radians(dobra))-(x-topo.x)**2)
     alvo = topo + giro(arco) @ (_BAIXO*raio)
     alvo.x = x
-    alvo.z = max(alvo.z, _arco(s, 0, .055*_s(u*.5), ang)[0].z)
-    return alvo, ang
+    dedo = max(0, ang)*_curva(u, (0, 1), (.45, .25), (1, 0))
+    alvo.z = max(alvo.z, _SOLO[s].z + _rola(s, ang, dedo).z + .045*_L*_s(u*.5))
+    return alvo, ang, dedo
 
 
 def _locomocao(t, corrida):
@@ -553,7 +589,7 @@ def travar(t):
     ds += Vector((.03*trava, .062*trava-.055*tomba, -.125*trava-.045*max(0, tomba)))*_L
     pes = _pes()
     for s, _ in _LADOS:
-        origem, ang = _passo(s, 0, True)
+        origem, ang, _dedo = _passo(s, 0, True)
         if s == "D":  # o pé de trás pousa logo e, já parado, junta-se ao outro
             apoio = _SOLO[s] + Vector((0, .20*_L, 0))
             u = _curva(t, (0, 0), (.17, 1))
@@ -563,9 +599,9 @@ def travar(t):
             pes[s] = alvo, ang*(1-u) + 12*_gesto(t, .33, .42, .44, .57)
         else:  # o da frente trava de calcanhar e bate a ponta quando para
             v = _curva(t, (.58, 0), (.80, 1))
-            bico = -13*_gesto(t, 0, .13, .22, .31)
+            bico = -7*(1-_curva(t, (0, 0), (.10, 1))) - 13*_gesto(t, 0, .13, .22, .31)
             alvo, _a = _arco(s, 0, 0, bico)
-            alvo += (origem-_SOLO[s])*(1-v)
+            alvo += (origem-_SOLO[s]-_rola(s, -7, 0))*(1-v)
             alvo.z += _L*.05*_gesto(t, .58, .68, .70, .80)
             pes[s] = alvo, bico
     return _pernas(d, ds, pes)
@@ -756,7 +792,7 @@ def pes(t):
 
 
 # Gravação das faixas NLA. Durações em segundos, inclusive as ações únicas.
-CLIPES = [("parado", 4, parado, True), ("andar", _QUADROS[0]/FPS, andar, True),
+CLIPES = [("parado", 7, parado, True), ("andar", _QUADROS[0]/FPS, andar, True),
           ("correr", _QUADROS[1]/FPS, correr, True), ("saltar", .70, saltar, False),
           ("acenar", 2, acenar, False), ("aterrar", .30, aterrar, False),
           ("travar", .72, travar, False), ("olhar", 3, olhar, False),

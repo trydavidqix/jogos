@@ -1,13 +1,13 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 88%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 90%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
 | Parte | Peso | Feito | |
 |---|---:|---:|---|
 | História, fase por fase | 40 | 13 de 14 • **93%** | █████████░ |
-| Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
+| Menino: corpo, roupas e movimento | 10 | 5 de 5 • **100%** | ██████████ |
 | Mapa aberto | 12 | 7 de 7 • **100%** | ██████████ |
 | Minijogos extra | 8 | 5 de 5 • **100%** | ██████████ |
 | Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
@@ -33,12 +33,12 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Final no Porto (`final.html`)
 - [ ] Cena final em vídeo
 
-### Menino: corpo, roupas e movimento • 80%
+### Menino: corpo, roupas e movimento • 100%
 - [x] Quatro idades
 - [x] Quatro roupas
 - [x] Correr, deslizar, escalar, nadar
 - [x] Treze tipos de arma
-- [ ] Movimento mais humano
+- [x] Movimento mais humano: calcanhar e ponta do pé, último passo ao parar, peso numa perna quando quieto
 
 ### Mapa aberto • 100%
 - [x] Oito ilhas no visual pintado
@@ -96,7 +96,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 6. **Final no Porto.** Feito e aprovado. Oito lanternas, a última linha e a vez de voltar.
 7. **Um jogo só.** Feito e aprovado, com botão de volta no mapa aberto e em Virar bicho. Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
 8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. O voo rasante e as formas de animal no mapa também feitos e aprovados.
-9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
+9. **Movimento mais humano.** Feito e aprovado: andar, correr, parar e ficar quieto.
 10. **A Minha Ilha.** Criador de mapas feito e aprovado: um clique põe uma casa, segurar faz uma torre, com 12 peças secretas, 8 vizinhos e recados a pé. O Reino (`reino.html`) também feito e aprovado: seis terras com adivinhas e segredos, ajudantes, melhorias e o Grande Farol.
 11. **Acabamento.** Fluidez, créditos e jogo completo com a criança.
 12. **Cena final em vídeo.** Fica por último.

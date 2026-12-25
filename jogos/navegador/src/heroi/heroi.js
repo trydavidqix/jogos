@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { criarRosto } from './rosto.js';
 import { criarMolas } from './molas.js';
+import { criarAssentar } from './assentar.js';
 
 const PELE = ['#f7cfae', '#e6ae8c', '#cc9067', '#a8704a', '#7f5034', '#5a3826'];
 const CABELO = ['#2d2624', '#33221a', '#5a3522', '#8a4526', '#c9803a', '#e0b45c'];
@@ -222,7 +223,7 @@ export async function carregarHeroi(renderer, idade = 2) {
   }
   let viraT = 0, puxaT = 0;
   modelo.scale.setScalar(visual.escala); modelo.updateMatrixWorld(true);
-  const molas = criarMolas(modelo);
+  const molas = criarMolas(modelo), assentar = criarAssentar(modelo);
   const cor1 = new THREE.Color(), cor2 = new THREE.Color();
   const originais = Object.fromEntries(visual.cores.map((c) => [c.chave, c.valor]));
 
@@ -263,6 +264,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       if (!acoes[nome] || nome === atual && !denovo) return;
       if (UMA_VEZ.includes(nome)) { acoes[nome].reset(); acoes[nome].time = 0; acoes[nome].paused = false; }
       if (no(nome) === 'mover' && pesos.mover < 0.02) { fase = 0; embalo = nome === 'correr' ? 0.4 : 0; }
+      if (nome === 'parado' && no(atual) === 'mover' && pesos.mover > 0.5) assentar.comecar(); // da o ultimo passo
       if (nome !== atual) entrada = ENTRADA[nome] ?? (atual === 'aterrar' ? 0.12 : 0.2);
       atual = nome;
     },
@@ -298,7 +300,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       // o par solto fica onde o clipe normal vai estar depois do mixer avancar
       for (const n in livres) { const a = acoes[n], t = a.time + (a.paused ? 0 : dt * a.getEffectiveTimeScale()); livres[n].time = a.loop === THREE.LoopOnce ? Math.min(t, tempos[n]) : t % tempos[n]; }
       // O mixer so escreve quando o valor muda: repor a pose limpa, senao o olhar acumula-se.
-      cabeca.quaternion.copy(limpa);
+      cabeca.quaternion.copy(limpa); assentar.repor();
       for (const c of coluna) c.osso.quaternion.copy(c.limpa);
       roupa?.reporBracos?.();
       mixer.update(dt);
@@ -333,6 +335,7 @@ export async function carregarHeroi(renderer, idade = 2) {
       qu.setFromEuler(eu.set(-giroY, giroX, 0, 'YXZ')).premultiply(repInv).multiply(repouso);
       cabeca.quaternion.multiply(qu);
       expr.olhar.set(lim(olhar.x * 0.5 + (alvoX - giroX) * 1.1, -0.75, 0.75), lim(olhar.y * 0.5 + (alvoY - giroY) * 0.9, -0.5, 0.5));
+      assentar.atualizar(dt, atual === 'parado' && fisica?.noChao !== false, pesos.parado >= 1);
       rosto.desenhar(expr); roupa?.afastarBracos?.(dt); corrigirOmbros(); roupa?.atualizar(dt);
       return molas.atualizar(dt, fisica);
     },
