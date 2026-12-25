@@ -1,0 +1,20 @@
+#formas{position:fixed;left:30px;bottom:92px;z-index:2;pointer-events:none;color:#fff9e6;font:650 13px system-ui;text-shadow:0 1px 4px #031a25;display:grid;gap:8px;justify-items:start}
+#formas .roda{display:flex;gap:6px;align-items:center;padding:7px 10px;border-radius:14px;background:#0a2a36a8;border:1px solid #fff8df40}
+#formas .roda i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#ffffff14;color:#fff9e6;opacity:.55;transition:transform .2s,opacity .2s,background .2s}
+#formas .roda svg{width:24px;height:24px;fill:currentColor}
+#formas .roda i.agora{opacity:1;background:#ffcf68;color:#173742;transform:scale(1.12)}
+#formas .roda i.serve{opacity:.95;box-shadow:0 0 0 2px #ffcf6899}
+#formas .roda i.ouro:not(.agora){color:#ffcf68;opacity:.95}
+#formas kbd{margin:0 4px 0 0}
+#formas small{font-weight:650;opacity:.9;padding:0 4px}
+#formas .faro{width:214px;height:12px;border-radius:7px;background:#0a2a36b8;border:1px solid #fff8df55;overflow:hidden}
+#formas .faro b{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#5fc6d8,#ffcf68 60%,#ff7a3a)}
+#formas .penas{display:flex;gap:5px;padding:6px 10px;border-radius:12px;background:#0a2a36a8}
+#formas .penas b{width:11px;height:11px;border-radius:50% 50% 50% 2px;transform:rotate(45deg);background:#fff3;transition:background .15s}
+#formas .penas b.sim{background:#ffe08a;box-shadow:0 0 7px #ffd25e}
+#adivinha{position:fixed;right:30px;top:92px;z-index:3;width:min(360px,60vw);box-sizing:border-box;padding:16px 22px;border-radius:14px;background:#fff6dc;color:#17414a;box-shadow:0 10px 30px #03252e88;pointer-events:none;text-align:center}
+#adivinha small{display:block;font:800 11px system-ui;letter-spacing:.13em;text-transform:uppercase;color:#92411d}
+#adivinha p{margin:6px 0 0;font:italic 19px/1.4 Georgia,serif}
+#adivinha em{display:block;margin-top:8px;font:600 14px/1.4 system-ui;color:#0d5a63}
+body.limpo :is(#formas,#adivinha),body.templo :is(#formas,#adivinha){display:none}
+@media(max-width:800px){#formas{left:14px;bottom:128px}#formas .roda i{width:30px;height:30px}}

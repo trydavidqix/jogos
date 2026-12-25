@@ -6,6 +6,7 @@ import { acoes as vale, criarSonsVale } from '../montarias/sons.js'
 import { acoes as olhos, criarSonsOlhos } from '../olhos/sons.js'
 import { acoes as ilha, criarSonsIlha } from '../ilha/sons.js'
 import { acoes as reino, criarSonsReino } from '../reino/sons.js'
+import { SONS as formas } from '../formas/sons.js'
 import { suave } from '../fase5/plano.js'
 import { LANTERNAS, ESTACAS } from '../final/plano.js'
 import { sonsDaFeira } from '../fase6/sons.js'
@@ -635,6 +636,10 @@ function acoesMapa(id, nome, itens) {
     ['papel','Mapa','Ao abrir o mapa','mapa',.7], ['gancho','Gancho','Quando a linha prende na argola','gancho',.68],
     ['raposa','Raposa','Quando ela senta perto do menino','raposa',.48],
   ])
+  for (const f of formas) {
+    if (f.id==='rasante') ambiente(f.arquivo,f.nome,f.quando.replace(/\.$/,''),{ [f.arquivo]:f.volume })
+    else efeito(f.arquivo,f.nome,f.quando.replace(/\.$/,''),f.arquivo,f.volume)
+  }
   for (const [id,nome] of Object.entries({disco:'Disco',cristal:'Cristal',perola:'Pérola',lanterna:'Lanterna',aro:'Argola'}))
     efeito(id,nome,'Quando a descoberta é registrada no mapa',id,.5)
 }

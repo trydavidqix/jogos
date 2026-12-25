@@ -6,7 +6,7 @@ export const CHAVE_JOGO = 'oito-ilhas-v1'
 /** Só estas chaves entram e saem numa cópia. */
 export const CHAVES = [
   CHAVE_JOGO, ...LUGARES.map((l) => l.save), 'geada-semente', 'celeste-semente', 'ecos-semente', 'abismo-semente', 'volta-semente',
-  'conforto-v1', 'mochila-v1', 'casa-v1', ...['forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos'].map((i) => `casa-${i}-v1`), 'mar-v1', 'montarias-v1', 'animais-fase-v1', 'luta-v1', 'olhos-abelha-v1', 'olhos-esquilo-v1', 'olhos-peixe-v1', 'ilha-v1', 'reino-v1',
+  'conforto-v1', 'mochila-v1', 'casa-v1', ...['forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos'].map((i) => `casa-${i}-v1`), 'mar-v1', 'montarias-v1', 'animais-fase-v1', 'luta-v1', 'olhos-abelha-v1', 'olhos-esquilo-v1', 'olhos-peixe-v1', 'ilha-v1', 'reino-v1', 'formas-mapa-v1',
   'heroi-xp-v1', 'armas-v1', 'ambar-bilhete-v1', 'ambar-expedicoes-v1', 'ambar-fase-1-v1',
 ]
 const ids = new Set(LUGARES.map((l) => l.id))
