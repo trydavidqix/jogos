@@ -14,6 +14,7 @@ import { preferencias,ler } from '../conforto/regras.js'
 import { ligarGuia } from '../conforto/ligar.js'
 import { Passeio,retomar,SAVE } from './ritmo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 
 const tela=document.querySelector('#tela'),abre=document.querySelector('#abre')
 function progresso(texto,n){
@@ -27,7 +28,7 @@ renderer.shadowMap.type=T.PCFShadowMap
 renderer.info.autoReset=false
 const jogo=new JogoFase6(),cena=new T.Scene()
 const pref=preferencias(),passeio=new Passeio(jogo,pref)
-if(pref.iniciado)retomar(passeio,ler(SAVE))
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 let congelado=false,tempo=0
 const vista=criarCamera(),cam=vista.cam,luz=criarLuz(cena,renderer)
 const imagem=criarImagem(renderer,cena,cam),tinta=imagem.fim.tinta.value.clone()
@@ -48,6 +49,7 @@ heroi.cana(false)
 heroi.modelo.traverse(o=>{if(o.isMesh)o.castShadow=true})
 progresso('Preparando a chamada',56)
 const feira=await criarFeira(cena,mats)
+const mochila = await ligarMochila({ fase: 6, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
 let entradas=ligarEntradas()
 const fila=[]
 const mandar=e=>fila.push(e)
@@ -85,6 +87,7 @@ const guia={
 }
 let anterior=m.angulo,previo=0,triangulos=0,chamadas=0
 function quadro(dt,desenhar=true){
+  if (mochila.passo(dt)) return
   dt=Math.min(.05,dt)
   passeio.tempo(dt);conforto()
   jogo.calmo=pref.calmo

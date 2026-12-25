@@ -14,6 +14,7 @@ import { criarMar } from './mar.js'
 import { criarHud } from './hud.js'
 import { JogoFase5 } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { criarPoseAgil } from '../heroi/pose-agil.js'
@@ -62,7 +63,7 @@ tenaz.grupo.traverse(protegerMenino)
 protegerMenino(corrente.malha)
 protegerMenino(polvo.bracos)
 const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase5({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
-if (pref.iniciado) retomar(passeio, ler(SAVE))
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const chaoCam = (x, z) => z < -60 ? Math.hypot(x - P.TORRE.x, z - P.TORRE.z) < P.TORRE.r + 1 ? P.TORRE.y : P.altura(x, z) : max(P.altura(x, z), abs(x) < 3.2 && z < 42 && z > 24 ? P.ILHOTA.y : -9)
 const vista = criarCamera(tela, colisores, chaoCam, null, 2.4), { cam } = vista, corre = criarCameraFuga(cam), treme = (q) => { if (!pref.calmo) corre.tremer(q) }, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true }); const corpo = criarArticulacao(heroi), agil = criarPoseAgil(heroi)
@@ -172,6 +173,7 @@ function voarGotas(dt) {
   if(k) locais.needsUpdate=dados.needsUpdate=true
 }
 
+const mochila = await ligarMochila({ fase: 5, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
 let entradas = ligarEntradas(window), voltar = false, congelado = false; const teclas = new Set()
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.repeat) return; if (e.code === 'KeyR') voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear()); vista.por(jogo.mov.angulo + PI, .02)
 const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); teclas.clear(); voltar = false }, () => vista.por(P.INICIO.rumo + PI, .02))
@@ -201,6 +203,7 @@ const tinta = new T.Vector3()
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0, modoAntes = 'pe', veu = 0, tontura = 0, pego = 0, bracoSolto = false
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }, foco = new T.Vector3(), a0 = new T.Vector3(), a1 = new T.Vector3(), boia = new T.Vector3()
 function quadro(dt, desenhar = true) {
+  if (mochila.passo(dt)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; const e = entradas.ler(), m = jogo.mov, p = m.pos; e.agir = teclas.has('KeyF'); e.deslizar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || teclas.has('KeyC') || !!e.deslizar; if (voltar) { e.voltar = true; voltar = false }
   jogo.passo(dt, e, combate ? corre.az : vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, fuga = modo === 'fuga', apanhado = modo === 'apanhado', cenaP = modo === 'cena', mexe = e.x || e.z || fuga

@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 90%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 92%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -10,7 +10,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | Menino: corpo, roupas e movimento | 10 | 5 de 5 • **100%** | ██████████ |
 | Mapa aberto | 12 | 7 de 7 • **100%** | ██████████ |
 | Minijogos extra | 8 | 5 de 5 • **100%** | ██████████ |
-| Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
+| Coletar, casa e checkpoint | 10 | 6 de 6 • **100%** | ██████████ |
 | Animais | 8 | 6 de 6 • **100%** | ██████████ |
 | Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
 | Juntar e acabar | 8 | 4 de 7 • **57%** | ██████░░░░ |
@@ -56,10 +56,10 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] A Minha Ilha: O Reino, com recursos, ajudantes, melhorias e terrenos por bioma (`reino.html`)
 - [x] A Minha Ilha: criador de mapas (`ilha.html`)
 
-### Coletar, casa e checkpoint • 83%
+### Coletar, casa e checkpoint • 100%
 - [x] Melhorar armas com peixes, conchas e peças de chefe
 - [x] Cada fase guarda onde parou
-- [ ] Mochila única para todas as fases
+- [x] Mochila única para todas as fases (tecla B, três itens opcionais por fase, um deles escondido)
 - [x] Comida: apanhar, cozinhar e comer
 - [x] Casa em cada ilha, que serve de checkpoint (8 de 8; `casa.html?ilha=<id>`)
 - [x] Baú para guardar as coisas

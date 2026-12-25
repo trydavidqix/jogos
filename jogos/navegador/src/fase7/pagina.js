@@ -15,6 +15,7 @@ import { painel } from '../conforto/painel.js'
 import { Viagem,retomar,SAVE } from './viagem.js'
 import { especial,missao } from './caderno.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 
 const tela=document.querySelector('#tela'),abre=document.querySelector('#abre')
 function progresso(texto,n){
@@ -49,7 +50,8 @@ progresso('Espalhando as sementes',56)
 const floresta=await criarFloresta(cena,mats)
 const m=jogo.mov,pressionadas=new Set(),pref=preferencias()
 const viagem=new Viagem(jogo,pref)
-if(pref.iniciado)retomar(viagem,ler(SAVE))
+const retomou = pref.iniciado && retomar(viagem, ler(SAVE))
+const mochila = await ligarMochila({ fase: 7, cena, jogo, plano: P, guia: viagem, tela, save: SAVE, retomou })
 let entradas=ligarEntradas()
 let repor=false,toque=null
 const hud=criarHud(document.querySelector('#hud'),i=>{toque=i;tela.focus()})
@@ -76,6 +78,7 @@ const guia={
 }
 let anterior=m.angulo,previo=0,triangulos=0,chamadas=0
 function quadro(dt,desenhar=true){
+  if (mochila.passo(dt)) return
   dt=P.limitar(dt,0,.05)
   viagem.tempo(dt)
   conforto()
