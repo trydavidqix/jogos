@@ -134,3 +134,6 @@ Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reu
 ## Final no Porto
 
 Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do projeto. Reutiliza a aldeia, as plantas, as pedras, os materiais e os guardiões das fases anteriores, já creditados.
+
+## Luta de Legumes e ilha-maquete
+Modelos, texturas e sons originais, gerados por código. A ilha usa a luz e os desenhos já existentes do jogo. Sem ficheiros de terceiros.
