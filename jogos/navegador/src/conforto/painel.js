@@ -1,5 +1,6 @@
 import {icone as svg,lago} from './arte.js'
 import {ritmos,mudarCalmo,gravar,CHAVE} from './regras.js'
+import {ligarPassagem,irParaIlhas} from '../jogo/passagem.js'
 import './painel.css'
 
 const titulos=['Passeio','Aventura','Desafio']
@@ -14,7 +15,7 @@ function ajustes(p){
    <div class="faixas">${Object.entries(faixas).map(([k,n])=>`<label>${n}<input data-som="${k}" type="range" min="0" max="100" value="${p[k]}"><output>${p[k]}</output></label>`).join('')}</div>
    <footer>${escolha(p,'limite','Limitar sons fortes')}${escolha(p,'claro','Clarões')}
    <label>Pausa <select aria-label="Pausa" data-pausa>${[10,20,30,0].map(n=>`<option value="${n}" ${p.pausa===n?'selected':''}>${n?n+' min':'Desligada'}</option>`).join('')}</select></label></footer>
-   <footer><button data-acao="caderno">Caderno</button><button data-acao="lago">Cantinho da calma</button>
+   <footer><button data-acao="caderno">Caderno</button><button data-acao="lago">Cantinho da calma</button><button data-acao="ilhas">Ver as ilhas</button>
    <button class="principal" data-acao="voltar">Voltar • O</button></footer>`
 }
 const voltar='<button data-acao="voltar">Voltar • Esc</button>'
@@ -40,6 +41,7 @@ export function painel(v,telaJogo,extras,missao,limpar){
   const raiz=document.createElement('div')
   raiz.className='conforto'
   document.body.append(raiz)
+  ligarPassagem()
   raiz.innerHTML=`<button class="abrir" data-acao="menu">☰　Conforto · O</button><div class="rota"></div>
     <div class="fala" aria-live="polite"></div><div class="nevoa" hidden><div class="cartao" role="dialog" aria-modal="true" aria-label="Conforto"></div></div>`
   const $=s=>raiz.querySelector(s),box=$('.cartao'),fundo=$('.nevoa')
@@ -110,6 +112,7 @@ export function painel(v,telaJogo,extras,missao,limpar){
       case 'capitulo':v.tela='';break
       case 'iniciar':v.p.iniciado=true;v.tela='';aplicar();break
       case 'voltar':topo();break
+      case 'ilhas':v.salvar?.();irParaIlhas();return
       case 'dica':if(v.tela==='mesa')v.local='mesa';v.ajuda();break
       case 'recusar':v.tela=v.antes;break
       case 'seguir':v.seguir();break

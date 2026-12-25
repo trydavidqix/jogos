@@ -35,6 +35,12 @@ export function criarLuz(cena, renderer) {
   luzJanela.position.set(-2.95, 2.25, -3.45)
   cena.add(luzJanela)
 
+  // Contraluz por trás: desenha o contorno dos lutadores contra a cozinha escura
+  const contorno = new T.DirectionalLight(0xffdcb0, 1.1)
+  contorno.position.set(3.4, 1.7, -4.2)
+  contorno.target.position.set(0, 0.6, 0)
+  cena.add(contorno, contorno.target)
+
   // Neblina bem suave para preservar o fundo escuro e quente da cozinha
   cena.fog.density = 0.0028
 
@@ -49,6 +55,7 @@ export function criarLuz(cena, renderer) {
       luz.sol.intensity = 4.5 * f
       lampada.intensity = 14.5 * f
       luzJanela.intensity = 5.2 * f
+      contorno.intensity = 1.1 * f
       lampada.position.x = centroX * 0.72
       luz.sol.target.position.set(centroX * 0.35, 0.45, 0)
       luz.sol.position.copy(luz.sol.target.position).addScaledVector(dirJanela, 15)

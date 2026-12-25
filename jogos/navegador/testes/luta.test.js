@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { criarSonsLuta } from '../src/luta/sons.js'
 import { Luta, PASSO_FIXO } from '../src/luta/regras.js'
-import { RivalLuta, criarRngLuta } from '../src/luta/rival.js'
+import { RivalLuta, criarRngLuta, DICAS_RIVAL } from '../src/luta/rival.js'
 import { RitmoLuta, FRASES_AJUDA } from '../src/luta/ritmo.js'
 
 function aproximar(luta, distAlvo = 1.2) {
@@ -267,4 +268,155 @@ describe('Luta de legumes — regras e rival', () => {
       expect(media).toBeLessThanOrEqual(35)
     }
   })
+})
+
+// Só comandos da página. K mantido antes do ataque protege, um toque no
+// final do aviso apara. Quem protege contra-ataca quando a série acaba.
+function simular(degrau, tipo, estilo, seed, intervalo = 7) {
+  let rival = new RivalLuta(degrau, seed, tipo)
+  const luta = new Luta({ tipo2: tipo, avisoExtra2: rival.avisoExtra })
+  const dt = 1 / 60
+  let estado = luta.estado, guarda = 0, resposta = 0, aviso = 0
+  for (let quadro = 0; quadro < 60 * 260; quadro++) {
+    const [eu, ele] = estado.lutadores
+    const perto = ele.x - eu.x <= 1.32
+    const jogador = { mover: perto ? 0 : 1 }
+    if (estilo === 'soco') {
+      jogador.atacar = quadro % intervalo === 0
+    } else {
+      aviso -= dt
+      resposta -= dt
+      guarda -= dt
+      if (ele.pose === 'tonto') resposta = .32
+      if (ele.faseAtaque === 'fim' && resposta <= 0) resposta = .48
+      if (resposta > 0) {
+        jogador.atacar = perto && (!eu.faseAtaque || eu.faseAtaque === 'golpe')
+      } else if (estilo === 'defesa') {
+        if (perto && guarda <= 0) guarda = .52
+        jogador.defender = guarda > 0 || ele.faseAtaque === 'aviso'
+      } else {
+        jogador.defender = ele.faseAtaque === 'aviso' && aviso < .11
+      }
+    }
+    estado = luta.passo(dt, jogador, rival.decidir(estado, dt))
+    for (const e of luta.consumirEventos()) {
+      if (e.tipo === 'aviso_soco' && e.lutador === 1) aviso = e.duracao
+      if (e.tipo === 'fim_ronda') rival = new RivalLuta(degrau, seed + e.ronda * 7, tipo)
+      if (e.tipo === 'inicio_ronda') resposta = guarda = aviso = 0
+    }
+    if (estado.fase === 'fim') return estado.vencedor
+  }
+  throw Error('Partida sem fim')
+}
+
+describe('Personalidades na bancada', () => {
+  it('cada legume anuncia um padrão próprio e deixa uma abertura', () => {
+    expect(new Set(DICAS_RIVAL).size).toBe(4)
+    function observar(tipo) {
+      const r = new RivalLuta(3, 37, tipo)
+      const l = new Luta({ tipo2: tipo, avisoExtra2: r.avisoExtra })
+      const poses = new Set(), golpes = []
+      let respiro = 0
+      for (let i = 0; i < 360; i++) {
+        const c = r.decidir(l.estado)
+        const e = l.passo(1 / 60, {}, c)
+        if (!golpes.length && c.mover > 0) poses.add('recua')
+        if (!golpes.length && c.defender) poses.add('guarda')
+        for (const ev of l.consumirEventos()) {
+          if (ev.tipo !== 'aviso_soco') continue
+          if (ev.combo === 1 && golpes.length) return { poses, golpes, respiro }
+          golpes.push(ev.combo)
+        }
+        if (golpes.length && e.lutadores[1].pose === 'parado') respiro++
+      }
+      throw Error('Rival não retomou o ataque')
+    }
+    const batata = observar(0), cenoura = observar(1), beringela = observar(2)
+    expect(batata.poses.has('guarda')).toBe(true)
+    expect(batata.golpes).toEqual([1, 2])
+    expect(cenoura.golpes).toEqual([1, 2, 3])
+    expect(cenoura.respiro).toBeGreaterThanOrEqual(28)
+    expect(beringela.poses.has('recua')).toBe(true)
+    expect(observar(3).golpes).toEqual([1, 2, 3])
+    expect(new RivalLuta(3, 37, 3).avisoExtra).toBeGreaterThan(new RivalLuta(3, 37, 1).avisoExtra)
+  })
+
+  it('mesma semente e entradas repetem golpes, tempos e resultado', () => {
+    function registro(tipo) {
+      const r = new RivalLuta(3, 31, tipo)
+      const l = new Luta({ avisoExtra2: r.avisoExtra })
+      const eventos = []
+      for (let i = 0; i < 600; i++) {
+        l.passo(1 / 60, { atacar: i % 8 === 0 }, r.decidir(l.estado))
+        eventos.push(...l.consumirEventos())
+      }
+      return eventos
+    }
+    for (const tipo of [undefined, 0, 1, 2, 3]) expect(registro(tipo)).toEqual(registro(tipo))
+  })
+
+  const sementes = Array.from({ length: 10 }, (_, i) => 11 + i * 17)
+  for (const combate of ['passeio', 'aventura', 'desafio']) {
+    it.each([0, 1, 2, 3])(combate + ' contra tipo %i, dez partidas por estratégia', tipo => {
+      const { degrau } = new RitmoLuta({ combate, tipo2: tipo })
+      const vitorias = ['soco', 'defesa', 'apara'].map(estilo =>
+        sementes.filter(seed => simular(degrau, tipo, estilo, seed) === 0).length)
+      const [soco, defesa, apara] = vitorias
+      if (combate === 'passeio') expect(soco).toBeGreaterThanOrEqual(8)
+      if (combate === 'desafio') {
+        expect(soco).toBe(0)
+        for (const intervalo of [3, 5, 9, 12, 15, 21, 30]) {
+          expect(simular(degrau, tipo, 'soco', 109, intervalo)).toBe(1)
+        }
+      }
+      expect(defesa).toBeGreaterThan(0)
+      expect(apara).toBeGreaterThanOrEqual(soco)
+    })
+  }
+})
+
+it('silenciar e reativar os canais não deixa escapar o primeiro golpe', () => {
+  const fontes = []
+  class Contexto {
+    currentTime = 0
+    createBuffer(_, n) {
+      const dados = new Float32Array(n)
+      return { getChannelData: () => dados }
+    }
+    createGain() {
+      const gain = { cancelScheduledValues() {}, setTargetAtTime() {}, setValueAtTime() {} }
+      return { gain, connect: alvo => alvo, disconnect() {} }
+    }
+    createDynamicsCompressor() {
+      return { threshold: {}, knee: {}, ratio: {}, attack: {}, connect() {} }
+    }
+    createBufferSource() {
+      return { playbackRate: {}, connect: alvo => alvo, start() { fontes.push(this) } }
+    }
+    async close() {}
+  }
+  vi.stubGlobal('AudioContext', Contexto)
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { AudioContext: Contexto }))
+  vi.stubGlobal('document', new EventTarget())
+  const pref = { ambiente: 80, efeitos: 80, limite: true }
+  const sons = criarSonsLuta(pref)
+  try {
+    window.dispatchEvent(new Event('keydown'))
+    function bater(ambiente, efeitos) {
+      Object.assign(pref, { ambiente, efeitos })
+      fontes.length = 0
+      sons.atualizar({ eventos: [{ tipo: 'acerto', combo: 3 }] }, 1)
+      return fontes.slice()
+    }
+    const [soco, torcida] = bater(80, 80)
+    expect(soco.buffer).not.toBe(torcida.buffer)
+    expect(bater(0, 0)).toHaveLength(0)
+    expect(bater(80, 0)[0].buffer).toBe(torcida.buffer)
+    const [novo] = bater(0, 80)
+    expect(novo.buffer).toBe(soco.buffer)
+    expect(novo.playbackRate.value).not.toBe(soco.playbackRate.value)
+  } finally {
+    sons.desligar()
+    vi.unstubAllGlobals()
+  }
 })

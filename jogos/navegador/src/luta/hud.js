@@ -3,12 +3,16 @@
 // em uma linha abaixo do relógio; fim de ronda acima das caras; nenhuma pastilha vazia visível.
 import './hud.css'
 import { icone as svg } from '../conforto/arte.js'
+import * as rivais from './rival.js'
 
 export const NOMES_LEGUMES = ['Batata', 'Cenoura', 'Beringela', 'Abóbora']
 const CORES_CHIP = ['#c49254', '#e07228', '#683684', '#de7a24']
 
+/** Pista curta sobre o jeito de cada rival (vazia se ainda não existir). */
+export const dicaRival = (tipo) => rivais.DICAS_RIVAL?.[tipo] || ''
+
 const FRASES_VITORIA = [
-  'Virou purê de brincadeira!',
+  'Isso dá um bom purê!',
   'Que soco temperado!',
   'A bancada inteira aplaudiu!',
   'Direto para a salada campeã!',
@@ -63,6 +67,13 @@ export function criarHudLuta(el, ritmo, acoes) {
   let ultimoTempo = -1
   let ultimaRonda = -1
   let ultimoFim = null
+
+  /** O legume seguinte da feira, sem repetir o do jogador. */
+  function proximoRival() {
+    let t = (ritmo.tipo2 + 1) % 4
+    if (t === ritmo.tipo1) t = (t + 1) % 4
+    return t
+  }
 
   function focarModal(sel) {
     const alvo = (sel && cartao.querySelector(sel)) || cartao.querySelector('.principal') || cartao.querySelector('button')
@@ -124,8 +135,11 @@ export function criarHudLuta(el, ritmo, acoes) {
             `<button class="luta-btn" data-ritmo="${v}" aria-pressed="${ritmo.p.combate === v}">${t}</button>`
           ).join('')}
           <button class="luta-btn" data-calmo="toggle" aria-pressed="${ritmo.p.calmo}">Modo calmo ${ritmo.p.calmo ? '✓' : '○'}</button>
-        </div>`}
-        <div class="luta-linha"><button class="luta-btn principal" data-cmd="comecar">Começar a luta</button></div>
+        </div>
+        <h3>Quem é o rival?</h3>
+        <div class="luta-linha rivais">${NOMES_LEGUMES.map((nome, i) => i === ritmo.tipo1 ? '' :
+          `<button class="luta-btn" data-leg2="${i}" aria-pressed="${ritmo.tipo2 === i}"><span class="luta-cor-chip" style="background:${CORES_CHIP[i]}"></span>${nome}</button>`).join('')}</div>`}
+        <div class="luta-linha"><button class="luta-btn principal" data-cmd="comecar">Começar a luta</button><button class="luta-btn" data-cmd="ilhas">Ver as ilhas</button></div>
       `
     } else if (tela === 'fim') {
       const n0 = NOMES_LEGUMES[ritmo.tipo1]
@@ -143,7 +157,8 @@ export function criarHudLuta(el, ritmo, acoes) {
         <h3>${sub}</h3>
         ${blocoAjuda}
         <div class="luta-linha">
-          <button class="luta-btn principal" data-cmd="mais-uma">Mais uma?</button>
+          ${ritmo.modo === 'solo' && ganhouJ1 ? `<button class="luta-btn principal" data-cmd="proximo">Próximo rival: ${NOMES_LEGUMES[proximoRival()]}</button>` : ''}
+          <button class="luta-btn ${ritmo.modo === 'solo' && ganhouJ1 ? '' : 'principal'}" data-cmd="mais-uma">Mais uma?</button>
           <button class="luta-btn" data-cmd="trocar">Trocar legume</button>
         </div>
       `
@@ -233,13 +248,17 @@ export function criarHudLuta(el, ritmo, acoes) {
       ritmo.definirCalmo(!ritmo.p.calmo)
       acoes.aplicarConforto()
       desenharModal('[data-calmo="toggle"]')
-    } else if (d.cmd === 'comecar' || d.cmd === 'mais-uma') {
+    } else if (d.cmd === 'comecar' || d.cmd === 'mais-uma' || d.cmd === 'proximo') {
+      if (d.cmd === 'proximo') { ritmo.tipo2 = proximoRival(); ritmo.salvar() }
       tela = 'jogando'
       ultimoFim = null
       limparAvisos()
       atualizarLegenda()
       acoes.iniciarPartida()
+      if (ritmo.modo === 'solo' && dicaRival(ritmo.tipo2)) ritmo.dizer(dicaRival(ritmo.tipo2), 6)
       desenharModal()
+    } else if (d.cmd === 'ilhas') {
+      location.href = 'jogo.html'
     } else if (d.cmd === 'trocar') {
       tela = 'escolha'
       limparAvisos()
@@ -331,7 +350,7 @@ export function criarHudLuta(el, ritmo, acoes) {
       for (const ev of est.eventos) {
         if (ev.tipo === 'fim_ronda') {
           const nome = NOMES_LEGUMES[ev.vencedor === 0 ? ritmo.tipo1 : ritmo.tipo2]
-          mostrarFraseRonda(`${nome}! ${FRASES_VITORIA[contadorFrase++ % FRASES_VITORIA.length]}`, 1.75)
+          mostrarFraseRonda(`Ponto: ${nome}. ${FRASES_VITORIA[contadorFrase++ % FRASES_VITORIA.length]}`, 2.6)
         } else if (ev.tipo === 'empate_ronda') {
           mostrarFraseRonda(FRASES_EMPATE[contadorFrase++ % FRASES_EMPATE.length], 1.75)
         } else if (ev.tipo === 'aparou') {
