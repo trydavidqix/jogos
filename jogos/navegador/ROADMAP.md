@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 82%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 83%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -13,7 +13,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
 | Animais | 8 | 6 de 6 • **100%** | ██████████ |
 | Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
-| Juntar e acabar | 8 | 3 de 7 • **43%** | ████░░░░░░ |
+| Juntar e acabar | 8 | 4 de 7 • **57%** | ██████░░░░ |
 
 ## O que está feito e o que falta
 
@@ -76,11 +76,11 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Quadros que se atravessam e mudam o mundo (fase 12)
 - [ ] Trechos em que a câmera sobe e o caminho vira um mapa de brinquedo
 
-### Juntar e acabar • 43%
+### Juntar e acabar • 57%
 - [x] Ritmo, ajuda e modo calmo nas fases 1 a 9
 - [x] Ligar as fases num só jogo, com ilha-maquete para escolher (`jogo.html`)
 - [x] Uma gravação comum a tudo, com cópia em arquivo
-- [ ] Ouvir e acertar os sons
+- [x] Ouvir e acertar os sons (`sons.html`, aprovados em 25/12/2026)
 - [ ] Medir a fluidez de todas as fases
 - [ ] Rever os créditos dos modelos
 - [ ] Jogar do começo ao fim com a criança
@@ -95,8 +95,8 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 5. **Fase 12, Abismo Esquecido.** Feita e aprovada. Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.** Feito e aprovado. Oito lanternas, a última linha e a vez de voltar.
 7. **Um jogo só.** Feito e aprovado, com botão de volta no mapa aberto e em Virar bicho. Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
-8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar; falta ouvir os sons. Por fazer: o voo rasante e as formas de animal no mapa.
+8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. Por fazer: o voo rasante e as formas de animal no mapa.
 9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
-10. **A Minha Ilha.** Criador de mapas feito e aprovado: um clique põe uma casa, segurar faz uma torre, com 12 peças secretas, 8 vizinhos e recados a pé; falta ouvir os sons. Por fazer: o reino.
-11. **Acabamento.** Sons, fluidez, créditos e jogo completo com a criança.
+10. **A Minha Ilha.** Criador de mapas feito e aprovado: um clique põe uma casa, segurar faz uma torre, com 12 peças secretas, 8 vizinhos e recados a pé. Por fazer: o reino.
+11. **Acabamento.** Fluidez, créditos e jogo completo com a criança.
 12. **Cena final em vídeo.** Fica por último.

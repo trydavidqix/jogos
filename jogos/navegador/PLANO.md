@@ -115,7 +115,7 @@ O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as o
 ## 8. Fase 1 no novo nível visual
 Pedido do David em 2026-12-24: chegar ao nível de imagem do CRITTERZ com arte nossa ou CC0. Página própria, `fase1.html`.
 - [x] Do Porto ao Jardim das Marés: aldeia, pedras do riacho, raízes, cristal, mirante e voo pelas argolas até à praça. Aprovada pelo David em 2026-12-24. É o padrão visual a repetir.
-- [ ] Ouvir os sons da fase na página montada.
+- [x] Ouvir os sons da fase na página montada.
 - [ ] Mais folhagem nas paredes das cabanas e mais objetos perto da câmera.
 
 ## 9. O jogo todo no nível da fase 1
@@ -123,15 +123,15 @@ Decisão do David em 2026-12-24: fazer o jogo inteiro assim, **fase por fase**. 
 Ordem proposta, pela `HISTORIA.md`:
 - [x] 1. Porto das Velas e Jardim das Marés.
 - [x] 2. Bosque de Âmbar e Gruta das Correntes. Aprovada pelo David em 2026-12-24.
-- [x] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 4. Alto do Moinho, cozinha do moinho (avião de corda) e Enseada da Lua (canais, farol): `fase4.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 5. Forte da Ressaca (vila do cais, fuga do polvo gigante, torre do Tenaz): `fase5.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 6. Reino de Valdora (feira, tabuleiro vivo, gatos da Mira, cavaleiro de bronze): `fase6.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons. A luta de legumes (`luta.html`) foi aprovada em 2026-12-25.
-- [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons. O conforto já está nas fases 1 a 9 (o da fase 6 aprovado em 2026-12-24).
-- [x] 8. Coração Vulcânico (válvula, corrida de carrinhos, enigmas, besouros, Brasa): `fase8.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
-- [x] 9. Cordilheira de Cristal (trotinete em miniatura, helicóptero, sinos e braseiro, ponte de gelo, flocos, Lobo da geada): `fase9.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
-- [x] 10 a 12. Arquipélago Celestial, Deserto dos Ecos e Abismo Esquecido: `fase10.html`, `fase11.html` e `fase12.html`. Aprovadas pelo David em 2026-12-24 e 2026-12-25. Falta ouvir os sons.
-- [x] Final no Porto (oito lanternas, ondas do cais, farol, linhas dos guardiões, convite à raposa e festa): `final.html`. Aprovado pelo David em 2026-12-25. Falta ouvir os sons.
+- [x] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Aprovada pelo David em 2026-12-24.
+- [x] 4. Alto do Moinho, cozinha do moinho (avião de corda) e Enseada da Lua (canais, farol): `fase4.html`. Aprovada pelo David em 2026-12-24.
+- [x] 5. Forte da Ressaca (vila do cais, fuga do polvo gigante, torre do Tenaz): `fase5.html`. Aprovada pelo David em 2026-12-24.
+- [x] 6. Reino de Valdora (feira, tabuleiro vivo, gatos da Mira, cavaleiro de bronze): `fase6.html`. Aprovada pelo David em 2026-12-24. A luta de legumes (`luta.html`) foi aprovada em 2026-12-25.
+- [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. O conforto já está nas fases 1 a 9 (o da fase 6 aprovado em 2026-12-24).
+- [x] 8. Coração Vulcânico (válvula, corrida de carrinhos, enigmas, besouros, Brasa): `fase8.html`. Aprovada pelo David em 2026-12-24.
+- [x] 9. Cordilheira de Cristal (trotinete em miniatura, helicóptero, sinos e braseiro, ponte de gelo, flocos, Lobo da geada): `fase9.html`. Aprovada pelo David em 2026-12-24.
+- [x] 10 a 12. Arquipélago Celestial, Deserto dos Ecos e Abismo Esquecido: `fase10.html`, `fase11.html` e `fase12.html`. Aprovadas pelo David em 2026-12-24 e 2026-12-25.
+- [x] Final no Porto (oito lanternas, ondas do cais, farol, linhas dos guardiões, convite à raposa e festa): `final.html`. Aprovado pelo David em 2026-12-25.
 
 ## 10. As 14 brincadeiras que o David escolheu
 Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. Cada fase ganha uma brincadeira forte, com regra, arte, sons e nomes nossos. Os posts são inspiração: nenhum ficheiro, personagem, marca ou código deles entra sem licença que o permita.
