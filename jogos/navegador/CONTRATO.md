@@ -49,6 +49,7 @@ Na raiz de `src/` ficam só as entradas `main.js` (bancada) e `mundo.js` (mapa).
 - **Fase 11:** `fase11.html` e `src/fase11/`. Claude: página, cenário, chão, céu, tornado, câmera, ecrã, caderno e `mandibula.js`. Codex: `jogo.js`, `enigmas.js`, `viagem.js`, `sons.js` e `testes/fase11.test.js`. Antigravity: `pecas/` e `vida.js`.
 - **Fase 12:** `fase12.html` e `src/fase12/`. Claude: página, plano, estilos de pintura, luz, paisagem, lousa, abismo, câmera, ecrã e caderno. Codex: `jogo.js`, `enigmas.js`, `viagem.js`, `sons.js` e `testes/fase12.test.js`. Antigravity: `pecas/`.
 - **Olhos de bicho:** `olhos.html` e `src/olhos/` (Claude; peixe e sons do Codex, peças do Antigravity). Regras em `src/olhos/CONTRATO.md`.
+- **Página de sons:** `sons.html` e `src/sons/` (página do Claude; `catalogo.js` e `public/mapa/novos` do Codex). Ferramenta para ouvir e votar; os sons em `novos` não tocam no jogo até o David os escolher.
 - **A Minha Ilha:** `ilha.html` e `src/ilha/` (Claude; regras, vizinhos e sons do Codex, peças do Antigravity). Regras em `src/ilha/CONTRATO.md`.
 - **Jogo único:** `jogo.html` e `src/jogo/` (Claude). Ilha-maquete, registo comum (`oito-ilhas-v1`) e passagem entre fases, ligada pelo painel de conforto. Fase nova entra em `src/jogo/lugares.js`; chave de gravação nova entra em `CHAVES` de `registo.js`.
 - **Final no Porto:** `final.html` e `src/final/`. Claude: página, plano, porto, cenário, guardiões, luz, câmera, ecrã e caderno. Codex: `jogo.js`, `enigmas.js`, `viagem.js`, `sons.js` e `testes/final.test.js`. Antigravity: `pecas.js` e `pecas/`.
