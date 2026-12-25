@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 81%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 80%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -9,9 +9,9 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | História, fase por fase | 40 | 13 de 14 • **93%** | █████████░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
-| Minijogos extra | 8 | 4 de 5 • **80%** | ████████░░ |
+| Minijogos extra | 8 | 3 de 5 • **60%** | ██████░░░░ |
 | Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
-| Animais | 8 | 5 de 6 • **83%** | ████████░░ |
+| Animais | 8 | 6 de 6 • **100%** | ██████████ |
 | Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
 | Juntar e acabar | 8 | 3 de 7 • **43%** | ████░░░░░░ |
 
@@ -49,7 +49,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Voo rasante no mapa
 - [ ] Formas de animal no mapa
 
-### Minijogos extra • 80%
+### Minijogos extra • 60%
 - [x] Batalha contra multidões
 - [x] Mar Aberto com barco à vela e quatro pescas (`mar.html`)
 - [x] Luta de legumes (`luta.html`)
@@ -64,7 +64,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Casa em cada ilha, que serve de checkpoint (8 de 8; `casa.html?ilha=<id>`)
 - [x] Baú para guardar as coisas
 
-### Animais • 83%
+### Animais • 100%
 - [x] Jogar como urso, golfinho, raposa e falcão
 - [x] Ver pelos olhos da formiga
 - [x] Montar animais e dragões (`montarias.html`)
