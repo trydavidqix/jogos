@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Mar Aberto: junta mar, céu, ilhas, barco, baleia, menino e pesca num só ciclo.
 import * as T from 'three'
 import { ligarEntradas } from '../heroi/controlo.js'
@@ -77,6 +78,7 @@ const baleiaCabeca = (q) => { const b = jogo.baleia; return q.set(b.pos.x + sin(
 function erguer(m, s) { if (trofeu) cena.remove(trofeu.m); const f = jogo.pesca, c = m.clone(); c.scale.setScalar(s); cena.add(c); trofeu = { m: c, t: 0, de: boia.clone(), s, ouro: 0 }; gesto = 'festejar'; resta = 2.6; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) }
 
 function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, passeio, paineis.aberto)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); document.body.classList.toggle('com-ecra', paineis.aberto); document.body.classList.toggle('calmo', !!pref.calmo)
   if (passeio.tela && paineis.aberto) paineis.fechar(); $('hud').hidden = !!passeio.tela; if (passeio.tela) { seta.hidden = dica.hidden = true }
   congelado = !!passeio.tela && triangulos > 0; if (congelado) { sons.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }

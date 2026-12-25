@@ -1,3 +1,4 @@
+import {quedaPrevista,QUEDA_PERIGOSA} from '../heroi/controlo.js'
 import * as T from 'three'
 import {piso} from '../mapa/relevo.js'
 import {gruta,tetoRochas,xGruta,xQueda} from '../mapa/lugares.js'
@@ -11,14 +12,28 @@ export class Voo {
   banco=0
   velocidade=0
   subida=0
+  disponivel(m){
+    return !this.ativo && !m.galeria && !m.nadando && !m.noChao && m.vy<0 &&
+      !gruta(m.pos.x,m.pos.z) && quedaPrevista(m)>=QUEDA_PERIGOSA
+  }
   ligar(m){
+    if(!this.disponivel(m))return false
+    const queda=max(m.vy,-2)
+    if(!this.decolar(m))return false
+    this.velocidade=max(2,m.velocidade)
+    this.subida=m.vy=queda
+    this.erguer=0
+    this.abrindo=.35
+    return true
+  }
+  decolar(m){
     if(m.nadando || m.galeria || gruta(m.pos.x,m.pos.z)) return false
     this.ativo=true
     this.resto=0
     this.banco=0
     this.velocidade=2
-    this.subida=6
-    this.erguer=1
+    this.subida=0
+    this.erguer=0
     this.rumo=m.angulo
     m.noChao=false
     m.plataforma=null
@@ -27,6 +42,7 @@ export class Voo {
   }
   pousar(m,y){
     this.ativo=false
+    m.apice=0
     m.pos.y=y
     Object.assign(m.fisica,m.pos)
     Object.assign(m.publicada,m.pos)
@@ -75,7 +91,12 @@ export class Voo {
     if(chao<=p.y+.04){
       p.x=x;p.z=z
     }else this.subida=max(this.subida,7)
-    p.y=min(42,max(min(p.y+dt*7,minY),p.y+this.subida*dt))
+    if(this.abrindo>0){
+      this.abrindo-=dt
+      this.subida=min(0,this.subida)
+      p.y=max(min(chao,p.y),p.y+this.subida*dt)
+      if(p.y<=chao&&firme&&solo===chao){this.pousar(m,solo);return}
+    }else p.y=min(42,max(min(p.y+dt*7,minY),p.y+this.subida*dt))
     m.angulo=this.rumo;m.estado='saltar';m.vy=this.subida;m.fracaoSalto=.5
     m.tempo+=dt
     if(pouso && p.y<=chao+.04 && this.velocidade<1.6) this.pousar(m,chao)

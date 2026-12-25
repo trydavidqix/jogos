@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { TROCA } from './plano.js'
 
@@ -47,6 +48,7 @@ export function criarCamera() {
     cam.position.copy(alvo)
     cam.position.y+=vista.dist*Math.sin(inclinacao)
     cam.position.z+=vista.dist*Math.cos(inclinacao)
+    orbitar(cam.position,alvo,p,j)
     cam.lookAt(alvo)
     cam.updateMatrixWorld()
   }

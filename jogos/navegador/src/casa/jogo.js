@@ -1,5 +1,5 @@
 // A casa do Porto das Velas: andar, apanhar, pescar, cozinhar, guardar e dormir. Sem Three.js.
-import { Movimento } from '../heroi/controlo.js'
+import { A_PE, Movimento } from '../heroi/controlo.js'
 import { Pesca } from '../sistemas/pesca.js'
 import { CORPO, DEGRAU, FUNDO } from './plano.js'
 import { COMIDA, Efeitos, ITENS, receita, receitasDe, sortear } from './regras.js'
@@ -8,7 +8,7 @@ const { abs, atan2, cos, exp, hypot, max, min, sin } = Math
 const dist = (a, b) => hypot(a.x - b.x, a.z - b.z), alturaPulo = 1.16, FOLGA = .17
 
 export class Passo extends Movimento {
-  constructor(jogo) { super({ andar: 1.7, correr: 4.2, raio: Infinity, altura: alturaPulo }); this.jogo = jogo; this.colocar(jogo.chao.plano.inicio) }
+  constructor(jogo) { super({ raio: Infinity, altura: alturaPulo }); this.jogo = jogo; this.colocar(jogo.chao.plano.inicio) }
   colocar(p) {
     const y = p.y ?? this.jogo.chao.piso(p.x, p.z) ?? 0
     Object.assign(this.fisica, { x: p.x, y, z: p.z }); Object.assign(this.pos, this.fisica); Object.assign(this.publicada, this.pos)
@@ -29,6 +29,7 @@ export class Passo extends Movimento {
     return false
   }
   passo(dt, e, az) {
+    if (this.noChao) this.limiteAereo = this.jogo.efeitos.tem('vento') ? (e.correr ? 6.2 : 2.3) : (e.correr ? 4.2 : 1.7)
     super.passo(dt, e, az)
     if (this.bloqueado(this.pos.x, this.pos.z, this.pos.y)) Object.assign(this.pos, this.fisica)
     Object.assign(this.publicada, this.pos)
@@ -46,7 +47,15 @@ export class Passo extends Movimento {
     // a andar para na borda do deck; para descer dali, salta-se
     const cabe = (a, b) => { const h = this.piso(a, b, y); return h != null && !(!this.noChao && h > y + .02) && !(this.noChao && h < y - .9 && this.jogo.chao.rampa(a, b) == null) && !this.bloqueado(a, b, this.noChao ? max(h, y - .05) : y) }
     if (cabe(p.x, p.z)) this.livre = { x: p.x, z: p.z }
-    else if (!cabe(x, z)) { if (this.livre && cabe(this.livre.x, this.livre.z)) { p.x = this.livre.x; p.z = this.livre.z; this.vx = this.vz = this.velocidade = 0 } }
+    else if (!cabe(x, z)) {
+      // Na descida, uma coluna do deque pode ficar ao lado da sola.
+      // Permitir sair da quina, sem avançar sobre o fundo.
+      if (this.livre && cabe(this.livre.x, this.livre.z)) {
+        p.x = this.livre.x; p.z = this.livre.z; this.vx = this.vz = this.velocidade = 0
+      } else if (this.jogo.chao.agua(p.x, p.z, y) > FUNDO || this.piso(p.x,p.z,y) > y + DEGRAU) {
+        p.x = x; p.z = z
+      }
+    }
     else {
       const dx = p.x - x, dz = p.z - z
       if (abs(dx) >= abs(dz) ? cabe(x + dx, z) : !cabe(x, z + dz) && cabe(x + dx, z)) p.z = z; else if (cabe(x, z + dz)) p.x = x; else { p.x = x; p.z = z }
@@ -117,7 +126,7 @@ export class JogoCasa {
   passo(dt, e = {}, az = 0) {
     if (e.voltar || e.repor) { this.voltar(true); return }
     dt = max(0, min(dt, .05)); this.tempo += dt; const m = this.mov, ef = this.efeitos; ef.passo(dt)
-    m.correr = ef.tem('vento') ? 6.2 : 4.2; m.andar = ef.tem('vento') ? 2.3 : 1.7; m.altura = ef.tem('mola') ? 2.3 : alturaPulo
+    m.correr = ef.tem('vento') ? A_PE.correr * 1.35 : A_PE.correr; m.andar = ef.tem('vento') ? A_PE.andar * 1.35 : A_PE.andar; m.altura = ef.tem('mola') ? 2.3 : alturaPulo
     if (this.pesca.fase) {
       if (e.x || e.z || e.saltar) this.largar(); else e = { ...e, x: 0, z: 0 }
       if (e.pescar && this.pesca.puxar(this.cana) === 'fuga') this.emitir('fugiu')

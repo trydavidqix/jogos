@@ -90,7 +90,7 @@ export function criarPoseAgil(heroi){
         apontar(cotovelo,-s*.5,-.35,.8,rolo)
       }
     }
-    corpo.limitar(dt)
+    corpo.limitar(dt,m.noChao&&!modo&&!parede&&d<.002)
     if(d>0)modelo.position.y-=d*(antes-heroi.alturaOlhos*.17)
     if(peixe){
       // O corpo segue o arco do salto, a rodar pelo meio.

@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import {altura,suave,limitar} from './plano.js'
 export function posicao(j){
@@ -44,6 +45,7 @@ export function criarCamera(){
       const corte=!anterior||j.eventos.includes('voltar')||anterior!==modo&&[modo,anterior].some(m=>['especial','mini','voo','rastro','sinos'].includes(m))
       const k=corte?1:1-Math.exp(-dt*(modo==='mini'?12:6))
       anterior=modo
+      orbitar(o,a,p,j,modo)
       cam.position.lerp(o,k);olha.lerp(a,k)
       cam.lookAt(olha);cam.updateMatrixWorld()
       dist=limitar(cam.position.distanceTo(olha),1,18)

@@ -41,7 +41,7 @@ it('percurso de teclado, da trilha até o facho, sem alterar o estado', () => {
   expect(j.eventos.filter(v=>v.tipo==='traca')).toHaveLength(9)
   andar(j,MIRANTE)
   for (let i=0; i<420; i++) {
-    j.passo(dt,{z:1,correr:true,saltar:i===0,planar:i===19})
+    j.passo(dt,{z:1,correr:true,saltar:i===0,planar:j.mov.podePlanar})
     if (i>19 && j.mov.noChao) break
   }
   expect(j.argolas.size).toBe(5)

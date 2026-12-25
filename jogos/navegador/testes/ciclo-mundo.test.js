@@ -48,7 +48,7 @@ test('a câmera a pé preserva a vista ao andar de lado e para trás',()=>{
   for(const entrada of [{x:1,z:0},{x:0,z:-1}]){
     for(let i=0;i<96;i++){
       const e=i<65?entrada:{}
-      const az=Math.atan2(camera.position.x-m.pos.x,camera.position.z-m.pos.z)
+      const az=Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z)
       m.passo(1/60,e,rumo.ler(e,az))
       seguimento.atualizar(1/60,{ativo:false},{},1)
     }

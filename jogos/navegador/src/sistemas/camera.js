@@ -331,7 +331,9 @@ export function criarSeguimento(camera,orbita,mundo,mov){
       else if(mov.impacto>7.4)pouso=1
       else if(pouso)pouso=pouso<.001?0:pouso*exp(-dt*9)
       altura+=((mov.noChao||voo.ativo||mov.nadando?y:y-.35)-altura)*(1-exp(-dt*(10-6*pouso)))
-      agora.set(x,altura,z)
+      // Filtrar o deslocamento lateral, sem acumular atraso em trocas de área.
+      const k=aPe&&!inicial&&Math.hypot(x-ant.x,z-ant.z)<1 ? 1-exp(-dt*22) : 1
+      agora.set(lerp(ant.x,x,k),altura,lerp(ant.z,z,k))
       v.subVectors(agora,ant);ant.copy(agora)
       camera.position.add(v);orbita.target.add(v)
       // O enquadramento panorâmico de chegada converge para o de caminhada.

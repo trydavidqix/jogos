@@ -53,7 +53,8 @@ test('a colisão de frente anula a velocidade contra um obstáculo',()=>{
 test('a trajetória da asa é independente da frequência de renderização',()=>{
   const percurso=hz=>{
     const v=new Voo(),m=new Travessia()
-    v.ligar(m)
+    m.pos.y=12;m.noChao=false;m.vy=-3
+    expect(v.ligar(m)).toBe(true)
     for(let i=0;i<hz*2;i++)v.passo(m,{x:.43,z:.2,segurarSalto:i<hz},1/hz)
     return {...m.pos,banco:v.banco,rumo:v.rumo}
   }

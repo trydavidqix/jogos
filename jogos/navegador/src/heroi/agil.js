@@ -34,9 +34,10 @@ export class Agil{
     this.dicaAte=this.sondarEm=0
   }
   get progresso(){return this.modo==='rolar'?min(1,this.t/ROLAR):this.trajeto?min(1,this.t/this.trajeto.dura):0}
-  ler({arranque=false,deslizar=false,saltar=false}){
+  ler({aPe=false,arranque=false,deslizar=false,saltar=false}){
     if(saltar)this.pulo=true
     this.arranque=!!arranque
+    this.fator=aPe?1:CORRIDA
     // Um toque vale um deslize: segurar a tecla não o repete.
     if(deslizar&&!this.deslizar)this.pedido=true
     if(!deslizar)this.pedido=false
@@ -114,7 +115,7 @@ export class Agil{
       this.pedido=false
       this.lado=-this.lado
       this.gastar(.12)
-      const v=max(m.velocidade,m.correr*CORRIDA*1.08)/m.velocidade
+      const v=max(m.velocidade,m.correr*this.fator*1.08)/m.velocidade
       m.vx*=v;m.vz*=v
     }
     this.correndo=this.arranque&&!this.cansado&&alvo>0&&!this.modo
@@ -132,7 +133,7 @@ export class Agil{
         return
       }
       // No ar, o embalo só se perde se o jogador puxar para trás.
-      if(this.correndo)alvo*=CORRIDA
+      if(this.correndo)alvo*=this.fator
       if(alvo&&frente>.3)alvo=max(alvo,min(v,m.correr*LIMITE))
       base(dt,alvo,rumo)
       return
@@ -143,8 +144,8 @@ export class Agil{
     }
     this.gastar(dt/FOLEGO)
     m.derrapa=false
-    const meta=alvo*CORRIDA
-    this.levar(m,dt,v<meta?min(meta,v+m.correr*3.4*dt):max(meta,v-m.correr*2*dt),rumo,7.5)
+    const meta=alvo*this.fator
+    this.levar(m,dt,v<meta?min(meta,v+m.correr*3.4*dt):max(meta,v-m.correr*2*dt),rumo,7)
   }
   // Um topo só serve se couber lá o corpo: quase plano e sem nada em cima.
   firme(m,x,z,h){

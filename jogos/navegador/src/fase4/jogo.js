@@ -353,7 +353,7 @@ export class JogoFase4 extends JogoFase3 {
       return
     }
     if (this.modo==='aviao') { this.voar(dt,e); return }
-    const abrir = e.planar && !m.noChao
+    const abrir = e.planar && (m.asa || m.podePlanar)
     const cavar = e.agir && this.feitos.has('pa') && !this.feitos.has('roda')
     m.passo(dt,{ ...e, saltar:abrir || e.saltar, correr:!cavar && e.correr },az)
     const p = m.pos

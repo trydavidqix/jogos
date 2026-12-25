@@ -32,8 +32,8 @@ function volumes(extras) {
 }
 
 class Travessia extends Movimento {
-  constructor(jogo,{andar=1.7,correr=4.2,colisores=[]}) {
-    super({andar,correr,raio:Infinity,altura:1.26})
+  constructor(jogo,{andar,correr,colisores=[]}) {
+    super({andar,correr,raio:Infinity,altura:1.26}); this.limiteAereo=4.2
     this.jogo=jogo
     this.volumes=volumes(colisores)
     this.colocar(INICIO)

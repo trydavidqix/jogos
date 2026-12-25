@@ -1,3 +1,4 @@
+import { comando, olharBicho } from '../sistemas/comando.js'
 // Página dos olhos de bicho: um bicho por visita, em primeira pessoa.
 import * as T from 'three'
 import { SOL, criarImagem } from '../fase1/luz.js'
@@ -12,7 +13,7 @@ import { giro } from './base.js'
 
 const { min, max, exp, sin, cos, PI, abs } = Math, bicho = new URLSearchParams(location.search).get('bicho')
 const abre = document.getElementById('abre'), diz = (t, p) => { if (import.meta.env.DEV) (window.tempos ??= []).push([t, performance.now() | 0]); document.getElementById('passo').textContent = t; abre.style.setProperty('--p', p + '%') }
-if (!Object.hasOwn(FASES, bicho)) { abre.remove(); escolher(document.getElementById('escolha')) } else await jogar()
+if (!Object.hasOwn(FASES, bicho)) { abre.remove(); escolher(document.getElementById('escolha')); requestAnimationFrame(function menu(){ comando(1/60); requestAnimationFrame(menu) }) } else await jogar()
 
 async function jogar() {
   const titulo = FASES[bicho].titulo; document.title = `O Segredo das Oito Ilhas • ${titulo}`; abre.querySelector('h1').textContent = titulo
@@ -36,10 +37,11 @@ async function jogar() {
   tela.addEventListener('pointerdown', () => { puxa = true; tela.focus(); if (!passeio.tela) tela.requestPointerLock?.()?.catch?.(() => {}) }); addEventListener('pointerup', () => { puxa = false })
   addEventListener('pointermove', (e) => { if (document.pointerLockElement === tela || puxa) { ratoX += max(-90, min(90, e.movementX)); ratoY += max(-90, min(90, e.movementY)) } })
   const tem = (...l) => +l.some((k) => teclas.has(k)), nova = (...l) => l.some((k) => novas.has(k))
-  function entrada() {
+  function entrada(dt) {
+    const [dx,dy] = olharBicho(dt)
     const e = {
       frente: tem('KeyW', 'ArrowUp') - tem('KeyS', 'ArrowDown'), vira: tem('KeyD', 'ArrowRight') - tem('KeyA', 'ArrowLeft'), sobe: tem('Space') - tem('KeyQ', 'KeyC'),
-      olhaX: ratoX * .0024, olhaY: ratoY * .0022, sentido: teclas.has('KeyV'), agir: teclas.has('KeyF'), agiu: nova('KeyF'), salta: nova('Space'), voltar: nova('KeyR'),
+      olhaX: ratoX * .0024 + dx, olhaY: ratoY * .0022 + dy, sentido: teclas.has('KeyV'), agir: teclas.has('KeyF'), agiu: nova('KeyF'), salta: nova('Space'), voltar: nova('KeyR'),
       passoX: +nova('KeyD', 'ArrowRight') - +nova('KeyA', 'ArrowLeft'), passoY: +nova('KeyW', 'ArrowUp') - +nova('KeyS', 'ArrowDown'),
     }
     ratoX = ratoY = 0; novas.clear(); return e
@@ -74,9 +76,10 @@ async function jogar() {
 
   let triangulos = 0, chamadas = 0
   function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, passeio)) return
     dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (passeio.tela && document.pointerLockElement) document.exitPointerLock()
     if (congelado) { hud.atualizar(jogo, 0, passeio); sons.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
-    tempo += dt; const semente = jogo.semente; jogo.passo(dt, entrada()); passeio.observar(dt); passeio.festa = false
+    tempo += dt; const semente = jogo.semente; jogo.passo(dt, entrada(dt)); passeio.observar(dt); passeio.festa = false
     for (const v of jogo.eventos) if (v.tipo === 'voltar' || v.tipo === 'inicio' || v.tipo === 'folhas') { hud.escurecer(); olho.pronto = false }
     jogo.eventos.length = 0; hud.atualizar(jogo, dt, passeio); sons.atualizar(jogo, dt); if (passeio.som) { sons.tocar(passeio.som); passeio.som = '' }
     olhos(dt); mundo.atualizar(pref.calmo ? tempo * .6 : tempo, dt, jogo, cam, alt); if (jogo.ondas) visao.ondas(jogo.sentido > .02 ? jogo.ondas(jogo.tempo) : [])

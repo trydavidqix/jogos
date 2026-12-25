@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import { N, PASSO, BANCA, ARENA } from './plano.js'
 export const GATO=.89
@@ -33,6 +34,7 @@ export function criarCamera(){
       }
       const k=inicio?1:1-Math.exp(-dt*7)
       inicio=false
+      orbitar(o,a,p,j)
       cam.position.lerp(o,k);olha.lerp(a,k)
       cam.lookAt(olha);cam.updateMatrixWorld()
       dist=cam.position.distanceTo(olha)

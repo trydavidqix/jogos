@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Página de A Minha Ilha: luz, chão, mar, casas, coisas, vizinhos, menino e raposa num só ciclo.
 import * as T from 'three'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
@@ -188,6 +189,7 @@ let antes = { chao: true, vy: 0, saltos: 0, angulo: m.angulo }, gesto = null, re
 const fazer = (g) => { gesto = g; resta = heroi.duracao?.(g) ?? .8 }, corNoite = new T.Vector3(.50, .62, .98), corDia = new T.Vector3(1, 1, 1), alvoSol = new T.Vector3()
 
 function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, passeio)) return
   conforto(); if (passeio.tela) { congelado = true; sons.congelar(passeio.som); passeio.som = ''; passeio.tempo(dt); return } congelado = false
   dt = max(0, min(dt, .05)); tempo += dt; const aPe = jogo.modo === 'pe'; let e = entradas.ler()
   if (aPe) jogo.passo(dt, e, pe.az); else {

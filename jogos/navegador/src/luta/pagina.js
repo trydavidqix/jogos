@@ -1,3 +1,4 @@
+import { comando, impacto as pulsar } from '../sistemas/comando.js'
 // Página principal da Luta de Legumes (minijogo da feira de Valdora — O Segredo das Oito Ilhas).
 // Câmera próxima (lutadores ~metade da altura da tela), preview 3D respirando ao lado do menu,
 // público variado com alguns sentados em potes reagindo aos golpes, impacto físico sem clarões
@@ -371,6 +372,7 @@ let camX = -0.78, camY = 0.96, camZ = 3.25, aprox = 0
 let tempo = 0, triangulos = 0, chamadas = 0
 
 function quadro(dt, desenhar = true) {
+  if (comando(dt, luta.estado, ritmo, hud.pausado)) return
   dt = min(0.05, Number.isFinite(dt) && dt > 0 ? dt : 1 / 60)
   lento = max(0, lento - dt)
   if (lento > 0 && !hud.pausado && !ritmo.p.calmo) dt *= 0.32
@@ -391,6 +393,7 @@ function quadro(dt, desenhar = true) {
 
       for (const ev of est.eventos) {
         if (ev.tipo === 'acerto') {
+          pulsar(ritmo.p, ev.defensor === 0)
           const forte = ev.combo === 3
           impacto[ev.defensor] = min(1, impacto[ev.defensor] + (ritmo.p.calmo ? 0.36 : (forte ? 0.95 : 0.62)))
           estica[ev.atacante] = min(1, estica[ev.atacante] + (ritmo.p.calmo ? 0.20 : (forte ? 0.72 : 0.45)))

@@ -111,7 +111,8 @@ test('nenhum atalho pula os requisitos do farol e o progresso persiste',()=>{
 test.each([-.6,-.001,0,.6])('a proteção do moinho mantém livre a saída da corrida em x=%f',x=>{
   const m=new Travessia(),v=new Voo(),f=new Fase(semDisco)
   m.mudarArea(null,{x,z:-31},Math.PI)
-  v.ligar(m)
+  m.noChao=false;m.pos.y=13;m.vy=-2
+  expect(v.ligar(m)).toBe(true)
   for(let i=0;i<230;i++){
     v.passo(m,{x:0,z:0},1/60)
     f.passo(m,v.ativo)
@@ -127,7 +128,8 @@ test('lanternas em ordem, arremesso no centro e aros do moinho',()=>{
   expect(f.medalhas).toBe(2)
   m.mudarArea(null,{x:0,z:-30},Math.PI)
   const v=new Voo()
-  v.ligar(m)
+  m.noChao=false;m.pos.y=13;m.vy=-2
+  expect(v.ligar(m)).toBe(true)
   for(let i=0;i<280;i++){v.passo(m,{x:0,z:0},1/60);f.passo(m,v.ativo)}
   expect(f.tem('prova3')).toBe(true)
 })
@@ -139,7 +141,7 @@ test.each([23.55,23.916,24,24.45])('a volta a nado da pista do Jardim não prend
   expect(m.noChao).toBe(true)
   expect(m.quedas).toBe(0)
 })
-test.each([1.95,3.2])('as cinco plataformas do Jardim são alcançáveis a %i m/s',vel=>{
+test.each([1.95,3.2,5.6])('as cinco plataformas do Jardim são alcançáveis a %i m/s',vel=>{
   const m=new Travessia(),f=new Fase(semDisco)
   m.mudarArea(null,{x:24,z:-7.1},0)
   m.correr=vel;m.andar=vel*.4

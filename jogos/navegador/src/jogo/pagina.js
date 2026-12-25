@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Entrada do jogo: a ilha-maquete, onde se escolhe a fase ou um passeio.
 import * as T from 'three'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
@@ -75,7 +76,7 @@ addEventListener('keydown', (e) => {
 // Ao voltar com o botão do navegador, a página pode vir da memória com o registo antigo.
 addEventListener('pageshow', (e) => { if (e.persisted) { estado = lerJogo(); desenhar() } })
 let arrasta = null, giroMao = 0
-tela.addEventListener('pointerdown', (e) => { arrasta = e.clientX; tela.setPointerCapture(e.pointerId) })
+tela.addEventListener('pointerdown', (e) => { arrasta = e.clientX; if (e.isTrusted) tela.setPointerCapture(e.pointerId) })
 tela.addEventListener('pointermove', (e) => { if (arrasta !== null) { giroMao -= (e.clientX - arrasta) * .005; arrasta = e.clientX } })
 tela.addEventListener('pointerup', () => { arrasta = null })
 
@@ -94,6 +95,7 @@ const luzDaHora = { noite: 1 - passo(5.5, 8, hora) * (1 - passo(17.5, 20.5, hora
 const v = new T.Vector3(), alvo = new T.Vector3(0, 2.6, 0)
 let giro = null, chamadas = 0, triangulos = 0
 function quadro(dt, mostra = true) {
+  if (comando(dt)) return
   dt = min(.05, dt); tempo += dt
   const l = LUGARES[escolhido], centro = l.id === 'geada', quer = (centro ? .5 : atan2(l.x, l.z)) + giroMao
   giroMao *= arrasta === null ? exp(-dt * .5) : 1
