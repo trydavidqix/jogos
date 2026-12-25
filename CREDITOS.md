@@ -12,6 +12,7 @@ Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta 
 Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
+Efeitos originais de virar bicho no mapa em `jogos/navegador/public/mapa/sons/forma-*.mp3` gerados com OpenAI Sound. Edição, níveis e ciclo de vento com JavaScript e FFmpeg.
 Efeitos originais do Reino da ilha em `jogos/navegador/public/mapa/sons/reino-*.mp3` gerados com OpenAI Sound, editados e mixados com FFmpeg e JavaScript.
 Alternativas de escuta em `jogos/navegador/public/mapa/novos/` geradas com OpenAI Sound, com edição de duração, timbre e volume para comparação em `sons.html`.
 Efeitos e ambientes originais em `jogos/navegador/public/mapa/sons/` e `jogos/navegador/public/mapa/acoes/` gerados com OpenAI Sound para O Segredo das Oito Ilhas. Edição de níveis, cortes, sobreposições e emendas para reprodução contínua com FFmpeg e NumPy. O mapa usa o segundo conjunto para os 48 eventos do catálogo antes reproduzidos a partir de `public/audio/`. A restrição do acervo antigo continua registrada acima.

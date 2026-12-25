@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 85%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 88%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -8,7 +8,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 |---|---:|---:|---|
 | História, fase por fase | 40 | 13 de 14 • **93%** | █████████░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
-| Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
+| Mapa aberto | 12 | 7 de 7 • **100%** | ██████████ |
 | Minijogos extra | 8 | 5 de 5 • **100%** | ██████████ |
 | Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
 | Animais | 8 | 6 de 6 • **100%** | ██████████ |
@@ -40,14 +40,14 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Treze tipos de arma
 - [ ] Movimento mais humano
 
-### Mapa aberto • 71%
+### Mapa aberto • 100%
 - [x] Oito ilhas no visual pintado
 - [x] Chefes e inimigos
 - [x] Noite com lobos
 - [x] Kart, barco e nave
 - [x] História e missões secundárias
-- [ ] Voo rasante no mapa
-- [ ] Formas de animal no mapa
+- [x] Voo rasante no mapa, como falcão
+- [x] Formas de animal no mapa: urso, raposa, golfinho e falcão, com 12 marcas (Tab)
 
 ### Minijogos extra • 100%
 - [x] Batalha contra multidões
@@ -95,7 +95,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 5. **Fase 12, Abismo Esquecido.** Feita e aprovada. Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.** Feito e aprovado. Oito lanternas, a última linha e a vez de voltar.
 7. **Um jogo só.** Feito e aprovado, com botão de volta no mapa aberto e em Virar bicho. Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
-8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. Por fazer: o voo rasante e as formas de animal no mapa.
+8. **Olhos de bicho.** Feito e aprovado: abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. O voo rasante e as formas de animal no mapa também feitos e aprovados.
 9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
 10. **A Minha Ilha.** Criador de mapas feito e aprovado: um clique põe uma casa, segurar faz uma torre, com 12 peças secretas, 8 vizinhos e recados a pé. O Reino (`reino.html`) também feito e aprovado: seis terras com adivinhas e segredos, ajudantes, melhorias e o Grande Farol.
 11. **Acabamento.** Fluidez, créditos e jogo completo com a criança.

@@ -258,7 +258,7 @@ export class Agil{
         this.modo='golfinho'
         this.t=0
         this.gastar(.1)
-        m.vy=5.1
+        m.vy=5.1*(m.saltoMar??1)
         m.vx*=1.12;m.vz*=1.12
         m.apice=m.fisica.y
         m.fracaoSalto=.2
