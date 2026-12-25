@@ -90,6 +90,16 @@ Cenário e texturas da bancada e do herói (`public/heroi/tecidos`) feitos por c
 
 - [Infernal Magma Hound](https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46), de Yury Misiyuk, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Brasa, o cão de lava; malha reduzida.
 
+## Trilha sonora do jogo de navegador
+
+Músicas de **Komiku**, em domínio público (CC0 1.0), baixadas do archive.org em 2026-12-25 com o acordo do David. Cortadas em até 2:30, niveladas e comprimidas em Opus para `jogos/navegador/public/musica/`.
+
+- [It's time for adventure](https://archive.org/details/Komikuitstimeforadventure): `abertura` (Fouler l'horizon), `vila` (Le Grand Village), `mar` (Barque sur le lac), `piratas` (Pirates libertaires), `reino` (La Citadelle), `deserto` (Un désert), `vitoria-curta` (Trop la win).
+- [Volume 2](https://archive.org/details/Komiku-ItsTimeForAdventureVol2): `gelo` (Frozen Jungle), `luta` (Battle Theme), `fuga` (Fight, run, breath deeply), `chefe` (This one is tough), `final` (Victory).
+- [Volume 3](https://archive.org/details/Komiku01ChildhoodScene): `mapa` (Big person, tiny cities), `noite` (Childhood scene).
+- [A tale is never forgotten](https://archive.org/details/komiku-a-tale-is-never-forgotten): `floresta` (Walk in the forest).
+- [Incredible Kart Game](https://archive.org/details/komiku-incredible-kart-game): `kart` (Rock'n Roll Circuit).
+
 ## Povoamento do Mar de Âmbar
 
 Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
