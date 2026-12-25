@@ -1,5 +1,6 @@
 // Som de uma página de fase, com os volumes e o limite escolhidos no painel de conforto.
 import { criarMistura } from '../sistemas/mistura.js'
+import { pedirSom, largarSom } from '../sistemas/contexto-som.js'
 
 /**
  * criarSons(mistura, saida) -> { atualizar(jogo, dt), desligar(), congelar?() }; acoes: nomes que vivem em /mapa/acoes.
@@ -13,7 +14,7 @@ export function audioDaPagina(p, criarSons, preparar, acoes) {
   function ativar() {
     if (!window.AudioContext || document.hidden) return
     if (!ctx) {
-      try { ctx = new AudioContext() } catch { return }
+      ctx = pedirSom(); if (!ctx) return
       if (p) {
         limite = ctx.createDynamicsCompressor(); limite.knee.value = 6; limite.ratio.value = 14; limite.attack.value = .003
         limite.connect(ctx.destination); limitar()
@@ -42,7 +43,7 @@ export function audioDaPagina(p, criarSons, preparar, acoes) {
     congelar(nome, lago) { if (!mix) return; limitar(); som?.congelar?.(); mix.ajustar({ bosque: lago ? .2 : .1, riacho: lago ? .22 : 0 }); if (nome) mix.tocar(nome, .36) },
     desligar() {
       window.removeEventListener('keydown', ativar, true); window.removeEventListener('pointerdown', ativar, true); document.removeEventListener('visibilitychange', visibilidade)
-      som?.desligar(); ctx?.close().catch(() => {})
+      som?.desligar(); limite?.disconnect?.(); if (ctx) largarSom()
     },
   }
 }
