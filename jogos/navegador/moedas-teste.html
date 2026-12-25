@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova de Moedas e Ganhos • O Segredo das Oito Ilhas</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #87cfe0;
+    color: #fff6de;
+    font: 600 14px / 1.4 system-ui, sans-serif;
+  }
+  canvas#tela { display: block; width: 100%; height: 100%; }
+  .barra {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    max-width: min(95vw, 940px);
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(11, 38, 46, 0.9);
+    border: 1.5px solid rgba(255, 224, 152, 0.48);
+    box-shadow: 0 10px 26px rgba(4, 18, 26, 0.42);
+  }
+  .barra button {
+    font: inherit;
+    color: #fff8e2;
+    background: #175d57;
+    border: 1.5px solid rgba(255, 224, 152, 0.42);
+    border-radius: 10px;
+    padding: 6px 11px;
+    cursor: pointer;
+  }
+  .barra button:hover { background: #1f7b73; }
+  .barra button[aria-pressed="true"] { background: #c97727; border-color: #ffe299; }
+  .info {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #ffe29f;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="hud"></div>
+<div class="barra" role="toolbar" aria-label="Controles de teste">
+  <button type="button" id="ir-circulo">Ver círculo</button>
+  <button type="button" id="ir-trilha">Ver trilha</button>
+  <button type="button" id="ir-arco">Ver arco (ponte)</button>
+  <button type="button" id="ir-salto">Ver salto</button>
+  <button type="button" id="pescar">Pescar peixe</button>
+  <button type="button" id="vender">Vender bolsa</button>
+  <button type="button" id="novo-dia">Novo dia</button>
+  <button type="button" id="calmo" aria-pressed="false">Modo calmo</button>
+  <div class="info" id="info">WASD move · Espaço pula · carregando…</div>
+</div>
+<script type="module">
+  import * as T from 'three'
+  import { Ganhos, precoDe } from './src/sistemas/ganhos.js'
+  import { criarMoedas } from './src/sistemas/moedas.js'
+  import { criarPainelIlha } from './src/sistemas/painel-ilha.js'
+  import * as relevo from './src/mapa/relevo.js'
+  import * as lugares from './src/mapa/lugares.js'
+  import { PEIXES } from './src/mar/plano.js'
+
+  const tela = document.getElementById('tela')
+  const renderer = new T.WebGLRenderer({ canvas: tela, antialias: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.05
+  renderer.info.autoReset = false
+
+  const cena = new T.Scene()
+  cena.background = new T.Color(0x9bd7e6)
+  cena.fog = new T.Fog(0x9bd7e6, 38, 125)
+
+  const cam = new T.PerspectiveCamera(55, 1, 0.1, 220)
+  cena.add(new T.HemisphereLight(0xdff5ff, 0x3b6e52, 0.95))
+  const sol = new T.DirectionalLight(0xfff1d2, 2.1)
+  sol.position.set(22, 34, 18)
+  cena.add(sol)
+
+  // Terreno simples colorido do relevo real + água + pontes
+  {
+    const { lado, linhas, passo, x0, z0, alturas } = relevo
+    const s = 2
+    const nx = Math.floor((lado - 1) / s)
+    const nz = Math.floor((linhas - 1) / s)
+    const geo = new T.PlaneGeometry(nx * s * passo, nz * s * passo, nx, nz)
+    geo.rotateX(-Math.PI / 2)
+    const p = geo.attributes.position
+    const cores = new Float32Array(p.count * 3)
+    const c = new T.Color()
+    for (let i = 0; i < p.count; i++) {
+      const gx = (i % (nx + 1)) * s
+      const gz = Math.floor(i / (nx + 1)) * s
+      const wx = x0 + gx * passo
+      const wz = z0 + gz * passo
+      const h = alturas[gz * lado + gx]
+      p.setXYZ(i, wx, h, wz)
+      c.setHex(h < 0.12 ? 0x45929f : h < 0.65 ? 0xe5ca8e : h < 4.5 ? 0x6ea85b : 0x9b8e75)
+      cores[i * 3] = c.r; cores[i * 3 + 1] = c.g; cores[i * 3 + 2] = c.b
+    }
+    geo.setAttribute('color', new T.BufferAttribute(cores, 3))
+    geo.computeVertexNormals()
+    cena.add(new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })))
+
+    const mar = new T.Mesh(
+      new T.PlaneGeometry(180, 180).rotateX(-Math.PI / 2),
+      new T.MeshStandardMaterial({ color: 0x267e96, roughness: 0.25, transparent: true, opacity: 0.82 })
+    )
+    mar.position.set(0, 0, -20)
+    cena.add(mar)
+
+    // Pontes simples para ver os arcos de moedas sobre cada ponte
+    const matPonte = new T.MeshStandardMaterial({ color: 0xa66a3c, roughness: 0.85 })
+    for (const pt of relevo.pontes) {
+      const comp = pt.fim - pt.inicio + 1
+      const meio = (pt.inicio + pt.fim) * 0.5
+      const m = new T.Mesh(new T.BoxGeometry(2.3, 0.2, comp), matPonte)
+      m.position.set(pt.x + pt.u * meio, relevo.alturaPonte(pt, meio) - 0.1, pt.z + pt.v * meio)
+      m.rotation.y = Math.atan2(pt.u, pt.v)
+      cena.add(m)
+    }
+  }
+
+  // Boneco simples de teste
+  const heroi = new T.Group()
+  const corpo = new T.Mesh(new T.CapsuleGeometry(0.28, 0.55, 6, 12), new T.MeshStandardMaterial({ color: 0xe66840, roughness: 0.6 }))
+  corpo.position.y = 0.58
+  heroi.add(corpo)
+  cena.add(heroi)
+
+  const ganhos = new Ganhos({ guardar: null })
+  const moedas = criarMoedas(cena, { altura: relevo.piso, jaApanhou: (id) => ganhos.jaApanhou(id) })
+  const painel = criarPainelIlha({ raiz: document.getElementById('hud'), relevo, lugares })
+
+  const pos = { x: 0, y: relevo.piso(0, 2) ?? 1.25, z: 2 }
+  let vy = 0
+  let noChao = true
+  let angulo = Math.PI
+  let xp = 120
+  let calmo = false
+  let peixeIdx = 0
+
+  const teclas = new Set()
+  addEventListener('keydown', (e) => {
+    teclas.add(e.code)
+    if (e.code === 'Space' && noChao) { vy = 6.8; noChao = false }
+  })
+  addEventListener('keyup', (e) => teclas.delete(e.code))
+
+  function teleporte(tipo) {
+    const alvo = moedas.itens.find((m) => m.grupo === tipo && !ganhos.jaApanhou(m.id)) ?? moedas.itens.find((m) => m.grupo === tipo)
+    if (!alvo) return
+    pos.x = alvo.x
+    pos.z = alvo.z + 2.6
+    pos.y = relevo.piso(pos.x, pos.z) ?? alvo.y
+    vy = 0
+    noChao = true
+    angulo = Math.atan2(alvo.x - pos.x, alvo.z - pos.z)
+  }
+
+  document.getElementById('ir-circulo').onclick = () => teleporte('circulo')
+  document.getElementById('ir-trilha').onclick = () => teleporte('trilha')
+  document.getElementById('ir-arco').onclick = () => teleporte('arco')
+  document.getElementById('ir-salto').onclick = () => teleporte('salto')
+
+  document.getElementById('pescar').onclick = (e) => {
+    const peixe = PEIXES[peixeIdx++ % PEIXES.length]
+    const coube = ganhos.guardar(peixe.id, 1)
+    if (coube) {
+      xp += 20
+      painel.ganhar({ item: peixe.nome, xp: 20, posicaoEcra: { x: e.clientX, y: e.clientY - 24 } })
+    }
+  }
+  document.getElementById('vender').onclick = (e) => {
+    const total = ganhos.venderTudo()
+    if (total > 0) painel.ganhar({ moedas: total, posicaoEcra: { x: e.clientX, y: e.clientY - 24 } })
+  }
+  document.getElementById('novo-dia').onclick = () => {
+    ganhos.novoDia()
+    moedas.repor((id) => ganhos.jaApanhou(id))
+  }
+  document.getElementById('calmo').onclick = (e) => {
+    calmo = !calmo
+    document.body.classList.toggle('calmo', calmo)
+    moedas.definirCalmo(calmo)
+    e.currentTarget.setAttribute('aria-pressed', String(calmo))
+  }
+
+  function ajustar() {
+    renderer.setSize(innerWidth, innerHeight, false)
+    cam.aspect = innerWidth / innerHeight
+    cam.updateProjectionMatrix()
+  }
+  addEventListener('resize', ajustar)
+  ajustar()
+
+  const info = document.getElementById('info')
+  const marcas = [
+    { x: 0, z: -63, tipo: 'fase' },
+    { x: -6, z: 2, tipo: 'casa' },
+    { x: -23, z: -17, tipo: 'animal' },
+    { x: 23, z: 6, tipo: 'pesca' },
+  ]
+  const estadoPainel = {
+    x: 0, z: 0, angulo: Math.PI,
+    moedas: 0, bolsa: 0, bolsaMax: ganhos.bolsaMax, xp,
+    objetivo: { texto: 'Juntar moedas nas ilhas', feito: 0, total: moedas.total, x: 0, z: -32 },
+    marcas,
+    escondido: false,
+  }
+
+  let ult = performance.now(), tempo = 0, acum = 0, quadros = 0, coletadas = 0
+  function quadro(agora) {
+    requestAnimationFrame(quadro)
+    const dt = Math.min(0.05, (agora - ult) / 1000)
+    ult = agora
+    tempo += dt
+
+    const girar = (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) - (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0)
+    const andar = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0)
+    angulo += girar * dt * 2.4
+    if (andar) {
+      const nx = pos.x + Math.sin(angulo) * andar * dt * 8.5
+      const nz = pos.z + Math.cos(angulo) * andar * dt * 8.5
+      if (relevo.piso(nx, nz) != null) { pos.x = nx; pos.z = nz }
+    }
+    const chao = relevo.piso(pos.x, pos.z) ?? 0
+    if (!noChao) {
+      vy -= 18 * dt
+      pos.y += vy * dt
+      if (pos.y <= chao) { pos.y = chao; vy = 0; noChao = true }
+    } else {
+      pos.y = chao
+    }
+    heroi.position.set(pos.x, pos.y, pos.z)
+    heroi.rotation.y = angulo
+
+    const t0 = performance.now()
+    const pegou = moedas.passo(dt, pos, tempo)
+    acum += performance.now() - t0
+    for (let i = 0; i < pegou.length; i++) {
+      if (ganhos.apanhar(pegou[i], 1)) {
+        coletadas++
+        xp += 5
+        painel.ganhar({ moedas: 1, xp: 5 })
+      }
+    }
+
+    estadoPainel.x = pos.x
+    estadoPainel.z = pos.z
+    estadoPainel.angulo = angulo
+    estadoPainel.moedas = ganhos.moedas
+    estadoPainel.bolsa = ganhos.totalBolsa
+    estadoPainel.xp = xp
+    estadoPainel.objetivo.feito = coletadas
+    painel.passo(dt, estadoPainel)
+
+    cam.position.set(pos.x - Math.sin(angulo) * 7.5, pos.y + 4.4, pos.z - Math.cos(angulo) * 7.5)
+    cam.lookAt(pos.x, pos.y + 1.0, pos.z)
+
+    renderer.info.reset()
+    renderer.render(cena, cam)
+    if (++quadros >= 45) {
+      info.textContent = `WASD move · Espaço pula · ${moedas.total} moedas (${moedas.triangulos} tris) · passo: ${(acum / quadros).toFixed(3)} ms · chamadas cena: ${renderer.info.render.calls} · 1 sardinha=${precoDe('sardinha')} / marlim=${precoDe('marlim')}`
+      acum = 0; quadros = 0
+    }
+  }
+  requestAnimationFrame(quadro)
+</script>
+</body>
+</html>
