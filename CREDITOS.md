@@ -130,3 +130,7 @@ Modelos do Sketchfab, licença [CC BY 4.0](https://creativecommons.org/licenses/
 ## Arquipélago Celestial • Fase 10
 
 Ilhas, criaturas, voo, nuvens, instrumentos e desenhos originais do projeto. Reutiliza a vegetação, as texturas e os materiais já creditados, o menino, a raposa e os efeitos do acervo do jogo.
+
+## Final no Porto
+
+Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do projeto. Reutiliza a aldeia, as plantas, as pedras, os materiais e os guardiões das fases anteriores, já creditados.

@@ -130,7 +130,8 @@ Ordem proposta, pela `HISTORIA.md`:
 - [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons. O conforto já está nas fases 1 a 9 (o da fase 6 aprovado em 2026-12-24).
 - [x] 8. Coração Vulcânico (válvula, corrida de carrinhos, enigmas, besouros, Brasa): `fase8.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
 - [x] 9. Cordilheira de Cristal (trotinete em miniatura, helicóptero, sinos e braseiro, ponte de gelo, flocos, Lobo da geada): `fase9.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons.
-- [ ] 10 em diante. As rotas dos guardiões que faltam, do Arquipélago Celestial ao Abismo Esquecido, e o final no Porto.
+- [x] 10 a 12. Arquipélago Celestial, Deserto dos Ecos e Abismo Esquecido: `fase10.html`, `fase11.html` e `fase12.html`. Aprovadas pelo David em 2026-12-24 e 2026-12-25. Falta ouvir os sons.
+- [x] Final no Porto (oito lanternas, ondas do cais, farol, linhas dos guardiões, convite à raposa e festa): `final.html`. Aprovado pelo David em 2026-12-25. Falta ouvir os sons.
 
 ## 10. As 14 brincadeiras que o David escolheu
 Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. Cada fase ganha uma brincadeira forte, com regra, arte, sons e nomes nossos. Os posts são inspiração: nenhum ficheiro, personagem, marca ou código deles entra sem licença que o permita.

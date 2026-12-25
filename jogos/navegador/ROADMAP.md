@@ -1,12 +1,12 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 71%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 73%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
 | Parte | Peso | Feito | |
 |---|---:|---:|---|
-| História, fase por fase | 40 | 12 de 14 • **86%** | █████████░ |
+| História, fase por fase | 40 | 13 de 14 • **93%** | █████████░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
 | Minijogos extra | 8 | 2 de 5 • **40%** | ████░░░░░░ |
@@ -17,7 +17,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 
 ## O que está feito e o que falta
 
-### História, fase por fase • 86%
+### História, fase por fase • 93%
 - [x] Fase 1: Porto das Velas
 - [x] Fase 2: Bosque de Âmbar
 - [x] Fase 3: Catedral de Nácar
@@ -30,7 +30,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Fase 10: Arquipélago Celestial
 - [x] Fase 11: Deserto dos Ecos
 - [x] Fase 12: Abismo Esquecido
-- [ ] Final no Porto
+- [x] Final no Porto (`final.html`)
 - [ ] Cena final em vídeo
 
 ### Menino: corpo, roupas e movimento • 80%
@@ -93,7 +93,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 3. **Montar animais.** Feito: 18 montarias. Os bichos que brincam, rolam e descansam vivem no oásis da fase 11.
 4. **Fase 11, Deserto dos Ecos.** Feita e aprovada. Caça ao tornado, já com casa e montaria.
 5. **Fase 12, Abismo Esquecido.** Feita e aprovada. Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
-6. **Final no Porto.**
+6. **Final no Porto.** Feito e aprovado. Oito lanternas, a última linha e a vez de voltar.
 7. **Um jogo só.** Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
 8. **Olhos de bicho.** Abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. Também o voo rasante e as formas de animal no mapa.
 9. **Movimento mais humano.** Andar, correr, parar e ficar quieto, ajustados com estudos de movimento real.
