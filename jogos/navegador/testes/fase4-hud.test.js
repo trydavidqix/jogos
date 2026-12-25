@@ -3,6 +3,20 @@ import { expect, it, vi } from 'vitest'
 import { criarHud, criarSonsFase4 } from '../src/fase4/hud.js'
 import { JogoFase4 } from '../src/fase4/jogo.js'
 
+it('a dica da vala espera três segundos e desaparece ao sair',()=>{
+  const j=new JogoFase4(), raiz=document.createElement('main'), hud=criarHud(raiz)
+  const texto=()=>raiz.querySelector('.f1-teclas').textContent
+  Object.assign(j.mov.pos,{x:.16,z:-42.58})
+  hud.atualizar(j,1)
+  expect(texto()).not.toContain('diagonal')
+  hud.atualizar(j,2.1)
+  expect(texto()).toContain('diagonal')
+  j.mov.pos.x+=3
+  hud.atualizar(j,1/60)
+  expect(texto()).not.toContain('diagonal')
+  hud.desligar()
+})
+
 it('HUD sinaliza a traça fora da tela, mostra progresso e remove ouvintes', () => {
   const j = new JogoFase4(), raiz = document.createElement('div'), hud = criarHud(raiz)
   const atualizar = () => hud.atualizar(j,1/60,0)

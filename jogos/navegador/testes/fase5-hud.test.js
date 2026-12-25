@@ -3,6 +3,19 @@ import { expect, test, vi } from 'vitest'
 import { criarHud, criarSonsFase5, sintetizar } from '../src/fase5/hud.js'
 import { JogoFase5 } from '../src/fase5/jogo.js'
 
+test('fuga avisa sobre Shift e só desliza depois de soltar e apertar de novo',()=>{
+  const j=new JogoFase5(), raiz=document.createElement('main'), hud=criarHud(raiz)
+  j.marcar('molinete')
+  const passo=deslizar=>j.passo(1/60,{saltar:j.modo==='cena',deslizar})
+  passo(true);passo(true)
+  hud.atualizar(j,1/60)
+  expect(raiz.querySelector('.f1-teclas').textContent).toContain('Shift')
+  expect(j.corrida.escorrega).toBe(0)
+  passo(false);passo(true)
+  expect(j.corrida.escorrega).toBeGreaterThan(0)
+  hud.desligar()
+})
+
 test('bússola, dica, aviso fora de quadro, fim e reinício',()=>{
   const j=new JogoFase5(), raiz=document.createElement('main')
   const hud=criarHud(raiz), achar=s=>raiz.querySelector(s)

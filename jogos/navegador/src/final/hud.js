@@ -38,7 +38,11 @@ export function criarHud(el){
   $('.f1-fim button').onclick=()=>{try{localStorage.setItem('volta-semente',JSON.stringify((JSON.parse(localStorage.getItem('volta-v1'))?.seed??0)+1));localStorage.removeItem('volta-v1')}catch{}location.reload()}
   let anterior='',viu=false,fala='praca',duracao=0,chave='',ecoa=0
   return {atualizar(j,dt){
-    if(anterior!==j.modo){anterior=j.modo;if(falas[j.modo]&&j.modo!=='farol'){fala=j.modo;duracao=5.2}else duracao=0}
+    if(anterior!==j.modo){
+      anterior=j.modo
+      const pracaAcesa=j.modo==='praca'&&j.luzes.some(Boolean)
+      if(falas[j.modo]&&j.modo!=='farol'&&!pracaAcesa){fala=j.modo;duracao=5.2}else duracao=0
+    }
     duracao-=dt;ecoa-=dt
     for(const e of j.eventos){if(['todas','farol','no','linha'].includes(e)){fala=e;duracao=5};if(e==='falso'||e==='eco')ecoa=.3}
     if(!viu&&j.modo==='farol'&&j.facho>1.5&&!j.no){viu=true;fala='farol';duracao=5}

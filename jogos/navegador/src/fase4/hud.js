@@ -87,7 +87,7 @@ export function criarHud(raiz,conforto=null) {
   const papel = $('.f1-papel'), rosa = $('.f1-rosa'), seta = $('.f4-seta'), fim = $('.f1-fim'), mira = $('.f4-mira')
   const [engrenagens,conchas] = el.querySelectorAll('.f4-pecas'), teclas = $('.f1-teclas'), meta = $('strong')
   const metros = $('.f1-missao span'), agulha = $('.f1-fio b'), linha = $('.f1-fio i'), sons = audioDaPagina(conforto,(m,s) => criarSonsFase4(m,criarMotores(s,m)),preparar,acoes)
-  let atual, desligar, resta = 0, voo = 0, leu = false
+  let atual, desligar, resta = 0, voo = 0, vala = 0, leu = false
   $('button').onclick = () => atual.reiniciar()
   function mostrar({tipo}) {
     if (tipo==='inicio') { leu = false; voo = 0 }
@@ -125,7 +125,8 @@ export function criarHud(raiz,conforto=null) {
         if (!conchas.hidden) preencher(conchas.children[i],j.conchas[i])
       }
       resta -= dt; papel.hidden = resta<=0 || j.terminada
-      const t = dica(j,voo); teclas.hidden = !t; texto(teclas,t)
+      vala = !voa && j.mov.noChao && hypot(p.x-.16,p.z+42.58)<1.9 ? vala+dt : 0
+      const t = vala>3 && vala<9 ? 'Segure Shift, corra e pule na diagonal!' : dica(j,voo); teclas.hidden = !t; texto(teclas,t)
       el.lastElementChild.style.opacity = suave(0,.19,min(j.retorno,.46-j.retorno))
       if (j.terminada && fim.hidden) texto(fim.querySelector('p'),
         `Cata-ventos ${j.cataventos.size}/${CATAVENTOS.length}  ·  Torrões ${j.torroes.size}/${TORROES.length}  ·  Argolas ${j.argolas.size}/${ARGOLAS.length}`)

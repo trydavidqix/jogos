@@ -344,7 +344,8 @@ export class JogoFase2 {
     if (this.roda<1) return alvo('roda','Encontre a roda',p.z>-51?entrada[1]:p.z>-58?entrada[2]:RODA)
     if (this.ponte<1) return alvo('ponte','A ponte está baixando',cabeceira)
     if (p.x>saida.x) return alvo('ponte','Atravesse a ponte',p.x>cabeceira.x+1?cabeceira:saida)
-    return alvo('mirante','Chegue à varanda',MIRANTE)
+    const contorno=p.z<-60&&p.x>-30
+    return alvo('mirante','Chegue à varanda',contorno?{x:-27,z:-59}:MIRANTE)
   }
 
   apoiosMoveis(dt) {

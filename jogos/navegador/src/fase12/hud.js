@@ -49,7 +49,16 @@ function corrida(el){
       if(e==='partida')diz('Corre!')
     }
     if(g.fase==='conta'&&g.t<1.8)diz(g.base?'De novo, com calma':'Espaço pula. J, K e L desenham',.1)
-    tempo-=dt;$('.grito').hidden=tempo<=0
+    tempo-=dt
+    if(tempo<=0&&g.fase==='corre'){
+      const proximo=g.pista.find(o=>o.s>g.s&&!g.desenhos.some(d=>d.id===o.id))
+      if(proximo&&proximo.s-g.s<=DESENHA[0]){
+        const nome={pedra:'Pedra',vao:'Vão curto',buraco:'Buraco largo',muro:'Muro',chuva:'Chuva'}[proximo.tipo]
+        if(proximo.tipo in FERRAMENTA)diz(nome+' · Desenhe com J, K ou L',.1)
+        else if(!g.y)diz(nome+' · Pule com Espaço',.1)
+      }
+    }
+    $('.grito').hidden=tempo<=0
     const perto=g.pista.some(o=>o.tipo in FERRAMENTA&&o.s>g.s&&o.s-g.s<=DESENHA[0]&&!g.desenhos.some(x=>x.id===o.id))
     $('.kits').classList.toggle('perto',perto);d.forEach((n,i)=>n.classList.toggle('olhe',g.pista_dica===i))
     $('.eu').style.left=limitar(g.s/GIZ.fim,0,1)*100+'%';$('.feltro').style.left=limitar(g.apagador/GIZ.fim,-.02,1)*100+'%'

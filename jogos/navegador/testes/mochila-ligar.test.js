@@ -74,11 +74,22 @@ it.each([1,2,3,4,5])('fase %i • recarregar antes do primeiro marco não duplic
   expect(new Coleta(n).estado().cheia).toBe(2)
 })
 
+it.each(fases)('fase %i • B deixa o quadro chegar à pausa de áudio, sem avançar a fase', async n => {
+  const a=await simular(n)
+  tecla(TECLA)
+  expect(a.passo()).toBe(false)
+  expect(a.guia.tela).toBe('mochila')
+  a.guia.tempo(1/60)
+  expect(a.guia.tela).toBe('mochila')
+  tecla('Escape')
+  expect(a.guia.tela).toBe('')
+})
+
 it('B pausa, fecha com B, Esc e botão, e não desvia as teclas de outros painéis', async () => {
   const a = await simular(1)
   a.ir(0)
   tecla(TECLA)
-  expect(a.passo()).toBe(true)
+  expect(a.guia.tela).toBe('mochila')
   a.ir(1)
   expect(a.painel.d.apanhados).toBe(1)
   a.callbacks.aoComer('maca')
