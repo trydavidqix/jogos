@@ -9,7 +9,24 @@ import { TIPOS_ARMA, nivelMaximoDe, porTipoNivel } from '../armas/catalogo.js'
 
 const EFEITO_DURA_PADRAO = {
   vento: 60, mola: 60, brilho: 90, ima: 60, pluma: 60, cores: 90,
+  bolhas: 75, estrelas: 75, pequeno: 75, brasas: 75, neve: 75, gigante: 75,
 }
+
+const NOME_ILHA = {
+  porto: 'Porto das Velas',
+  forte: 'Forte da Ressaca',
+  valdora: 'Reino de Valdora',
+  floresta: 'Floresta dos Antigos',
+  forja: 'Coração Vulcânico',
+  geada: 'Cordilheira de Cristal',
+  celeste: 'Arquipélago Celestial',
+  ecos: 'Deserto dos Ecos',
+  viagem: 'Pratos da viagem',
+}
+
+const ORDEM_ILHAS = [
+  'porto', 'forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos', 'viagem',
+]
 
 // Desenhos SVG estáticos (sem emojis e sem nenhum dado externo interpolado)
 const SVGS = {
@@ -29,6 +46,12 @@ const SVGS = {
   ef_ima: '<svg viewBox="0 0 48 48" fill="none" stroke="#a8463c" stroke-width="5" stroke-linecap="round"><path d="M13 12v14a11 11 0 0 0 22 0V12"/><path stroke="#3f6f96" d="M13 10v6M35 10v6"/></svg>',
   ef_pluma: '<svg viewBox="0 0 48 48" fill="none" stroke="#3f6f96" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#f6e6c0" d="M38 10C22 10 12 22 10 38c14-2 26-10 28-28Z"/><path d="M10 38L34 14"/></svg>',
   ef_cores: '<svg viewBox="0 0 48 48" fill="none" stroke-width="4.5" stroke-linecap="round"><path stroke="#a8463c" d="M8 34a16 16 0 0 1 32 0"/><path stroke="#e8b64a" d="M13 34a11 11 0 0 1 22 0"/><path stroke="#3f6f96" d="M18 34a6 6 0 0 1 12 0"/></svg>',
+  ef_bolhas: '<svg viewBox="0 0 48 48" fill="none" stroke="#3f6f96" stroke-width="3"><circle cx="19" cy="28" r="9" fill="#d8edf6"/><circle cx="32" cy="18" r="6" fill="#d8edf6"/><circle cx="29" cy="34" r="4" fill="#d8edf6"/></svg>',
+  ef_estrelas: '<svg viewBox="0 0 48 48" fill="#e8b64a" stroke="#7a4a2c" stroke-width="2.2" stroke-linejoin="round"><path d="M24 6l4 10 11 1-8 7 2 11-9-5-9 5 2-11-8-7 11-1Z"/></svg>',
+  ef_pequeno: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.6"><path fill="#a8463c" d="M10 26c0-9 6-14 14-14s14 5 14 14H10Z"/><rect x="19" y="26" width="10" height="12" rx="3" fill="#f6e6c0"/></svg>',
+  ef_brasas: '<svg viewBox="0 0 48 48" fill="#e87a30" stroke="#7a2c1c" stroke-width="2.5" stroke-linejoin="round"><path d="M24 7c7 8 12 14 12 22a12 12 0 1 1-24 0c0-6 3-11 7-15 0 4 2 6 5 6 0-5 1-9 0-13Z"/></svg>',
+  ef_neve: '<svg viewBox="0 0 48 48" fill="none" stroke="#3f6f96" stroke-width="3.2" stroke-linecap="round"><path d="M24 8v32M10 16l28 16M38 16L10 32"/></svg>',
+  ef_gigante: '<svg viewBox="0 0 48 48" fill="none" stroke="#7a4a2c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 38V10M14 20l10-10 10 10"/></svg>',
   // Pratos (usados cheios ou em silhueta)
   pr_espetinho: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linecap="round"><path d="M8 40L40 8"/><ellipse cx="18" cy="30" rx="6" ry="4" transform="rotate(-45 18 30)" fill="#3f6f96"/><ellipse cx="26" cy="22" rx="6" ry="4" transform="rotate(-45 26 22)" fill="#e8b64a"/><ellipse cx="33" cy="15" rx="5" ry="3.5" transform="rotate(-45 33 15)" fill="#a8463c"/></svg>',
   pr_salada: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><path fill="#3f6f96" d="M8 24h32c-2 11-9 16-16 16S10 35 8 24Z"/><circle cx="17" cy="20" r="6" fill="#a8463c"/><circle cx="26" cy="17" r="6" fill="#e8b64a"/><circle cx="33" cy="21" r="5" fill="#5e8d46"/></svg>',
@@ -36,11 +59,26 @@ const SVGS = {
   pr_assado: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><ellipse cx="24" cy="32" rx="18" ry="8" fill="#d7be8f"/><path fill="#a8463c" d="M12 28c0-9 6-14 13-14 8 0 12 6 12 13 0 4-5 7-13 7s-12-2-12-6Z"/><path stroke="#f6e6c0" stroke-width="3" d="M35 23h7"/></svg>',
   pr_suco: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linejoin="round"><path fill="#e8b64a" d="M14 14h20l-3 26H17Z"/><path d="M28 14l5-8"/><circle cx="15" cy="14" r="5" fill="#5e8d46"/></svg>',
   pr_bolo: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linejoin="round"><path fill="#f6e6c0" d="M10 22h28v16H10Z"/><path fill="#a8463c" d="M10 22c0-5 6-8 14-8s14 3 14 8H10Z"/><path stroke="#3f6f96" stroke-width="3" d="M10 30h28"/><circle cx="24" cy="12" r="3" fill="#e8b64a"/></svg>',
+  pr_caldo: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><path fill="#3f6f96" d="M7 22h34c-1 12-8 17-17 17S8 34 7 22Z"/><ellipse cx="24" cy="22" rx="17" ry="5" fill="#4f9468"/><circle cx="19" cy="13" r="3" fill="#a8d8ec"/><circle cx="29" cy="11" r="2.5" fill="#a8d8ec"/></svg>',
+  pr_torta: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linejoin="round"><path fill="#e8b64a" d="M8 26l16-14 16 14v11H8Z"/><path fill="#c88636" d="M8 26h32v5H8Z"/><circle cx="24" cy="18" r="3" fill="#a8463c"/></svg>',
+  pr_ensopado: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><path fill="#7a4a2c" d="M8 23h32c-1 11-8 16-16 16S9 34 8 23Z"/><ellipse cx="24" cy="23" rx="16" ry="5" fill="#c47a44"/><path fill="#a8463c" d="M18 19c0-4 3-6 6-6s6 2 6 6Z"/></svg>',
+  pr_churrasco: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linecap="round"><path d="M9 38L39 10"/><ellipse cx="21" cy="27" rx="8" ry="5" transform="rotate(-42 21 27)" fill="#a8463c"/><path fill="#d83c28" d="M30 14c4 1 6 4 5 8-3 1-6-1-7-4Z"/></svg>',
+  pr_geleia: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linejoin="round"><rect x="13" y="16" width="22" height="23" rx="6" fill="#5e3a7a"/><rect x="15" y="10" width="18" height="6" rx="2" fill="#e8b64a"/><circle cx="24" cy="27" r="4" fill="#d8e8f8"/></svg>',
+  pr_suspiro: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><ellipse cx="24" cy="34" rx="16" ry="5" fill="#3f6f96"/><path fill="#fff8ea" d="M12 31c0-6 4-10 9-10 1-5 7-7 11-3 5 1 7 6 5 13Z"/></svg>',
+  pr_doce: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><ellipse cx="24" cy="34" rx="16" ry="5" fill="#d8be88"/><circle cx="18" cy="27" r="6" fill="#8e4a24"/><circle cx="30" cy="27" r="6" fill="#8e4a24"/><circle cx="24" cy="19" r="6" fill="#c8863c"/></svg>',
+  pr_viagem: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5" stroke-linejoin="round"><path fill="#e8b64a" d="M9 24h30v14H9Z"/><path fill="#3f6f96" d="M9 24c0-6 6-10 15-10s15 4 15 10Z"/><circle cx="17" cy="21" r="3" fill="#a8463c"/><circle cx="24" cy="18" r="3" fill="#e8b64a"/><circle cx="31" cy="21" r="3" fill="#5e3a7a"/></svg>',
   // Fallback de itens caso `icones[tipo]` falte
   it_padrao: '<svg viewBox="0 0 48 48" fill="none" stroke="#5b341c" stroke-width="2.6"><circle cx="24" cy="26" r="14" fill="#e8b64a"/></svg>',
   it_peixe: '<svg viewBox="0 0 48 48" fill="none" stroke="#2f4f6b" stroke-width="2.6" stroke-linejoin="round"><path fill="#3f6f96" d="M8 24c7-11 19-11 26-3l8-6v18l-8-6c-7 8-19 8-26-3Z"/><circle cx="16" cy="22" r="2.2" fill="#f6e6c0"/></svg>',
   it_concha: '<svg viewBox="0 0 48 48" fill="none" stroke="#6d3a2c" stroke-width="2.5" stroke-linejoin="round"><path fill="#e8cfa2" d="M24 10c11 0 17 8 15 19-2 6-8 9-15 9s-13-3-15-9C7 18 13 10 24 10Z"/><path d="M24 38V11M24 38l-9-22M24 38l9-22"/></svg>',
   it_madeira: '<svg viewBox="0 0 48 48" fill="none" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"><path fill="#8e5b38" d="M8 22l30-8 3 9-30 8Z"/><path fill="#7a4a2c" d="M9 30l30-4 1 9-30 4Z"/><path stroke="#d8b67c" stroke-width="3" d="M22 17v21M29 15v22"/></svg>',
+  it_alga: '<svg viewBox="0 0 48 48" fill="none" stroke="#1e523a" stroke-width="3" stroke-linecap="round"><path d="M16 40c-4-9 4-15 0-26M24 40c4-10-4-16 0-28M32 40c-4-8 4-14 1-24"/></svg>',
+  it_queijo: '<svg viewBox="0 0 48 48" fill="none" stroke="#6b4218" stroke-width="2.5" stroke-linejoin="round"><path fill="#eab848" d="M8 32l24-18 8 10v12H8Z"/><circle cx="22" cy="29" r="3" fill="#b87c24"/><circle cx="31" cy="26" r="2.5" fill="#b87c24"/></svg>',
+  it_cogumelo: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2d18" stroke-width="2.5"><path fill="#b84632" d="M10 25c0-9 6-14 14-14s14 5 14 14H10Z"/><rect x="19" y="25" width="10" height="14" rx="4" fill="#f6e6c0"/><circle cx="19" cy="18" r="2.5" fill="#f6e6c0"/><circle cx="28" cy="17" r="2.5" fill="#f6e6c0"/></svg>',
+  it_pimenta: '<svg viewBox="0 0 48 48" fill="none" stroke="#5a1c14" stroke-width="2.5" stroke-linecap="round"><path fill="#c83024" d="M14 16c6-2 16 4 22 14 2 4-1 8-6 6-9-4-17-9-19-16Z"/><path stroke="#3d7a32" stroke-width="3.5" d="M14 16c-2-4-1-7 2-9"/></svg>',
+  it_amora: '<svg viewBox="0 0 48 48" fill="#462b68" stroke="#261638" stroke-width="2.2"><circle cx="24" cy="22" r="5"/><circle cx="18" cy="26" r="5"/><circle cx="30" cy="26" r="5"/><circle cx="21" cy="33" r="5"/><circle cx="27" cy="33" r="5"/><path fill="none" stroke="#3d7a32" stroke-width="3" d="M19 15l5 3 5-3M24 12v5"/></svg>',
+  it_nuvem: '<svg viewBox="0 0 48 48" fill="#fff8ec" stroke="#7a6852" stroke-width="2.5"><path d="M12 34h24a8 8 0 0 0 1-16 10 10 0 0 0-19-2 8 8 0 0 0-6 18Z"/></svg>',
+  it_tamara: '<svg viewBox="0 0 48 48" fill="none" stroke="#4f2a14" stroke-width="2.4"><path stroke="#b88844" stroke-width="3" d="M14 12c6 2 14 2 20 0"/><ellipse cx="18" cy="27" rx="5.5" ry="9" fill="#884420"/><ellipse cx="30" cy="27" rx="5.5" ry="9" fill="#884420"/><ellipse cx="24" cy="31" rx="5.5" ry="8.5" fill="#a2582c"/></svg>',
 }
 
 const parserSvg = typeof DOMParser !== 'undefined' ? new DOMParser() : null
@@ -59,8 +97,22 @@ function criarSvg(chave, classe = '') {
   return el
 }
 
+function chavePratoSvg(idReceita) {
+  const id = String(idReceita || '').toLowerCase()
+  if (SVGS[`pr_${id}`]) return `pr_${id}`
+  if (/caldo|mare/.test(id)) return 'pr_caldo'
+  if (/viagem|ilhas/.test(id)) return 'pr_viagem'
+  if (/torta|feira/.test(id)) return 'pr_torta'
+  if (/ensopado|raiz/.test(id)) return 'pr_ensopado'
+  if (/churrasco|vulcao/.test(id)) return 'pr_churrasco'
+  if (/geleia|neve/.test(id)) return 'pr_geleia'
+  if (/suspiro|nuvem/.test(id)) return 'pr_suspiro'
+  if (/doce|dunas/.test(id)) return 'pr_doce'
+  return 'pr_moqueca'
+}
+
 function criarPratoSvg(idReceita, silhueta = false) {
-  const el = criarSvg(`pr_${idReceita}`, silhueta ? 'cp-silhueta' : '')
+  const el = criarSvg(chavePratoSvg(idReceita), silhueta ? 'cp-silhueta' : '')
   if (silhueta && el.querySelectorAll) {
     el.querySelectorAll('*').forEach((n) => {
       if (n.getAttribute('fill') && n.getAttribute('fill') !== 'none') n.setAttribute('fill', '#4b3120')
@@ -93,8 +145,9 @@ function modoCalmo() {
   return Boolean(document.body && document.body.classList.contains('calmo'))
 }
 
-/** Cria e controla o HUD e os 4 ecrãs da casa do Porto das Velas. */
-export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, aoMelhorar, som } = {}) {
+/** Cria e controla o HUD e os 4 ecrãs da casa (Porto das Velas e demais ilhas). */
+export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, aoMelhorar, som, ilha = 'porto' } = {}) {
+  const ilhaAtual = typeof ilha === 'string' && ilha ? ilha : 'porto'
   const cont = criarNo('div', 'cp-raiz')
   raiz.appendChild(cont)
 
@@ -423,7 +476,14 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
 
   function desenharCozinha(selFoco = '') {
     tituloEl.textContent = 'Cozinha'
-    contTag.textContent = `${mochila.receitas.length} / ${RECEITAS.length}`
+    // No Porto conta só os 6 pratos do Porto; nas outras ilhas mostra o progresso geral do caderno
+    if (ilhaAtual === 'porto') {
+      const recPorto = RECEITAS.filter((r) => (r.ilha || 'porto') === 'porto')
+      const descPorto = recPorto.filter((r) => mochila.receitas.includes(r.id)).length
+      contTag.textContent = `${descPorto} / ${recPorto.length}`
+    } else {
+      contTag.textContent = `${mochila.receitas.length} / ${RECEITAS.length}`
+    }
     contTag.hidden = false
 
     const grid = criarNo('div', 'cp-cozinha-grid')
@@ -495,9 +555,13 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
       }
     }
 
-    // Grade de ingredientes disponíveis (COMIDA = 8 itens)
-    const ingGrade = criarNo('div', 'cp-ing-grade')
-    for (const tipo of COMIDA) {
+    // Grade de ingredientes disponíveis (base + ilha atual + qualquer ingrediente trazido de outra ilha)
+    const ingsVisiveis = COMIDA.filter((tipo) => {
+      const ilh = ITENS[tipo]?.ilha
+      return !ilh || ilh === 'porto' || ilh === ilhaAtual || mochila.tem(tipo) > 0 || panela.includes(tipo)
+    })
+    const ingGrade = criarNo('div', ingsVisiveis.length > 8 ? 'cp-ing-grade muitos' : 'cp-ing-grade')
+    for (const tipo of ingsVisiveis) {
       const naPanela = panela.filter((x) => x === tipo).length
       const disp = Math.max(0, mochila.tem(tipo) - naPanela)
       const btn = criarNo('button', 'cp-slot')
@@ -553,39 +617,65 @@ export function criarPaineis(raiz, { mochila, armas, icones = {}, aoCozinhar, ao
 
     esq.append(pTopo, areaRet, ingGrade, btnCoz)
 
-    // Direita: caderno com as 6 receitas
+    // Direita: caderno agrupado por ilha (ilha atual primeiro; outras só quando tiverem >= 1 prato descoberto)
     const caderno = criarNo('div', 'cp-caderno')
     caderno.append(criarNo('div', 'cp-caderno-tit', 'Caderno de receitas'))
     const listaRec = criarNo('div', 'cp-rec-lista')
 
+    const porIlha = new Map()
     for (const r of RECEITAS) {
-      const desc = mochila.receitas.includes(r.id)
-      const lin = criarNo('div', desc ? 'cp-rec-item descoberta' : 'cp-rec-item')
-      const rEsq = criarNo('div', 'cp-rec-esq')
-      const pratoBox = criarNo('div', 'cp-rec-prato')
-      pratoBox.append(criarPratoSvg(r.id, !desc))
-      rEsq.append(pratoBox, criarNo('span', 'cp-rec-nome', desc ? r.nome : '???'))
+      const g = r.ilha || 'porto'
+      if (!porIlha.has(g)) porIlha.set(g, [])
+      porIlha.get(g).push(r)
+    }
+    const chavesIlha = [
+      ilhaAtual,
+      ...ORDEM_ILHAS.filter((k) => k !== ilhaAtual),
+      ...[...porIlha.keys()].filter((k) => k !== ilhaAtual && !ORDEM_ILHAS.includes(k)),
+    ]
 
-      const rIngs = criarNo('div', 'cp-rec-ings')
-      if (desc) {
-        for (const t of r.com) {
-          const m = criarNo('span', 'cp-mini-ing')
-          m.append(criarIconeItem(t, icones))
-          rIngs.append(m)
+    for (const gIlha of chavesIlha) {
+      const receitasGrupo = porIlha.get(gIlha)
+      if (!receitasGrupo || !receitasGrupo.length) continue
+      const temDescoberta = receitasGrupo.some((r) => mochila.receitas.includes(r.id))
+      if (gIlha !== ilhaAtual && !temDescoberta) continue
+
+      const cabIlha = criarNo(
+        'div',
+        gIlha === ilhaAtual ? 'cp-rec-ilha atual' : 'cp-rec-ilha',
+        NOME_ILHA[gIlha] || gIlha,
+      )
+      listaRec.append(cabIlha)
+
+      for (const r of receitasGrupo) {
+        const desc = mochila.receitas.includes(r.id)
+        const lin = criarNo('div', desc ? 'cp-rec-item descoberta' : 'cp-rec-item')
+        const rEsq = criarNo('div', 'cp-rec-esq')
+        const pratoBox = criarNo('div', 'cp-rec-prato')
+        pratoBox.append(criarPratoSvg(r.id, !desc))
+        rEsq.append(pratoBox, criarNo('span', 'cp-rec-nome', desc ? r.nome : '???'))
+
+        const rIngs = criarNo('div', 'cp-rec-ings')
+        if (desc) {
+          for (const t of r.com) {
+            const m = criarNo('span', 'cp-mini-ing')
+            m.append(criarIconeItem(t, icones))
+            rIngs.append(m)
+          }
+        } else {
+          for (const t of r.pista) {
+            const m = criarNo('span', 'cp-mini-ing')
+            m.append(criarIconeItem(t, icones))
+            rIngs.append(m)
+          }
+          const faltam = Math.max(0, r.com.length - r.pista.length)
+          for (let k = 0; k < faltam; k++) {
+            rIngs.append(criarNo('span', 'cp-mini-ing duvida', '?'))
+          }
         }
-      } else {
-        for (const t of r.pista) {
-          const m = criarNo('span', 'cp-mini-ing')
-          m.append(criarIconeItem(t, icones))
-          rIngs.append(m)
-        }
-        const faltam = Math.max(0, r.com.length - r.pista.length)
-        for (let k = 0; k < faltam; k++) {
-          rIngs.append(criarNo('span', 'cp-mini-ing duvida', '?'))
-        }
+        lin.append(rEsq, rIngs)
+        listaRec.append(lin)
       }
-      lin.append(rEsq, rIngs)
-      listaRec.append(lin)
     }
 
     caderno.append(listaRec)

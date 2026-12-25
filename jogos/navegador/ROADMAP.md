@@ -1,6 +1,6 @@
 # Roadmap do jogo completo
 
-Retrato de 25 de dezembro de 2026. **O jogo está a 77%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 79%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
@@ -10,7 +10,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
 | Minijogos extra | 8 | 3 de 5 • **60%** | ██████░░░░ |
-| Coletar, casa e checkpoint | 10 | 4 de 6 • **67%** | ███████░░░ |
+| Coletar, casa e checkpoint | 10 | 5 de 6 • **83%** | ████████░░ |
 | Animais | 8 | 5 de 6 • **83%** | ████████░░ |
 | Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
 | Juntar e acabar | 8 | 3 de 7 • **43%** | ████░░░░░░ |
@@ -56,12 +56,12 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] A Minha Ilha: reino
 - [ ] A Minha Ilha: criador de mapas
 
-### Coletar, casa e checkpoint • 67%
+### Coletar, casa e checkpoint • 83%
 - [x] Melhorar armas com peixes, conchas e peças de chefe
 - [x] Cada fase guarda onde parou
 - [ ] Mochila única para todas as fases
 - [x] Comida: apanhar, cozinhar e comer
-- [ ] Casa em cada ilha, que serve de checkpoint (1 de 8: Porto das Velas)
+- [x] Casa em cada ilha, que serve de checkpoint (8 de 8; `casa.html?ilha=<id>`)
 - [x] Baú para guardar as coisas
 
 ### Animais • 83%

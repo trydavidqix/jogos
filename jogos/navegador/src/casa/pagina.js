@@ -3,7 +3,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
 import { criarCamera } from '../fase1/camera.js'
-import { uni } from '../fase1/materiais.js'
+import { uni, carregarMateriais } from '../fase1/materiais.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { criarCana } from '../heroi/cana.js'
@@ -15,23 +15,32 @@ import { ligarGuia } from '../conforto/ligar.js'
 import { audioDaPagina } from '../conforto/audio.js'
 import { carregarPecas } from './pecas.js'
 import { criarPaineis } from './paineis.js'
-import { criarCeu, criarMar, criarRede } from './fora.js'
+import { criarCeu, criarMar, criarRede, CEU } from './fora.js'
 import { criarSonsCasa, preparar, acoes } from './sons.js'
 import { Mochila, TIPOS } from './regras.js'
-import { Chao, SALA } from './plano.js'
+import { Chao, SALA, planoDe } from './plano.js'
+import { CASAS, ilhaDe, guardar } from './ilhas.js'
+import { criarVizinhos } from './vizinhos.js'
 import { JogoCasa } from './jogo.js'
-import { Passeio, retomar, SAVE } from './ritmo.js'
+import { Passeio, retomar } from './ritmo.js'
 
-const { min, max, exp, atan2, sin, cos, PI } = Math, IDADE = 2
+const { min, max, exp, atan2, sin, cos, abs, PI } = Math, IDADE = 2, ILHA = ilhaDe(location.search), casa = CASAS[ILHA] ?? null
+if (casa) { document.title = `O Segredo das Oito Ilhas • ${casa.titulo}`; document.querySelector('#abre h1').textContent = casa.titulo; document.getElementById('tela').setAttribute('aria-label', casa.titulo) }
 const abre = document.getElementById('abre'), corte = document.getElementById('corte'), seta = document.getElementById('seta'), agulha = seta.querySelector('svg'), rumo = seta.querySelector('span')
 const diz = (t, p) => { document.getElementById('passo').textContent = t; abre.style.setProperty('--p', p + '%') }
 const tela = document.getElementById('tela'), renderer = new T.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: 'high-performance', stencil: false })
 renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.info.autoReset = false
-const cena = new T.Scene(), luz = criarLuz(cena, renderer), hemi0 = luz.hemi.intensity, sol0 = luz.sol.intensity, ceu = criarCeu(luz.ceu), mar = criarMar(); cena.fog = null; cena.add(mar)
+const cena = new T.Scene(), luz = criarLuz(cena, renderer), hemi0 = luz.hemi.intensity, sol0 = luz.sol.intensity, ceu = criarCeu(luz.ceu, casa?.ceu ?? CEU), mar = criarMar(casa?.ceu ?? CEU, casa ? 16 : 18.6); cena.fog = null; cena.add(mar)
+if (casa) { mar.visible = casa.mar != null; mar.position.y = casa.mar ?? 0; luz.sol.color.multiply(new T.Color(...casa.sol)); cena.fog = new T.Fog(new T.Color().setRGB(...casa.ceu.borda), 34, 230) }
 const chegaHeroi = carregarHeroi(renderer, IDADE), chegaRaposa = carregarRaposa().catch((e) => { console.warn('raposa', e); return null })
-const chegaChao = fetch('/casa/chao.bin').then((r) => { if (!r.ok) throw new Error('chao.bin ' + r.status); return r.arrayBuffer() }); diz('Varrendo a areia', 15)
-const pecas = await carregarPecas(T, GLTFLoader); cena.add(pecas.grupo); const rede = criarRede(pecas.pontos.cama.y); cena.add(rede); diz('Acendendo o fogão', 60)
-const chao = new Chao(await chegaChao), heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Pondo a mesa', 88)
+const chegaChao = fetch(casa ? `/casa/${ILHA}.bin` : '/casa/chao.bin').then((r) => { if (!r.ok) throw new Error('chao.bin ' + r.status); return r.arrayBuffer() }); diz('Varrendo a areia', 15)
+const chao = new Chao(await chegaChao, planoDe(ILHA)), extra = casa ? await Promise.all([import('./pecas-ilha.js'), import('./terreno.js'), import('./moradores.js'), carregarMateriais(renderer, new GLTFLoader()), import('./arredores.js').catch((e) => { console.warn('arredores', e); return null })]) : null
+const pecas = casa ? await extra[0].carregarPecasIlha(T, GLTFLoader, ILHA, (x, z) => chao.piso(x, z, 1.4)) : await carregarPecas(T, GLTFLoader); cena.add(pecas.grupo); const rede = casa ? null : criarRede(pecas.pontos.cama.y); if (rede) cena.add(rede); diz('Acendendo o fogão', 60)
+const terreno = extra?.[1].criarTerreno(ILHA), morador = casa ? await extra[2].criarMorador(ILHA, extra[3], (x, z) => chao.piso(x, z, 1.4)) : null, arredores = extra?.[4]?.criarArredores(T, ILHA) ?? null
+if (casa) { cena.add(terreno.grupo, morador.grupo); pecas.colisores.push(morador.colisor)
+  const pedra = casa.chaoTipo === 'pedra', livre = (x, z) => { const h = chao.terra(x, z), y = chao.piso(x, z, 3); return (h == null || (y != null && y < h + .06)) && !(abs(x - 2.5) < 1.5 && z < 0) && !(pedra && Math.hypot(x - 2.5, z - 2.5) < 11) && !pecas.colisores.some((c) => c.r ? Math.hypot(x - c.x, z - c.z) < c.r : x > c.x0 - .1 && x < c.x1 + .1 && z > c.z0 - .1 && z < c.z1 + .1) }
+  terreno.livrar(livre); cena.add((await criarVizinhos(ILHA, livre, casa.terreno)).grupo); if (arredores) cena.add(arredores.grupo) }
+const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Pondo a mesa', 88)
 
 // A casa vem com a luz pintada. Fica quase toda como foi pintada e só um pouco recebe sol, sombra e lanternas.
 const pintados = []
@@ -40,11 +49,11 @@ pecas.grupo.traverse((o) => {
   if (o.material.isMeshBasicMaterial && o.material.map) { const m = o.material, n = new T.MeshLambertMaterial({ map: m.map, emissiveMap: m.map, emissive: 0xffffff, side: m.side, alphaTest: m.alphaTest }); n.color.setScalar(.3); pintados.push(n); o.material = n; o.receiveShadow = true }
   else o.castShadow = o.receiveShadow = true
 })
-const pref = preferencias(), armas = new InventarioArmas(), mochila = new Mochila({ armas })
+const pref = preferencias(), armas = new InventarioArmas(), mochila = new Mochila({ armas, ilha: ILHA })
 const cana = criarCana(cena, heroi); cana.mostrar(false)
 // só móveis: paredes e corrimões já vêm no chão medido
 const moveis = pecas.colisores.filter((c) => c.r != null || min(c.x1 - c.x0, c.z1 - c.z0) > .36)
-const jogo = new JogoCasa({ chao, mochila, pontos: pecas.pontos, volumes: moveis, cana }), passeio = new Passeio(jogo, pref); if (pref.iniciado) retomar(passeio, ler(SAVE))
+const jogo = new JogoCasa({ chao, mochila, pontos: pecas.pontos, volumes: moveis, cana }), passeio = new Passeio(jogo, pref); if (pref.iniciado) retomar(passeio, ler(guardar(ILHA)))
 const vista = criarCamera(tela, [], (x, z) => (chao.piso(x, z, 2) ?? -2), null, .9, (x, y, z) => chao.solido(x, y, z)), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
 const NL = min(5, pecas.luzes.length), pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffb95e, 0, 7, 1.7); cena.add(l); return l }), brilho = new T.PointLight(0xffe2a0, 0, 6, 1.6); cena.add(brilho)
@@ -90,9 +99,9 @@ function voar(dt) {
 }
 
 // ---- sons, ecrãs e teclas
-const sons = audioDaPagina(pref, criarSonsCasa, preparar, acoes); let cozinha = 0, bancada = 0, tampa = 0
+const sons = audioDaPagina(pref, (mix) => criarSonsCasa(mix, ILHA), preparar, acoes); let cozinha = 0, bancada = 0, tampa = 0
 const paineis = criarPaineis(document.getElementById('hud'), {
-  mochila, armas, icones, som: (n) => sons.tocar(preparar.includes(n) ? n : 'ui-click'),
+  mochila, armas, icones, ilha: ILHA, som: (n) => sons.tocar(preparar.includes(n) ? n : 'ui-click'),
   aoCozinhar(l) { const r = mochila.cozinhar(l); jogo.cozinhou(r); if (r.ok) cozinha = 7; return r },
   aoMelhorar(t) { const r = armas.melhorar(t); if (r) { bancada = 2.5; jogo.emitir('melhorou'); fotografarArmas() } return r },
 })
@@ -111,10 +120,11 @@ function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, i
 addEventListener('resize', medir); medir()
 
 const m = jogo.mov, olhoRaposa = { get pos() { return m.pos }, get angulo() { return m.angulo }, get noChao() { return m.noChao }, get velocidade() { return m.velocidade }, get vy() { return m.vy }, get vx() { return m.vx }, get vz() { return m.vz }, nadando: false, galeria: { bloqueado: (x, z) => m.bloqueado(x, z, m.pos.y) }, piso: (x, z) => m.piso(x, z, m.pos.y) ?? m.pos.y, get estado() { return m.estado }, get agil() { return null } }
+let contente = 0, tamanho = 1; const corNoite = casa ? new T.Color().setRGB(...casa.ceu.bordaN) : null, RASTOS = [['bolhas', .5, .5], ['estrelas', .14, .6], ['brasas', .04, .3], ['neve', .58, 1.1]]
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: m.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0, veu = 0, noite = mochila.noite ? 1 : 0, rasto = 0
 // Na sala e ao fogão não cabe uma câmera atrás do menino: olha-se de um ponto fixo, como para uma casa de bonecas.
 const fogao = pecas.pontos.fogao, alvo = new T.Vector3(), fixa = new T.PerspectiveCamera(), deOnde = new T.Vector3(), comoVia = new T.Quaternion()
-const PALCOS = [
+const PALCOS = casa ? [] : [
   { az: PI, luz: 7, dentro: (p, ja) => p.y > 2.4 && p.x > SALA.x0 && p.x < SALA.x1 && p.z > SALA.z0 + (ja ? .35 : .8) && p.z < SALA.z1, olho: (p) => [2.95 - (p.x - 2.75) * .12, 5, -4.15], meio: new T.Vector3(2.72, 3.75, -.5), peso: .6, fov: 50 },
   { az: -.5, luz: 0, dentro: (p, ja) => p.y > 2.4 && Math.hypot(p.x - fogao.x, p.z - fogao.z) < (ja ? 2 : 1.5), olho: () => [fogao.x - 2, fogao.y + 2.15, fogao.z + 3.7], meio: new T.Vector3(fogao.x + .5, fogao.y + 1.2, fogao.z), peso: .5, fov: 44 },
 ]
@@ -122,7 +132,7 @@ let palco = null, perto1 = 0, entrou = false, seguro = null; const foco = () => 
 function verPalco(dt) {
   const novo = PALCOS.find((q) => q.dentro(m.pos, q === palco && entrou))
   if (novo && (novo !== palco || !entrou)) { palco = novo; entrou = true; seguro = ultimo; perto1 = vePos.lengthSq() ? 0 : 1; deOnde.copy(vePos); comoVia.copy(veRumo) } else if (!novo) entrou = false
-  perto1 = entrou ? min(1, perto1 + dt * 2.2) : max(0, perto1 - dt * 2.2); if (entrou) vista.por(palco.az, .2); if (entrou || perto1) {
+  perto1 = entrou ? min(1, perto1 + dt * 2.2) : max(0, perto1 - dt * 2.2); if (entrou) vista.por(palco.az, .2); if (palco && (entrou || perto1)) {
     fixa.position.set(...palco.olho(m.pos)); alvo.set(m.pos.x, m.pos.y + .75, m.pos.z).lerp(palco.meio, palco.peso); fixa.lookAt(alvo); const s = perto1 * perto1 * (3 - 2 * perto1)
     if (entrou) { cam.position.copy(deOnde); cam.quaternion.copy(comoVia) }
     cam.position.lerp(fixa.position, s); cam.quaternion.slerp(fixa.quaternion, s); cam.fov += (palco.fov - cam.fov) * s; cam.updateProjectionMatrix(); cam.updateMatrixWorld()
@@ -151,7 +161,7 @@ function quadro(dt, desenhar = true) {
     if (v.tipo === 'cheia') paineis.cheio()
     if (v.tipo === 'abrir') abrir(v.ecra)
     if (v.tipo === 'pescou') { paineis.apanhou('peixe', 1); if (v.bonus) paineis.apanhou('concha', 1); fazer('festejar'); sorrir() }
-    if (v.tipo === 'prato') { solta(pecas.pontos.fogao, 40, null, 2.6); sorrir() }
+    if (v.tipo === 'prato') { contente = 6; solta(pecas.pontos.fogao, 40, null, 2.6); sorrir() }
     if (v.tipo === 'dormiu') { veu = 1.6; vista.por(m.angulo + PI, .2); noite = mochila.noite ? 1 : 0; fazer('espreguicar') }
     if (v.tipo === 'voltar') veu = .8
     if (v.tipo === 'fim') fazer('festejar')
@@ -175,8 +185,14 @@ function quadro(dt, desenhar = true) {
   cozinha = max(0, cozinha - dt); bancada = max(0, bancada - dt); tampa += ((paineis.aberto === 'bau' ? 1 : 0) - tampa) * (1 - exp(-dt * 6))
   pecas.atualizar(pref.calmo ? tempo * .4 : tempo, dt, { bauAberto: tampa, cozinhando: cozinha > 0 ? 1 : .35, melhorando: bancada > 0 ? 1 : 0, noite }); moverItens()
   if ((rasto += dt) > .05) { rasto = 0; if (ef.tem('cores') && m.velocidade > .5) solta({ x: p.x, y: p.y - .1, z: p.z }, 2, tempo * .6 % 1, .7); if (ef.tem('vento') && m.velocidade > 3) solta({ x: p.x, y: p.y - .25, z: p.z }, 1, .55, .5) }
+  if (casa) {
+    contente = max(0, contente - dt); morador.atualizar(pref.calmo ? tempo * .6 : tempo, dt, p, contente > 0); terreno.u.noite.value = noite; terreno.u.t.value = pref.calmo ? tempo * .4 : tempo
+    arredores?.atualizar(tempo, dt, { noite, calmo: !!pref.calmo, camera: cam }); cena.fog.color.setRGB(...casa.ceu.borda).lerp(corNoite, noite)
+    if (rasto === 0 && !pref.calmo) for (const [e2, tom, alto] of RASTOS) if (ef.tem(e2)) solta({ x: p.x + Math.random() * .6 - .3, y: p.y + alto, z: p.z + Math.random() * .6 - .3 }, 1, tom, .6)
+  }
+  const quer = ef.tem('gigante') ? 1.45 : ef.tem('pequeno') ? .55 : 1; tamanho += (quer - tamanho) * (1 - exp(-dt * 4)); if (abs(tamanho - 1) > .003) heroi.modelo.scale.multiplyScalar(tamanho)
   voar(dt); brilho.position.set(p.x, p.y + 1, p.z); brilho.intensity += ((ef.tem('brilho') ? 9 : 0) + (entrou ? palco.luz : 0) - brilho.intensity) * (1 - exp(-dt * 3))
-  for (const [i, l] of pontos.entries()) { const a = pecas.luzes[i]; if (!a) break; l.position.set(a.x, a.y, a.z); l.color.set(a.cor); l.distance = a.alcance; l.intensity = a.forca * (a.z > -2.6 && a.z < 1.4 ? 22 : .8 + 13 * noite) * (pref.calmo ? 1 : 1 + .06 * sin(tempo * 6 + i * 2)) }
+  for (const [i, l] of pontos.entries()) { const a = pecas.luzes[i]; if (!a) break; l.position.set(a.x, a.y, a.z); l.color.set(a.cor); l.distance = a.alcance; l.intensity = a.forca * (casa ? .5 + 11 * noite : a.z > -2.6 && a.z < 1.4 ? 22 : .8 + 13 * noite) * (pref.calmo ? 1 : 1 + .06 * sin(tempo * 6 + i * 2)) }
 
   // ecrãs, câmera e luz
   const { objetivo: o, perto } = jogo; seta.hidden = !!paineis.aberto || o.id === 'fim'; agulha.style.rotate = (atan2(o.x - p.x, p.z - o.z) + vista.az) + 'rad'; if (rumo.textContent !== o.texto) rumo.textContent = o.texto
@@ -184,7 +200,7 @@ function quadro(dt, desenhar = true) {
   paineis.pedido(!paineis.aberto && jogo.pedido && Math.hypot(p.x - pecas.pontos.fogao.x, p.z - pecas.pontos.fogao.z) < 4 ? jogo.pedido : null); paineis.efeitos(ef.ativos)
   if (e.olharX == null) e = { ...e, olharX: 0, olharY: 0 }; vista.atualizar(dt, m, 'pe', e); verPalco(dt); sons.atualizar(jogo, dt); if (passeio.som) { sons.tocar(passeio.som); passeio.som = '' }
   uni.t.value = tempo; luz.atualizar(tempo, heroi.modelo.position, cam); luz.sol.intensity = sol0 * (1 - .93 * noite); luz.hemi.intensity = hemi0 * (1 - .45 * noite); cena.environmentIntensity = .85 - .6 * noite
-  for (const n of pintados) n.emissiveIntensity = .72 - .34 * noite; ceu.noite.value = mar.material.uniforms.noite.value = noite; mar.material.uniforms.t.value = pref.calmo ? tempo * .4 : tempo; rede.rotation.x = pref.calmo ? 0 : .03 * sin(tempo * .9)
+  for (const n of pintados) n.emissiveIntensity = .72 - .34 * noite; ceu.noite.value = mar.material.uniforms.noite.value = noite; mar.material.uniforms.t.value = pref.calmo ? tempo * .4 : tempo; if (rede) rede.rotation.x = pref.calmo ? 0 : .03 * sin(tempo * .9)
   imagem.fim.tinta.value.lerp(noite ? tinta.set(.50, .62, .98) : tinta.set(1, 1, 1), 1 - exp(-dt * 4)).multiplyScalar(1); imagem.fim.forca.value = pref.calmo ? 0 : .7 * pref.desfoque / 100
   if (desenhar) { renderer.info.reset(); imagem.desenhar(tempo, foco()); triangulos = renderer.info.render.triangles; chamadas = renderer.info.render.calls }
 }
@@ -192,4 +208,4 @@ diz('Pronto', 100); quadro(1 / 60); await renderer.compileAsync(cena, cam); quad
 abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); if (!passeio.tela) tela.focus()
 let ant = performance.now(), media = 14, conta = 0
 renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (congelado) return; if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
-if (import.meta.env.DEV) window.jogo = { quadro, jogo, passeio, paineis, vista, cam, cena, renderer, luz, imagem, pecas, pintados, heroi, raposa, chao, T, abrir, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }
+if (import.meta.env.DEV) window.jogo = { quadro, jogo, passeio, paineis, vista, cam, cena, renderer, luz, imagem, pecas, pintados, heroi, raposa, chao, T, abrir, morador, terreno, arredores, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }

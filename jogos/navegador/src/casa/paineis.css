@@ -754,8 +754,18 @@
   gap: 8px;
 }
 
+.cp-ing-grade.muitos {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
 .cp-ing-grade .cp-slot {
   height: 64px;
+}
+
+.cp-ing-grade.muitos .cp-slot {
+  height: 56px;
+  padding: 4px;
 }
 
 .cp-ing-grade .cp-slot img,
@@ -764,7 +774,13 @@
   height: 42px;
 }
 
-/* Caderno de 6 receitas ao lado */
+.cp-ing-grade.muitos .cp-slot img,
+.cp-ing-grade.muitos .cp-slot svg {
+  width: 36px;
+  height: 36px;
+}
+
+/* Caderno de receitas agrupado por ilha ao lado */
 .cp-caderno {
   display: flex;
   flex-direction: column;
@@ -780,17 +796,40 @@
   font: italic 700 18px / 1.1 Georgia, serif;
   color: #6b3c20;
   text-align: center;
+  flex: 0 0 auto;
 }
 
 .cp-rec-lista {
   flex: 1 1 auto;
-  display: grid;
-  grid-template-rows: repeat(6, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 5px;
   min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.cp-rec-ilha {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  padding: 2px 6px 3px;
+  border-bottom: 1.5px dashed #c39a62;
+  font: italic 700 13px / 1.15 Georgia, serif;
+  color: #7a4a2c;
+}
+
+.cp-rec-ilha:first-child {
+  margin-top: 0;
+}
+
+.cp-rec-ilha.atual {
+  color: #3f6f96;
+  border-bottom-color: #3f6f96;
 }
 
 .cp-rec-item {
+  flex: 0 0 auto;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;

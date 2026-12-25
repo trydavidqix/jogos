@@ -24,6 +24,9 @@ export const PASSEIOS = [
   { id: 'casa', pagina: 'casa.html', nome: 'A casa', desenho: 'arco' },
   { id: 'luta', pagina: 'luta.html', nome: 'Luta de legumes', desenho: 'fruto' },
 ]
+/** Página da casa de cada ilha; null onde não há casa. */
+const COM_CASA = ['porto', 'forte', 'valdora', 'floresta', 'forja', 'geada', 'celeste', 'ecos']
+export const casaDe = (id) => !COM_CASA.includes(id) ? null : id === 'porto' ? 'casa.html' : `casa.html?ilha=${id}`
 export const porPagina = (caminho) => {
   const nome = String(caminho).split('/').pop()
   return LUGARES.find((l) => l.pagina === nome || l.pagina === nome + '.html') ?? null
