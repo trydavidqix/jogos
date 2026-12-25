@@ -426,3 +426,8 @@
 body.calmo .luta-barra i {
   transition: width 0.25s linear;
 }
+
+/* Fim de ronda: faixa baixa numa linha só, para não tapar a cara de quem ganhou */
+.luta-frase { top: auto; bottom: 74px; width: max-content; max-width: 92vw; white-space: nowrap; }
+.luta-modal.escolha .rivais .luta-btn { padding: 11px 14px; }
+.luta-raposa { bottom: 140px; }

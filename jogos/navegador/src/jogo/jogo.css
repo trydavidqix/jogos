@@ -1,0 +1,35 @@
+/* Ilha-maquete: marcas sobre a ilha, cartão do lugar e passeios. */
+#hud{position:fixed;inset:0;pointer-events:none;font:600 16px/1.35 system-ui,sans-serif;color:#253e3c}
+#hud button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;border:2px solid #c6955366;border-radius:14px;background:#fff9e6;padding:.6em 1em}
+#hud button:hover{background:#fff}
+#hud button:focus-visible{outline:3px solid #ffb648;outline-offset:3px}
+#hud .principal{background:#d2652a;border-color:#a84a1a;color:#fff8e6;font-weight:800;font-size:1.12em}
+#hud .principal:hover{background:#dd7438}
+.marcas button{position:absolute;left:0;top:0;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;font-weight:800;box-shadow:0 5px 14px #0b1a2466;will-change:transform}
+#hud .marcas .feita{background:#ffd77c;border-color:#fff4d8}
+#hud .marcas .aqui{background:#d2652a;color:#fff8e6;border-color:#fff4d8;width:52px;height:52px;font-size:1.2em}
+.marcas .aqui::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid #ffd77c;animation:pulsa 1.8s ease-out infinite}
+.calmo .marcas .aqui::after{animation:none}
+@keyframes pulsa{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
+.titulo{position:absolute;left:38px;top:30px;color:#fff8e6;text-shadow:0 2px 14px #10243099}
+.titulo h1{margin:0;font:italic 700 clamp(28px,3.4vw,50px)/1.05 Georgia,serif}
+.titulo p{margin:.35em 0 0;font-weight:700}
+.lugar,.passeios{position:absolute;background:radial-gradient(ellipse at 18% 0,#fff9e6 0,transparent 58%),linear-gradient(130deg,#ffe6af,#fff3d4 54%,#f7d796);border:3px solid #fff4d8;box-shadow:inset 0 0 0 2px #c695536b,0 14px 38px #09101970}
+.lugar{left:38px;bottom:34px;width:min(430px,44vw);border-radius:26px;padding:20px 24px}
+.lugar small{color:#8a5a1d;font-weight:800}
+.lugar h2{margin:.12em 0;font:italic 700 clamp(24px,2.5vw,34px)/1.1 Georgia,serif;color:#184b41}
+.lugar p{margin:.2em 0 .9em}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.passeios{right:38px;bottom:34px;border-radius:24px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:360px}
+.passeios h3{grid-column:1/-1;margin:0;font-size:1em;color:#4f5e48}
+#hud .passeios button{display:flex;align-items:center;gap:8px;padding:.45em .7em;text-align:left;font-size:.95em}
+.passeios svg{width:26px;height:26px;flex:none}
+.copia{position:absolute;right:38px;top:30px;display:flex;gap:8px}
+#hud .copia button{font-size:.88em;padding:.5em .9em;background:#102e2be0;color:#fff4d5;border-color:#f8d78e66}
+.recado{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:#102e2beb;color:#fff4d5;border-radius:99px;padding:.6em 1.3em}
+.recado:empty{display:none}
+#hud .confirma{position:fixed;inset:0;background:#0b1a24a0;display:grid;place-items:center;pointer-events:auto}
+#hud [hidden]{display:none!important}
+.confirma div{background:#fff3d4;border-radius:24px;padding:26px 30px;max-width:440px;text-align:center}
+.confirma .linha{justify-content:center}
+@media (max-height:640px){.lugar{padding:12px 18px}.passeios{padding:9px 12px;gap:5px}}

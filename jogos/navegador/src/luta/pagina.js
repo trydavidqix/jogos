@@ -242,11 +242,14 @@ function atualizarLascas(dt) {
 
 // Estado da luta, rival e impacto físico
 let semente = 101
-let rival = new RivalLuta(ritmo.degrau, semente)
+let rival = new RivalLuta(ritmo.degrau, semente, ritmo.tipo2)
 let luta = new Luta({ tipo1: ritmo.tipo1, tipo2: ritmo.tipo2, avisoExtra2: ritmo.modo === 'solo' ? rival.avisoExtra : 0 })
 let tempoInicioRonda = 0
 let hitStop = 0
 let empolgaPub = 0
+// Fim de ronda: câmera lenta curta e aproximação a quem ganhou (nunca no modo calmo)
+let lento = 0
+let vencedor = -1
 const impacto = [0, 0]
 const estica = [0, 0]
 
@@ -278,7 +281,7 @@ function aplicarConforto() {
     imLascas.count = 0
   }
   if (ritmo.modo === 'solo') {
-    rival = new RivalLuta(ritmo.degrau, semente)
+    rival = new RivalLuta(ritmo.degrau, semente, ritmo.tipo2)
     luta.definirAvisoExtra(1, rival.avisoExtra)
   }
 }
@@ -286,7 +289,7 @@ function aplicarConforto() {
 function iniciarPartida() {
   semente += 17
   ritmo.novaPartida()
-  rival = new RivalLuta(ritmo.degrau, semente)
+  rival = new RivalLuta(ritmo.degrau, semente, ritmo.tipo2)
   luta = new Luta({
     tipo1: ritmo.tipo1,
     tipo2: ritmo.tipo2,
@@ -295,6 +298,8 @@ function iniciarPartida() {
   tempoInicioRonda = 0
   hitStop = 0
   empolgaPub = 0
+  lento = 0
+  vencedor = -1
   impacto[0] = 0; impacto[1] = 0
   estica[0] = 0; estica[1] = 0
   for (const p of particulas) p.viva = false
@@ -367,6 +372,8 @@ let tempo = 0, triangulos = 0, chamadas = 0
 
 function quadro(dt, desenhar = true) {
   dt = min(0.05, Number.isFinite(dt) && dt > 0 ? dt : 1 / 60)
+  lento = max(0, lento - dt)
+  if (lento > 0 && !hud.pausado && !ritmo.p.calmo) dt *= 0.32
   tempo += dt
   ritmo.atualizar(dt)
 
@@ -411,12 +418,16 @@ function quadro(dt, desenhar = true) {
             empolgaPub = 1
             soltarLascas(ev.x, 0.68, ev.vitima === 0 ? ritmo.tipo1 : ritmo.tipo2, 9, false)
           }
+        } else if (ev.tipo === 'inicio_ronda') {
+          vencedor = -1
         } else if (ev.tipo === 'fim_ronda') {
+          vencedor = ev.vencedor
+          lento = ritmo.p.calmo ? 0 : 0.85
           empolgaPub = ritmo.p.calmo ? 0 : 1
           ritmo.registrarRonda(ev.vencedor, tempoInicioRonda)
           tempoInicioRonda = 0
           if (ritmo.modo === 'solo') {
-            rival = new RivalLuta(ritmo.degrau, semente + est.ronda * 7)
+            rival = new RivalLuta(ritmo.degrau, semente + est.ronda * 7, ritmo.tipo2)
             luta.definirAvisoExtra(1, rival.avisoExtra)
           }
         } else if (ev.tipo === 'fim_luta') {
@@ -506,6 +517,10 @@ function quadro(dt, desenhar = true) {
     alvoY = 1.04
     alvoZ = max(3.95, min(5.45, 3.05 + dist * 0.62)) - (ritmo.p.calmo ? 0 : aprox * 0.34)
     olhaY = 0.72
+  }
+  if (!ehMenu && vencedor >= 0 && lento <= 0) {
+    alvoX = est.lutadores[vencedor].x * 0.72 + alvoX * 0.28
+    alvoZ = ritmo.p.calmo ? alvoZ : 3.7
   }
   const kCam = 1 - exp(-dt * (ritmo.p.calmo ? 3.5 : 6.5))
   camX += (alvoX - camX) * kCam
