@@ -7,7 +7,7 @@ import { COMIDA, Efeitos, ITENS, receita, receitasDe, sortear } from './regras.j
 const { abs, atan2, cos, exp, hypot, max, min, sin } = Math
 const dist = (a, b) => hypot(a.x - b.x, a.z - b.z), alturaPulo = 1.16, FOLGA = .17
 
-class Passo extends Movimento {
+export class Passo extends Movimento {
   constructor(jogo) { super({ andar: 1.7, correr: 4.2, raio: Infinity, altura: alturaPulo }); this.jogo = jogo; this.colocar(jogo.chao.plano.inicio) }
   colocar(p) {
     const y = p.y ?? this.jogo.chao.piso(p.x, p.z) ?? 0
