@@ -1,23 +1,23 @@
 # Roadmap do jogo completo
 
-Retrato de 24 de dezembro de 2026. **O jogo está a 66%.**
+Retrato de 25 de dezembro de 2026. **O jogo está a 71%.**
 
 Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem um peso, que é uma estimativa do trabalho que dá; dentro da parte, todos os itens valem o mesmo. O app de iPhone e iPad fica fora da conta. As referências estão no `PLANO.md`, secções 10 a 12.
 
 | Parte | Peso | Feito | |
 |---|---:|---:|---|
-| História, fase por fase | 40 | 11 de 14 • **79%** | ████████░░ |
+| História, fase por fase | 40 | 12 de 14 • **86%** | █████████░ |
 | Menino: corpo, roupas e movimento | 10 | 4 de 5 • **80%** | ████████░░ |
 | Mapa aberto | 12 | 5 de 7 • **71%** | ███████░░░ |
 | Minijogos extra | 8 | 2 de 5 • **40%** | ████░░░░░░ |
 | Coletar, casa e checkpoint | 10 | 4 de 6 • **67%** | ███████░░░ |
 | Animais | 8 | 5 de 6 • **83%** | ████████░░ |
-| Cenários que mudam de estilo | 4 | 0 de 2 • **0%** | ░░░░░░░░░░ |
+| Cenários que mudam de estilo | 4 | 1 de 2 • **50%** | █████░░░░░ |
 | Juntar e acabar | 8 | 1 de 7 • **14%** | █░░░░░░░░░ |
 
 ## O que está feito e o que falta
 
-### História, fase por fase • 79%
+### História, fase por fase • 86%
 - [x] Fase 1: Porto das Velas
 - [x] Fase 2: Bosque de Âmbar
 - [x] Fase 3: Catedral de Nácar
@@ -29,7 +29,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Fase 9: Cordilheira de Cristal
 - [x] Fase 10: Arquipélago Celestial
 - [x] Fase 11: Deserto dos Ecos
-- [ ] Fase 12: Abismo Esquecido
+- [x] Fase 12: Abismo Esquecido
 - [ ] Final no Porto
 - [ ] Cena final em vídeo
 
@@ -72,8 +72,8 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [ ] Olhos de bicho em várias fases
 - [x] Bichos que brincam, rolam e descansam (oásis da fase 11)
 
-### Cenários que mudam de estilo • 0%
-- [ ] Quadros que se atravessam e mudam o mundo
+### Cenários que mudam de estilo • 50%
+- [x] Quadros que se atravessam e mudam o mundo (fase 12)
 - [ ] Trechos em que a câmera sobe e o caminho vira um mapa de brinquedo
 
 ### Juntar e acabar • 14%
@@ -92,7 +92,7 @@ A casa vem antes da fase 11 para as fases que faltam já nascerem com ela.
 2. **Casa, mochila, comida e baú.** Primeiro uma casa no Porto das Velas; depois de aprovada, uma por ilha, cada uma com o seu aspeto.
 3. **Montar animais.** Feito: 18 montarias. Os bichos que brincam, rolam e descansam vivem no oásis da fase 11.
 4. **Fase 11, Deserto dos Ecos.** Feita e aprovada. Caça ao tornado, já com casa e montaria.
-5. **Fase 12, Abismo Esquecido.** Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
+5. **Fase 12, Abismo Esquecido.** Feita e aprovada. Corrida a giz e quadros que se atravessam: em cada um, o mundo muda de estilo.
 6. **Final no Porto.**
 7. **Um jogo só.** Ilha-maquete para escolher a fase, gravação comum e passagem de uma fase à outra.
 8. **Olhos de bicho.** Abelha no Bosque de Âmbar, esquilo na Floresta dos Antigos, peixe na Catedral de Nácar. Também o voo rasante e as formas de animal no mapa.
