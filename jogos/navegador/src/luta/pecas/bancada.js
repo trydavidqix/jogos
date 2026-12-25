@@ -1,16 +1,17 @@
 // Cenário da Luta de Legumes: cozinha de feira de Valdora rica e acolhedora!
-// - bancada(): tábua de corte em y = 0, pano dobrado e caído com dobras macias, janela com luz
-//   da tarde, prateleiras com potes/temperos, tachos de cobre e alho pendurados, azulejos mais
-//   escuros ao fundo, bandeirinhas da feira e fogão rústico. Expõe assentosPublico sobre potes.
-// - publico(tipo 0..2): legumes pequenos torcendo em InstancedMesh (2 geos, 488..500 tris <= 700),
-//   com reação a golpes via uAnimacao no shader (no modo calmo, só balançar suave).
+// - bancada(): tábua de corte em y = 0, pano dobrado com dobras macias, janela com luz da tarde,
+//   prateleiras com potes/temperos, tachos de cobre e alho pendurados, azulejos mais escuros ao fundo,
+//   bandeirinhas da feira e fogão rústico. Expõe assentosPublico sem sobrepor nenhum espectador do chão!
+// - publico(tipo 0..2): legumes pequenos torcendo em versão leve dos lutadores (batatinha, cenourinha
+//   de topo redondo e aboborinha com gomos, botinhas, olhos com brilho e sorriso), InstancedMesh
+//   com 2 geometrias e 630..648 tris (<= 700), setIndex em array simples e shader sem pow negativo.
 import {
-  BancoCor, criarQuadro, quadroEm, hexLin, mistCor,
+  BancoLuta, criarQuadro, quadroEm, hexLin, mistCor,
   addSuperficieArco, addTuboArcoCor, addEsferaArcoCor, addCaixaBoleada,
   malhaPeca,
 } from './baseLuta.js'
 
-const { sin, cos, PI } = Math
+const { sin, cos, abs, max, PI } = Math
 
 // Cores da bancada (frente quente e nítida; fundo propositalmente mais escuro para destacar os lutadores!)
 const COR_PEDRA_B = hexLin(0xb8a48c)
@@ -28,6 +29,7 @@ const COR_PANO_D = hexLin(0xd89c3c)
 const COR_CERAM_A = hexLin(0x3a6474)
 const COR_CERAM_B = hexLin(0x8c4e36)
 const COR_CERAM_C = hexLin(0x9e8258)
+const COR_TAMPA = hexLin(0x78563a)
 const COR_COBRE = hexLin(0xb87034)
 const COR_COBRE_CL = hexLin(0xd6904c)
 const COR_FERRO_F = hexLin(0x2c2e34)
@@ -35,27 +37,36 @@ const COR_ALHO = hexLin(0xddd2be)
 const COR_ERVA = hexLin(0x467232)
 const COR_JANELA_SOL = hexLin(0xf4d694)
 
-const COR_PUB_0 = hexLin(0xc0925a)
-const COR_PUB_1 = hexLin(0xd86b24)
-const COR_PUB_2 = hexLin(0xc84038)
-const COR_FOLHA_P = hexLin(0x4c7e34)
-const COR_OLHO_P = hexLin(0x181a22)
+const COR_PUB_0 = hexLin(0xc4975e)
+const COR_PUB_0_SEC = hexLin(0x92683a)
+const COR_PUB_1 = hexLin(0xe06d22)
+const COR_PUB_1_SEC = hexLin(0xac4614)
+const COR_PUB_2 = hexLin(0xde721c)
+const COR_PUB_2_SEC = hexLin(0xa24412)
+const COR_FOLHA_P = hexLin(0x4c8234)
+const COR_FOLHA_CL = hexLin(0x74aa48)
+const COR_BOTA_P = hexLin(0x5e3e26)
+const COR_LUVA_P = hexLin(0xb24a3c)
+const COR_OLHO_B = hexLin(0xf5f1e6)
+const COR_OLHO_P = hexLin(0x16141a)
+const COR_BRILHO_P = hexLin(0xffffff)
+const COR_BOCA_P = hexLin(0x361c16)
 
 /** 1) Cozinha de feira de Valdora rica com fundo mais escuro e formas arredondadas. */
 export function prepararBancada(T, mL) {
   const q0 = criarQuadro(0, 0, 0)
 
-  const bMad = new BancoCor()
-  const bCer = new BancoCor()
-  const bPano = new BancoCor()
-  const bMet = new BancoCor()
-  const bFerro = new BancoCor()
-  const bErva = new BancoCor()
-  const bJanela = new BancoCor()
+  const bMad = new BancoLuta()
+  const bCer = new BancoLuta()
+  const bPano = new BancoLuta()
+  const bMet = new BancoLuta()
+  const bFerro = new BancoLuta()
+  const bErva = new BancoLuta()
+  const bJanela = new BancoLuta()
 
   // === 1. TÁBUA DE CORTE CENTRAL (topo exato y = 0, x = -3,8..+3,8 m) + TAMPO DE PEDRA (y = -0,10) ===
   addCaixaBoleada(bMad, quadroEm(q0, 0, -0.05, 0), 7.6, 0.10, 2.55, 0.03,
-    (nx) => (Math.abs(nx) > 0.88 ? COR_TABUA_B : COR_TABUA_A))
+    (nx) => (abs(nx) > 0.88 ? COR_TABUA_B : COR_TABUA_A))
   addCaixaBoleada(bCer, quadroEm(q0, 0, -0.46, -0.75), 16.4, 0.72, 6.2, 0.06, COR_PEDRA_B)
 
   // Rolo de massa à esquerda (fora da área de luta [-2,85..+2,85])
@@ -69,11 +80,10 @@ export function prepararBancada(T, mL) {
   addTuboArcoCor(bMad, qColher, [[-0.95, 0, 0], [0.80, 0, 0]], 0.06, 8, () => COR_TABUA_A)
   addEsferaArcoCor(bMad, quadroEm(qColher, 0.96, 0.01, 0), 0.30, 0.08, 0.21, () => COR_TABUA_B, 9, 6)
 
-  // === 2. TOALHA DOBRADA COM DOBRAS SUAVES CAINDO SOBRE A BORDA DIREITA (sem placa dura!) ===
+  // === 2. TOALHA DOBRADA COM DOBRAS SUAVES CAINDO SOBRE A BORDA DIREITA ===
   addSuperficieArco(bPano, q0, 14, 10, (u, v) => {
     const x = 4.10 + u * 1.45
     const dobra = sin(u * PI * 4.0) * 0.045 + sin(v * PI * 2.0) * 0.025
-    // Parte de cima repousa sobre o tampo (v = 0..0,58) e depois cai macia na frente da bancada!
     if (v <= 0.58) {
       const f = v / 0.58
       return [x, -0.085 + 0.055 + dobra * (0.4 + 0.6 * f), -0.45 + f * 2.75]
@@ -81,22 +91,29 @@ export function prepararBancada(T, mL) {
     const f = (v - 0.58) / 0.42
     return [x, -0.04 - f * 0.82, 2.30 + sin(f * PI * 0.5) * 0.08 + dobra * 0.8]
   }, (u) => {
-    const faixa = Math.abs(u - 0.22) < 0.08 || Math.abs(u - 0.78) < 0.08
+    const faixa = abs(u - 0.22) < 0.08 || abs(u - 0.78) < 0.08
     return faixa ? COR_PANO_A : COR_PANO_B
   }, { inverter: false })
 
-  // === 3. POTES E CAIXOTES ATRÁS DA TÁBUA (onde parte do público senta para assistir!) ===
+  // === 3. POTES COM TAMPA E CAIXOTE ATRÁS DA TÁBUA (posições livres dos 16 espectadores do chão!) ===
+  // Cada assento fica exatamente no topo da tampa/caixote, com folga >= 0,46 m de todo espectador em posChao.
   const assentosPublico = [
-    { x: -3.25, y: 0.42, z: -1.85 },
-    { x: -1.55, y: 0.34, z: -2.05 },
-    { x: 0.95, y: 0.48, z: -2.18 },
-    { x: 2.85, y: 0.38, z: -1.92 },
+    { x: -3.46, y: 0.40, z: -1.94 },
+    { x: -1.52, y: 0.32, z: -2.08 },
+    { x: 0.96, y: 0.44, z: -1.88 },
+    { x: 2.66, y: 0.38, z: -2.14 },
   ]
-  // Tigela invertida + potes cerâmicos + caixote de madeira
-  addTuboArcoCor(bCer, quadroEm(q0, -3.25, -0.10, -1.85), [[0, 0, 0], [0, 0.52, 0]], [0.44, 0.38], 12, () => COR_CERAM_A)
-  addCaixaBoleada(bMad, quadroEm(q0, -1.55, 0.12, -2.05, 0.12), 0.82, 0.44, 0.62, 0.04, COR_MAD_PRAT)
-  addTuboArcoCor(bCer, quadroEm(q0, 0.95, -0.10, -2.18), [[0, 0, 0], [0, 0.58, 0]], [0.46, 0.40], 12, () => COR_CERAM_B)
-  addTuboArcoCor(bCer, quadroEm(q0, 2.85, -0.10, -1.92), [[0, 0, 0], [0, 0.48, 0]], [0.42, 0.36], 12, () => COR_CERAM_C)
+  // Pote 0 (azul-petróleo, base y=-0,10 -> topo da tampa y=0,40)
+  addTuboArcoCor(bCer, quadroEm(q0, -3.46, -0.10, -1.94), [[0, 0, 0], [0, 0.24, 0], [0, 0.46, 0]], [0.28, 0.30, 0.26], 12, () => COR_CERAM_A)
+  addTuboArcoCor(bMad, quadroEm(q0, -3.46, 0.36, -1.94), [[0, 0, 0], [0, 0.04, 0]], [0.27, 0.25], 12, () => COR_TAMPA)
+  // Caixote 1 (madeira, base y=-0,10 -> topo y=0,32)
+  addCaixaBoleada(bMad, quadroEm(q0, -1.52, 0.11, -2.08, 0.10), 0.56, 0.42, 0.44, 0.04, COR_MAD_PRAT)
+  // Pote 2 (terracota, base y=-0,10 -> topo da tampa y=0,44)
+  addTuboArcoCor(bCer, quadroEm(q0, 0.96, -0.10, -1.88), [[0, 0, 0], [0, 0.26, 0], [0, 0.50, 0]], [0.28, 0.30, 0.26], 12, () => COR_CERAM_B)
+  addTuboArcoCor(bMad, quadroEm(q0, 0.96, 0.40, -1.88), [[0, 0, 0], [0, 0.04, 0]], [0.27, 0.25], 12, () => COR_TAMPA)
+  // Pote 3 (ocre à direita, base y=-0,10 -> topo da tampa y=0,38, bem afastado do espectador em (2.72,-1.66)!)
+  addTuboArcoCor(bCer, quadroEm(q0, 2.66, -0.10, -2.14), [[0, 0, 0], [0, 0.22, 0], [0, 0.44, 0]], [0.28, 0.30, 0.26], 12, () => COR_CERAM_C)
+  addTuboArcoCor(bMad, quadroEm(q0, 2.66, 0.34, -2.14), [[0, 0, 0], [0, 0.04, 0]], [0.27, 0.25], 12, () => COR_TAMPA)
 
   // Vaso de ervas no canto distante direito (bem longe dos lutadores!)
   addTuboArcoCor(bCer, quadroEm(q0, 5.15, -0.10, -1.95), [[0, 0, 0], [0, 0.72, 0]], [0.42, 0.48], 12, () => COR_CERAM_B)
@@ -122,7 +139,6 @@ export function prepararBancada(T, mL) {
 
   // === 5. JANELA ARQUEADA COM LUZ DA TARDE A ENTRAR (esquerda-fundo x = -3,1, z = -4,0) ===
   addCaixaBoleada(bJanela, quadroEm(q0, -3.1, 3.05, -4.06), 2.25, 2.25, 0.08, 0.02, COR_JANELA_SOL)
-  // Moldura grossa de madeira + cruzeta + peitoril
   addCaixaBoleada(bMad, quadroEm(q0, -3.1, 1.88, -3.92), 2.65, 0.22, 0.42, 0.04, COR_MAD_FUNDO)
   addCaixaBoleada(bMad, quadroEm(q0, -3.1, 4.22, -3.96), 2.60, 0.22, 0.28, 0.04, COR_MAD_FUNDO)
   for (const sx of [-1.18, 1.18]) {
@@ -138,7 +154,6 @@ export function prepararBancada(T, mL) {
       addTuboArcoCor(bMad, q0, [[px + sx, py - 0.52, -4.04], [px + sx, py - 0.06, -3.48]], 0.08, 6, () => COR_MAD_FUNDO)
     }
   }
-  // Potes redondos, garrafinhas de azeite e tigelas empilhadas nas prateleiras
   const potes = [
     [-0.72, 2.03, 0.26, 0.56, COR_CERAM_A], [-0.08, 2.03, 0.22, 0.42, COR_CERAM_C],
     [0.52, 2.03, 0.28, 0.62, COR_CERAM_B], [1.22, 2.03, 0.24, 0.46, COR_CERAM_A],
@@ -154,13 +169,11 @@ export function prepararBancada(T, mL) {
   // === 7. BARRA SUPERIOR COM TACHOS DE COBRE E RÉSTEAS DE ALHO PENDURADOS ===
   addTuboArcoCor(bFerro, q0, [[-4.8, 3.72, -2.92], [4.8, 3.72, -2.92]], 0.055, 6, () => COR_FERRO_F)
   for (const [tx, tr] of [[-1.65, 0.46], [-0.45, 0.38], [1.95, 0.50]]) {
-    // Gancho de ferro + tacho redondo de cobre pendurado
     addTuboArcoCor(bFerro, q0, [[tx, 3.72, -2.92], [tx, 3.30, -2.92]], 0.025, 5, () => COR_FERRO_F)
     addTuboArcoCor(bMet, quadroEm(q0, tx, 2.86, -2.92, 0, PI * 0.5, 0), [[0, -0.14, 0], [0, 0.14, 0]], [tr, tr * 0.92], 14,
       (t) => mistCor(COR_COBRE, COR_COBRE_CL, t))
     addTuboArcoCor(bFerro, q0, [[tx, 2.86 + tr * 0.9, -2.92], [tx, 3.34, -2.92]], 0.038, 6, () => COR_FERRO_F)
   }
-  // Duas résteas de alho penduradas com bulbos redondos
   for (const ax of [-2.45, 0.95]) {
     addTuboArcoCor(bPano, q0, [[ax, 3.72, -2.92], [ax, 2.75, -2.92]], 0.026, 5, () => COR_PANO_B)
     for (let k = 0; k < 5; k++) {
@@ -190,10 +203,8 @@ export function prepararBancada(T, mL) {
 
   // === 9. FOGÃO RÚSTICO DE FERRO AO FUNDO-DIREITA (x = 4,0, z = -3,45) COM CHALEIRA DE COBRE ===
   addCaixaBoleada(bFerro, quadroEm(q0, 4.0, 0.85, -3.45), 2.35, 1.95, 1.30, 0.08, COR_FERRO_F)
-  // Portinha de forno com aro de cobre + chaminé subindo
   addCaixaBoleada(bMet, quadroEm(q0, 3.85, 0.72, -2.78), 1.05, 0.76, 0.08, 0.03, COR_COBRE)
   addTuboArcoCor(bFerro, q0, [[4.45, 1.80, -3.65], [4.45, 4.95, -3.65]], 0.24, 10, () => COR_FERRO_F)
-  // Chaleira redonda de cobre sobre o fogão
   addEsferaArcoCor(bMet, quadroEm(q0, 3.45, 2.08, -3.35), 0.36, 0.28, 0.36, () => COR_COBRE_CL, 10, 7)
   addTuboArcoCor(bFerro, q0, [[3.45, 2.32, -3.35], [3.45, 2.58, -3.35]], 0.04, 6, () => COR_FERRO_F)
 
@@ -228,15 +239,40 @@ export function prepararBancada(T, mL) {
   }
 }
 
-/** 2) Público de legumes pequenos torcendo, para InstancedMesh (2 geos, 488..500 tris <= 700!). */
-export function prepararPublico(T, mL) {
+/** Superfície de revolução leve para corpinhos do público com silhueta reconhecível (<= 144 tris!). */
+function addMiniLegume(banco, q, nu, nv, posFn, corFn) {
+  const passo = nu + 1
+  const pos = [], uv = [], cor = [], idx = []
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu
+      const p = posFn(u, v)
+      const c = corFn(u, v)
+      const w = q(p[0], p[1], p[2])
+      pos.push(w[0], w[1], w[2])
+      uv.push(u, v)
+      cor.push(c[0], c[1], c[2])
+    }
+  }
+  for (let j = 0; j < nv; j++) {
+    const r0 = j * passo, r1 = (j + 1) * passo
+    for (let i = 0; i < nu; i++) {
+      idx.push(r0 + i, r1 + i, r1 + i + 1, r0 + i, r1 + i + 1, r0 + i + 1)
+    }
+  }
+  banco.anexar(pos, uv, cor, idx)
+}
+
+/** 2) Público de legumes pequenos torcendo, para InstancedMesh (2 geos, 630..648 tris <= 700!). */
+export function prepararPublico(T, _mL) {
   const q0 = criarQuadro(0, 0, 0)
   const uTempo = { value: 0 }
   const uAnimacao = { value: 0 }
   const cache = [null, null, null]
 
   function aplicarTorcida(mat, chave) {
-    mat.customProgramCacheKey = () => `luta-publico-v2-${chave}`
+    mat.customProgramCacheKey = () => `luta-publico-v3-${chave}`
     mat.userData.uTempo = uTempo
     mat.userData.uAnimacao = uAnimacao
     mat.onBeforeCompile = (s) => {
@@ -257,43 +293,72 @@ export function prepararPublico(T, mL) {
   }
 
   const matCorpo = aplicarTorcida(new T.MeshStandardMaterial({
-    color: 0xffffff, vertexColors: true, roughness: 0.72, metalness: 0.02,
+    color: 0xffffff, vertexColors: true, roughness: 0.70, metalness: 0.02,
   }), 'corpo')
   const matOlhos = aplicarTorcida(new T.MeshPhysicalMaterial({
-    color: 0x161820, roughness: 0.12, clearcoat: 0.9,
+    color: 0xffffff, vertexColors: true, roughness: 0.08, clearcoat: 0.95, clearcoatRoughness: 0.06,
   }), 'olhos')
 
-  // Olhos partilhados (2 esferas 6x4 = 96 tris!)
-  const bOlhos = new BancoCor()
+  // Olhos brilhantes partilhados (pupila escura + pontinho de brilho branco = 144 tris!)
+  const bOlhos = new BancoLuta()
   for (const sx of [-1, 1]) {
-    addEsferaArcoCor(bOlhos, quadroEm(q0, sx * 0.058, 0.22, 0.145), 0.024, 0.026, 0.018, () => COR_OLHO_P, 6, 4)
+    addEsferaArcoCor(bOlhos, quadroEm(q0, sx * 0.056, 0.24, 0.164), 0.022, 0.025, 0.015, () => COR_OLHO_P, 6, 4)
+    addEsferaArcoCor(bOlhos, quadroEm(q0, sx * 0.056 - 0.008, 0.250, 0.175), 0.008, 0.008, 0.005, () => COR_BRILHO_P, 4, 3)
   }
   const geoOlhos = bOlhos.construirGeo(T)
 
   function montar(idx) {
     if (cache[idx]) return cache[idx]
-    const bCorpo = new BancoCor()
+    const bCorpo = new BancoLuta()
+
     if (idx === 0) {
-      // Tipo 0 — Batatinha espectadora (392 + 96 = 488 tris!)
-      addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.20, 0), 0.155, 0.175, 0.15, () => COR_PUB_0, 12, 8)
-      addTuboArcoCor(bCorpo, q0, [[0, 0.36, 0], [0.04, 0.44, 0]], [0.024, 0.012], 4, () => COR_FOLHA_P)
+      // Tipo 0 — Batatinha irregular com manchas de terra + broto de 2 folhas (~648 tris total)
+      addMiniLegume(bCorpo, q0, 10, 6, (u, v) => {
+        const phi = v * PI, th = u * PI * 2, sp = sin(phi), cp = cos(phi)
+        const r = 1.0 + 0.07 * sp * sin(th * 2 + 0.6) + 0.04 * sp * cos(th * 3)
+        return [cos(th) * sp * 0.155 * r, 0.22 + cp * 0.178, -sin(th) * sp * 0.148 * r]
+      }, (u, v) => mistCor(COR_PUB_0, COR_PUB_0_SEC, (sin(u * PI * 4 + v * 5) * 0.5 + 0.5) * 0.35))
+      addTuboArcoCor(bCorpo, q0, [[0, 0.38, 0], [0.02, 0.44, 0], [0.05, 0.48, 0.01]], [0.022, 0.016, 0.010], 4, () => COR_FOLHA_P)
+      addEsferaArcoCor(bCorpo, quadroEm(q0, 0.08, 0.48, 0.01, 0, 0, -0.4), 0.048, 0.022, 0.028, () => COR_FOLHA_CL, 4, 3)
+      addEsferaArcoCor(bCorpo, quadroEm(q0, -0.04, 0.47, -0.01, 0, 0, 0.4), 0.042, 0.020, 0.024, () => COR_FOLHA_CL, 4, 3)
     } else if (idx === 1) {
-      // Tipo 1 — Cenourinha espectadora (400 + 96 = 496 tris!)
-      addTuboArcoCor(bCorpo, q0, [[0, 0.06, 0], [0, 0.24, 0], [0, 0.38, 0]], [0.08, 0.14, 0.15], 10, () => COR_PUB_1)
-      for (const sx of [-0.05, 0, 0.05]) {
-        addEsferaArcoCor(bCorpo, quadroEm(q0, sx, 0.44, 0), 0.036, 0.072, 0.036, () => COR_FOLHA_P, 6, 4)
+      // Tipo 1 — Cenourinha com anéis, ponta arredondada, topo cheio e 3 folhinhas (~648 tris total)
+      addMiniLegume(bCorpo, q0, 10, 6, (u, v) => {
+        const th = u * PI * 2
+        const y = 0.41 - v * 0.35
+        let r
+        if (v < 0.20) r = 0.152 * sin((v / 0.20) * PI * 0.5)
+        else if (v < 0.82) r = 0.152 * (1.0 - 0.42 * ((v - 0.20) / 0.62))
+        else r = 0.088 * cos(((v - 0.82) / 0.18) * PI * 0.5)
+        const rf = max(0.0001, r)
+        return [cos(th) * rf, y, -sin(th) * rf * 0.96]
+      }, (_u, v) => {
+        const s = sin(v * PI * 7.0)
+        return mistCor(COR_PUB_1, COR_PUB_1_SEC, (s * s) * 0.32)
+      })
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * PI * 2 + 0.3
+        addTuboArcoCor(bCorpo, q0, [[0, 0.39, 0], [sin(a) * 0.055, 0.47, cos(a) * 0.055], [sin(a) * 0.10, 0.50, cos(a) * 0.10]],
+          [0.024, 0.026, 0.008], 4, (t) => mistCor(COR_FOLHA_P, COR_FOLHA_CL, t))
       }
     } else {
-      // Tipo 2 — Tomatinho espectador (404 + 96 = 500 tris!)
-      addEsferaArcoCor(bCorpo, quadroEm(q0, 0, 0.19, 0), 0.17, 0.155, 0.165,
-        (_u, v) => mistCor(COR_PUB_2, COR_PUB_1, v * 0.2), 12, 8)
-      addTuboArcoCor(bCorpo, q0, [[0, 0.33, 0], [0, 0.40, 0]], [0.05, 0.02], 6, () => COR_FOLHA_P)
+      // Tipo 2 — Aboborinha com 6 gomos macios + talinho curvado (~630 tris total)
+      addMiniLegume(bCorpo, q0, 12, 6, (u, v) => {
+        const phi = v * PI, th = u * PI * 2, sp = sin(phi), cp = cos(phi)
+        const gomo = 1.0 + 0.095 * abs(sin(th * 3.0)) * sp
+        return [cos(th) * sp * 0.168 * gomo, 0.21 + cp * 0.158, -sin(th) * sp * 0.146 * gomo]
+      }, (u) => mistCor(COR_PUB_2_SEC, COR_PUB_2, 0.25 + 0.75 * abs(sin(u * PI * 6.0))))
+      addTuboArcoCor(bCorpo, q0, [[0, 0.35, 0], [0.02, 0.42, 0], [-0.02, 0.46, 0.02]], [0.042, 0.028, 0.016], 5, () => COR_FOLHA_P)
     }
-    // Braços erguidos torcendo + pezinhos tocando y = 0
+
+    // Sclera branca dos olhos + sorriso alegre + bracinhos com luva erguidos + botinhas assentes em y = 0!
     for (const sx of [-1, 1]) {
-      addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.18, 0.28, 0.04, 0, 0, -sx * 0.65), 0.036, 0.085, 0.036, () => COR_PUB_0, 5, 4)
-      addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.08, 0.032, 0.02), 0.042, 0.032, 0.055, () => COR_PUB_0, 6, 4)
+      addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.056, 0.24, 0.146), 0.036, 0.040, 0.024, () => COR_OLHO_B, 6, 4)
+      addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.185, 0.29, 0.04, 0, 0, -sx * 0.62), 0.040, 0.082, 0.040,
+        (_u, v) => (v < 0.45 ? COR_LUVA_P : COR_PUB_0), 6, 4)
+      addEsferaArcoCor(bCorpo, quadroEm(q0, sx * 0.075, 0.032, 0.028), 0.044, 0.032, 0.064, () => COR_BOTA_P, 6, 4)
     }
+    addTuboArcoCor(bCorpo, q0, [[-0.048, 0.184, 0.154], [0, 0.166, 0.166], [0.048, 0.184, 0.154]], 0.011, 4, () => COR_BOCA_P)
 
     cache[idx] = {
       geometrias: [bCorpo.construirGeo(T), geoOlhos],
