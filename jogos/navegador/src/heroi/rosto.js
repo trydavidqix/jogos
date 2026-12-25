@@ -11,7 +11,7 @@ export function criarRosto(modelo, renderer) {
   const F = (o) => new THREE.MeshPhysicalMaterial(o), iris = new THREE.Color('#4a2614');
   const mats = {
     olho: F({ map: tex, roughness: 0.32, specularIntensity: 0.35, envMapIntensity: 0.35 }),
-    boca: F({ color: '#4a1216', roughness: 0.6, side: THREE.DoubleSide }),
+    boca: new THREE.MeshBasicMaterial({ color: '#3d1015', side: THREE.DoubleSide }), // sem luz, como os dentes: a de recorte azulava o fundo da boca
     dentes: new THREE.MeshBasicMaterial({ color: '#e6ddce', side: THREE.DoubleSide }), // sem luz: a de recorte entrava pela nuca e azulava-os
     lingua: F({ color: '#d4605c', roughness: 0.45 }),
     sobrancelha: F({ color: '#241d1b', roughness: 0.75 }),

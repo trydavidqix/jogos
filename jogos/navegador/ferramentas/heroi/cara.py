@@ -57,9 +57,9 @@ def campo(X, Y, Z, f, p):
 
 def labio(c, cima, p):
     """Borda da boca: c = cos do angulo (-1..1). Devolve X, Z."""
-    g = lambda k: p.get(k, 0); s = np.clip(1 - np.abs(c) ** 2.6, 0, 1) ** .62; q = c * c
-    larg = 50 + 12 * g("sorriso") - 23 * g("redonda") - 2 * g("abrir"); z = ZB + q * (8 + 9 * g("sorriso") - 26 * g("triste")) + (1 - q) * (-7 - 3 * g("sorriso") + 14 * g("triste"))
-    return c * larg, np.where(cima, z + s * (.3 + 6 * g("abrir") + 13 * g("redonda")), z - s * (.3 + 44 * g("abrir") + 15 * g("redonda")))
+    g = lambda k: p.get(k, 0); r = g("redonda"); q = c * c; s = np.clip(1 - np.abs(c) ** 2.6, 0, 1) ** .62; o = np.sqrt(np.clip(1 - q, 0, 1))  # `redonda` passa do sorriso fechado a um O: elipse, cantos ao nivel do meio
+    larg = 50 + 12 * g("sorriso") - 27 * r - 2 * g("abrir"); z = ZB + (q * 8 - (1 - q) * 7) * (1 - r) - 2 * r + q * (9 * g("sorriso") - 26 * g("triste")) + (1 - q) * (14 * g("triste") - 3 * g("sorriso"))
+    return c * larg, np.where(cima, z + s * (.3 + 6 * g("abrir")) + o * 14 * r, z - s * (.3 + 44 * g("abrir")) - o * 17 * r)
 
 
 def palpebra(c, cima, lado, p):
@@ -243,7 +243,7 @@ def fazer(v, F, uv, PV, cx, cz, U, Uz, bico=False, lisa=None):
     def dentes(z1, z2, x, y0, ac, re, cai=0):
         NU = 57; u = np.linspace(-1, 1, NU); sulco = np.minimum(1, np.abs(np.sin(u * np.pi * 3)) * 2.6); ponta = z2 - z1; perfil = ((0, z1), (-1.8, z1 * .7 + z2 * .3), (-2.0, z2 * .75 + z1 * .25), (-.6, z2 * .96 + z1 * .04), (1.5, z2), (4, z2), (6, z1))
         return lambda p: np.concatenate([np.c_[x * u, yb + y0 + e + 20 * u * u + (1 - sulco) * .5, ZB + z - cai * u ** 4 - ac * p.get("abrir", 0) + re * p.get("redonda", 0) + 13 * (x * u / 52) ** 2 - 5 + p.get("sorriso", 0) * (9 * (x * u / 54) ** 2 - 2) - p.get("triste", 0) * (34 * (x * u / 45) ** 2 - 12) - (1 - sulco) * ponta * .05 * (abs(z - z2) < abs(ponta) * .1)] for e, z in perfil])
-    peca("Dentes_cima", "dentes", "dentesCima", dentes(26, 5, 45, 15, 13, 17), grelha(7, 57, False)); peca("Dentes_baixo", "dentes", "dentesBaixo", dentes(-21, -8, 24, 22, 0, 5, 9), grelha(7, 57, False))
+    peca("Dentes_cima", "dentes", "dentesCima", dentes(26, 5, 45, 15, 13, 24), grelha(7, 57, False)); peca("Dentes_baixo", "dentes", "dentesBaixo", dentes(-21, -8, 24, 22, 0, -16, 9), grelha(7, 57, False))
     a1, a2 = np.meshgrid(np.linspace(0, np.pi, 11), np.arange(18) * 2 * np.pi / 18, indexing="ij"); esf = np.stack([np.sin(a1) * np.cos(a2), -np.cos(a1), np.sin(a1) * np.sin(a2)], -1).reshape(-1, 3)
     peca("Lingua", "lingua", "linguaA", lambda p: esf * [23, 18, 7] + [0, yb + 47, ZB - 15] - np.c_[esf[:, 0] * 0, esf[:, 0] * 0, (np.abs(esf[:, 0]) < .2) * (esf[:, 2] > 0) * 1.5], grelha(11, 18))
     for s, e in ((1, "E"), (-1, "D")):
