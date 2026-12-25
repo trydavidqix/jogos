@@ -82,7 +82,7 @@ Só conta como feito o que o David já aprovou e está em `main`. Cada parte tem
 - [x] Uma gravação comum a tudo, com cópia em arquivo
 - [x] Ouvir e acertar os sons (`sons.html`, aprovados em 25/12/2026)
 - [ ] Medir a fluidez de todas as fases
-- [ ] Rever os créditos dos modelos
+- [x] Rever os créditos dos modelos (25/12/2026)
 - [ ] Jogar do começo ao fim com a criança
 
 ## Ordem proposta
