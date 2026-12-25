@@ -39,6 +39,7 @@ Os GLB são gerados: não editar à mão. Desenhos → TripoSG → `malha.py` �
 4. Gerar uma idade, comparar com a mesma câmara e luz, e só depois gerar as 4.
 
 ## Conferir
+- Passada: na bancada, `ferramentas/heroi/medir-passo.js` mede o deslize do pé e desenha a tira de poses. Ao parar, `assentar.js` dá o último passo.
 - Nenhum vértice sem peso, soma 1, no máximo 4 ossos por vértice.
 - Braços ao lado, à frente e em cima; dedos abertos e em punho; bicos dos pés; salto completo; correr e travar.
 - Boca aberta, sorriso, surpresa e piscar, de frente e de lado.
