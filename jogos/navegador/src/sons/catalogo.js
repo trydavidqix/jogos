@@ -5,6 +5,7 @@ import { acoes as mar, criarSonsMar } from '../mar/sons.js'
 import { acoes as vale, criarSonsVale } from '../montarias/sons.js'
 import { acoes as olhos, criarSonsOlhos } from '../olhos/sons.js'
 import { acoes as ilha, criarSonsIlha } from '../ilha/sons.js'
+import { acoes as reino, criarSonsReino } from '../reino/sons.js'
 import { suave } from '../fase5/plano.js'
 import { LANTERNAS, ESTACAS } from '../final/plano.js'
 import { sonsDaFeira } from '../fase6/sons.js'
@@ -343,6 +344,22 @@ function eco(ponte) {
   ]) efeito(id,nome,quando,evento(criarSonsIlha,id))
   passos(efeito,{ madeira:.13, areia:.13 },.95,-.08)
   efeito('ferramenta','Ferramenta','Ao escolher uma cor ou ferramenta','ui-click',.36)
+}
+{
+  const { efeito, ambiente } = parte('reino','O Reino',reino)
+  ambiente('porto','Mar do reino','Durante todo o jogo',{ porto:.12 })
+  for (const [r,nome] of Object.entries({ madeira:'madeira', pedra:'pedra', fruta:'fruta', peixe:'peixe', trigo:'trigo', brasa:'brasa', cristal:'cristal' }))
+    efeito('apanhar-'+r,'Apanhar '+nome,'Ao clicar na fonte',evento(criarSonsReino,'apanhou',{ recurso:r }))
+  for (const [id,nome,quando] of [
+    ['guardou','Guardar','Quando um ajudante deixa o fardo no armazém'], ['por','Construir','Ao pôr uma obra'],
+    ['mudou','Mudar de lugar','Ao arrastar uma obra'], ['tirou','Tirar obra','Ao tirar uma obra'],
+    ['nao','Não dá','Quando falta material ou lugar'], ['cheio','Armazém cheio','Quando não cabe mais'],
+    ['acordou','Fonte acorda','Ao descobrir o segredo de uma terra'], ['adormeceu','Fonte dorme','Quando a fonte perde o que precisa'],
+    ['errada','Oferta errada','Quando a adivinha pede outra coisa'], ['abriu','Terra nova','Quando uma terra sobe do mar'],
+    ['melhorou','Melhoria','Ao escolher uma melhoria'], ['etapa','Farol cresce','Ao erguer uma etapa'],
+    ['festa','Farol aceso','Ao terminar o Grande Farol'], ['chegou','Novo ajudante','Quando um ajudante chega'],
+  ]) efeito(id,nome,quando,evento(criarSonsReino,id))
+  efeito('ferramenta','Ferramenta','Ao escolher um botão','ui-click',.36)
 }
 
 
@@ -799,6 +816,13 @@ const cadernos = {
     'madeira': 'Seis peças',
     'folhas': 'Carteiro',
     'bolhas': 'Casa cheia',
+  },
+  reino: {
+    'cristal': 'Peixe da lua · Primeira terra · Ninguém dorme · Luz no mar',
+    'folhas': 'Bom dia, fonte',
+    'concha': 'Terra desperta',
+    'madeira': 'Time completo',
+    'bolhas': 'Seis terras',
   },
   mar: {
     'cristal': 'Caderno de pesca',

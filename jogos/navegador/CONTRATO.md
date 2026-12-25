@@ -51,6 +51,7 @@ Na raiz de `src/` ficam só as entradas `main.js` (bancada) e `mundo.js` (mapa).
 - **Olhos de bicho:** `olhos.html` e `src/olhos/` (Claude; peixe e sons do Codex, peças do Antigravity). Regras em `src/olhos/CONTRATO.md`.
 - **Página de sons:** `sons.html` e `src/sons/` (página do Claude; `catalogo.js` e `public/mapa/novos` do Codex). Ferramenta para ouvir e votar; os sons em `novos` não tocam no jogo até o David os escolher.
 - **A Minha Ilha:** `ilha.html` e `src/ilha/` (Claude; regras, vizinhos e sons do Codex, peças do Antigravity). Regras em `src/ilha/CONTRATO.md`.
+- **O Reino:** `reino.html` e `src/reino/` (Claude; `regras.js` e `sons.js` do Codex; peças `recursos`, `ajudantes`, `biomas` e `construcoes` em `src/ilha/pecas/` do Antigravity). Regras em `src/reino/CONTRATO.md`.
 - **Jogo único:** `jogo.html` e `src/jogo/` (Claude). Ilha-maquete, registo comum (`oito-ilhas-v1`) e passagem entre fases, ligada pelo painel de conforto. Fase nova entra em `src/jogo/lugares.js`; chave de gravação nova entra em `CHAVES` de `registo.js`.
 - **Final no Porto:** `final.html` e `src/final/`. Claude: página, plano, porto, cenário, guardiões, luz, câmera, ecrã e caderno. Codex: `jogo.js`, `enigmas.js`, `viagem.js`, `sons.js` e `testes/final.test.js`. Antigravity: `pecas.js` e `pecas/`.
 - **Codex (som, desde 2026-12-24):** `src/sistemas/audio.js`, `public/audio/`, `testes/*audio*.test.js`. As chamadas de som em `mundo.js` e `pesca.js` também, com o mínimo de linhas.
