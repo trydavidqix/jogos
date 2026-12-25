@@ -1,3 +1,4 @@
+import { pedirSom } from '../sistemas/contexto-som.js'
 import { criarMistura } from '../sistemas/mistura.js'
 const efeitos={
   fole:'asa',mola:'aro',pouso:'madeira',volta:'concha',chegadaRali:'corrida',pulo:'pulo',
@@ -11,7 +12,7 @@ export function criarSons(){
   function iniciar(){
     if(!window.AudioContext)return
     if(!ctx){
-      ctx=new AudioContext({sampleRate:48000})
+      ctx=pedirSom();if(!ctx)return
       limite=ctx.createDynamicsCompressor()
       limite.knee.value=6;limite.ratio.value=14;limite.attack.value=.003
       limite.connect(ctx.destination)

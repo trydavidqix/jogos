@@ -1,4 +1,5 @@
 import {criarMistura} from './mistura.js'
+import {pedirSom} from './contexto-som.js'
 import {animaisProximos, chefes, localizarAnimais, paisagem, pisoSonoro} from './paisagem-sonora.js'
 
 const {min, max, hypot, cos, sin, PI} = Math
@@ -14,7 +15,8 @@ export function criarSomMundo(cena, mov, ambiente) {
   function ativar() {
     if (!window.AudioContext) return
     if (!ctx) {
-      ctx = new AudioContext()
+      ctx = pedirSom()
+      if (!ctx) return
       som = criarMistura(ctx)
       for (const nome of ['pulo','corrida','bracada','saltoMar','ponte','patas',
         'madeira','grama','cascalho','areia','pedra','nevePasso','poca',

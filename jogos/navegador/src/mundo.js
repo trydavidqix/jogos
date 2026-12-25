@@ -42,6 +42,7 @@ import {criarPoseAgil} from './heroi/pose-agil.js'
 import {criarPoseSentado} from './heroi/pose-sentado.js'
 import {Conducao} from './sistemas/conduzir.js'
 import {criarMotores} from './veiculos/motores.js'
+import {pedirSom} from './sistemas/contexto-som.js'
 import {criarFrota} from './veiculos/frota.js'
 import {criarPoeira} from './heroi/poeira.js'
 import {criarFolego} from './sistemas/folego.js'
@@ -287,7 +288,7 @@ const noAr=(x,z,y)=>mundo.rocha(x,z,y,y+1)||mundo.obstaculo(x,z)&&y<mundo.copa(x
 const garagem=await criarFrota(cena,{piso:(x,z)=>mov.piso(x,z),onda:()=>0,
   bloqueado:(x,z,y=0)=>y-(mov.piso(x,z)??0)>.9?noAr(x,z,y):mundo.obstaculo(x,z)||paredeGruta(x,z)})
 const conduz=new Conducao(garagem.frota,noAr)
-const motores=criarMotores()
+const motores=criarMotores(pedirSom())
 document.addEventListener('visibilitychange',()=>motores.definirPausa(document.hidden))
 mov.obstaculo=(x,z)=>mundo.obstaculo(x,z)||conduz.ocupa(x,z,mov)||!!bichos.trava?.(x,z)
 function subirOuDescer(){
