@@ -1,3 +1,4 @@
+import { A_PE } from '../src/heroi/controlo.js'
 import {describe,it,expect} from 'vitest'
 import {Travessia} from '../src/sistemas/travessia.js'
 import {VISUAL} from '../src/heroi/heroi.js'
@@ -15,6 +16,15 @@ const frente={x:0,z:-1,correr:true}
 function correr(m,s,extra={}){for(let i=0;i<s*60;i++)m.passo(dt,{...frente,...extra},0)}
 
 describe('arrancada',()=>{
+  it.each([1,2,3,4])('a pé, o Shift não duplica o impulso na idade %i', idade=>{
+    const m=plano(undefined,idade), escala=idade===1?.6:1
+    correr(m,.6,{aPe:true,correr:false})
+    expect(m.velocidade).toBeCloseTo(A_PE.andar*escala)
+    correr(m,.6,{aPe:true,arranque:true})
+    expect(m.velocidade).toBeCloseTo(A_PE.correr*escala)
+    correr(m,.15,{aPe:true,x:0,z:0})
+    expect(m.velocidade).toBe(0)
+  })
   it('é bem mais rápida que a corrida, em todas as idades',()=>{
     for(const idade of [1,2,3,4]){
       const m=plano(undefined,idade)

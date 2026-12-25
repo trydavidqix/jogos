@@ -176,3 +176,44 @@ it('o controle não deixa um botão repetir ao desligar a interface',()=>{
   c.desligar()
   expect(document.body.innerHTML).toBe('<div class="f1-teclas">'+original+'</div>')
 })
+
+it.each(['mundo','fase1','fase4'])('em %s a seta para baixo não abre a asa, e segurar ✕ não repete',nome=>{
+  iniciar(nome)
+  toque(13)
+  expect(teclas).not.toContain('KeyG')
+  passo([0]);expect(entrada.ler().saltar).toBe(true)
+  passo([0]);expect(entrada.ler().saltar).toBe(false)
+  passo();entrada.ler()
+  passo([0]);expect(entrada.ler().saltar).toBe(true)
+})
+
+it('L2 + R3 amplia o minimapa uma vez sem trocar arma nem centralizar',()=>{
+  document.body.innerHTML='<button class="pi-btn-mapa">+</button>'
+  const clique=vi.fn()
+  document.querySelector('button').onclick=clique
+  iniciar('mundo')
+  passo([6]);passo([6,11]);passo([6,11])
+  expect(entrada.ler().centralizar).toBeFalsy()
+  passo([11])
+  expect(entrada.ler().centralizar).toBeFalsy()
+  passo()
+  expect(clique).toHaveBeenCalledTimes(1)
+  expect(teclas).toEqual([])
+})
+
+it('na banca, quadrado usa a venda e E continua acenando',()=>{
+  let naBanca=true
+  c=criarComando('mundo')
+  entrada=ligarEntradas(window,()=>naBanca)
+  passo();entrada.ler()
+  passo([2])
+  expect(entrada.ler()).toMatchObject({pescar:true,acenar:false})
+  passo([2])
+  expect(entrada.ler().pescar).toBe(false)
+  passo();entrada.ler()
+  window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}))
+  expect(entrada.ler()).toMatchObject({pescar:false,acenar:true})
+  naBanca=false
+  passo([2])
+  expect(entrada.ler()).toMatchObject({pescar:false,acenar:true})
+})

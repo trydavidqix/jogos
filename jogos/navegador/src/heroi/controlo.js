@@ -9,11 +9,30 @@ const velocidadeTopo = 0.6
 const quedaMaxima = 9
 const alturaPadrao = 0.55
 const toleranciaSalto = 0.12
-const velocidadeAndar = 1.3
-const velocidadeCorrer = 3.2
+// Metros por segundo em terra firme. Os clipes têm uma calibração própria.
+export const A_PE = Object.freeze({ andar: 4.2, correr: 6.4 })
+export const passoPorIdade = idade => idade === 1
+  ? { andar: A_PE.andar * .6, correr: A_PE.correr * .6 } : A_PE
+// Da crista da trajetória até o apoio: 2 m = 30% de dano em Aventura.
+// Procura o primeiro chão na parábola, incluindo a velocidade terminal.
+export const QUEDA_PERIGOSA = 2
+export function quedaPrevista(m) {
+  if (m.noChao || m.vy >= 0 || m.nadando || m.subida || m.agil?.trajeto) return 0
+  const { x, y, z } = m.pos, topo = Math.max(y, m.apice)
+  let h = y, v = m.vy
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 24, a = x + m.vx * t, b = z + m.vz * t
+    const base = m.apoioQueda ? m.apoioQueda(a, b, t) : m.piso(a, b, y)
+    if (h <= (base ?? 0)) return Math.max(0, topo - (base ?? 0))
+    if (topo - h >= QUEDA_PERIGOSA) return topo - h
+    v = Math.max(-quedaMaxima, v - gravidadeQueda / 24)
+    h += v / 24
+  }
+  return 0
+}
 const epsilon = 1e-9
 
-export function ligarEntradas(alvo = window) {
+export function ligarEntradas(alvo = window, usarQuadrado = () => false) {
   const documento = alvo.document ?? alvo.ownerDocument ?? globalThis.document
   const navegador = alvo.navigator ?? globalThis.navigator
   const teclas = new Set()
@@ -102,6 +121,8 @@ export function ligarEntradas(alvo = window) {
       yAnterior = y
       sincronizar = false
     }
+    const quadrado = xis && !xAnterior
+    const usar = quadrado && usarQuadrado()
     const entrada = {
       x: x / divisor,
       z: z / divisor,
@@ -109,8 +130,8 @@ export function ligarEntradas(alvo = window) {
       deslizar: teclas.has('KeyC') || apertado(1),
       saltar: saltar || (a && !aAnterior),
       segurarSalto: teclas.has('Space') || a,
-      acenar: acenar || (xis && !xAnterior),
-      pescar: pescar || (y && !yAnterior),
+      acenar: acenar || (quadrado && !usar),
+      pescar: pescar || usar || (y && !yAnterior),
     }
     const [, , olharX = 0, olharY = 0] = controle?.axes ?? []
     const alcance = Math.hypot(olharX, olharY)
@@ -162,7 +183,7 @@ function girar(angulo, alvo, limite) {
 }
 
 export class Movimento {
-  constructor({ raio = 4.5, andar = velocidadeAndar, correr = velocidadeCorrer, altura = alturaPadrao } = {}) {
+  constructor({ raio = 4.5, andar = A_PE.andar, correr = A_PE.correr, altura = alturaPadrao } = {}) {
     this.raio = raio
     this.andar = andar
     this.correr = correr
@@ -233,9 +254,16 @@ export class Movimento {
   }
 
   mover(dt, alvo, direcao) {
+    // Preserva o alcance dos vãos desenhados antes do trote mais rápido.
+    if (!this.noChao && this.limiteAereo && !this.emRecuo) {
+      alvo = Math.min(alvo, this.limiteAereo)
+      const fator = this.limiteAereo / Math.hypot(this.vx, this.vz)
+      if (fator < 1) { this.vx *= fator; this.vz *= fator }
+    }
     const { vx, vz, velocidade, andar, correr } = this
-    const giro = (20 - 11 * this.embalo) * dt
-    if (alvo > 0) this.angulo = girar(this.angulo, direcao, giro)
+    const giro = (16 - 4 * this.embalo) * dt
+    // Os pés respondem primeiro. O modelo conclui a curva sem estalar.
+    if (alvo > 0) this.angulo = girar(this.angulo, direcao, (10.5 - 3.5 * this.embalo) * dt)
 
     if (!this.noChao) {
       this.derrapa = false
@@ -254,7 +282,7 @@ export class Movimento {
       this.derrapa = frear && (this.derrapa || velocidade > andar * 1.15)
       if (frear) {
         // Mantenha o rumo da derrapagem até parar, mesmo enquanto o corpo gira.
-        const freio = this.derrapa ? correr / (inverter ? 0.125 : 0.175) : andar / 0.075
+        const freio = this.derrapa ? correr / (inverter ? 0.075 : 0.115) : andar / 0.055
         const restante = Math.max(0, velocidade - freio * dt)
         const fator = restante > epsilon ? restante / velocidade : 0
         this.vx = vx * fator
@@ -263,7 +291,7 @@ export class Movimento {
       } else {
         const novoRumo = velocidade ? girar(rumo, direcao, giro) : direcao
         // O impulso inicial perde força à medida que a velocidade se aproxima do alvo.
-        const impulso = 2.5 * correr + 6 * (correr - velocidade)
+        const impulso = 3.6 * correr + 7 * (correr - velocidade)
         const nova = velocidade < alvo
           ? Math.min(alvo, velocidade + impulso * dt)
           : Math.max(alvo, velocidade - correr * 6 * dt)

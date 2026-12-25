@@ -49,11 +49,11 @@ const argolas = P.ARGOLAS.map((a, i, l) => { const s = l[i + 1] ?? P.PALCO, m = 
 const vento = P.VENTO.map((v) => { const g = new T.CylinderGeometry(v.r * .7, v.r * .5, v.topo - 1, 40, 1, true), m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: uni.t }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; void main(){ float r=fract(u.x*9.+sin(u.y*3.+t*.6)*.25), l=smoothstep(.06,.0,abs(r-.5))*smoothstep(.55,1.,sin(u.y*9.-t*4.2+floor(u.x*9.+sin(u.y*3.+t*.6)*.25)*2.1)); gl_FragColor=vec4(vec3(1.,.93,.75)*l*.35*smoothstep(0.,.2,u.y)*smoothstep(1.,.6,u.y),1.); }' })); m.position.set(v.x, 1 + (v.topo - 1) / 2, v.z); m.visible = false; cena.add(m); return m })
 
 const mochila = await ligarMochila({ fase: 1, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
-let entradas = ligarEntradas(window), voltar = false, congelado = false
-addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) voltar = true })
+let entradas = ligarEntradas(window), voltar = false, planar = false, congelado = false
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) voltar = true; if (e.code === 'KeyG' && !e.repeat) planar = true })
 vista.por(jogo.mov.angulo + PI, .16)
 // abrir um cartão larga as teclas e devolve o rato
-const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); voltar = false }, () => vista.por(P.INICIO.rumo + PI, .16))
+const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); voltar = planar = false }, () => vista.por(P.INICIO.rumo + PI, .16))
 
 let escala = 1, larg = 0, alt = 0
 function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h); if (congelado) imagem.desenhar(tempo, vista.dist) }
@@ -68,6 +68,7 @@ function quadro(dt, desenhar = true) {
   if (mochila.passo(dt)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; const e = entradas.ler(), m = jogo.mov; if (voltar) { e.voltar = true; voltar = false }
+  e.planar = planar; planar = false
   jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, p = m.pos, voa = modo === 'planar', sobe = modo === 'escalar', mexe = e.x || e.z
   for (const v of jogo.eventos) { if (v.tipo === 'raposa' || v.tipo === 'pedras') { heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } if (v.tipo === 'cristal') cristal.acordar(); if (v.tipo === 'fim') fazer('festejar'); if (v.tipo === 'inicio' || v.tipo === 'reiniciar') cristal.dormir() }
   hud.atualizar(jogo, dt, vista.az); if (passeio.som) { hud.tocar(passeio.som); passeio.som = '' } jogo.eventos.length = 0

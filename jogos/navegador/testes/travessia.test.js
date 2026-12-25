@@ -13,6 +13,12 @@ function partir(x,z){
   m.voltar()
   return m
 }
+function queda(m) {
+  m.pos.y+=9
+  m.noChao=false
+  m.vy=-3
+  return m
+}
 const passo=(m,x,z,saltar=false)=>m.passo(1/60,{x,z,saltar,correr:true,segurarSalto:true})
 test.each([[-9.5,10,0,1],[-9,-13.5,-1,0],[-8.5,14,1,0]])('rocha da margem em %f,%f detém o corpo e permite recuar',(x,z,dx,dz)=>{
   const m=partir(0,0)
@@ -56,7 +62,7 @@ test('a asa pousa na trilha da enseada antes do cristal',()=>{
   const {x,z}=partidas.get('enseada')
   const m=partir(x,z),v=new Voo(mundo.copa)
   m.angulo=Math.PI
-  expect(v.ligar(m)).toBe(true)
+  expect(v.ligar(queda(m))).toBe(true)
   for(let i=0;i<550&&v.ativo;i++) v.passo(m,{x:0,z:0,correr:m.pos.z<ilhas[4][1]+3},1/60)
   expect(v.ativo).toBe(false)
   expect(m.noChao).toBe(true)
@@ -91,7 +97,7 @@ test('o controle atravessa as oito pontes nos dois sentidos',()=>{
 for(const s of [-1,1]){
   test('da praça pela cortina de água até a lagoa '+s,()=>{
     const m=partir(23*s,-17)
-    for(let n=0;n<340;n++){
+    for(let n=0;n<340&&m.pos.z> -33;n++){
       const a=m.pos.z>-20?23+(-m.pos.z-17)*.72:eixo(1,m.pos.z-.52)
       passo(m,(a*s-m.pos.x)/.32,1)
     }
@@ -99,7 +105,7 @@ for(const s of [-1,1]){
     expect(m.pos.z).toBeLessThan(-32.8)
     expect(m.pos.y).toBeCloseTo(piso(m.pos.x,m.pos.z))
   })
-  for(const velocidade of [1.95,3.2]){
+  for(const velocidade of [1.95,3.2,5.6]){
     test('seis saltos consecutivos, lado '+s+' a '+velocidade+' m/s',()=>{
       const m=partir(s*4.8,-7.1)
       m.correr=velocidade;m.andar=.4*velocidade
@@ -138,7 +144,7 @@ test('cair da pista permite nadar e voltar à margem',()=>{
 test('voo, freio, pouso e caminhada sem deslocamento súbito',()=>{
   const m=partir(0,0),v=new Voo(mundo.copa)
   m.angulo=Math.PI
-  v.ligar(m)
+  v.ligar(queda(m))
   for(let i=0;i<500&&v.ativo;i++) v.passo(m,{x:0,z:0,correr:m.pos.z<-25.5},1/60)
   expect(v.ativo).toBe(false)
   expect(m.pos.z).toBeLessThan(-26)
@@ -147,14 +153,14 @@ test('voo, freio, pouso e caminhada sem deslocamento súbito',()=>{
   expect(Math.abs(z-m.pos.z)).toBeLessThan(.1)
   expect(m.pos.y).toBeCloseTo(piso(0,m.pos.z))
 })
-test('o centro do moinho não é uma gruta e permite decolar',()=>{
+test('a asa exige queda fora da gruta do moinho',()=>{
   const v=new Voo()
-  expect(v.ligar(partir(0,-30))).toBe(true)
-  expect(new Voo().ligar(partir(eixo(-1,-26),-26))).toBe(false)
+  expect(v.ligar(queda(partir(0,-30)))).toBe(true)
+  expect(new Voo().ligar(queda(partir(eixo(-1,-26),-26)))).toBe(false)
 })
 test('inércia da curva e impulso',()=>{
   const m=partir(0,0),v=new Voo(mundo.copa)
-  v.ligar(m)
+  v.ligar(queda(m))
   for(let i=0;i<72;i++) v.passo(m,{x:1,z:1,segurarSalto:true},1/60)
   expect(v.velocidade).toBeGreaterThan(15)
   expect(v.rumo).toBeLessThan(-1)
@@ -166,11 +172,44 @@ test('inércia da curva e impulso',()=>{
 test('o ar da cachoeira eleva a asa sem impulso',()=>{
   const v=new Voo()
   const m=partir(-4.8,-7.1)
-  v.ligar(m)
+  v.ligar(queda(m))
   Object.assign(m.pos,{x:-4.8,y:10,z:-22})
   m.angulo=v.rumo=Math.PI
-  v.erguer=v.subida=0
+  v.abrindo=v.erguer=v.subida=0
   v.passo(m,{x:0,z:0},1/60)
   expect(v.corrente).toBeGreaterThan(.9)
   expect(v.subida).toBeGreaterThan(0)
+})
+
+test('asa só na descida perigosa e sem impulso ao abrir',()=>{
+  const m=new Travessia(()=>false,()=>0), asa=new Voo()
+  expect(asa.ligar(m)).toBe(false)
+  m.noChao=false;m.pos.y=6;m.vy=2
+  expect(asa.ligar(m)).toBe(false)
+  m.pos.y=1.99;m.vy=-2
+  expect(asa.ligar(m)).toBe(false)
+  m.pos.y=2
+  expect(asa.ligar(m)).toBe(true)
+  for(let i=0;i<18;i++){
+    const y=m.pos.y
+    asa.passo(m,{x:0,z:0},1/60)
+    expect(m.pos.y).toBeLessThanOrEqual(y)
+  }
+})
+test.each([['aventura',70,0],['passeio',100,1],['desafio',100,0]])('queda de dois metros em %s',(ritmo,vida,quedas)=>{
+  const m=new Travessia(()=>false,()=>1)
+  m.ritmoQueda=ritmo;m.noChao=false;m.pos.y=3;m.vy=-1;m.coyote=0
+  for(let i=0;i<60;i++)m.passo(1/60,{})
+  expect(m.vidaQueda).toBe(vida)
+  expect(m.quedas).toBe(quedas)
+  expect(m.noChao).toBe(true)
+})
+test('o salto comum não abre a asa nem tira energia',()=>{
+  const m=new Travessia(()=>false,()=>1), asa=new Voo()
+  m.ritmoQueda='aventura'
+  for(let i=0;i<80;i++){
+    m.passo(1/60,{saltar:i===0,segurarSalto:true})
+    expect(asa.disponivel(m)).toBe(false)
+  }
+  expect(m.vidaQueda).toBe(100)
 })

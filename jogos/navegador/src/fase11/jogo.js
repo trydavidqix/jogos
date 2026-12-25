@@ -5,7 +5,7 @@ import { INICIO, CARRO, CACA, LONGE, LEVA, TEMPO, RODADAS, PONTE, VAOS, noVao,
 
 class Passos extends Movimento {
   constructor(){
-    super({raio:Infinity,andar:2.35,correr:5.35,altura:1.29})
+    super({raio:Infinity,altura:1.29}); this.limiteAereo=5.35
     this.colocar(INICIO)
   }
   colocar({x,z,y=0}){
@@ -272,7 +272,8 @@ export class JogoFase11 {
       this.eventos.push(...b.eventos)
       if(b.recuo>1.5&&!b.ataque&&!b.placa&&!b.fila.length)this.mudar('vigia')
     }else if(this.modo==='arco'){
-      this.abertura=limitar((this.etapa-1)/2,0,1)
+      // A abertura termina antes de o menino alcançar o raio de uso correndo.
+      this.abertura=limitar(this.etapa/2,0,1)
       if(e.agir&&this.abertura===1&&distancia(p,ARCO)<3){
         this.terminada=true;this.mudar('fim')
       }

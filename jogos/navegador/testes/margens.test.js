@@ -60,8 +60,8 @@ test.each([...casos,[-10,-13.5,300]])('entrada da margem (%f, %f) a %i graus',(x
     m.passo(1/60,e,0)
     maior=Math.max(maior,Math.hypot(m.pos.x-a,m.pos.z-b))
   }
-  // 5,3 cm por quadro mais 1,3 cm no instante em que entra na água.
-  expect(maior).toBeLessThan(.068)
+  // Uma passada por quadro, com até 1,3 cm extra na entrada da água.
+  expect(maior).toBeLessThan(m.correr/60+.013)
   // Na emenda da ponte o piso real pode sustentar o pé. Nesse caso
   // também é preciso conseguir descer pela borda, sem usar o retorno.
   if(!m.nadando&&x===9.5&&z===-4.5){

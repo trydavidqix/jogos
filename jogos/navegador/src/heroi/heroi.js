@@ -1,3 +1,4 @@
+import { passoPorIdade } from './controlo.js'
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { criarRosto } from './rosto.js';
@@ -20,10 +21,10 @@ const fio = (valor) => ({ chave: 'fio', nome: 'Linha da cana', valor, amostras: 
 
 /** Cada idade: tamanho no mundo e cores de origem. `passo` = velocidade para que a animacao foi feita; `anda` = velocidade no jogo (m/s). */
 export const VISUAL = {
-  1: { escala: 1, passo: { andar: 0.65, correr: 1.6 }, anda: { andar: 0.78, correr: 1.95 }, cores: [...base, camisa('Camisa', '#dfc9b3'), detalhe('Suspensórios', '#35455d'), pano('Calção', '#485b74'), sapato('Tênis', '#a53f36'), fio('#d2452f')] },
-  2: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: { andar: 1.3, correr: 3.2 }, cores: [...base, camisa('Blusa', '#2a3682'), pano('Calção', '#ffffff'), sapato('Tênis', '#494344'), fio('#d2452f')] },
-  3: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: { andar: 1.3, correr: 3.2 }, cores: [...base, camisa('Camisa', '#c45d21'), colete('#cdaa85'), pano('Calças', '#516077'), detalhe('Remendo', '#6e7f5b'), sapato('Botas', '#755039'), fio('#e0a52e')] },
-  4: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: { andar: 1.3, correr: 3.2 }, cores: [...base, camisa('Camisa', '#232e73'), colete('#63613d'), pano('Calças', '#ae8c62'), detalhe('Fita do chapéu', '#5a3a26'), sapato('Botas', '#423429'), fio('#d2452f')] },
+  1: { escala: 1, passo: { andar: 0.65, correr: 1.6 }, anda: passoPorIdade(1), cores: [...base, camisa('Camisa', '#dfc9b3'), detalhe('Suspensórios', '#35455d'), pano('Calção', '#485b74'), sapato('Tênis', '#a53f36'), fio('#d2452f')] },
+  2: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: passoPorIdade(2), cores: [...base, camisa('Blusa', '#2a3682'), pano('Calção', '#ffffff'), sapato('Tênis', '#494344'), fio('#d2452f')] },
+  3: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: passoPorIdade(3), cores: [...base, camisa('Camisa', '#c45d21'), colete('#cdaa85'), pano('Calças', '#516077'), detalhe('Remendo', '#6e7f5b'), sapato('Botas', '#755039'), fio('#e0a52e')] },
+  4: { escala: 1, passo: { andar: 1.3, correr: 3.2 }, anda: passoPorIdade(4), cores: [...base, camisa('Camisa', '#232e73'), colete('#63613d'), pano('Calças', '#ae8c62'), detalhe('Fita do chapéu', '#5a3a26'), sapato('Botas', '#423429'), fio('#d2452f')] },
 };
 
 /** Roupas alem da original, por idade. A escolha fica guardada e vale nas duas paginas. */
@@ -37,7 +38,7 @@ function roupaGuardada(idade) {
 
 /** Animacoes que tocam uma vez e param no fim. */
 const UMA_VEZ = ['saltar', 'acenar', 'lancar', 'aterrar', 'travar', 'olhar', 'espreguicar', 'festejar', 'mostrar', 'bracos', 'dedos', 'pes'];
-const ENTRADA = { saltar: 0.08, aterrar: 0.05, travar: 0.1, correr: 0.16 };
+const ENTRADA = { saltar: 0.12, aterrar: 0.13, travar: 0.14, andar: 0.12, correr: 0.12 };
 
 /** Riscas finas ao longo de cada cacho: relevo que da a leitura de fios. */
 function fios() {
@@ -187,7 +188,7 @@ export async function carregarHeroi(renderer, idade = 2) {
   // Mistura propria: 'andar' e 'correr' sao um so movimento, com a mesma fase e pesos pela velocidade real.
   let atual = 'parado', fase = 0, entrada = 0.2, embalo = 0;
   const pesos = { parado: 1, mover: 0 }, tempos = {}, no = (n) => (n === 'andar' || n === 'correr' ? 'mover' : n);
-  for (const n in acoes) { const a = acoes[n]; tempos[n] = a.getClip().duration; pesos[no(n)] ??= 0; a.play(); a.setEffectiveWeight(n === 'parado' ? 1 : 0); if (UMA_VEZ.includes(n)) a.paused = true; }
+  for (const n in acoes) { const a = acoes[n]; tempos[n] = a.getClip().duration; pesos[no(n)] ??= 0; a.play(); a.setEffectiveWeight(n === 'parado' ? 1 : 0); if (UMA_VEZ.includes(n) || no(n) === 'mover') a.paused = true; }
   const suave = (x) => x * x * (3 - 2 * x), corre = (v) => Math.min(1, Math.max(0, (v - visual.passo.andar) / (visual.passo.correr - visual.passo.andar)));
   const zero = { sorriso: 0.4, abrir: 0, redonda: 0, sobe: 0, brava: 0, riso: 0, triste: 0, arregala: 0, piscaE: 0, piscaD: 0 };
   const HUMOR = {
@@ -223,6 +224,12 @@ export async function carregarHeroi(renderer, idade = 2) {
   }
   let viraT = 0, puxaT = 0;
   modelo.scale.setScalar(visual.escala); modelo.updateMatrixWorld(true);
+  // A anca segue as pernas; os braços terminam a curva um pouco depois.
+  const atraso = ['anca','bracoD','bracoE'].map((nome,i) => {
+    const o = osso(nome);
+    return { o, taxa: i ? 31 : 48, limpa: o.quaternion.clone(), pose: o.quaternion.clone() };
+  });
+  let antecipa = 0;
   const molas = criarMolas(modelo), assentar = criarAssentar(modelo);
   const cor1 = new THREE.Color(), cor2 = new THREE.Color();
   const originais = Object.fromEntries(visual.cores.map((c) => [c.chave, c.valor]));
@@ -281,13 +288,17 @@ export async function carregarHeroi(renderer, idade = 2) {
       const e = mexe ? (v === undefined ? +(atual === 'correr') : corre(v)) : embalo;
       embalo += (e - embalo) * (1 - Math.exp(-14 * dt));
       const { andar: pa, correr: pc } = visual.passo, passada = pa * tempos.andar * (1 - embalo) + pc * tempos.correr * embalo;
-      fase = (fase + (v === undefined ? ritmo * (pa + (pc - pa) * embalo) : Math.max(v, pa * 0.4)) * dt / passada) % 1;
+      // Aumenta a distância no ar entre apoios. Na parte baixa da passada,
+      // o tênis ainda volta na velocidade do chão.
+      const alonga = v === undefined ? 0 : .46 * embalo * Math.max(0, Math.min(1, (v / pc - 1)))
+      fase = (fase + (v === undefined ? ritmo * (pa + (pc - pa) * embalo) : Math.max(v, pa * 0.4)) * dt / (passada * (1 + alonga))) % 1;
+      const ciclo = (fase + alonga * Math.sin(4 * Math.PI * (fase - .08)) / (4 * Math.PI) + 1) % 1;
       solto = comCana ? Math.max(0, solto - dt / 0.2) : Math.min(1, solto + dt / 0.2);
       let soma = 0;
       for (const n in pesos) { const q = n === no(atual) ? 1 : 0; pesos[n] = q ? Math.min(1, pesos[n] + dt / entrada) : Math.max(0, pesos[n] - dt / entrada); soma += suave(pesos[n]); }
       for (const n in acoes) {
         const m = no(n) === 'mover', w = suave(pesos[no(n)]) / soma * (m ? (n === 'correr' ? embalo : 1 - embalo) : 1);
-        if (m) acoes[n].time = fase * tempos[n];
+        if (m) acoes[n].time = ciclo * tempos[n];
         acoes[n].setEffectiveWeight(livres[n] ? w * (1 - solto) : w); livres[n]?.setEffectiveWeight(w * solto);
       }
       // o salto segue a altura real: subida, topo e queda caem sempre na pose certa
@@ -303,10 +314,18 @@ export async function carregarHeroi(renderer, idade = 2) {
       cabeca.quaternion.copy(limpa); assentar.repor();
       for (const c of coluna) c.osso.quaternion.copy(c.limpa);
       roupa?.reporBracos?.();
+      for (const a of atraso) a.o.quaternion.copy(a.limpa);
       mixer.update(dt);
+      for (const a of atraso) {
+        a.limpa.copy(a.o.quaternion);
+        if (mexe || atual === 'saltar' || atual === 'travar' || atual === 'aterrar')
+          a.o.quaternion.copy(a.pose.slerp(a.limpa, 1 - Math.exp(-a.taxa * dt)));
+        else a.pose.copy(a.limpa);
+      }
       limpa.copy(cabeca.quaternion);
       // peso: o tronco entra na curva antes das pernas, atrasa no arranque e cai para tras a travar
-      const kp = 1 - Math.exp(-9 * dt), rapido = v === undefined ? 0 : Math.min(1, v / pc);
+      const kp = 1 - Math.exp(-13 * dt), rapido = v === undefined ? 0 : Math.min(1, v / pc);
+      antecipa += (THREE.MathUtils.clamp((fisica?.giro ?? 0) * .028, -.2, .2) * rapido - antecipa) * (1 - Math.exp(-21 * dt));
       viraT += (THREE.MathUtils.clamp((fisica?.giro ?? 0) * 0.075 * rapido, -0.34, 0.34) - viraT) * kp;
       puxaT += (THREE.MathUtils.clamp((fisica?.noChao === false ? 0 : fisica?.acelera ?? 0) / (pc * 7), -1, 1) * 0.2 - puxaT) * kp;
       for (const c of coluna) {
@@ -332,9 +351,10 @@ export async function carregarHeroi(renderer, idade = 2) {
       const kc = 1 - Math.exp(-5 * dt), lim = THREE.MathUtils.clamp;
       giroX += (lim(alvoX * 0.6, -0.6, 0.6) - giroX) * kc;
       giroY += (lim(alvoY * 0.4, -0.25, 0.3) - giroY) * kc;
-      qu.setFromEuler(eu.set(-giroY, giroX, 0, 'YXZ')).premultiply(repInv).multiply(repouso);
+      qu.setFromEuler(eu.set(-giroY, giroX + antecipa, 0, 'YXZ')).premultiply(repInv).multiply(repouso);
       cabeca.quaternion.multiply(qu);
       expr.olhar.set(lim(olhar.x * 0.5 + (alvoX - giroX) * 1.1, -0.75, 0.75), lim(olhar.y * 0.5 + (alvoY - giroY) * 0.9, -0.5, 0.5));
+      assentar.apoiar(dt, mexe && fisica?.noChao && fisica.velocidade > .25 && pesos.mover > .8, idade === 1 ? .55 : 1);
       assentar.atualizar(dt, atual === 'parado' && fisica?.noChao !== false, pesos.parado >= 1);
       rosto.desenhar(expr); roupa?.afastarBracos?.(dt); corrigirOmbros(); roupa?.atualizar(dt);
       return molas.atualizar(dt, fisica);

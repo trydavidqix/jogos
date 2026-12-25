@@ -1,3 +1,8 @@
+import { Ganhos } from './sistemas/ganhos.js'
+import { criarMoedas } from './sistemas/moedas.js'
+import { criarPainelIlha } from './sistemas/painel-ilha.js'
+import { TOTENS } from './formas/lugares.js'
+import { casas, mercado, farol, moinho } from './mapa/lugares.js'
 import { preferencias } from './conforto/regras.js'
 import { comando, impacto as pulsar } from './sistemas/comando.js'
 import {criarOptica} from './visual/optica.js'
@@ -152,17 +157,16 @@ const poeira=criarPoeira(cena),mostrarFolego=criarFolego()
 const seguimento=criarSeguimento(camera,orbita,mundo,mov)
 const dizer=texto=>textos.dizer(texto,mov.tempo)
 const marcos=criarMarcos(cena,mundo,mov,seguimento,dizer,dados)
+let abrirAsa=false
 addEventListener('keydown',e=>{
-  if(e.code==='KeyG'&&!e.repeat && !voo.ativo && !conduz.ativo && !trocando && !mov.galeria && !passagem.ocupada){
-    largarPesca();gesto=forcado=null;seguimento.focar(null)
-    bichos.soltar();voo=planador
-    if(!voo.ligar(mov)) dizer(mov.nadando?'Saia da água para abrir a asa':'Saia da gruta para abrir a asa')
-  }
+  if(e.code==='KeyG'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&planador.disponivel(mov))abrirAsa=true
 })
-const entradas = ligarEntradas(window),rumo=new Rumo()
+addEventListener('blur',()=>{abrirAsa=false})
+const entradas = ligarEntradas(window,()=>!expedicao.ativo&&!vista.aberta&&naBanca()),rumo=new Rumo()
 let mergulhar=false
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.closest?.('input, select, button'))return
+  if(e.key==='+'&&!document.querySelector('.pi-raiz')?.hidden)document.querySelector('.pi-btn-mapa')?.click()
   if(e.code==='KeyN'&&!mov.galeria&&!passagem.ocupada)ambiente.relogio.avancar()
   if(e.code==='KeyT'){ambiente.calendario.avancar();audio.tocar('ui')}
   if(e.code==='KeyV'){
@@ -229,7 +233,12 @@ function passoPesca(dt) {
   forcado = pesca.fase;
   if (evento === 'recompensa' && !folha.abertura) folha.aposta.encontrar()
   if(xp>20 && Math.hypot(mov.pos.x,mov.pos.z)<15 && marcos.fase.marcar('prova0'))dizer('Medalha  ·  Pesca de precisão')
-  if (xp) { armas.porte.inv.adicionarRecursos({peixes:1}); fazer('mostrar'); if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)} }
+  if (xp) {
+    armas.porte.inv.adicionarRecursos({peixes:1})
+    if(!ganhos.guardar('peixe'))dizer('Bolsa cheia! Peixe guardado para melhorias.')
+    fazer('mostrar')
+    if (evo.ganhar(xp).subiu) {audio.tocar('crescimento');trocar(evo.idade)}
+  }
   return forca;
 }
 
@@ -404,6 +413,47 @@ function estadoAtualAudio(){
   }
 }
 const confortoControle=preferencias()
+const ganhos=new Ganhos()
+const painelIlha=criarPainelIlha()
+const jaApanhou=id=>ganhos.jaApanhou(id)
+const moedas=criarMoedas(cena,{
+  altura:mundo.solo,jaApanhou,calmo:confortoControle.calmo,
+  livre(x,z){
+    const y=mundo.solo(x,z)
+    return y>.15 && mundo.livre(x,z) && !mundo.rocha(x,z,y+.08,y+1.7)
+      && !TOTENS.some(p=>Math.hypot(p.x-x,p.z-z)<1)
+  }
+})
+const marcas=[
+  ...[...casas,mercado[0],farol,moinho].map(({x,z})=>({x,z,tipo:'casa'})),
+  ...TOTENS.map(({x,z})=>({x,z,tipo:'animal'})),
+  // Pontos de margem com água livre a um lançamento da praia.
+  ...[{x:-8.12,z:6.81},{x:-23,z:-7.6},{x:31.36,z:-7.04},{x:10.88,z:-47.87}].map(({x,z})=>({x,z,tipo:'pesca'})),
+  {x:arcoBosque.x,z:arcoBosque.z,tipo:'fase'}
+]
+const banca=mercado[0]
+const naBanca=()=>ganhos.totalBolsa>0&&!mov.galeria&&!conduz.ativo&&!voo.ativo&&!pesca.fase&&
+  !passagem.ocupada&&!bichos.ativo&&mov.noChao&&Math.hypot(mov.pos.x-banca.x,mov.pos.z-banca.z)<2.6
+let horaAnterior=ambiente.relogio.t
+function receber(n){
+  if(!n)return
+  painelIlha.ganhar({moedas:n,posicaoEcra:{x:innerWidth*.56,y:innerHeight*.44}})
+  audio.tocar('interacao')
+}
+function recolher(dt){
+  const hora=ambiente.relogio.t
+  if(hora<horaAnterior){
+    ganhos.novoDia()
+    moedas.repor(jaApanhou)
+  }
+  horaAnterior=hora
+  let n=0
+  for(const id of moedas.passo(dt,vista.aberta?null:mov.pos,mov.tempo))if(ganhos.apanhar(id))n++
+  receber(n)
+}
+const esconderIlha=()=>painelIlha.passo(0,{escondido:true})
+const papel=document.querySelector('#bilhete'), verso=document.querySelector('#verso')
+
 let audioAnterior=estadoAtualAudio()
 function atualizarAudio(sonsArmas){
   const atual=estadoAtualAudio()
@@ -425,12 +475,14 @@ function atualizarAudio(sonsArmas){
   audioAnterior=atual
 }
 function quadro(dt) {
-  if (comando(dt, mov)) return
-  const entrada=entradas.ler(), anterior=mov.galeria
+  if (comando(dt, mov)) return esconderIlha()
+  const entrada=entradas.ler(), anterior=mov.galeria, pediuAsa=abrirAsa||entrada.saltar
+  abrirAsa=false
   const controle=expedicao.controle(dt,entrada,!mov.galeria&&!passagem.ocupada&&!voo.ativo&&!conduz.ativo&&!vista.aberta&&!trocando&&mov.noChao&&!pesca.fase)
   const rotaAberta=!menuRotas.hidden
   if(rotaAberta!==menuRotasAberto){clicar();menuRotasAberto=rotaAberta}
   if(controle){
+    esconderIlha()
     motores.silenciar()
     somMundo.pausar()
     sonsMapa.companheira(raposa?.guia,mov,true)
@@ -444,6 +496,12 @@ function quadro(dt) {
   const molhado=()=>mov.nadando||mov.agil.modo==='golfinho', nadava=molhado()
   if(!campanha){
     bichos.ler(estadoBicho())
+    if(entrada.pescar&&naBanca()&&!vista.aberta){
+      const valor=ganhos.venderTudo()
+      receber(valor)
+      dizer('Peixes vendidos! +'+valor+' moedas')
+      entrada.pescar=false
+    }
     if(entrada.pescar&&!passagem.ocupada&&!conduz.ativo&&!pesca.fase&&bichos.agir())entrada.pescar=false
     // Portas, alavancas e veículos pedem mãos. O bicho volta a menino para os usar.
     if(entrada.pescar&&bichos.ativo){
@@ -467,15 +525,26 @@ function quadro(dt) {
   if (e.x || e.z || e.saltar || e.acenar) { largarPesca(); forcado = null; if(gesto!=='travar' || !mov.derrapa) gesto=null; heroi.expressao(null); }
   const forca = passoPesca(dt);
   e.mergulhar=mergulhar
-  // A pé, correr é o normal e o Shift dá a arrancada. Na água é a braçada forte; no ar e no Forte mantém o que fazia.
-  if(!voo.ativo&&!conduz.ativo&&!mov.galeria?.forte){e.arranque=e.correr;e.correr=!mov.nadando}
+  // A corrida já tem o ritmo final. Não multiplicar novamente na arrancada.
+  if(!voo.ativo&&!conduz.ativo&&!mov.galeria?.forte){
+    e.arranque=e.correr
+    e.aPe=!bichos.ativo&&!mov.nadando
+    if(!e.aPe)e.correr=!mov.nadando
+  }
   if(bichos.forma==='golfinho')e.arranque=true
   seguimento.entrada(e,dt,cameraLivre())
   const az=rumo.ler(e,Math.atan2(camera.position.x-orbita.target.x,camera.position.z-orbita.target.z),aPe())
+  const aCeuAberto=!voo.ativo&&!conduz.ativo&&!bichos.ativo&&!trocando&&!passagem.ocupada&&!vista.aberta&&!mov.galeria
+  if(aCeuAberto&&pediuAsa&&planador.ligar(mov)){
+    voo=planador
+    largarPesca();gesto=forcado=null;seguimento.focar(null)
+  }
+  mov.ritmoQueda=aCeuAberto?confortoControle.combate:null
   const perdas=mov.quedas, segredos=mundo.segredos.filter(l=>!l.m.visible).length
   if(voo.ativo) voo.passo(mov,e,dt)
   else if(conduz.ativo)conduz.passo(dt,mov,e)
   else if(!passagem.ocupada)mov.passo(dt,e,campanha?0:az)
+  if(aCeuAberto&&mov.danoQueda&&mov.quedas===perdas)dizer('Queda forte! Energia: '+mov.vidaQueda+'%')
   motores.atualizar(conduz.id,garagem.frota?.som(e.z),dt)
   if(!campanha){
     bichos.ler(estadoBicho())
@@ -484,6 +553,7 @@ function quadro(dt) {
   }
   if(campanha)expedicao.passo(dt,e)
   if(!mov.galeria)ambiente.relogio.passo(dt)
+  if(!campanha&&!mov.galeria)recolher(dt)
   const protegido=noturnos?.imunidade??0
   noturnos=vigilia(ambiente.relogio,mov,dt,e,!podeLutar()||vista.aberta)
   if((noturnos?.imunidade??0)>protegido){audio.tocar('danoJogador');pulsar(confortoControle,true)}
@@ -508,7 +578,7 @@ function quadro(dt) {
   textos.lugar(mov.galeria?'Templo das Marés  ·  '+(z<galeria.outra?'Mirante das Marés':'Galeria dos Cristais'):
     mundo.atualizar(x,z,mov.tempo,y,mov.tabuleiros,marcos.fase.tem('perola2'))+'  ·  '+ambiente.descricao)
   if(mov.quedas>perdas){largarPesca();dizer('De volta à trilha')}
-  if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta! Use G para decolar')
+  if(mundo.segredos.filter(l=>!l.m.visible).length>segredos) dizer('Luz descoberta!')
   const mergulho=mov.submerso?'Profundidade '+mov.imersao.toFixed(1)+' m  ·  Espaço para subir  ·  R para voltar à margem':'Q para mergulhar  ·  R para voltar à margem'
   vista.marcar(x,y,z)
   // A bússola acompanha a vista inclusive quando o nado fixa o rumo.
@@ -517,7 +587,7 @@ function quadro(dt) {
   const ali=conduz.perto(mov)
   const parede=mov.tempo<mov.agil.dicaAte&&!voo.ativo&&!mov.nadando&&!textos.emAviso(mov.tempo)
     ?'Pule na parede e aperte Espaço de novo!':undefined
-  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),conduzindo:conduz.ativo,acao:conduz.ativo?undefined:bichos.dica??passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
+  textos.atualizar({x,y,z,tempo:mov.tempo,voo,travar:e.correr,pesca:pesca.fase,margem:margem(),conduzindo:conduz.ativo,acao:aCeuAberto&&planador.disponivel(mov)?'Espaço  Abrir a asa':conduz.ativo?undefined:naBanca()?'F / □  Vender peixes':bichos.dica??passagem.dica()??(pesca.fase?undefined:ali?'F para entrar: '+ali.nome:armas.porte.argolaPerto?'Ataque para prender o gancho na argola':parede??guia??(mov.nadando?mergulho:undefined))})
   orbita.enabled=!voo.ativo && !conduz.ativo && !passagem.ocupada
   }else orbita.enabled=false
   atualizarAudio(sonsArmas)
@@ -545,8 +615,7 @@ function quadro(dt) {
   let giro = mov.angulo - antes.angulo; giro = dt > 0 ? Math.atan2(Math.sin(giro), Math.cos(giro)) / dt : 0;
   heroi.modelo.position.set(x,y,z);
   heroi.modelo.rotation.set(0, mov.angulo, 0, 'YXZ');
-  // A arrancada tem uma passada longa. O pico de velocidade não acelera o ciclo dos pés.
-  const velocidade=forte?Math.min(mov.velocidade,mov.correr*1.22):mov.velocidade
+  const velocidade=mov.velocidade
   const mole = heroi.atualizar(dt, passo && !forcado && !gesto ? THREE.MathUtils.clamp(velocidade / passo, 0.55, mov.agil.correndo ? 1.55 : 1.3) : 1, forte?null:camera, { velocidade, giro, noChao: mov.noChao, vy: mov.vy, fracaoSalto:mov.fracaoSalto, acelera:mov.acelera, derrapa:mov.derrapa, aterrou });
   heroi.modelo.rotation.set(voo.ativo?.28:mole.inclinaX, mov.angulo, voo.ativo?-voo.banco*.68:mole.inclinaZ, 'YXZ')
   if(forte)poseForte.animar(mov,dt,giro,nome,aterrou)
@@ -608,6 +677,10 @@ function quadro(dt) {
   const cartao = folha.observar(dt,resumo,fala ?? ilha)
   if(expedicao.resumo) resumoFinal(dt)
   else apresentarHistoria(cartao,false,oculto)
+  painelIlha.passo(dt,{x,z,angulo:mov.angulo,marcas,objetivo:marcos.objetivo,xp:evo.xp,
+    moedas:ganhos.moedas,bolsa:ganhos.totalBolsa,bolsaMax:ganhos.bolsaMax,calmo:confortoControle.calmo,
+    escondido:campanha||mov.galeria||vista.aberta||rotaAberta||passagem.ocupada||expedicao.transicao||
+      !papel.hidden||!verso.hidden||document.body.classList.contains('limpo')})
   armas.desenhar(dt,heroi.modelo.parent,naMao,camera,podeLutar())
   const sonsDoQuadro={
     voo:voo.ativo,veiculo:conduz.id,menu:vista.aberta||rotaAberta,
@@ -653,9 +726,17 @@ function quadro(dt) {
   if(!abaixo)mundo.campina.atualizar(lente,x,y,z,mov.tempo,vista.aberta,leve,renderer.getPixelRatio())
   mundo.campina.atlas.value=vista.aberta
   renderer.info.reset()
+  // Na estreia o reflexo já cria a sombra do sol. Reuse esse mapa no
+  // mesmo quadro, antes de a câmera ou o sol voltarem a se mover.
+  const primeiraSombra=!luz.sol.shadow.map
   mundo.campina.refletir(renderer,cena,lente,luz.sol,!vista.aberta&&!leve&&!abaixo)
   if(vista.aberta) vista.fotografar(fotografar,camera.aspect)
-  else fotografar(cena,lente,lente.position.distanceTo(orbita.target),voo.ativo,mov.tempo)
+  else {
+    const auto=renderer.shadowMap.autoUpdate
+    if(primeiraSombra&&luz.sol.shadow.map)renderer.shadowMap.autoUpdate=false
+    try{fotografar(cena,lente,lente.position.distanceTo(orbita.target),voo.ativo,mov.tempo)}
+    finally{renderer.shadowMap.autoUpdate=auto}
+  }
 }
 // O menu pausa a simulação, mas o verso ainda pode virar enquanto a criança lê.
 function apresentarHistoria(cartao,resumo,oculto){
@@ -688,7 +769,7 @@ else {
   animar(renderer,quadro,parametros.has('desempenho'),()=>passagem.ocupada||expedicao.transicao)
 }
 document.querySelector('#aviso').hidden = true;
-if (import.meta.env.DEV) window.jogo = { bichos, get noturnos(){return noturnos}, ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, get voo() { return voo; }, mundo, evo, armas, conduz, garagem, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
+if (import.meta.env.DEV) window.jogo = { ganhos, moedas, marcos, bichos, get noturnos(){return noturnos}, ambiente, raposa, get heroi() { return heroi; }, get cana() { return cana; }, get pesca() { return pesca.fase; }, get voo() { return voo; }, mundo, evo, armas, conduz, garagem, expedicao, trocar, pescar, mov, camera, orbita, renderer, cena, quadro, agir };
 
 // O driver finaliza os programas no primeiro desenho. Preparar a galeria
 // e os materiais marinhos por trás do aviso, sem avançar a simulação.

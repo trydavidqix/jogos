@@ -58,7 +58,8 @@ const locais={
   fase6:{Q:'L1',H:'L2',Tab:'R1'},
   ilha:{C:'□'},
   animais:{Tab:'L1',Q:'△',F:'□'},
-  mundo:{O:'R3',Tab:'Touch',X:'L2',Z:'L2+↓',U:'L2+↑',T:'L2+→',N:'L2+←',V:'L2+△',H:'L2+□','1 2 3':'L2',Arrastar:'RS',Roda:'L2+RS'}
+  fase4:{G:'✕'},
+  mundo:{'+':'L2+R3',G:'✕',O:'R3',Tab:'Touch',X:'L2',Z:'L2+↓',U:'L2+↑',T:'L2+→',N:'L2+←',V:'L2+△',H:'L2+□','1 2 3':'L2',Arrastar:'RS',Roda:'L2+RS'}
 }
 function trocarDicas(pagina){
   for(const el of document.querySelectorAll(chaves)){
@@ -336,7 +337,7 @@ export function criarComando(pagina,navegador=navigator){
         }else{
           if(direcional>=0&&b[direcional]){
             if(mundo&&b[6])por(['KeyU','KeyZ','KeyN','KeyT'][direcional-12])
-            else por(acoes[direcional-12])
+            else if(direcional!==13||(!mundo&&pagina!=='fase1'&&pagina!=='fase4'))por(acoes[direcional-12])
           }
           if(pagina==='mar'){
             for(const [k,i] of [4,5,6,2].entries())if(novo(i))por('Digit'+(k+1))
@@ -362,6 +363,12 @@ export function criarComando(pagina,navegador=navigator){
           if(fase===3&&j.pega&&(b[0]||b[7])){
             c.pad.buttons[0]=c.pad.buttons[7]=null
             por('KeyF')
+          }
+          if(mundo&&b[6]&&b[11]){
+            modificador=true
+            travados.add(11) // soltar L2 antes de R3 não pode recentralizar
+            c.pad.buttons[11]=null
+            if(novo(11))achar('.pi-btn-mapa')?.click()
           }
           if(mundo&&b[6]&&(b[2]||b[3]||ry)){
             modificador=true
