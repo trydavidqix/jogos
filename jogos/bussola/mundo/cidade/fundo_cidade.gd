@@ -10,13 +10,11 @@ const BosqueScript = preload("res://mundo/vila/bosque.gd")
 func construir(pai: Node3D) -> Dictionary:
 	rng.seed = 7723
 
-	_construir_casario_e_socalcos(pai)
 	_construir_muralha_encosta(pai)
 	var velas_moinho := _construir_moinho(pai, Vector3(36.0, ObraScript.relevo_cidade(36.0, -72.0) - 0.3, -72.0))
 	_construir_farol(pai, Vector3(-34.0, ObraScript.relevo_cidade(-34.0, 10.0) - 0.25, 10.0))
 	_construir_veleiro(pai, "Veleiro1", Vector3(-24.0, 0.0, 26.0), 0.56, "a63628", 1.05)
 	_construir_veleiro(pai, "Veleiro2", Vector3(23.0, 0.0, 25.0), -0.66, AZ, 0.96)
-	_construir_arvores_encosta(pai)
 
 	return {"velas_moinho": velas_moinho}
 

@@ -13,7 +13,7 @@ var _chamine_topo: Vector3 = Vector3.ZERO
 var _tempo: float = 0.0
 
 const Oficina := preload("res://mundo/vila/oficina.gd")
-static var macio := false  ## formas roladas: triplica os triangulos, desligado
+static var macio := true  ## formas roladas
 
 func _ready() -> void:
 	_garantir_construido()

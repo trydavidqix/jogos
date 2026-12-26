@@ -136,6 +136,7 @@ func face(pts:Array,c:Variant,guia:=O) -> void:
 	# Um costado espelhado inverte a ordem dos vértices, mas não a normal local.
 	var inverter := inv != (origem.basis.determinant() < 0)
 	for i in range(1,pts.size()-1):
+		if redondo and (v[j+i]-v[j]).cross(v[j+i+1]-v[j]).length_squared()<4e-12: continue
 		ix.append(j)
 		ix.append(j+i if inverter else j+i+1)
 		ix.append(j+i+1 if inverter else j+i)

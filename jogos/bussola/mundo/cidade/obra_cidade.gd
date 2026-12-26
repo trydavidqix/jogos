@@ -3,7 +3,8 @@ extends "res://mundo/vila/pintor.gd"
 ## irregulares (aresta <= 1,2 m), marcadores, rotas de trepar e orquestracao.
 
 const CaisCidadeScript = preload("cais_cidade.gd")
-const CasasCidadeScript = preload("casas_cidade.gd")
+const CasarioScript = preload("casario_kit.gd")
+var _ys := PackedFloat32Array()  ## alturas da malha do terreno
 const MercadoCidadeScript = preload("mercado_cidade.gd")
 const PracaCidadeScript = preload("praca_cidade.gd")
 const FundoCidadeScript = preload("fundo_cidade.gd")
@@ -197,12 +198,12 @@ static func rotas_trepar() -> Array:
 		var y_base := rua_y(u0)
 		var passos: Array = [
 			{"pos": rua_ponto(u0 - 0.055, lado * (meia - 1.85), 0.0), "tam": Vector3(0.9, 0.05, 0.9), "tipo": "chao"},
-			{"pos": _ponto_rota(u0 - 0.042, lado * (meia - 1.15), y_base + 0.85), "tam": Vector3(0.95, 0.85, 0.95), "tipo": "caixote"},
-			{"pos": _ponto_rota(u0 - 0.028, lado * (meia - 1.10), y_base + 1.75), "tam": Vector3(0.95, 1.75, 0.95), "tipo": "caixote_alto"},
-			{"pos": _ponto_rota(u0, lado * (meia - 1.32), y_base + 2.75), "tam": Vector3(1.60, 0.18, 1.45), "tipo": "toldo"},
-			{"pos": _ponto_rota(u0 + 0.016, lado * (meia - 1.06), y_base + 3.85), "tam": Vector3(1.65, 0.22, 1.25), "tipo": "varanda"},
-			{"pos": _ponto_rota(u0 + 0.002, lado * (meia - 1.04), y_base + 5.00), "tam": Vector3(1.55, 0.20, 1.20), "tipo": "beiral"},
-			{"pos": _ponto_rota(u0 + 0.014, lado * (meia - 0.84), y_base + 6.15), "tam": Vector3(1.95, 0.24, 1.65), "tipo": "telhado"},
+			{"pos": _ponto_rota(u0 - 0.042, lado * (meia - 1.15), y_base + 0.62), "tam": Vector3(0.95, 0.62, 0.95), "tipo": "caixote"},
+			{"pos": _ponto_rota(u0 - 0.028, lado * (meia - 1.10), y_base + 1.28), "tam": Vector3(0.95, 1.28, 0.95), "tipo": "caixote_alto"},
+			{"pos": _ponto_rota(u0, lado * (meia - 1.32), y_base + 2.05), "tam": Vector3(1.60, 0.18, 1.45), "tipo": "toldo"},
+			{"pos": _ponto_rota(u0 + 0.016, lado * (meia - 1.06), y_base + 2.95), "tam": Vector3(1.65, 0.22, 1.25), "tipo": "varanda"},
+			{"pos": _ponto_rota(u0 + 0.002, lado * (meia - 1.04), y_base + 3.85), "tam": Vector3(1.55, 0.20, 1.20), "tipo": "beiral"},
+			{"pos": _ponto_rota(u0 + 0.014, lado * (meia - 0.84), y_base + 4.75), "tam": Vector3(1.95, 0.24, 1.65), "tipo": "telhado"},
 		]
 		rotas.append(passos)
 	return rotas
@@ -269,6 +270,7 @@ static func marcadores_cidade() -> Dictionary:
 
 func montar(pai: Node3D) -> Dictionary:
 	rng.seed = 2026
+	torto = 0.0  # o chao fica onde a fisica e a erva contam com ele
 	var colisoes: Array = []
 
 	var m_terreno := _construir_terreno(pai)
@@ -281,9 +283,13 @@ func montar(pai: Node3D) -> Dictionary:
 	var cais_res: Dictionary = cais_b.construir(pai)
 	colisoes.append_array(cais_res["colisoes"] as Array)
 
-	var casas_b := CasasCidadeScript.new()
-	var casas_res: Dictionary = casas_b.construir(pai)
-	colisoes.append_array(casas_res["colisoes"] as Array)
+	var kit := CasarioScript.new()
+	kit.rua(pai)
+	kit.encosta(pai)
+	kit.pedras(pai)
+	kit.falesia(pai)
+	kit.arvores(pai)
+	kit.erva(pai, _altura_malha)
 
 	var merc_b := MercadoCidadeScript.new()
 	var merc_res: Dictionary = merc_b.construir(pai, rotas_trepar())
@@ -319,6 +325,7 @@ func _construir_terreno(pai: Node3D) -> MeshInstance3D:
 			var x := x0 + i * passo
 			ys[j * cols + i] = relevo_cidade(x, z)
 
+	_ys = ys
 	var v_idx := PackedInt32Array()
 	v_idx.resize((nx + 1) * (nz + 1))
 	v_idx.fill(-1)
@@ -379,7 +386,23 @@ func _construir_terreno(pai: Node3D) -> MeshInstance3D:
 			ix.append(i00); ix.append(i10); ix.append(i01)
 			ix.append(i10); ix.append(i11); ix.append(i01)
 
-	return juntar(pai, "Terreno", 0.0, false)
+	for i in v.size():  # chao da aldeia: vermelho = terra batida e areia
+		var q := v[i]
+		var terra_a := 1.0 - _smooth01((q.y - 2.1) / 1.0)
+		terra_a = maxf(terra_a, 0.8 * (1.0 - _smooth01((_distancia_a_calcada(q.x, q.z) - 0.2) / 1.1)))
+		col[i] = Color(terra_a, 0.0, 0.0)
+	var m := juntar(pai, "Terreno", 0.0, false)
+	m.material_override = pintar(preload("res://mundo/aldeia/chao.gdshader"))
+	return m
+
+## Altura da malha do terreno (a erva assenta nela, nao na formula)
+func _altura_malha(x: float, z: float) -> float:
+	var fx := clampf((x + 52.0) / 0.80, 0.0, 133.99)
+	var fz := clampf((z + 98.0) / 0.80, 0.0, 149.99)
+	var i := int(fx)
+	var j := int(fz)
+	var k := j * 135 + i
+	return lerpf(lerpf(_ys[k], _ys[k + 1], fx - i), lerpf(_ys[k + 135], _ys[k + 136], fx - i), fz - j)
 
 ## Calcada continua de lajes irregulares (passo 0,72 m, aresta <= 1,18 m <= 1,2 m).
 ## Cada laje tem cor propria da paleta PISO e UV [-1,1] para o rejunte pintado do porto.gdshader,

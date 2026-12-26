@@ -15,13 +15,13 @@ func construir(pai: Node3D, rotas: Array) -> Dictionary:
 	var colisoes: Array = []
 
 	var bancas: Array = [
-		{"u": 0.16, "lado": -1.0, "cor": AZUL_TOLDO, "tipo": "peixe"},
+		{"u": 0.232, "lado": -1.0, "cor": AZUL_TOLDO, "tipo": "peixe"},
 		{"u": 0.22, "lado": 1.0, "cor": VERMELHO, "tipo": "fruta"},
 		{"u": 0.34, "lado": -1.0, "cor": AZUL_TOLDO, "tipo": "legumes"},
-		{"u": 0.52, "lado": 1.0, "cor": VERMELHO, "tipo": "pao"},
+		{"u": 0.592, "lado": 1.0, "cor": VERMELHO, "tipo": "pao"},
 		{"u": 0.58, "lado": -1.0, "cor": VERMELHO, "tipo": "panos"},
 		{"u": 0.68, "lado": 1.0, "cor": AZUL_TOLDO, "tipo": "loica"},
-		{"u": 0.85, "lado": -1.0, "cor": AZUL_TOLDO, "tipo": "cordas"},
+		{"u": 0.765, "lado": -1.0, "cor": AZUL_TOLDO, "tipo": "cordas"},
 		{"u": 0.90, "lado": 1.0, "cor": VERMELHO, "tipo": "especiarias"},
 	]
 

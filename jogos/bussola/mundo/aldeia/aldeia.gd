@@ -406,7 +406,7 @@ func _chao() -> void:
 	add_child(m)
 	m.create_trimesh_collision()
 
-func _erva() -> void:
+static func tufo(r:RandomNumberGenerator) -> Mesh:
 	# touceira de laminas curvas
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -423,7 +423,10 @@ func _erva() -> void:
 			st.set_uv(Vector2(0,us[k]))
 			st.set_normal(Y)
 			st.add_vertex(ps[k])
-	var tufo:=st.commit()
+	return st.commit()
+
+func _erva() -> void:
+	var touceira:=tufo(r)
 	var mat:=Pintor.pintar(preload("erva.gdshader"))
 	var bloco:=9.
 	var gi:=int(LADO*2/bloco)
@@ -442,7 +445,7 @@ func _erva() -> void:
 			if xs.is_empty(): continue
 			var mm:=MultiMesh.new()
 			mm.transform_format=MultiMesh.TRANSFORM_3D
-			mm.mesh=tufo
+			mm.mesh=touceira
 			mm.instance_count=xs.size()
 			for k in xs.size(): mm.set_instance_transform(k,xs[k])
 			var mi:=MultiMeshInstance3D.new()

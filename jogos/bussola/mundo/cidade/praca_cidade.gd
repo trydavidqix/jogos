@@ -173,25 +173,6 @@ func _construir_enquadramento(pai: Node3D) -> MeshInstance3D:
 		caixa(Vector3(1.5 + sx, 0.24, 0.42), Vector3(0.18, 0.46, 0.44), P, 0.015)
 	volta()
 
-	# Casa mercantil fechando o lado leste da praca (reboco camada = 0).
-	local(Vector3(34.8, y0, -61.5), -PI * 0.5)
-	camada = 0
-	caixa(Vector3(0.0, 2.85, -3.1), Vector3(14.0, 5.9, 6.2), CAL)
-	camada = -1
-	fundacao(Vector3(0.0, 0.0, 0.04), 14.0, 0.95, 3)
-	caixa(Vector3(0.0, 2.95, 0.18), Vector3(14.2, 0.22, 0.48), ESC, 0.02)
-	for jx: float in [-4.5, -1.5, 1.5, 4.5]:
-		janela(Vector3(jx, 4.35, 0.04), AZ, 0.92)
-		if absf(jx) > 2.0:
-			janela(Vector3(jx, 1.65, 0.04), AZ, 0.90)
-	local(Vector3(0.0, 0.02, 0.07))
-	batente(AZ)
-	porta(P)
-	volta()
-	telhado(Vector3(0.0, 5.88, -3.1), 14.8, 6.9, 2.25, 0.50, 2.6)
-	chamine(Vector3(-4.2, 5.8, -4.6), 3.1, 0.82, CAL)
-	volta()
-
 	return juntar(pai, "PracaMuros")
 
 func _construir_ferraria(pai: Node3D, p: Vector3) -> Dictionary:
