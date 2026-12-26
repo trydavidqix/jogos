@@ -28,7 +28,7 @@ func _ready() -> void:
 	for n: Node in m.find_children("*", "AnimationPlayer", true, false):
 		var ap := n as AnimationPlayer
 		for nome: StringName in ap.get_animation_list():
-			ap.get_animation(nome).loop_mode = Animation.LOOP_NONE if nome in [&"saltar", &"pousar"] else Animation.LOOP_LINEAR
+			ap.get_animation(nome).loop_mode = Animation.LOOP_NONE if nome in [&"saltar", &"pousar", &"acordar", &"pegar", &"comer"] else Animation.LOOP_LINEAR
 
 
 func _process(delta: float) -> void:

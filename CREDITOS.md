@@ -153,3 +153,6 @@ Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do pr
 
 ## Luta de Legumes, ilha-maquete, A Minha Ilha, O Reino e Caminho de Brinquedo
 Modelos e texturas originais, gerados por código. Sons por código ou do acervo creditado acima. Usam a luz, os desenhos, o menino e a raposa já existentes do jogo. Sem outros ficheiros de terceiros.
+
+## Bússola das Marés: movimentos dos personagens
+Universal Animation Library 1 e 2 (versões Standard), de Quaternius, CC0: https://quaternius.itch.io/universal-animation-library e https://quaternius.itch.io/universal-animation-library-2. Adaptadas ao esqueleto original dos nossos personagens; os modelos do pacote não são usados.

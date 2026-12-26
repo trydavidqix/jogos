@@ -14,6 +14,7 @@ static func criar(glb: String, palpebra: Color, passo: float) -> Ator:
 
 func _ready() -> void:
 	corpo.esqueleto.add_child(pose); anim = corpo.find_children("*", "AnimationPlayer", true, false)[0]; toca(&"parado")
+	var e: Skeleton3D = corpo.esqueleto; passada = Animador.PASSOS[&"andar"] * e.get_bone_global_rest(e.find_bone(&"coxaE")).origin.y / Animador.PERNA_MOLDE
 
 
 func toca(clipe: StringName, ritmo := 1.0, mistura := 0.3) -> void:

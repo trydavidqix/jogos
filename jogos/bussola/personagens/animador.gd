@@ -18,7 +18,15 @@ const RESERVAS: Dictionary = {
 	&"sentar": [&"parado"],
 	&"costas": [&"sentar", &"parado"],
 	&"acenar": [&"parado"],
+	&"trotar": [&"correr", &"andar"],
+	&"boiar": [&"nadar", &"parado"],
 }
+## Metros por ciclo no molde das animacoes (perna de 0,932 m): com a perna de cada um, o pe nao escorrega
+const PASSOS: Dictionary = {&"andar": 1.3, &"trotar": 5.0, &"correr": 5.5, &"levar": 1.3}
+const PERNA_MOLDE: float = 0.932
+const MARCHAS: Array[StringName] = [&"andar", &"trotar", &"correr"]
+## Troca de marcha em m/s, para uma perna de 0,55 m: a primeira ao acelerar, a segunda ao abrandar
+const TROCAS: Array[Vector2] = [Vector2(1.5, 1.2), Vector2(4.3, 3.7)]
 
 @export_group("Referencias")
 @export var personagem: Node3D
@@ -37,8 +45,8 @@ const RESERVAS: Dictionary = {
 @export_group("Inclinacao e Elastico")
 @export var ativar_inclinacao: bool = true
 @export var ativar_elastico: bool = true
-@export var inclinacao_curva_graus: float = 12.0
-@export var inclinacao_aceleracao_graus: float = 8.0
+@export var inclinacao_curva_graus: float = 15.0
+@export var inclinacao_aceleracao_graus: float = 11.0
 @export var suavizacao_inclinacao: float = 10.0
 @export var forca_esticar_salto: float = 0.14
 @export var forca_esticar_queda: float = 0.08
@@ -63,6 +71,8 @@ var _inclinacao_acel: float = 0.0
 var _elastico_impulso: float = 0.0
 var _elastico_atual: float = 0.0
 var _escala_base: Vector3 = Vector3.ONE
+var _perna: float = 0.0  ## 0 = clipes antigos, sem trote
+var _marcha: int = 0
 
 
 func _ready() -> void:
@@ -80,6 +90,7 @@ func vincular() -> void:
 		reprodutor = _buscar_reprodutor(corpo if corpo != null else personagem)
 
 	_indexar_clipes()
+	_medir_perna()
 	_conectar_sinais()
 	_angulo_antes = _obter_angulo()
 	_vel_plana_antes = _obter_velocidade_plana()
@@ -124,7 +135,9 @@ func _process(delta: float) -> void:
 	if vel_plana > 1.0:
 		_timer_acenar = 0.0
 
-	var desejado: StringName = _escolher_clipe_logico()
+	var desejado: StringName = _marcha_certa(_escolher_clipe_logico(), vel_plana)
+	if desejado == &"nadar" and vel_plana < 0.7 and _buscar_no_mapa(&"boiar") != &"":
+		desejado = &"boiar"
 	_atualizar_reproducao(desejado, vel_plana)
 	_atualizar_corpo(delta, vel_plana)
 
@@ -193,8 +206,8 @@ func _atualizar_reproducao(desejado: StringName, vel_plana: float) -> void:
 	if clipe == &"":
 		return
 
-	var era_locomocao: bool = clipe_logico == &"andar" or clipe_logico == &"correr"
-	var eh_locomocao: bool = desejado == &"andar" or desejado == &"correr"
+	var era_locomocao: bool = clipe_logico in MARCHAS
+	var eh_locomocao: bool = desejado in MARCHAS
 
 	# Guarda a fase normalizada antes de trocar entre andar e correr
 	if era_locomocao and reprodutor.current_animation != "":
@@ -219,7 +232,7 @@ func _atualizar_reproducao(desejado: StringName, vel_plana: float) -> void:
 	if eh_locomocao:
 		var anim: Animation = reprodutor.get_animation(clipe)
 		var dur: float = anim.length if anim != null and anim.length > 0.001 else 1.0
-		var passada: float = passada_correr if desejado == &"correr" else passada_andar
+		var passada: float = passo_de(desejado)
 		var escala_vel: float = (vel_plana / maxf(passada, 0.1)) * dur
 		reprodutor.speed_scale = clampf(escala_vel, velocidade_clipe_min, velocidade_clipe_max)
 		if dur > 0.001:
@@ -311,6 +324,36 @@ func _conectar_sinais() -> void:
 			j.saltou.connect(_ao_saltar)
 		if not j.pousou.is_connected(_ao_pousar):
 			j.pousou.connect(_ao_pousar)
+
+
+func _medir_perna() -> void:
+	_perna = 0.0
+	if _buscar_no_mapa(&"trotar") == &"" or corpo == null:
+		return
+	for n: Node in corpo.find_children("*", "Skeleton3D", true, false):
+		var e := n as Skeleton3D
+		var i: int = e.find_bone("coxaE")
+		if i >= 0:
+			_perna = e.get_bone_global_rest(i).origin.y
+
+
+## Metros que o corpo avanca em cada ciclo do clipe
+func passo_de(clipe: StringName) -> float:
+	if _perna > 0.0 and PASSOS.has(clipe):
+		return float(PASSOS[clipe]) * _perna / PERNA_MOLDE
+	return passada_correr if clipe == &"correr" else passada_andar
+
+
+## Andar, trotar ou correr, pela velocidade real e nao pelo botao
+func _marcha_certa(desejado: StringName, vel: float) -> StringName:
+	if _perna <= 0.0 or not (desejado == &"andar" or desejado == &"correr"):
+		return desejado
+	var v: float = vel * sqrt(0.55 / _perna)
+	while _marcha < TROCAS.size() and v > TROCAS[_marcha].x:
+		_marcha += 1
+	while _marcha > 0 and v < TROCAS[_marcha - 1].y:
+		_marcha -= 1
+	return MARCHAS[_marcha]
 
 
 func _indexar_clipes() -> void:
