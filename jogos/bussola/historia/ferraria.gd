@@ -61,7 +61,7 @@ func objetivo() -> void:
 	var troca := Entradas.rotulo("LB") if convite.meio == Entradas.rotulo("X") else "Q"
 	match modo:
 		"fala": tela.objetivo("Fale com o mestre ferreiro")
-		"sobe": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba pelos caixotes e vigas até a janela alta")
+		"sobe": tela.objetivo("Aperte %s para ser o Caju" % troca if dupla.atual() == &"menino" else "Suba pelos caixotes e vigas até a janela alta")
 		"sai": tela.objetivo("Saia da ferraria")
 		"cais": tela.objetivo("Desça até a ponta do cais")
 		_: tela.objetivo("")
@@ -168,7 +168,7 @@ func _sai_da_ferraria() -> void:
 	await _diz(aprendiz, "Aprendiz", "Falavam da Ilha dos Sonhos. Talvez ele esteja lá.", 3.8); soube_do_pai.emit()
 	var p: Vector3 = vila.menino.global_position; _vira(vila.menino, vila.mico.global_position); var k: Vector3 = (vila.mico.global_position - p).normalized(); _mostra(p + k * 2.3 + Vector3.UP * 1.45, p + k * .2 + Vector3.UP * .9, .8, 42.0); var feliz := PoseAlvo.new(); feliz.alvo = VIVA; _corpo(vila.menino).esqueleto.add_child(feliz); create_tween().tween_property(feliz, "peso", 1.0, .35)
 	if _corpo(vila.menino).cara: _corpo(vila.menino).cara.expressao(&"alegre", 1.0)
-	await _fala("Você", "Mico! O papai está vivo!", 2.6); create_tween().tween_property(feliz, "peso", 0.0, .5); await _diz(aprendiz, "Aprendiz", "Eu não sei onde fica. Tomem cuidado!", 2.8); aprendiz.solta(); await _fala("Você", "Obrigado! De verdade!", 2.0); feliz.queue_free()
+	await _fala("Você", "Caju! O papai está vivo!", 2.6); create_tween().tween_property(feliz, "peso", 0.0, .5); await _diz(aprendiz, "Aprendiz", "Eu não sei onde fica. Tomem cuidado!", 2.8); aprendiz.solta(); await _fala("Você", "Obrigado! De verdade!", 2.0); feliz.queue_free()
 	await tela.escurece(1.0, .4).finished; aprendiz.hide(); vila.mico.set_physics_process(true); chegada._firme = vila.menino.global_position; vila.camera._guinada = 0.0; vila.camera.teletransportar(); _solta_camera(); dupla.set_physics_process(true); dupla.ativa = true; modo = "cais"; tela.escurece(0.0, .5); _conversa(false)
 
 

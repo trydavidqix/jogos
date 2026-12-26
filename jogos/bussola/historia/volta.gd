@@ -60,7 +60,7 @@ func objetivo() -> void:
 		"quarto": tela.objetivo("Arrume o quarto: %d de %d" % [arrumados, montes.size()] if vila.dentro else "Volte para casa: falta arrumar o quarto")
 		"caminho": tela.objetivo("Vá com a mamãe até a forja do papai")
 		"forja": tela.objetivo("Abra a porta da forja")
-		"busca": tela.objetivo("Procure pistas com o mico: %d de 2" % pistas if oficina.modo != &"fora" else "Volte para a forja: ainda faltam pistas")
+		"busca": tela.objetivo("Procure pistas com o Caju: %d de 2" % pistas if oficina.modo != &"fora" else "Volte para a forja: ainda faltam pistas")
 		"noite": tela.objetivo("Volte para casa com a mamãe" if oficina.modo == &"fora" else "Saia da forja com a mamãe")
 		_: tela.objetivo("")
 

@@ -76,8 +76,8 @@ func objetivo() -> void:
 	match modo:
 		"calma": tela.objetivo("Siga em frente: %s" % ("analógico no leme" if not Input.get_connected_joypads().is_empty() else "A e D no leme"))
 		"ondas": tela.objetivo("Vire a proa de frente para a onda" if quem == &"menino" else "Aperte %s para voltar ao leme" % troca)
-		"vela": tela.objetivo("Aperte %s para ser o mico" % troca if quem == &"menino" else "Baixe a vela")
-		"icar": tela.objetivo("Aperte %s para ser o mico" % troca if quem == &"menino" else "Suba a vela")
+		"vela": tela.objetivo("Aperte %s para ser o Caju" % troca if quem == &"menino" else "Baixe a vela")
+		"icar": tela.objetivo("Aperte %s para ser o Caju" % troca if quem == &"menino" else "Suba a vela")
 		_: tela.objetivo("")
 
 
@@ -131,7 +131,7 @@ func _julga(o: Array) -> void:
 	else: _solto_aqui("Mico", ["Splash! Tudo bem, vem outra.", "Brrr! Molhei o rabo!", "Quase! De frente fica mais fácil."][feitas % 3]); leva._adernamento = signf(sin(o[3] - leva._guinada)) * .26
 	await get_tree().create_timer(2.6).timeout
 	match feitas:
-		3: modo = "vela"; _puxou = 0.0; _solto_aqui("Você", "O vento está forte! Mico, baixe a vela!"); _troca_modo()
+		3: modo = "vela"; _puxou = 0.0; _solto_aqui("Você", "O vento está forte! Caju, baixe a vela!"); _troca_modo()
 		6: _acalma()
 		_: _nova_onda()
 
@@ -177,7 +177,7 @@ func _leva_o_mar() -> void:
 
 
 func _acalma() -> void:
-	acalmou.emit(); modo = "icar"; _puxou = 0.0; _solto_aqui("Você", "O mar acalmou! Mico, suba a vela!"); _troca_modo()
+	acalmou.emit(); modo = "icar"; _puxou = 0.0; _solto_aqui("Você", "O mar acalmou! Caju, suba a vela!"); _troca_modo()
 
 
 func _despede() -> void:

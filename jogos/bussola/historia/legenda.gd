@@ -2,6 +2,8 @@ class_name Legenda
 extends CanvasLayer
 ## Falas em baixo, objetivo em cima, palpebras e escurecer. Uma frase de cada vez.
 const CORES := {"Mamãe": "ff9db0", "Papai": "ffc36b", "Vovó": "e3b8ff", "Vovô": "9fd8ff", "Mico": "ffa53d", "Você": "ffffff", "Capitão": "b9c7d9"}
+## Nome que aparece na tela; no codigo a chave continua "Mico"
+const NOMES := {"Mico": "Caju"}
 var caixa := PanelContainer.new()
 var quem := Label.new()
 var fala := Label.new()
@@ -28,7 +30,7 @@ func _ready() -> void:
 
 
 func diz(nome: String, texto: String) -> void:
-	quem.text = nome; quem.visible = nome != ""; quem.add_theme_color_override(&"font_color", Color(CORES.get(nome, "ffffff"))); fala.text = texto; caixa.visible = texto != ""
+	quem.text = NOMES.get(nome, nome); quem.visible = nome != ""; quem.add_theme_color_override(&"font_color", Color(CORES.get(nome, "ffffff"))); fala.text = texto; caixa.visible = texto != ""
 
 
 func objetivo(texto: String) -> void:

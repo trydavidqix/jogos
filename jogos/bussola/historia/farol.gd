@@ -96,7 +96,7 @@ func objetivo() -> void:
 		"navio": tela.objetivo("Investigue o barco quebrado: %d de 3" % vistas.size())
 		"rasto": tela.objetivo("Siga o rastro até o farol")
 		"torre": tela.objetivo("Procure pistas no farol")
-		"sobe": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba até o brilho, lá no alto")
+		"sobe": tela.objetivo("Aperte %s para ser o Caju" % troca if dupla.atual() == &"menino" else "Suba até o brilho, lá no alto")
 		"sai": tela.objetivo("Volte para fora")
 		"barco": tela.objetivo("Volte para o barco do vovô")
 		_: tela.objetivo("")
@@ -170,7 +170,7 @@ func _investiga(c: String) -> void:
 		"brasao":
 			_mostra(m + Vector3(-1.1, .7, 3.0), m); await _fala("Você", "Este desenho... É o brasão do livro!", 3.0); await _fala("Mico", "Então eles passaram por aqui.", 2.6)
 		"manchas":
-			_mostra(m + Vector3(.7, 1.5, -.9), m); await _fala("Mico", "Isso é... sangue?", 2.4); await _fala("Você", "Não dá para saber de quem é.", 2.8)
+			_mostra(m + Vector3(.7, 1.5, -.9), m); await _fala("Mico", "Isso é... óleo de lanterna?", 2.6); await _fala("Você", "Derrubaram uma lanterna. Teve briga aqui!", 2.8)
 		"arca":
 			_mostra(m + Vector3(-.3, .95, 1.05), m + Vector3(0, -.1, 0)); await _fala("Você", "Espadas... e um machado de ferreiro.", 2.8)
 			var marca := navio.get_node("MarcaDoPai") as Node3D; _mostra(marca.global_position + Vector3(-.03, .28, .17), marca.global_position, 1.1, 34.0)
@@ -252,7 +252,7 @@ func _dorme() -> void:
 		q.global_transform = b.global_transform * Transform3D(Basis(Vector3.UP, 0) * Basis(Vector3.RIGHT, PI * .5), Vector3(.24, .8, .16) if eu else Vector3(-.33, .8, .78)); eu = false; q.reset_physics_interpolation()
 	var cama := pecas.cama(); b.add_child(cama); cama.position = Vector3(0, .72, .9); lanterna.hide(); mar.rumo.lanterna.show()
 	_mostra(b.global_transform * Vector3(-1.55, 1.95, 2.45), b.global_transform * Vector3(.0, .82, 1.0), 0.0, 46.0); tela.escurece(0.0, 1.6)
-	await get_tree().create_timer(2.6).timeout; await _fala("Você", "Boa noite, mico.", 2.4); await _fala("Mico", "Boa noite. A gente vai achar ele.", 3.0)
+	await get_tree().create_timer(2.6).timeout; await _fala("Você", "Boa noite, Caju.", 2.4); await _fala("Mico", "Boa noite. A gente vai achar ele.", 3.0)
 	for q: CharacterBody3D in [vila.menino, vila.mico]: if _corpo(q).cara: _corpo(q).cara.expressao(&"piscar", .5)
 	await get_tree().create_timer(1.6).timeout
 	_mostra(b.global_transform * Vector3(-3.5, 3.4, -10.5), _ilha(Obra.TORRE_POS + Vector3(2, 6, 2)), 5.0, 58.0); await get_tree().create_timer(5.4).timeout

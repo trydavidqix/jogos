@@ -74,7 +74,7 @@ func _initialize() -> void:
 	await aperta(); await calado(); await quadros(40); ver(n.modo == "rua" and not p.vila.dentro, "esta na rua"); ver(m.is_on_floor(), "no chao fora de casa %s" % m.position); await foto("2-rua")
 	for q: Vector2 in [Vector2(-9, -12.4), Vector2(-7, -9.6), Vector2(-7, .8), Vector2(-3.4, 3.2), Vector2(0, 2.4)]: ver(await ate(m, q, .7, 900), "caminho ate %s, parou em %s" % [q, m.position])
 	ver(n.pista() == "porta", "porta da taverna"); await foto("3-porta"); await aperta(); await calado(); ver(n.modo == "subir" and n.dupla.ativa, "pode trocar")
-	ver("mico" in p.tela.alvo.text, "explica a troca"); await aperta(&"trocar"); await calado(); ver(n.dupla.atual() == &"mico", "e o mico")
+	ver("Caju" in p.tela.alvo.text, "explica a troca"); await aperta(&"trocar"); await calado(); ver(n.dupla.atual() == &"mico", "e o mico")
 	ver(await ate(c, Vector2(n.REDE.x, 2.4), .3, 900), "mico chega a rede %s" % c.position)
 	var k := 0
 	while not n._na_varanda() and k < 700:
