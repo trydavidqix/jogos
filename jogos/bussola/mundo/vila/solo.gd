@@ -37,7 +37,7 @@ func altura(x:float,z:float) -> float:
 		return maxf(DEQUE, CAIS-(z-5)*.54/1.35)
 	if absf(x-2)<=1.4 and z>=5 and z<=9:
 		return CAIS-(z-5)*.54
-	if x>=-15.02 and x<=-7.98 and z<=-13.50 and z>=-20.20: return ALTO+.36
+	if x>=-16.15 and x<=-7.45 and z<=-13.45 and z>=-20.20: return ALTO+.36
 	if x>=-22 and x<=-5 and z<=-10 and z>=-24:
 		if absf(x-PORTA)<1.02 and z<=-12.8:
 			return ALTO+clampf((-z-12.8)*.45,0,.36)
@@ -118,7 +118,7 @@ func bases() -> void:
 	caixa(Vector3(-13.5,ALTO-2.7,-17), Vector3(17,5.4,14))
 	rampa(-7,3.4,0,CAIS,-10,ALTO)
 	rampa(PORTA,2.04,-12.8,ALTO,-13.6,ALTO+.36)
-	caixa(Vector3(-11.5,ALTO+.18,-16.85),Vector3(7.04,.36,6.70))
+	caixa(Vector3(-11.80,ALTO+.18,-16.80),Vector3(8.70,.36,6.70))
 	rampa(2,2.8,5,CAIS,9,-.54)
 	rampa(-10,2.9,5,CAIS,6.35,DEQUE)
 	caixa(Vector3(-10,DEQUE-.14,12.975),Vector3(2.90,.28,13.25))
