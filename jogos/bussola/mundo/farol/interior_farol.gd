@@ -217,20 +217,41 @@ func _add_caixa(corpo: StaticBody3D, pos: Vector3, tam: Vector3, rot_y: float = 
 
 func _criar_colisoes() -> void:
 	var estrutura := _novo_corpo("ColisaoEstrutura", false)
-	_add_caixa(estrutura, Vector3(0.0, -0.25, 0.0), Vector3(11.4, 0.50, 11.4))
-	_add_caixa(estrutura, Vector3(0.0, OBRA.ALTURA + 0.25, 0.0), Vector3(11.4, 0.50, 11.4))
+	var piso := CollisionShape3D.new()
+	var cilindro := CylinderShape3D.new()
+	cilindro.radius = 5.12
+	cilindro.height = 0.50
+	piso.shape = cilindro
+	piso.position = Vector3(0.0, -0.25, 0.0)
+	estrutura.add_child(piso)
+	_add_caixa(estrutura, Vector3(0.0, OBRA.ALTURA + 0.25, 0.0), Vector3(10.4, 0.50, 10.4))
+	# Face interna rente aos blocos visiveis (cerca de 5,06 m). A porta sul fica com vao.
 	for i: int in range(16):
 		var a: float = TAU * (float(i) + 1.0) / 16.0
 		var d := Vector3(sin(a), 0.0, cos(a))
-		_add_caixa(estrutura, d * (OBRA.RAIO + 0.25) + Vector3(0.0, OBRA.ALTURA * 0.5, 0.0), Vector3(2.20, OBRA.ALTURA, 0.50), a)
+		if i == 15:
+			_add_caixa(estrutura, Vector3(-0.94, 1.22, 5.30), Vector3(0.48, 2.44, 0.50))
+			_add_caixa(estrutura, Vector3(0.94, 1.22, 5.30), Vector3(0.48, 2.44, 0.50))
+			_add_caixa(estrutura, Vector3(0.0, 8.22, 5.30), Vector3(2.20, 11.56, 0.50))
+			_add_caixa(estrutura, Vector3(0.0, 1.16, 5.04), Vector3(1.18, 2.28, 0.12))
+		else:
+			_add_caixa(estrutura, d * 5.30 + Vector3(0.0, OBRA.ALTURA * 0.5, 0.0), Vector3(2.16, OBRA.ALTURA, 0.50), a)
 
 	var escada := _novo_corpo("ColisaoEscada", false)
+	# So os degraus: historia/farol.gd le os filhos deste corpo como a lista da escada.
+	var corrimao := _novo_corpo("ColisaoCorrimao", false)
 	for i: int in range(24):
 		var d: Dictionary = OBRA.degrau_info(i)
 		var p: Vector3 = d["pos"] as Vector3
 		var ang: float = float(d["ang"])
-		var larg_x: float = 1.25 if i == 23 else 1.00
-		_add_caixa(escada, p - Vector3(0.0, 0.06, 0.0), Vector3(larg_x, 0.12, 1.80), ang)
+		var larg_x: float = 1.15 if i == 23 else 0.94
+		var desloc := Vector3(0.0, -0.055, 0.16).rotated(Vector3.UP, ang)
+		_add_caixa(escada, p + desloc, Vector3(larg_x, 0.11, 1.92), ang)
+		# Corrimão e balaustre visíveis, do lado de dentro do degrau.
+		var r_cor: float = 4.35 - 0.74
+		var pe := Vector3(sin(ang) * r_cor, p.y, cos(ang) * r_cor)
+		_add_caixa(corrimao, pe + Vector3(0.0, 0.46, 0.0), Vector3(0.10, 0.92, 0.10), ang)
+		_add_caixa(corrimao, pe + Vector3(0.0, 0.92, 0.0), Vector3(0.42, 0.10, 0.12), ang)
 
 	var vigas := _novo_corpo("ColisaoVigas", true)
 	_add_caixa(vigas, Vector3(0.0, 7.00 - 0.19, -0.15), Vector3(10.30, 0.38, 0.52))
@@ -252,7 +273,10 @@ func _criar_colisoes() -> void:
 	_add_caixa(pouso, OBRA.POS_POUSO - Vector3(0.0, 0.08, 0.0), Vector3(1.96, 0.16, 1.76), OBRA.ANG_NICHO)
 
 	var moveis := _novo_corpo("ColisaoMoveis", false)
-	_add_caixa(moveis, Vector3(-2.05, 0.44, 0.72), Vector3(1.50, 0.88, 0.78), 0.56)
-	_add_caixa(moveis, Vector3(-3.35, 0.30, -1.85), Vector3(0.90, 0.60, 2.00), 0.38)
+	# Mesa tombada: a caixa segue o tampo de lado, nao um bloco em pe.
+	_add_caixa(moveis, Vector3(-2.05, 0.40, 0.72), Vector3(1.50, 0.80, 0.90), 0.56)
+	_add_caixa(moveis, Vector3(-3.35, 0.27, -1.85), Vector3(0.80, 0.54, 1.88), 0.38)
 	_add_caixa(moveis, Vector3(-2.15, 0.46, -3.55), Vector3(0.88, 0.92, 0.88), 0.32)
-	_add_caixa(moveis, Vector3(2.25, 1.15, -3.95), Vector3(1.55, 2.30, 0.50), -0.48)
+	_add_caixa(moveis, Vector3(2.25, 1.15, -3.95), Vector3(1.52, 2.30, 0.46), -0.48)
+	_add_caixa(moveis, Vector3(-0.95, 0.48, -0.95), Vector3(0.50, 0.96, 0.50), -0.52)
+	_add_caixa(moveis, Vector3(1.48, 0.20, -0.42), Vector3(0.48, 0.40, 0.48))
