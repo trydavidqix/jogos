@@ -452,19 +452,83 @@ func _colisao_volume_sob_ilha() -> void:
 				y = minf(y, OBRA.ATRACADOURO_Y - 0.06)
 			altos.append(Vector3(x, y, z))
 	var n_prismas: int = 0
+	var usado := {}
 	for j: int in range(nz):
 		for i: int in range(nx):
-			var a: Vector3 = altos[j * (nx + 1) + i]
-			var b: Vector3 = altos[j * (nx + 1) + i + 1]
-			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
-			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
-			if not _colisao_celula_cheia(a.y, b.y, d.y, c.y):
+			if usado.has(j * nx + i):
 				continue
-			# Dois prismas, mesma diagonal da pele, topo abaixo do chao andado.
-			n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
-			n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
+			if not _celula_cheia_em(altos, nx, i, j):
+				continue
+			# Junta celulas altas num bloco so: muitas juntas pequenas prendiam o menino.
+			var i1: int = i
+			while i1 + 1 < nx and not usado.has(j * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j):
+				i1 += 1
+			var j1: int = j
+			var cresce := true
+			while cresce and j1 + 1 < nz:
+				for ii: int in range(i, i1 + 1):
+					if usado.has((j1 + 1) * nx + ii) or not _celula_alta_em(altos, nx, ii, j1 + 1):
+						cresce = false
+						break
+				if cresce:
+					j1 += 1
+			for jj: int in range(j, j1 + 1):
+				for ii2: int in range(i, i1 + 1):
+					usado[jj * nx + ii2] = true
+			if i1 > i or j1 > j:
+				n_prismas += _prisma_bloco(corpo, altos, nx, i, j, i1, j1, fundo)
+			else:
+				var a: Vector3 = altos[j * (nx + 1) + i]
+				var b: Vector3 = altos[j * (nx + 1) + i + 1]
+				var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+				var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+				n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
+				n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
 	if n_prismas == 0:
 		corpo.queue_free()
+
+func _celula_cheia_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
+	var a: Vector3 = altos[j * (nx + 1) + i]
+	var b: Vector3 = altos[j * (nx + 1) + i + 1]
+	var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+	var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+	return _colisao_celula_cheia(a.y, b.y, d.y, c.y)
+
+func _celula_alta_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
+	# Bloco chato so onde o chao fica acima da cabeca de quem nada.
+	var a: Vector3 = altos[j * (nx + 1) + i]
+	var b: Vector3 = altos[j * (nx + 1) + i + 1]
+	var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+	var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+	return minf(minf(a.y, b.y), minf(c.y, d.y)) >= 0.70
+
+func _prisma_bloco(corpo: StaticBody3D, altos: PackedVector3Array, nx: int, i0: int, j0: int, i1: int, j1: int, fundo: float) -> int:
+	var a: Vector3 = altos[j0 * (nx + 1) + i0]
+	var b: Vector3 = altos[j0 * (nx + 1) + i1 + 1]
+	var c: Vector3 = altos[(j1 + 1) * (nx + 1) + i1 + 1]
+	var d: Vector3 = altos[(j1 + 1) * (nx + 1) + i0]
+	var ymin: float = a.y
+	for j: int in range(j0, j1 + 2):
+		for i: int in range(i0, i1 + 2):
+			ymin = minf(ymin, altos[j * (nx + 1) + i].y)
+	var topo: float = ymin - 0.08
+	var folga: float = 0.06
+	var pts := PackedVector3Array([
+		Vector3(a.x - folga, topo, a.z - folga),
+		Vector3(b.x + folga, topo, b.z - folga),
+		Vector3(c.x + folga, topo, c.z + folga),
+		Vector3(d.x - folga, topo, d.z + folga),
+		Vector3(a.x - folga, fundo, a.z - folga),
+		Vector3(b.x + folga, fundo, b.z - folga),
+		Vector3(c.x + folga, fundo, c.z + folga),
+		Vector3(d.x - folga, fundo, d.z + folga),
+	])
+	var forma := ConvexPolygonShape3D.new()
+	forma.points = pts
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	corpo.add_child(col)
+	return 1
 
 func _prisma_triangulo(corpo: StaticBody3D, a: Vector3, b: Vector3, c: Vector3, fundo: float) -> int:
 	# Folga curta para os prismas vizinhos se sobreporem e o menino nao ficar preso na junta.
