@@ -27,8 +27,11 @@ func _ready() -> void:
 	sol.rotation_degrees.y = -27
 	bases()
 	_mar()
-	$Mar.material_override.set_shader_parameter("medio",Color("0583a1"))
-	$Mar.material_override.set_shader_parameter("fundo_mar",Color("065588"))
+	var agua:ShaderMaterial=$Mar.material_override
+	var alturas:Texture2D=agua.get_shader_parameter("relevo")
+	agua.shader=preload("enseada.gdshader")
+	agua.set_shader_parameter("relevo",alturas)
+	agua.set_shader_parameter("lado",float(LADO))
 	sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sol.directional_shadow_max_distance=78
 	for id:String in PONTOS:
@@ -39,6 +42,7 @@ func _ready() -> void:
 		add_child(marca)
 	add_child(exterior)
 	construir()
+	agua.set_shader_parameter("amarra",Vector2($BarcoAvo.position.x,$BarcoAvo.position.z))
 	quarto = preload("quarto.tscn").instantiate()
 	quarto.position = origem_quarto
 	quarto.visible = false
@@ -98,7 +102,7 @@ func construir() -> void:
 		barco.name="BarcoAvo" if not i else "Veleiro%d" % i
 		barco.simples=i!=0
 		barco.fase=i*2.1
-		barco.position=[Vector3(-5.85,0,10.85),Vector3(10,0,6.83),Vector3(15,0,6.79),Vector3(-11,0,44)][i]
+		barco.position=[Vector3(-5.85,0,10.85),Vector3(10,0,6.83),Vector3(15,0,6.79),Vector3(-11.97,0,44)][i]
 		barco.rotation.y=[-.135,.19,2.9,.51][i]
 		barco.scale=Vector3.ONE*[1.0,.514,.693,1.21][i]
 		add_child(barco)
@@ -154,11 +158,14 @@ func mudar(entrar:bool) -> void:
 func _interior() -> void:
 	var p := menino.position-origem_quarto
 	var alvo := Vector3(p.x*.83,.89+p.y*.39,p.z)
-	var olho := Vector3(p.x*.56,2.1, maxf(-4.04,p.z-camera.distancia_base))
+	var olho := Vector3(p.x*.56,2.857, maxf(-4.04,p.z-camera.distancia_base))
 	olho.y+=maxf(0,2.65-(p.z-olho.z))*.51
 	olho.y=minf(olho.y,4.41-.75*absf(olho.x))
 	vista_quarto.position=origem_quarto+olho
-	vista_quarto.look_at(origem_quarto+alvo+Vector3(0,0,.4))
+	# Ao entrar, deixa a janela inteira no campo de visão. Junto à saída,
+	# inclina para baixo para não cortar os pés nem entrar nas vigas.
+	var janela:=smoothstep(1.0,2.32,p.z-olho.z)*(1.0-smoothstep(-1.67,1.74,p.z))
+	vista_quarto.look_at(origem_quarto+alvo+Vector3(0,0,.4+1.394*janela))
 
 func _process(_dt:float) -> void:
 	var perto:=menino.position.distance_to($porta_casa.position)<2.06

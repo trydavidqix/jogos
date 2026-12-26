@@ -1,14 +1,14 @@
 extends SceneTree
 ## --resolution 1920x1080 --script res://mundo/vila/fotos.gd -- <pasta> [medir] [nomes...]
 const VISTAS := {
-	"porto-geral":[[-9.67,4.47,30.9],[2.26,4.25,-3.76],34.91],
+	"porto-geral":[[-9.67,4.47,30.9],[2.26,4.41,-3.76],36.87],
 	"casa-do-menino":[[-5.81,8.48,-4.88],[-12.12,8.94,-16.72],35],
-	"forja":[[4.46,4.1,11.97],[11.49,4.53,-2.28],29.73],
+	"forja":[[3.697,4.44,12.888],[11.59,5.035,-2.34],33.14],
 	"taverna":[[6.22,4.36,13.53],[.5,5.09,-2.6],35.9],
 	"barco-do-avo":[[-6.89,4.25,18.1],[-5.85,1.96,10.85],36],
 	"praca":[[-5.5,1.62,2.38],[.94,.13,0],64],
 	"escada":[[-7,3.36,-3.73],[0,.29,0],65],
-	"quarto":[[0,2.27,-3.17],[0,.811,4.34],56],
+	"quarto":[[0,3.62,-2.421],[0,.673,4.34],55.1],
 }
 func vec(a:Array)->Vector3: return Vector3(a[0],a[1],a[2])
 
@@ -36,7 +36,7 @@ func _initialize() -> void:
 					n+=o.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX].size() if o.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX]==null else o.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX].size()
 				print(o.name," ",int(n/3.0))
 	var tomadas := VISTAS.duplicate()
-	if "interior" in args:
+	if "interior" in args or "medir" in args:
 		tomadas["interior"]=null
 	for nome:String in tomadas:
 		if args.size()>(2 if "medir" in args else 1) and not nome in args: continue
@@ -81,6 +81,7 @@ func _initialize() -> void:
 			cena.menino.visible=false
 			cena.mico.visible=false
 			for k in 3: await process_frame
+		if nome=="interior" and not "interior" in args: continue
 		var err:=root.get_texture().get_image().save_png(args[0]+"/"+nome+".png")
 		if err!=OK:
 			printerr("Erro ",err)

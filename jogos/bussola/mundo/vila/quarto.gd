@@ -19,8 +19,8 @@ func _ready() -> void:
 		_caixa(Vector3(0,1.9,i*4.44),Vector3(8.8,3.8,.16))
 		_caixa(Vector3(i*2.6,1,-4),Vector3(3.6,2,.4))
 	_caixa(Vector3(2.84,.46,2.4),Vector3(1.7,.92,3.4))
-	_caixa(Vector3(-2.87,.5,2.4),Vector3(1.48,1,3.5))
-	_caixa(Vector3(1.245,.36,3.4),Vector3(1.09,.72,.83))
+	_caixa(Vector3(-2.74,.5,2.4),Vector3(1.83,1,3.5))
+	_caixa(Vector3(1.339,.36,3.331),Vector3(1.09,.72,.83))
 	_caixa(Vector3(-1.57,.29,1.76),Vector3(.47,.58,.47))
 	_caixa(Vector3(1.75,.22,-.033),Vector3(.54,.44,.54))
 	for i in [-1,1]:

@@ -26,7 +26,7 @@ func relevo(x:float,z:float) -> float:
 	y=lerpf(y,minf(y,-3.63-.23*(z-4)+ru*1.44),canal)
 	y-=smoothstep(24,62,x)*smoothstep(8,28,z+65)*15.0
 	y-=smoothstep(25,57,-z)*(8+smoothstep(6,43,x)*15.0)
-	y=lerpf(y,13.2,smoothstep(0,6,14-morro))
+	y=lerpf(y,16.55,smoothstep(0,6,14-morro))
 	y=lerpf(y,7.4,smoothstep(0,5,minf(minf(17+x,33-x),minf(-z-10,z+24)))*smoothstep(8,21,x))
 	var praia := Vector2((x-4)*.68,z-22.72).length()+ru*1.26
 	y=maxf(y,.72-.26*maxf(0,praia-4.73)-.028*pow(praia,2))
@@ -140,8 +140,11 @@ func bases() -> void:
 	caixa(Vector3(0,CAIS+2.98,-3),Vector3(9,.22,6))
 	caixa(Vector3(0,CAIS+.51,-1.73),Vector3(3.6,1.02,.68))
 	caixa(Vector3(11,CAIS+1.6,-4.75),Vector3(9.4,3.2,2.5))
-	for x in [6.45,12.65]: caixa(Vector3(x,CAIS+1.6,-.1),Vector3(.42,3.2,.42))
+	for x in [6.45,12.65]:
+		caixa(Vector3(x,CAIS+1.6,-.1),Vector3(.42,3.2,.42))
+		caixa(Vector3(x,CAIS+.31,-.1),Vector3(.753,.62,.753))
 	caixa(Vector3(14.25,CAIS+1.6,-1.8),Vector3(2.9,3.2,3.6))
+	caixa(Vector3(6.202,CAIS+1.7,-3.44),Vector3(1.09,3.4,1.19))
 	caixa(Vector3(6.39,CAIS+1.6,-1.8),Vector3(.18,3.2,3.6))
 	caixa(Vector3(9.15,CAIS+.41,-.86),Vector3(.8,.82,.72))
 	caixa(Vector3(8.18,CAIS+1,-2.62),Vector3(2.55,2,1.76))
