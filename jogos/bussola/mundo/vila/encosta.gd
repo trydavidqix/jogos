@@ -15,11 +15,8 @@ func montar(cena) -> void:
 	preload("res://mundo/vegetacao/vento.gd").instalar(cena)
 	rng.seed=417
 	var topo:=Vector3(24,vla.relevo(24,-28),-28)
-	local(topo,Basis.from_scale(Vector3(.941,.96,.941)))
-	farol(O)
-	volta()
+	preload("res://mundo/kit/vila_kit.gd").farol(cena,topo)
 	vla.caixa(topo+Y*4,Vector3(2.56,8,2.56))
-	juntar(cena,"Farol",180)
 	var n_casa:=0
 	for q:Array in [[-18,-20,.4,.87],[-6.3,-22,-.44,.74],[-1.3,-19,.23,.99],[5,-15,-.38,.833],[10.9,-18,.32,.72],[16.4,-12,.22,.924],[21,-8,-.39,.718],[-14,-28,.15,.861],[-24,-14,1.3,.892],[1.5,-28,-.43,.93],[9,-27,.13,.915],[13.3,-29,-.26,.804]]:
 		var y:float=vla.altura(q[0],q[1])
@@ -46,54 +43,6 @@ func montar(cena) -> void:
 	preload("serras.gd").new().montar(self)
 	if not relva_pedra.is_empty():
 		lote(vla,"CampinasDePedra",bosque.tufo(true),relva_pedra,83,false)
-
-func farol(p:Vector3) -> void:
-	local(p)
-	torno(O,[-1,1.79,.366,1.64,.52,1.535,6.1,.94,6.18,1.15,6.436,1.185],CAL,18)
-	tubo(Y*.373,Y*.65,1.556,CAL2,18)
-	tubo(Y*5.73,Y*5.931,1.063,AZ,18)
-	tubo(Y*6.324,Y*6.594,1.329,ESC,18)
-	tubo(Y*6.594,Y*7.658,.846,"ffdc83",12)
-	for i in 12:
-		var d:=X*cos(TAU*i/12)+Z*sin(TAU*i/12)
-		tubo(d*.869+Y*6.57,d*.869+Y*7.699,.062,P)
-		tubo(d*1.259+Y*6.586,d*1.259+Y*7.22,.034,ESC,5)
-	local(Y*7.22,Basis(X,PI/2))
-	argola(O,1.262,.043,P,12)
-	volta()
-	torno(O,[7.642,1.236,7.77,1.24,8.52,.146],BARRO[0],14)
-	tubo(Y*8.46,Y*8.9,.05,OURO)
-	for i in range(1,4):
-		local(Y*(1.46*i)+Z*(1.56-i*.136),.01)
-		caixa(O,Vector3(.34,.71,.084),ANIL,.027)
-		volta()
-	volta()
-
-func casinha() -> void:
-	caixa(Y*.773,Vector3(4.14,3.664,3.708),CAL)
-	caixa(Vector3(.835,.721,1.897),Vector3(.941,2.176,.076),P)
-	caixa(Vector3(-.853,1.419,1.912),Vector3(.915,1.088,.12),AZ)
-	caixa(Vector3(-.853,1.419,1.983),Vector3(.679,.89,.036),ESC)
-	caixa(Vector3(-.853,1.419,2.014),Vector3(.068,.916,.046),CAL2)
-	for e in [-1,1]:
-		caixa(Vector3(2.078*e,1.389,0),Vector3(.13,1.063,.865),AZ)
-		caixa(Vector3(2.146*e,1.389,0),Vector3(.047,.874,.651),ESC)
-		dupla([Vector3(-2.056,2.595,e*1.852),Vector3(0,3.853,e*1.852),Vector3(2.056,2.595,e*1.852)],CAL)
-		local(Vector3(e*1.167,3.249,0),Basis(Z,-e*.521))
-		caixa(O,Vector3(2.743,.187,4.432),"cb522c",.027)
-		for j in 15:
-			telha(Vector3(1.35*e,.088,-2.066+j*.293),Vector3(-1.35*e,.088,-2.066+j*.293),.15,sorte(BARRO),3)
-		volta()
-	for lado in [-1,1]:
-		caixa(Vector3(-.85+lado*.522,1.414,1.993),Vector3(.171,1.053,.104),AZ)
-		caixa(Vector3(1.924*lado,.86,1.88),Vector3(.142,3.3,.163),P)
-	caixa(Vector3(.835,1.811,1.954),Vector3(1.081,.144,.153),MEL)
-	caixa(Vector3(0,.039,1.876),Vector3(4.114,.193,.057),CAL2)
-	caixa(Vector3(-.85,1.402,2.025),Vector3(.755,.065,.036),CAL2)
-	caixa(Vector3(-.85,.828,1.943),Vector3(1.23,.114,.244),AZ)
-	tubo(Vector3(0,4,-2.238),Vector3(0,4,2.238),.127,BARRO[1])
-	caixa(Vector3(1.293,3.302,-.817),Vector3(.444,1.553,.444),CAL)
-	caixa(Vector3(1.293,4.084,-.817),Vector3(.554,.173,.554),BARRO[1])
 
 var relva_pedra:Array[Transform3D]=[]
 const MINERAL:=["9d9981","858978","828880","95937f","737970","898778"]
