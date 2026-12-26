@@ -1,0 +1,76 @@
+# Bússola das Marés nas máquinas do GitHub: testes do jogo em paralelo e Blender sem janela.
+name: Bussola
+on:
+  push:
+    branches: [bussola-das-mares]
+    paths: ['jogos/bussola/**', '.github/workflows/bussola.yml']
+permissions:
+  contents: read
+concurrency:
+  group: bussola-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT: 4.8-stable
+  BLENDER: 5.3.1
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}
+      - name: Godot
+        run: |
+          [ -x ~/godot/godot ] && exit 0
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLo g.zip "https://github.com/godotengine/godot/releases/download/$GODOT/Godot_v${GODOT}_linux.x86_64.zip"
+          unzip -q g.zip && rm g.zip && mv Godot_v* godot && chmod +x godot
+      - uses: actions/cache@v4
+        with:
+          path: jogos/bussola/.godot
+          key: import-${{ env.GODOT }}-${{ hashFiles('jogos/bussola/**/*.import', 'jogos/bussola/**/*.glb') }}
+      - name: Importar
+        run: ~/godot/godot --headless --path jogos/bussola --import > importar.log 2>&1 || { tail -40 importar.log; exit 1; }
+      - name: Testes
+        working-directory: jogos/bussola
+        run: |
+          um() {
+            n=$(basename "$1" .gd); s=$SECONDS
+            XDG_DATA_HOME=$PWD/../../dados/$n timeout 280 ~/godot/godot --headless --fixed-fps 60 --path . --script "res://testes/$n.gd" > "../../$n.log" 2>&1; c=$?
+            echo "$([ $c = 0 ] && echo OK || echo FALHOU) $n codigo $c $((SECONDS-s))s $(grep -E '^TESTES' "../../$n.log" | tail -1)" >> ../../resumo.txt
+          }
+          export -f um
+          ls testes/correr*.gd | awk "NR%6==${{ matrix.parte }}" | xargs -P 3 -I{} bash -c 'um {}'
+          sort ../../resumo.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for n in $(awk '/^FALHOU/{print $2}' ../../resumo.txt); do echo "== $n"; grep -E "FALH|SCRIPT ERR|not found|Failed" "../../$n.log" | head -8; done
+          ! grep -q '^FALHOU' ../../resumo.txt
+  blender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER }}
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 > /dev/null
+          [ -x ~/blender/blender ] && exit 0
+          mkdir -p ~/blender
+          curl -fsSL "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
+      - name: Casa de teste
+        run: ~/blender/blender -b --factory-startup --python-exit-code 1 --python jogos/bussola/nuvem/casa_teste.py -- "$PWD/saida" | grep -E "NUVEM|Error|Traceback" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: casa
+          path: saida
+          retention-days: 7
+          if-no-files-found: error
