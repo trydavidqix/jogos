@@ -116,6 +116,10 @@ static func relevo_ilha(x: float, z: float) -> float:
 	var d_doca: float = Vector2(dx_d, dz_d).length()
 	var y_doca: float = lerpf(0.6, -2.6, smoothstep(8.6, 11.6, z))
 	base = lerpf(base, minf(base, y_doca), smoothstep(1.3, 0.55, d_doca) * smoothstep(8.2, 9.8, z))
+	# Passagem suave da prainha para o atracadouro.
+	var s0 := Vector2(-2.5, 10.7); var s1 := Vector2(5.2, 9.3); var ds := s1 - s0
+	var u_p: float = clampf((Vector2(x, z) - s0).dot(ds) / ds.length_squared(), 0.0, 1.0)
+	base = lerpf(base, lerpf(0.9, 1.1, u_p), smoothstep(2.4, 1.0, Vector2(x, z).distance_to(s0 + ds * u_p)))
 	# Rebaixo suave para o caminho em degraus (do atracadouro ate o pe da escada da torre).
 	var cam := _ponto_mais_proximo_caminho(x, z, 6)
 	if cam.x < 3.2:
@@ -582,12 +586,6 @@ func _canto_plano(de: Vector2, ate: Vector2) -> Vector3:
 	return melhor
 
 func _construir_caixotes() -> void:
-	# Grupo junto a cabeceira do atracadouro (fora da faixa do caminho).
-	var p1 := _canto_plano(Vector2(0.4, 9.0), Vector2(3.9, 13.4)); p1.y -= 0.05
-	_caixote(p1, Vector3(0.76, 0.66, 0.72), 0.24)
-	_caixote(p1 + Vector3(-0.78, -0.06, 0.35), Vector3(0.64, 0.58, 0.64), -0.35)
-	_caixote(p1 + Vector3(-0.08, 0.66, 0.04), Vector3(0.54, 0.48, 0.54), 0.62)
-	cesto(Vector3(p1.x + 0.15, relevo_ilha(p1.x + 0.15, p1.z + 0.95) - 0.06, p1.z + 0.95), 0.32, 0.56)
 	# Grupo junto a casinha do faroleiro.
 	var p2 := Vector3(3.2, relevo_ilha(3.2, -5.0) - 0.05, -5.0)
 	_caixote(p2, Vector3(0.72, 0.62, 0.68), -0.18)

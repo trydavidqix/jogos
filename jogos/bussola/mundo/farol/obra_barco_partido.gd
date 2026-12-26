@@ -163,7 +163,7 @@ func _golpe_madeira(p: Vector3, comp: float, ang: float) -> void:
 func _construir_acessorios(pai: Node3D, casco_pivo: Node3D) -> void:
 	var t_c := transform_casco()
 	# 1. Arca aberta no conves com 3 armas de ferreiro (espada curta, machado, faca) + chapinha lisa.
-	_construir_arca_e_armas(Vector3(-1.65, CONVES_Y, -0.22), 0.34)
+	_construir_arca_e_armas(casco_pivo, Vector3(-1.65, CONVES_Y, -0.22), 0.34)
 
 	# 2. Dois barris tombados no conves (assentados firmes nas tabuas).
 	local(Vector3(-3.05, CONVES_Y + 0.36, 0.52), Basis(Y, 0.65) * Basis(Z, PI * 0.5))
@@ -223,7 +223,7 @@ func _construir_acessorios(pai: Node3D, casco_pivo: Node3D) -> void:
 	camada = -1
 	juntar(pai, "AcessoriosAreia", 0, true)
 
-func _construir_arca_e_armas(pos: Vector3, ang: float) -> void:
+func _construir_arca_e_armas(pai: Node3D, pos: Vector3, ang: float) -> void:
 	local(pos, ang)
 	var l: float = 1.24
 	var p_d: float = 0.66
@@ -262,6 +262,7 @@ func _construir_arca_e_armas(pos: Vector3, ang: float) -> void:
 	camada = -1
 	volta()
 
+	juntar(pai, "Arca", 0, true)
 	# Tres armas de ferreiro bem visiveis sobre o pano (~12 cm abaixo da borda),
 	# com cabos apontados para fora sobre a borda frontal e laminas de metal claro + chapinha lisa.
 	# 1. Espada curta (esquerda-centro: lamina de aco claro no pano, cabo saindo na borda frontal).
@@ -303,6 +304,7 @@ func _construir_arca_e_armas(pos: Vector3, ang: float) -> void:
 	caixa(Vector3(0.010, 0.011, 0.0), Vector3(0.078, 0.008, 0.028), CHAPA_MARCA)
 	camada = -1
 	volta()
+	juntar(pai, "Armas", 0, true)
 
 	volta()
 

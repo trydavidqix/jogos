@@ -386,7 +386,7 @@ func _construir_escada_vigas_lustre(pai: Node3D) -> void:
 
 	# 5. Tres cordas claras grossas com nos proeminentes (corda1, corda2, corda3).
 	_corda_escalavel(Vector3(-3.45, 5.75, 0.12), Vector3(-3.45, 7.18, 0.12))
-	_corda_escalavel(Vector3(1.45, 7.55, -1.65), Vector3(1.45, 9.18, -1.65))
+	_corda_escalavel(Vector3(1.45, 7.12, -1.42), Vector3(1.45, 9.10, -1.42))
 	_corda_escalavel(Vector3(-2.75, 9.65, -2.55), Vector3(-2.75, 11.18, -2.55))
 
 	# 6. Lustre velho de ferro forjado pendurado por correntes do teto (topo util em y = 7,85).

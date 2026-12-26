@@ -306,37 +306,33 @@ func _criar_colisoes() -> void:
 	_colisao_casinha()
 
 func _colisao_rocha() -> void:
+	# Malha fina igual ao terreno que se ve: blocos de 4 m deixavam o chao ate 1 m fora do sitio.
 	var rocha := _novo_corpo("ColisaoRocha")
-	# Grade de prismas convexos cobrindo a ilha, mantidos abaixo da fita de rampas do caminho.
-	var cel_x: int = 12
-	var cel_z: int = 9
-	var x0: float = -22.5
-	var x1: float = 22.5
-	var z0: float = -16.8
-	var z1: float = 16.8
-	for j: int in range(cel_z):
-		var za: float = lerpf(z0, z1, float(j) / float(cel_z))
-		var zb: float = lerpf(z0, z1, float(j + 1) / float(cel_z))
-		for i: int in range(cel_x):
-			var xa: float = lerpf(x0, x1, float(i) / float(cel_x))
-			var xb: float = lerpf(x0, x1, float(i + 1) / float(cel_x))
-			var cantos: Array[Vector2] = [
-				Vector2(xa, za), Vector2(xb, za), Vector2(xb, zb), Vector2(xa, zb)
-			]
-			var max_y: float = -10.0
-			var pts := PackedVector3Array()
-			for c: Vector2 in cantos:
-				var y_c: float = OBRA.relevo_ilha(c.x, c.y)
-				var cam_c: Vector2 = OBRA._ponto_mais_proximo_caminho(c.x, c.y, 7)
-				if cam_c.x < 5.2:
-					y_c = minf(y_c, cam_c.y - 0.28)
-				if absf(c.x - OBRA.ATRACADOURO_X) < 2.2 and c.y > 8.2 and c.y < 15.8:
-					y_c = minf(y_c, OBRA.ATRACADOURO_Y - 0.35)
-				max_y = maxf(max_y, y_c)
-				pts.append(Vector3(c.x, y_c, c.y))
-				pts.append(Vector3(c.x, -3.6, c.y))
-			if max_y > -0.6:
-				_add_convexo(rocha, pts)
+	var nx: int = 64
+	var nz: int = 48
+	var altos := PackedVector3Array()
+	for j: int in range(nz + 1):
+		for i: int in range(nx + 1):
+			var x: float = lerpf(-23.0, 23.0, float(i) / float(nx))
+			var z: float = lerpf(-17.0, 17.0, float(j) / float(nz))
+			var y: float = OBRA.relevo_ilha(x, z)
+			if absf(x - OBRA.ATRACADOURO_X) < 1.5 and z > 8.75 and z < 15.6:
+				y = minf(y, OBRA.ATRACADOURO_Y - 0.06)
+			altos.append(Vector3(x, y, z))
+	var faces := PackedVector3Array()
+	for j: int in range(nz):
+		for i: int in range(nx):
+			var a: Vector3 = altos[j * (nx + 1) + i]
+			var b: Vector3 = altos[j * (nx + 1) + i + 1]
+			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+			faces.append_array([a, b, c, a, c, d])
+	var malha := ConcavePolygonShape3D.new()
+	malha.backface_collision = true
+	malha.set_faces(faces)
+	var forma := CollisionShape3D.new()
+	forma.shape = malha
+	rocha.add_child(forma)
 
 func _colisao_atracadouro() -> void:
 	var doca := _novo_corpo("ColisaoAtracadouro")

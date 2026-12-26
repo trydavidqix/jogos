@@ -27,6 +27,7 @@ var pesca: Node3D
 var festa: Node3D
 var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
 var mar: Node3D  ## a travessia ate ao farol
+var ilha: Node3D  ## o barco abandonado e o farol
 var noite: Node3D  ## a escada, o livro, a fuga e o barco
 var bagunca: Node3D
 var oficina := preload("res://oficina_pai/oficina.gd").new()
@@ -237,9 +238,11 @@ func _zarpa() -> void:
 	noite.dupla.process_mode = Node.PROCESS_MODE_DISABLED; noite.convite.hide(); mar.comecar(); tela.escurece(0.0, 1.4)
 
 
-## A missao seguinte ainda nao existe: fecha o capitulo com calma
+## Do barco para a ilha; quando adormecem, fecha o capitulo com calma
 func _avista() -> void:
-	await get_tree().create_timer(3.0).timeout; await tela.escurece(1.0, 1.6).finished; tela.diz("", "( Continua na ilha do farol... )")
+	await get_tree().create_timer(4.5).timeout
+	ilha = preload("res://historia/farol.gd").new(); ilha.name = "IlhaDoFarol"; ilha.historia = self; ilha.mar = mar; add_child(ilha)
+	ilha.dormiram.connect(func() -> void: tela.diz("", "( Continua ao amanhecer... )")); ilha.comecar()
 
 
 func _depois_da_festa() -> void:

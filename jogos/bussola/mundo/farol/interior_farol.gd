@@ -244,8 +244,7 @@ func _criar_colisoes() -> void:
 	var cordas := _novo_corpo("ColisaoCordas", true)
 	_add_caixa(cordas, Vector3(-3.45, 6.42, 0.12), Vector3(0.42, 0.16, 0.42))
 	_add_caixa(cordas, Vector3(-3.45, 6.92, 0.12), Vector3(0.42, 0.16, 0.42))
-	_add_caixa(cordas, Vector3(1.45, 8.32, -1.65), Vector3(0.42, 0.16, 0.42))
-	_add_caixa(cordas, Vector3(1.45, 8.92, -1.65), Vector3(0.42, 0.16, 0.42))
+	_add_caixa(cordas, Vector3(1.45, 7.98, -1.42), Vector3(0.56, 1.74, 0.14))  # corda inteira: o mico sobe por ela ate a viga
 	_add_caixa(cordas, Vector3(-2.75, 10.37, -2.55), Vector3(0.42, 0.16, 0.42))
 	_add_caixa(cordas, Vector3(-2.75, 10.92, -2.55), Vector3(0.42, 0.16, 0.42))
 
