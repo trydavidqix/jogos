@@ -78,11 +78,78 @@ func _init(p:CharacterBody3D, esq:Skeleton3D, player:AnimationPlayer, biblioteca
 		clipes[nome]=a
 	cena.free()
 	quadril=s.find_bone("quadril")
+	if not pequena:_naturais()
 	alvo.resize(s.get_bone_count())
 	meio.resize(alvo.size())
 	pose.resize(alvo.size())
 	anterior=p.global_position
 	frente=p.angulo_frente
+
+## Tronco, cabeça e braços vêm da animação profissional (Universal Animation Library,
+## CC0) já no nosso esqueleto. As pernas e o quadril continuam os que não escorregam.
+## Clipe nosso: [clipe profissional, quanto dele em relação ao repouso, graus que o braço fecha].
+## No ar vai só metade: inteiro, o braço sobe até à cara ou abre em cruz.
+const NATURAIS := {&"base":[&"parado",1.,3.],&"passear":[&"andar",.72,6.],&"andar":[&"andar",1.,7.],&"apressar":[&"andar",1.,7.],&"trotar":[&"trotar",.9,13.],&"correr":[&"correr",1.,14.],&"disparar":[&"correr",1.,14.],
+	&"salto_base":[&"saltar",.52,6.],&"saltoE":[&"saltar",.52,6.],&"saltoD":[&"saltar",.52,6.],&"queda":[&"cair",.55,6.],&"queda_longa":[&"cair",.82,4.],&"leve":[&"pousar",.6,6.],&"medio":[&"pousar",.6,6.]}
+## Estes não dão a volta: começam e acabam onde o clipe começa e acaba.
+const DE_UMA_VEZ := [&"salto_base",&"saltoE",&"saltoD",&"leve",&"medio"]
+const DE_CIMA := ["coluna","peito","pescoco","cabeca","ombro","braco","antebraco","mao","dedos","polegar","indicador","medio","anelar","minimo"]
+
+## Fase em que o pé esquerdo passa à frente do direito, para casar os dois ciclos.
+func _fase_dos_pes(a:Animation)->float:
+	var soma:=Vector2.ZERO
+	for i in 32:
+		var z:=0.
+		for l in ["E","D"]:
+			var t:=Transform3D.IDENTITY
+			for nome in ["quadril","coxa"+l,"canela"+l,"pe"+l]:
+				var b:=s.find_bone(nome)
+				var r:=s.get_bone_rest(b)
+				var j:=_pista(a,nome)
+				if j>=0:r.basis=Basis(a.rotation_track_interpolate(j,i*a.length/32.))
+				t=t*r
+			z+=t.origin.z*(1. if l=="E" else -1.)
+		soma+=Vector2.from_angle(TAU*i/32.)*z
+	return fposmod(soma.angle()/TAU,1.)
+
+func _pista(a:Animation,osso:String)->int:
+	for j in a.get_track_count():
+		if a.track_get_type(j)==Animation.TYPE_ROTATION_3D and a.track_get_path(j).get_subname(0)==osso:return j
+	return -1
+
+func _naturais():
+	if not ap.has_animation(&"parado"):return
+	var repouso:=ap.get_animation(&"parado")
+	for nome:StringName in NATURAIS:
+		var de:Array=NATURAIS[nome]
+		if not clipes.has(nome) or not ap.has_animation(de[0]):continue
+		var fonte:=ap.get_animation(de[0])
+		var novo:Animation=clipes[nome].duplicate(true)
+		var gira:=nome not in DE_UMA_VEZ
+		var desvio:=0. if not nome in MARCHAS else _fase_dos_pes(fonte)-_fase_dos_pes(novo)
+		for i in s.get_bone_count():
+			var osso:=s.get_bone_name(i)
+			if not DE_CIMA.any(func(c:String)->bool:return osso.begins_with(c)):continue
+			# No ar e no pouso o tronco é o nosso; só os braços mudam.
+			if de[0] in [&"saltar",&"cair",&"pousar"] and osso in ["coluna","peito","pescoco","cabeca"]:continue
+			var j:=_pista(fonte,osso)
+			var destino:int=pistas[nome][i]
+			if j<0 or destino<0:continue
+			var parada:=_pista(repouso,osso)
+			while novo.track_get_key_count(destino)>0:novo.track_remove_key(destino,0)
+			var fecha:=Quaternion.IDENTITY
+			if osso.begins_with("braco"):
+				var eixo:=(s.get_bone_global_rest(s.get_bone_parent(i)).basis.inverse()*Vector3.BACK).normalized()
+				fecha=Quaternion(eixo,deg_to_rad(de[2])*(-1. if osso.ends_with("E") else 1.))
+			var antes:=Quaternion.IDENTITY
+			for k in 49:
+				var q:=fonte.rotation_track_interpolate(j,(fposmod(k/48.+desvio,1.) if gira else k/48.)*fonte.length)
+				if de[1]<1. and parada>=0:q=repouso.rotation_track_interpolate(parada,0.).slerp(q,de[1])
+				q=(fecha*q).normalized()
+				if k>0 and antes.dot(q)<0.:q=-q
+				antes=q
+				novo.rotation_track_insert_key(destino,k*novo.length/48.,q)
+		clipes[nome]=novo
 
 func _ler(id:StringName,f:float,peso:=1.):
 	if peso<=0.:return

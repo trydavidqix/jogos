@@ -10,16 +10,16 @@ var capitao_glb := "capitao"
 var sala: Node3D
 var pulou := false
 var _toca := false
-var _pressao := 0.0
+var _solto := false
 var _a := {}
 var _plano: Tween
 
 
-func _process(dt: float) -> void:
+func _process(_dt: float) -> void:
 	if not _toca: return
 	var aperta := Input.is_key_pressed(KEY_ESCAPE) or Input.is_joy_button_pressed(0, JOY_BUTTON_START)
-	_pressao = _pressao + dt if aperta else 0.0
-	if _pressao > .6: pulou = true
+	if aperta and _solto: pulou = true
+	_solto = not aperta
 
 
 func _t(t: float) -> void:
@@ -59,7 +59,7 @@ func tocar() -> void:
 	if sala.has_method("preparar"): sala.preparar()
 	var menino := _ator("Você", "menino", Color(.87, .55, .40), .65, "menino", "visita"); var mico := _ator("Mico", "mico", Color(.42, .28, .27), .21, "mico", "visita")
 	_ator("Mamãe", "mae", Color(.90, .62, .48), .58, "mae", "visita"); _ator("Capitão", capitao_glb, Color(.70, .47, .35), .7, "visita", "mae")
-	menino.posar(AGACHADO); mico.posar(AGACHADO); menino.assenta(); mico.assenta(); pulou = false; _pressao = 0.0; _toca = true; tela.pular.text = "Segure Esc para pular"
+	menino.posar(AGACHADO); mico.posar(AGACHADO); menino.assenta(); mico.assenta(); pulou = false; _solto = false; _toca = true; tela.pular.text = "Esc para pular"
 	_olha("cam_ombro", .3); tela.escurece(0.0, .9); await _t(1.4)
 	await _fala("Mamãe", "Capitão? A esta hora?", 2.4); _olha("cam_visita"); await _fala("Capitão", "Desculpe, senhora. É sobre o seu marido.", 3.2)
 	await _fala("Capitão", "Dizem que ele ajudou um rei inimigo.", 3.2); _olha("cam_mae"); await _fala("Mamãe", "Isso é mentira! Ele nunca faria isso.", 3.0)

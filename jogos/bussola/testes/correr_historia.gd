@@ -207,7 +207,7 @@ func etapa_str(s: String) -> String:
 func executar_cena(pular: bool) -> void:
 	await quadros_proc(30)
 	ver(p.em_cena and not p.vila.menino.visible and p.vila.dentro, "comeca em cena dentro do quarto")
-	ver("Segure Esc" in p.tela.pular.text, "aviso de pular aparece: " + p.tela.pular.text)
+	ver("Esc" in p.tela.pular.text, "aviso de pular aparece: " + p.tela.pular.text)
 	if pular:
 		# Espera um pouco para a cena estar rodando (inclusive apos _desliza comecar se quisermos, mas 0.5s ja e valido)
 		if usar_controle:
@@ -215,7 +215,7 @@ func executar_cena(pular: bool) -> void:
 		else:
 			enviar_tecla(KEY_ESCAPE, true)
 		var segurou := 0
-		while p.em_cena and segurou < 150:
+		while p.em_cena and segurou < 4:  # um toque curto tem de bastar
 			await process_frame
 			segurou += 1
 		if usar_controle:

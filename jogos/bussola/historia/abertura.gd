@@ -20,7 +20,7 @@ var mae: Ator
 var bolo := Node3D.new()
 var em_cena := true
 var pulou := false
-var _pressao := 0.0
+var _solto := false  ## a tecla tem de ser largada antes, para um toque nao saltar duas cenas
 var _rota: Array[Vector2] = []
 var _guia: Morador
 var pesca: Node3D
@@ -49,7 +49,7 @@ var _olhos: Tween
 func _ready() -> void:
 	porto = preload("res://mundo/porto.tscn").instantiate(); add_child(porto); vila = porto.vila; add_child(tela)
 	oficina.name = "Oficina"; porto.add_child(oficina); oficina.ligar(porto); porto.add_child(relogio)
-	tela.preto.color.a = 1.0; tela.abertura = 0.0; tela.pular.text = "Segure Esc para pular"
+	tela.preto.color.a = 1.0; tela.abertura = 0.0; tela.pular.text = "Esc para pular"
 	palco.position = vila.origem_quarto; palco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(palco)
 	menino = Ator.criar("menino", Color(.87, .55, .40), .65); mico = Ator.criar("mico", Color(.42, .28, .27), .21); pai = Ator.criar("pai", PELE, .751); mae = Ator.criar("mae", Color(.90, .62, .48), .58)
 	for a: Ator in [menino, mico, pai, mae]: palco.add_child(a)
@@ -60,12 +60,12 @@ func _ready() -> void:
 	cam.current = true; _roteiro()
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if em_cena:
 		var aperta := Input.is_key_pressed(KEY_ESCAPE) or Input.is_joy_button_pressed(0, JOY_BUTTON_START)
-		_pressao = _pressao + delta if aperta else 0.0
-		if not Input.get_connected_joypads().is_empty(): tela.pular.text = "Segure Esc ou Options para pular" if Entradas.rotulo("X") != "X" else "Segure Esc ou Start para pular"
-		if _pressao > 0.6: pulou = true
+		if aperta and _solto: pulou = true
+		_solto = not aperta
+		if not Input.get_connected_joypads().is_empty(): tela.pular.text = "Esc ou Options para pular" if Entradas.rotulo("X") != "X" else "Esc ou Start para pular"
 	else:
 		if _guia != null: _guiar()
 		if pesca != null and (festa == null or festa.modo == "fora"):  # em casa e na oficina nao ha pesca nem caderno
