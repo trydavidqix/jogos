@@ -15,6 +15,8 @@
 
 </div>
 
+> **Looking for our current game?** *Tide Compass* (Bússola das Marés) is open to contributors at [trydavidqix/bussola-das-mares](https://github.com/trydavidqix/bussola-das-mares).
+
 > Projeto pessoal, em desenvolvimento, sem fins comerciais. Parte dos sons: [elevenlabs.io](https://elevenlabs.io). Os modelos e sons de terceiros mantêm as suas licenças, listadas nos [créditos](CREDITOS.md): não os reutilize fora do jogo.
 
 ## Jogar
