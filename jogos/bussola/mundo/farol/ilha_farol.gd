@@ -300,21 +300,40 @@ func _criar_corpo_porta() -> StaticBody3D:
 
 func _criar_colisoes() -> void:
 	_colisao_rocha()
+	_colisao_rampa_praia()
 	_colisao_atracadouro()
 	_colisao_caminho()
 	_colisao_torre_oca()
-	_colisao_casinha()
+	_colisao_da_malha("Penhascos", "ColisaoPenhascos")
+	_colisao_da_malha("Farol", "ColisaoFarolMalha")
+	_colisao_da_malha("Casinha", "ColisaoCasinhaMalha")
+	_colisao_barco_e_caixotes()
+
+func _colisao_da_malha(nome_malha: String, nome_corpo: String) -> void:
+	var mi := get_node_or_null(nome_malha) as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return
+	var forma_malha: Shape3D = mi.mesh.create_trimesh_shape()
+	if forma_malha == null:
+		return
+	if forma_malha is ConcavePolygonShape3D:
+		(forma_malha as ConcavePolygonShape3D).backface_collision = true
+	var corpo := _novo_corpo(nome_corpo)
+	var col := CollisionShape3D.new()
+	col.shape = forma_malha
+	corpo.add_child(col)
+	corpo.global_transform = mi.global_transform
 
 func _colisao_rocha() -> void:
-	# Malha fina igual ao terreno que se ve: blocos de 4 m deixavam o chao ate 1 m fora do sitio.
+	# Mesma grelha do terreno visivel, para o pe nao ficar no ar nem enterrado.
 	var rocha := _novo_corpo("ColisaoRocha")
-	var nx: int = 64
-	var nz: int = 48
+	var nx: int = 46
+	var nz: int = 36
 	var altos := PackedVector3Array()
 	for j: int in range(nz + 1):
 		for i: int in range(nx + 1):
-			var x: float = lerpf(-23.0, 23.0, float(i) / float(nx))
-			var z: float = lerpf(-17.0, 17.0, float(j) / float(nz))
+			var x: float = lerpf(-24.5, 24.5, float(i) / float(nx))
+			var z: float = lerpf(-18.5, 18.5, float(j) / float(nz))
 			var y: float = OBRA.relevo_ilha(x, z)
 			if absf(x - OBRA.ATRACADOURO_X) < 1.5 and z > 8.75 and z < 15.6:
 				y = minf(y, OBRA.ATRACADOURO_Y - 0.06)
@@ -326,13 +345,57 @@ func _colisao_rocha() -> void:
 			var b: Vector3 = altos[j * (nx + 1) + i + 1]
 			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
 			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
-			faces.append_array([a, b, c, a, c, d])
+			# Mesma diagonal da malha Terreno: p00-p10-p01 e p10-p11-p01.
+			faces.append_array([a, b, d, b, c, d])
 	var malha := ConcavePolygonShape3D.new()
 	malha.backface_collision = true
 	malha.set_faces(faces)
 	var forma := CollisionShape3D.new()
 	forma.shape = malha
 	rocha.add_child(forma)
+
+func _linha_seca_praia(x: float) -> Vector2:
+	# z e altura do primeiro chao seco, vindo do mar para a ilha.
+	var z: float = 17.6
+	while z >= 9.6:
+		var y: float = OBRA.relevo_ilha(x, z)
+		if y >= 0.12:
+			return Vector2(z, y)
+		z -= 0.08
+	return Vector2(9.6, maxf(OBRA.relevo_ilha(x, 9.6), 0.12))
+
+func _colisao_rampa_praia() -> void:
+	# So na areia: a linha d'agua passa de 45 graus e o menino nao sobe.
+	# A bacia do cais fica de fora; dali a saida e a rampa do deque.
+	var praia := _novo_corpo("ColisaoRampaPraia")
+	var nx: int = 28
+	var nz: int = 20
+	var altos := PackedVector3Array()
+	for j: int in range(nz + 1):
+		for i: int in range(nx + 1):
+			var x: float = lerpf(-12.2, 1.4, float(i) / float(nx))
+			var z: float = lerpf(10.2, 18.4, float(j) / float(nz))
+			var y_chao: float = OBRA.relevo_ilha(x, z)
+			var seco: Vector2 = _linha_seca_praia(x)
+			var y: float = y_chao
+			if z > seco.x:
+				var y_rampa: float = maxf(-1.20, seco.y - (z - seco.x) * 0.52)
+				y = maxf(y_chao, y_rampa)
+			altos.append(Vector3(x, y, z))
+	var faces := PackedVector3Array()
+	for j: int in range(nz):
+		for i: int in range(nx):
+			var a: Vector3 = altos[j * (nx + 1) + i]
+			var b: Vector3 = altos[j * (nx + 1) + i + 1]
+			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+			faces.append_array([a, b, d, b, c, d])
+	var malha := ConcavePolygonShape3D.new()
+	malha.backface_collision = true
+	malha.set_faces(faces)
+	var forma := CollisionShape3D.new()
+	forma.shape = malha
+	praia.add_child(forma)
 
 func _colisao_atracadouro() -> void:
 	var doca := _novo_corpo("ColisaoAtracadouro")
@@ -341,6 +404,15 @@ func _colisao_atracadouro() -> void:
 	# Dois postes tortos fora do corredor livre de 1,4 m.
 	_add_caixa(doca, Vector3(OBRA.ATRACADOURO_X - 1.32, OBRA.ATRACADOURO_Y + 0.65, 14.90), Vector3(0.36, 1.50, 0.36))
 	_add_caixa(doca, Vector3(OBRA.ATRACADOURO_X + 1.32, OBRA.ATRACADOURO_Y + 0.55, 11.34), Vector3(0.34, 1.30, 0.34))
+	# Rampa na ponta do cais, abaixo de 45 graus, para sair da agua pelo deque.
+	var r0 := Vector3(OBRA.ATRACADOURO_X, -1.15, 18.05)
+	var r1 := Vector3(OBRA.ATRACADOURO_X, OBRA.ATRACADOURO_Y, 15.05)
+	var lr := Vector3(1.15, 0.0, 0.0)
+	_add_convexo(doca, PackedVector3Array([
+		r0 - lr, r0 + lr, r1 + lr, r1 - lr,
+		r0 - lr - Vector3.UP * 0.35, r0 + lr - Vector3.UP * 0.35,
+		r1 + lr - Vector3.UP * 0.28, r1 - lr - Vector3.UP * 0.28,
+	]))
 
 func _colisao_caminho() -> void:
 	var caminho := _novo_corpo("ColisaoCaminho")
@@ -393,30 +465,52 @@ func _colisao_caminho() -> void:
 func _colisao_torre_oca() -> void:
 	var torre := _novo_corpo("ColisaoTorre")
 	# Piso interior da torre oca e patamar da varanda superior.
-	_add_caixa(torre, OBRA.TORRE_POS + Vector3(0.0, -0.25, 0.0), Vector3(6.6, 0.50, 6.6))
-	_add_caixa(torre, OBRA.TORRE_POS + Vector3(0.0, OBRA.TORRE_ALT_VARANDA - 0.25, 0.0), Vector3(5.6, 0.50, 5.6))
-	# Anel oco de 8 paredes (o lado sul i = 0 deixa aberto o vao da porta h = 1,0 .. 3,15).
-	var r_med: float = 2.86
-	var larg_seg: float = 2.35
-	var esp_par: float = 0.68
-	for i: int in range(8):
-		var ang: float = TAU * float(i) / 8.0
-		var dir := Vector3(sin(ang), 0.0, cos(ang))
-		if i == 0:
-			# Lado sul (+Z): base sob a porta (h = 0..1,0), ombreiras laterais e corpo superior (h = 3,15..16,5).
-			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 0.50, 0.0), Vector3(larg_seg, 1.00, esp_par), ang)
-			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 9.85, 0.0), Vector3(larg_seg, 13.40, esp_par), ang)
-			for lado: int in [-1, 1]:
-				_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(float(lado) * 0.88, 2.08, 0.0), Vector3(0.58, 2.15, esp_par), ang)
-		else:
-			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 8.25, 0.0), Vector3(larg_seg, 16.50, esp_par), ang)
+	# As paredes vem da malha visivel do farol, com o vao da porta.
+	# Chao redondo: o quadrado antigo saia do patamar e deixava o pe no ar.
+	var piso := CollisionShape3D.new()
+	var cilindro := CylinderShape3D.new()
+	cilindro.radius = 3.28
+	cilindro.height = 0.50
+	piso.shape = cilindro
+	piso.position = OBRA.TORRE_POS + Vector3(0.0, -0.25, 0.0)
+	torre.add_child(piso)
+	var varanda := CollisionShape3D.new()
+	var cil_v := CylinderShape3D.new()
+	cil_v.radius = 2.55
+	cil_v.height = 0.50
+	varanda.shape = cil_v
+	varanda.position = OBRA.TORRE_POS + Vector3(0.0, OBRA.TORRE_ALT_VARANDA - 0.25, 0.0)
+	torre.add_child(varanda)
 
-func _colisao_casinha() -> void:
-	var casa := _novo_corpo("ColisaoCasinha")
-	casa.position = OBRA.CASINHA_POS
-	casa.rotation.y = OBRA.CASINHA_ANG
-	_add_caixa(casa, Vector3(0.0, 1.45, 0.0), Vector3(5.55, 2.90, 4.30))
-	_add_caixa(casa, Vector3(-1.30, 3.45, 0.0), Vector3(3.30, 1.35, 4.40))
-	# Muro baixo de pedra.
-	var muro := _novo_corpo("ColisaoMuro")
-	_add_caixa(muro, Vector3(0.85, OBRA.relevo_ilha(0.85, -5.2) + 0.45, -5.2), Vector3(4.6, 1.0, 0.62), -0.08)
+func _colisao_barco_e_caixotes() -> void:
+	# A caixa cheia tapava a areia ao lado do casco. A colisao segue a madeira que se ve.
+	_colisao_do_casco_virado()
+	var caixas := _novo_corpo("ColisaoCaixotes")
+	var p2 := Vector3(3.2, OBRA.relevo_ilha(3.2, -5.0) - 0.05, -5.0)
+	_add_caixa(caixas, p2 + Vector3(0.0, 0.31, 0.0), Vector3(0.72, 0.62, 0.68), -0.18)
+	_add_caixa(caixas, p2 + Vector3(0.78, 0.23, -0.22), Vector3(0.62, 0.54, 0.60), 0.42)
+
+func _colisao_do_casco_virado() -> void:
+	var mi := get_node_or_null("CaminhoEPorto") as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return
+	var faces: PackedVector3Array = mi.mesh.get_faces()
+	var casco := PackedVector3Array()
+	for i: int in range(0, faces.size(), 3):
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1]
+		var c: Vector3 = faces[i + 2]
+		var m: Vector3 = (a + b + c) / 3.0
+		if m.x < -8.6 or m.x > -4.4 or m.z < 7.0 or m.z > 10.8 or m.y < 1.05:
+			continue
+		casco.append_array([a, b, c])
+	if casco.size() < 3:
+		return
+	var forma := ConcavePolygonShape3D.new()
+	forma.backface_collision = true
+	forma.set_faces(casco)
+	var corpo := _novo_corpo("ColisaoBarcoPraia")
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	corpo.add_child(col)
+	corpo.global_transform = mi.global_transform
