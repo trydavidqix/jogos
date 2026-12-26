@@ -92,6 +92,14 @@ func vincular() -> void:
 
 	_indexar_clipes()
 	_medir_perna()
+	if corpo is ModeloPersonagem and corpo.cara:
+		var s: Skeleton3D = corpo.esqueleto
+		if not s.has_node("Apoio"):
+			var apoio := preload("res://personagens/apoio.gd").new()
+			apoio.name = "Apoio"
+			s.add_child(apoio)
+			apoio.ligar(self)
+		velocidade_clipe_max = 4.2
 	_conectar_sinais()
 	_angulo_antes = _obter_angulo()
 	_vel_plana_antes = _obter_velocidade_plana()

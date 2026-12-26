@@ -70,6 +70,8 @@ func _t(t: float) -> void:
 
 func _fala(nome: String, texto: String, t := 2.6) -> void:
 	if pulou: return
+	var quem: Ator = menino if nome == "Você" else (mico if nome == "Mico" else null)
+	if quem and quem.corpo.cara: quem.corpo.cara.falar(texto,t)
 	tela.diz(nome, texto); await _t(t); tela.diz("", "")
 	await _t(0.18)
 
