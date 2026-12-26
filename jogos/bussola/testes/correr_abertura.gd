@@ -59,4 +59,8 @@ func _initialize() -> void:
 	ver(acabou[1] == 1, "chegou_taverna uma vez"); ver(m.position.distance_to(Vector3(0, 1.62, 0)) < 6.5, "menino junto da taverna"); ver("vov" in p.tela.alvo.text, "objetivo da pesca")
 	for q in 600: await physics_frame
 	ver(pai.position.x > 4, "o papai segue para a forja %s" % pai.position)
+	ver(p.pesca != null and p.pesca.menino == p.vila.menino, "a pesca esta ligada")
+	p.pesca.terminou.emit(0); ver("Pesque" in p.tela.alvo.text, "sem peixe, continua a pedir: " + p.tela.alvo.text)
+	p.pesca.terminou.emit(1); for q in 200: await process_frame
+	ver("vov" in p.tela.alvo.text and "Leve" in p.tela.alvo.text, "com peixe, leva a vovo: " + p.tela.alvo.text)
 	print("%d testes, %d falhas" % [contas, falhas]); quit(1 if falhas else 0)

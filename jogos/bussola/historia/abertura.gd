@@ -2,6 +2,8 @@ extends Node3D
 ## Abertura: o menino acorda no aniversario, a familia entra com o bolo e o papai leva-o a taverna.
 signal cena_acabou
 signal chegou_taverna
+signal tem_peixe  ## o menino acabou de pescar o peixe da vovo
+const Pesca := preload("res://pesca/pesca.gd")
 const BOCHECHA := Vector3(-.07, .125, .075)  ## da base da cabeca ate a face virada para o mico
 const PELE := Color(0.80, 0.50, 0.34)
 var porto: Node3D
@@ -19,6 +21,7 @@ var pulou := false
 var _pressao := 0.0
 var _rota: Array[Vector2] = []
 var _guia: Morador
+var pesca: Node3D
 var _olhos: Tween
 
 
@@ -172,7 +175,17 @@ func _chegada() -> void:
 	# o papai segue para a forja
 	_guia.pontos_passeio.assign([Vector3(8.0, vila.altura(8, 2.2), 2.2), Vector3(10.6, vila.altura(10.6, 1.6), 1.6), Vector3(10.55, vila.altura(10.55, -1), -1)]); _guia.pausa_min = 1.5; _guia.pausa_max = 4.0; _guia.velocidade_andar = 1.25; _guia = null
 	_espera(&"AvoPescador", [Vector2(-3.5, 3.6), Vector2(-9.9, 4.2), Vector2(-10, 9), Vector2(-10.3, 13), Vector2(-9.8, 16.3)], false)
+	pesca = Pesca.new(); pesca.name = "Pesca"; porto.add_child(pesca); pesca.objetivo(1); pesca.efeito.connect(_pescando); pesca.terminou.connect(_pescou)
 	tela.objetivo("Encontre o vovô no píer para pescar"); chegou_taverna.emit()
+
+
+func _pescando(fase: StringName) -> void:
+	if fase == &"chegada": tela.objetivo("")
+
+
+func _pescou(quantos: int) -> void:
+	if quantos < 1: tela.objetivo("Pesque com o vovô no píer"); return
+	await _dito("Vovô", "Que peixão! A vovó vai adorar."); tela.objetivo("Leve o peixe para a vovó"); tem_peixe.emit()
 
 
 func _dito(nome: String, texto: String) -> void:
