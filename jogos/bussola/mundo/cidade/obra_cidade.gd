@@ -129,6 +129,13 @@ static func relevo_cidade(x: float, z: float) -> float:
 	if z > 0.2 and absf(x) < 28.0:
 		var t_canal := _smooth01((z - 0.2) / 4.5) * _smooth01((28.0 - absf(x)) / 6.0)
 		h = lerpf(h, minf(h, -2.65 + 0.22 * sin(x * 0.25 + z * 0.2)), t_canal)
+	# Recua a subida do terreno atras da praca e da ferraria para a falesia rochosa
+	# (FalesiaPraca) ficar a frente, sem cortina esticada atravessando a rocha.
+	var faixa_praca := _smooth01((x + 2.0) / 8.0) * _smooth01((37.0 - x) / 6.0)
+	if faixa_praca > 0.0 and z < -73.0 and z > -88.0:
+		var z_rec := _smooth01((-z - 73.0) / 3.0) * _smooth01((88.0 + z) / 6.0)
+		var h_poco := lerpf(Y_PRACA - 0.35, h, _smooth01((-z - 80.5) / 6.5))
+		h = lerpf(h, minf(h, h_poco), faixa_praca * z_rec)
 	# Ajusta suavemente a borda do terreno para encontrar a calcada sem frestas.
 	var y_calc := altura_calcada(x, z)
 	var dist_borda := _distancia_a_calcada(x, z)
@@ -182,7 +189,7 @@ static func rotas_trepar() -> Array:
 		# Rota 2: alto da rua, lado esquerdo (casa L4 + banca de cordas)
 		[0.85, -1.0],
 	]
-	for s_i in specs.size():
+	for s_i: int in specs.size():
 		var sp: Array = specs[s_i]
 		var u0: float = float(sp[0])
 		var lado: float = float(sp[1])
@@ -191,11 +198,11 @@ static func rotas_trepar() -> Array:
 		var passos: Array = [
 			{"pos": rua_ponto(u0 - 0.055, lado * (meia - 1.85), 0.0), "tam": Vector3(0.9, 0.05, 0.9), "tipo": "chao"},
 			{"pos": _ponto_rota(u0 - 0.042, lado * (meia - 1.15), y_base + 0.85), "tam": Vector3(0.95, 0.85, 0.95), "tipo": "caixote"},
-			{"pos": _ponto_rota(u0 - 0.028, lado * (meia - 1.05), y_base + 1.75), "tam": Vector3(0.95, 1.75, 0.95), "tipo": "caixote_alto"},
-			{"pos": _ponto_rota(u0, lado * (meia - 1.05), y_base + 2.72), "tam": Vector3(1.50, 0.16, 1.40), "tipo": "toldo"},
-			{"pos": _ponto_rota(u0 + 0.016, lado * (meia - 0.98), y_base + 3.72), "tam": Vector3(1.55, 0.22, 1.15), "tipo": "varanda"},
-			{"pos": _ponto_rota(u0, lado * (meia - 0.96), y_base + 4.82), "tam": Vector3(1.45, 0.20, 1.10), "tipo": "beiral"},
-			{"pos": _ponto_rota(u0 - 0.018, lado * (meia - 0.62), y_base + 5.95), "tam": Vector3(1.90, 0.24, 1.55), "tipo": "telhado"},
+			{"pos": _ponto_rota(u0 - 0.028, lado * (meia - 1.10), y_base + 1.75), "tam": Vector3(0.95, 1.75, 0.95), "tipo": "caixote_alto"},
+			{"pos": _ponto_rota(u0, lado * (meia - 1.32), y_base + 2.75), "tam": Vector3(1.60, 0.18, 1.45), "tipo": "toldo"},
+			{"pos": _ponto_rota(u0 + 0.016, lado * (meia - 1.06), y_base + 3.85), "tam": Vector3(1.65, 0.22, 1.25), "tipo": "varanda"},
+			{"pos": _ponto_rota(u0 + 0.002, lado * (meia - 1.04), y_base + 5.00), "tam": Vector3(1.55, 0.20, 1.20), "tipo": "beiral"},
+			{"pos": _ponto_rota(u0 + 0.014, lado * (meia - 0.84), y_base + 6.15), "tam": Vector3(1.95, 0.24, 1.65), "tipo": "telhado"},
 		]
 		rotas.append(passos)
 	return rotas
@@ -348,8 +355,9 @@ func _construir_terreno(pai: Node3D) -> MeshInstance3D:
 						# Pedra e areia molhada junto a agua: camada 8.
 						c_hex = ROCHA[(ci * 7 + cj * 13) % ROCHA.size()] if py > -0.6 else "8b7c68"
 						cam_id = 8
-					elif nrm.y < 0.78 or py < 2.2:
+					elif nrm.y < 0.72 or py < 2.2:
 						c_hex = ROCHA[(ci * 5 + cj * 11) % ROCHA.size()]
+						cam_id = 1
 					elif py < 3.4:
 						c_hex = terra[(ci * 3 + cj * 7) % terra.size()]
 						cam_id = 0
@@ -417,7 +425,7 @@ func _construir_calcada(pai: Node3D) -> MeshInstance3D:
 			if not na_calcada(centro.x, centro.z, 0.25):
 				continue
 			# Escolhe tom de laje (PISO -> camada 4). Leve destaque na faixa central da rua.
-			var idx_cor = abs(i * 17 + j * 31 + (i * j) * 7) % PISO.size()
+			var idx_cor: int = abs(i * 17 + j * 31 + (i * j) * 7) % PISO.size()
 			var c_laje := cor(PISO[idx_cor])
 			var brilho := 0.94 + 0.12 * sin(i * 1.3 + j * 2.9)
 			if centro.z < RUA_Z_INI and centro.z > RUA_Z_FIM:

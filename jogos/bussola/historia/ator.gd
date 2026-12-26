@@ -40,6 +40,14 @@ func posar(p: Dictionary, tempo := 0.0) -> void:
 	else: create_tween().tween_property(pose, "peso", 1.0, tempo).set_trans(Tween.TRANS_SINE)
 
 
+## Com as pernas dobradas o corpo desce ate os pes tocarem outra vez no chao
+func assenta() -> void:
+	var e: Skeleton3D = corpo.esqueleto; var o := func(n: StringName) -> Vector3: return e.get_bone_global_rest(e.find_bone(n)).origin
+	var quadril: Vector3 = o.call(&"coxaE"); var joelho: Vector3 = o.call(&"canelaE"); var pe: Vector3 = o.call(&"peE")
+	var alto: float = -((pose.alvo[&"coxaE"] as Vector3).normalized().y * quadril.distance_to(joelho) + (pose.alvo[&"canelaE"] as Vector3).normalized().y * joelho.distance_to(pe))
+	corpo.position.y = -(quadril.y - pe.y - alto)
+
+
 func solta(tempo := 0.4) -> void:
 	create_tween().tween_property(pose, "peso", 0.0, tempo).set_trans(Tween.TRANS_SINE)
 

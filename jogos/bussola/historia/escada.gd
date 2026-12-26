@@ -3,7 +3,7 @@ extends Node3D
 ## A sala traz os lugares e as cameras prontos; aqui ha so atores, falas e cortes.
 signal acabou
 const LONGE := Vector3(-70, 2.3, 154)
-const AGACHADO := {&"coluna": Vector3(0, 1, .35), &"coxaE": Vector3(.3, -.35, 1), &"canelaE": Vector3(.05, -1, -.75), &"coxaD": Vector3(-.3, -.35, 1), &"canelaD": Vector3(-.05, -1, -.75), &"bracoE": Vector3(.25, .1, 1), &"antebracoE": Vector3(0, .75, .6), &"bracoD": Vector3(-.25, .1, 1), &"antebracoD": Vector3(0, .75, .6)}
+const AGACHADO := {&"coluna": Vector3(0, 1, .3), &"coxaE": Vector3(.3, -.55, 1), &"canelaE": Vector3(.05, -1, -.55), &"coxaD": Vector3(-.3, -.55, 1), &"canelaD": Vector3(-.05, -1, -.55), &"peE": Vector3(.1, -.35, 1), &"peD": Vector3(-.1, -.35, 1), &"bracoE": Vector3(.2, -.45, 1), &"antebracoE": Vector3(-.05, .3, 1), &"bracoD": Vector3(-.2, -.45, 1), &"antebracoD": Vector3(.05, .3, 1)}
 var tela: Legenda
 var cena: PackedScene
 var capitao_glb := "capitao"
@@ -59,7 +59,7 @@ func tocar() -> void:
 	if sala.has_method("preparar"): sala.preparar()
 	var menino := _ator("Você", "menino", Color(.87, .55, .40), .65, "menino", "visita"); var mico := _ator("Mico", "mico", Color(.42, .28, .27), .21, "mico", "visita")
 	_ator("Mamãe", "mae", Color(.90, .62, .48), .58, "mae", "visita"); _ator("Capitão", capitao_glb, Color(.70, .47, .35), .7, "visita", "mae")
-	menino.posar(AGACHADO); mico.posar(AGACHADO); pulou = false; _pressao = 0.0; _toca = true; tela.pular.text = "Segure Esc para pular"
+	menino.posar(AGACHADO); mico.posar(AGACHADO); menino.assenta(); mico.assenta(); pulou = false; _pressao = 0.0; _toca = true; tela.pular.text = "Segure Esc para pular"
 	_olha("cam_ombro", .3); tela.escurece(0.0, .9); await _t(1.4)
 	await _fala("Mamãe", "Capitão? A esta hora?", 2.4); _olha("cam_visita"); await _fala("Capitão", "Desculpe, senhora. É sobre o seu marido.", 3.2)
 	await _fala("Capitão", "Dizem que ele ajudou um rei inimigo.", 3.2); _olha("cam_mae"); await _fala("Mamãe", "Isso é mentira! Ele nunca faria isso.", 3.0)

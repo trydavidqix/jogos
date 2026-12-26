@@ -37,7 +37,7 @@ func _construir_muralha(pai: Node3D) -> MeshInstance3D:
 		_arco_muralha(cx, larg_vao)
 
 	# Pontas laterais da muralha (-30 e +30) fechadas com cantaria.
-	for lado in [-1.0, 1.0]:
+	for lado: float in [-1.0, 1.0]:
 		local(Vector3(lado * 30.0, -1.2, -4.5), lado * PI * 0.5)
 		camada = 8
 		fundacao(Vector3(0.0, -1.2, 0.0), 9.0, 1.4, 3)
@@ -64,15 +64,16 @@ func _arco_muralha(cx: float, larg: float) -> void:
 	# Fundo escuro sob o arco.
 	camada = 8
 	caixa(Vector3(0.0, 0.05, -0.82), Vector3(larg, 2.0, 0.2), "382f39")
-	# Pilares laterais com pedra molhada (camada = 8) na zona da mare (y local < 0.85 -> mundo < 0.85).
+	# Pilares laterais com pedra molhada (camada = 8) na zona da mare e pedra seca (camada = 1) acima.
 	var m := larg * 0.5 - r
-	for s in [-1.0, 1.0]:
-		var px = (larg * 0.5 - m * 0.5) * s
+	for s: float in [-1.0, 1.0]:
+		var px: float = (larg * 0.5 - m * 0.5) * s
 		camada = 8
 		caixa(Vector3(px, -0.55, -0.42), Vector3(m, 1.65, 0.88), "7c6c65")
 		fundacao(Vector3(px, -0.85, 0.02), m, 1.15, 3)
-		camada = -1
+		camada = 1
 		caixa(Vector3(px, 0.65, -0.42), Vector3(m, 0.85, 0.88), "917a6e")
+		camada = -1
 		fundacao(Vector3(px, 0.30, 0.02), m, 0.85, 2)
 	# Arco de pedra seca acima da linha de mare.
 	camada = -1
@@ -90,19 +91,21 @@ func _arco_muralha(cx: float, larg: float) -> void:
 
 func _escada_pedra_agua(ex: float) -> void:
 	# Degraus de pedra de z = 0 ate z = 3.0 descendo de y_rel = 0 ate y_rel = -1.62.
-	for i in 9:
+	for i: int in 9:
 		var y_deg := -0.09 - i * 0.18
 		var z_deg := 0.18 + i * 0.33
-		camada = 8 if y_deg < -0.35 else -1
+		camada = 8 if y_deg < -0.35 else 1
 		caixa(Vector3(ex, y_deg - 0.32, z_deg), Vector3(2.6, 0.64, 0.34), "968274")
-		for j in 3:
+		camada = -1
+		for j: int in 3:
 			caixa(Vector3(ex + (j - 1) * 0.86, y_deg + 0.04, z_deg), Vector3(0.84, 0.10, 0.35), sorte(LAJES), 0.015)
 	# Muretes laterais da escada.
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		camada = 8
 		caixa(Vector3(ex + s * 1.44, -1.25, 1.45), Vector3(0.32, 1.65, 3.0), "7b6b64")
-		camada = -1
+		camada = 1
 		caixa(Vector3(ex + s * 1.44, -0.22, 1.05), Vector3(0.34, 0.52, 2.2), "9b8577", 0.02)
+	camada = -1
 
 func _construir_molhes(pai: Node3D) -> MeshInstance3D:
 	# 1. Molhe do meio (x = 0, largura 3,6 m, z = 0..16, vaga livre 6 x 3 m em x=1,8..4,8 z=7..13).
@@ -125,12 +128,12 @@ func _molhe_madeira(cx: float, larg: float, comp: float, y_deck: float, lado_esc
 		var incl := atan2(1.2 - y_deck, rampa_z) if z < rampa_z else 0.0
 		local(Vector3(cx, y - 0.075, z), Basis(X, incl))
 		caixa(O, Vector3(larg, 0.15, dz - 0.004), sorte(MADEIRA_DECK), 0.012)
-		for s in [-1.0, 1.0]:
+		for s: float in [-1.0, 1.0]:
 			tubo(Vector3(s * (larg * 0.40), 0.072, 0.0), Vector3(s * (larg * 0.40), 0.082, 0.0), 0.022, FERRO, 5)
 		volta()
 
 	# Longarinas inferiores e travessas.
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		caixa(Vector3(cx + s * (larg * 0.38), y_deck - 0.28, comp * 0.5), Vector3(0.24, 0.26, comp), ESC, 0.016)
 	caixa(Vector3(cx, y_deck - 0.28, comp * 0.5), Vector3(0.22, 0.24, comp), ESC, 0.014)
 
@@ -138,8 +141,8 @@ func _molhe_madeira(cx: float, larg: float, comp: float, y_deck: float, lado_esc
 	var n_est := ceili(comp / 3.2) + 1
 	for i in n_est:
 		var z := minf(comp - 0.35, 0.6 + i * 3.15)
-		for s in [-1.0, 1.0]:
-			var px = cx + s * (larg * 0.44)
+		for s: float in [-1.0, 1.0]:
+			var px: float = cx + s * (larg * 0.44)
 			# No molhe do meio, mantem a vaga livre (lado +X, z = 7..13) sem cabeco saliente.
 			var tem_cabeco := (i == 0 or i == n_est - 1 or i % 2 == 0)
 			if eh_meio and s > 0.0 and z > 6.6 and z < 13.4:
@@ -159,7 +162,7 @@ func _molhe_madeira(cx: float, larg: float, comp: float, y_deck: float, lado_esc
 		var yk := y_deck - 0.16 - k * 0.20
 		var zk := esc_z0 + k * 0.36
 		caixa(Vector3(esc_x, yk, zk), Vector3(0.84, 0.09, 0.32), MEL, 0.012)
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		viga(Vector3(esc_x + s * 0.38, y_deck - 0.10, esc_z0 - 0.15), Vector3(esc_x + s * 0.38, 0.08, esc_z0 + 1.85), 0.10, ESC)
 		tubo(Vector3(esc_x + s * 0.38, -2.5, esc_z0 + 1.75), Vector3(esc_x + s * 0.38, y_deck + 0.35, esc_z0 + 1.75), 0.09, P, 7)
 
@@ -224,12 +227,14 @@ func _construir_aderecos(pai: Node3D) -> void:
 func _guindaste_madeira(p: Vector3) -> void:
 	local(p, 0.12)
 	# Base octogonal de pedra e vigas em cruz.
+	camada = 1
 	caixa(Vector3(0.0, 0.24, 0.0), Vector3(1.65, 0.48, 1.65), "8f7b6e", 0.05)
+	camada = -1
 	caixa(Vector3(0.0, 0.54, 0.0), Vector3(1.85, 0.18, 0.42), ESC, 0.02)
 	caixa(Vector3(0.0, 0.54, 0.0), Vector3(0.42, 0.18, 1.85), ESC, 0.02)
 	# Mastro central giratorio e maos francesas.
 	pilar(Vector3(0.0, 0.55, 0.0), 4.6, 0.34)
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		viga(Vector3(s * 0.78, 0.60, 0.0), Vector3(s * 0.14, 2.15, 0.0), 0.15, P, 0.15, 0.015)
 	viga(Vector3(0.0, 0.60, -0.78), Vector3(0.0, 2.25, -0.14), 0.16, P, 0.16, 0.015)
 	# Lanca inclinada projetada sobre a agua (+Z) com escora e contrapeso.
@@ -255,7 +260,7 @@ func _guindaste_madeira(p: Vector3) -> void:
 
 func _cavalete_rede(p: Vector3, ang: float) -> void:
 	local(p, ang)
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		tubo(Vector3(s * 1.35, 0.0, 0.0), Vector3(s * 1.48, 2.25, 0.0), 0.072, P, 7)
 		tubo(Vector3(s * 1.35, 0.0, 0.45), Vector3(s * 1.46, 2.15, 0.04), 0.055, ESC, 6)
 	tubo(Vector3(-1.55, 2.15, 0.0), Vector3(1.55, 2.15, 0.0), 0.058, MEL, 7)
@@ -282,7 +287,7 @@ func _caixote(p: Vector3, tam: Vector3, ang: float) -> void:
 	var sx := tam.x * 0.5
 	var sy := tam.y * 0.5
 	var sz := tam.z * 0.5
-	for i in [-1.0, 1.0]:
+	for i: float in [-1.0, 1.0]:
 		caixa(Vector3(i * (sx - 0.045), 0.0, 0.0), Vector3(0.09, tam.y, tam.z), MEL, 0.01)
 		caixa(Vector3(0.0, i * (sy - 0.045), 0.0), Vector3(tam.x, 0.09, tam.z), MEL, 0.01)
 	viga(Vector3(-sx + 0.06, -sy + 0.06, sz - 0.01), Vector3(sx - 0.06, sy - 0.06, sz - 0.01), 0.075, MEL, 0.04)
