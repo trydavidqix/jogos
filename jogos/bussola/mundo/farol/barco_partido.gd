@@ -67,7 +67,19 @@ func _criar_colisoes() -> void:
 	_add_caixa(corpo_casco, Vector3(4.05, OBRA.CONVES_Y + 0.30, 0.0), Vector3(0.75, 0.72, 1.80))
 	_add_caixa(corpo_casco, Vector3(-4.10, OBRA.CONVES_Y + 0.36, 0.0), Vector3(0.60, 0.80, 2.15))
 	# Obstaculos no conves: arca e toco do mastro.
-	_add_caixa(corpo_casco, Vector3(-1.65, OBRA.CONVES_Y + 0.26, -0.22), Vector3(1.26, 0.52, 0.68), Vector3(0.0, 0.34, 0.0))
+	# A caixa antiga era maior que a madeira e prendia o menino no conves.
+	var arca := _casco_pivo.get_node_or_null("Arca") as MeshInstance3D
+	if arca != null and arca.mesh != null:
+		var forma_arca: Shape3D = arca.mesh.create_convex_shape(true, true)
+		if forma_arca != null:
+			var col_arca := CollisionShape3D.new()
+			col_arca.shape = forma_arca
+			col_arca.transform = arca.transform
+			corpo_casco.add_child(col_arca)
+		else:
+			_add_caixa(corpo_casco, Vector3(-1.65, OBRA.CONVES_Y + 0.26, -0.22), Vector3(1.26, 0.52, 0.68), Vector3(0.0, 0.34, 0.0))
+	else:
+		_add_caixa(corpo_casco, Vector3(-1.65, OBRA.CONVES_Y + 0.26, -0.22), Vector3(1.26, 0.52, 0.68), Vector3(0.0, 0.34, 0.0))
 	_add_caixa(corpo_casco, Vector3(0.45, OBRA.CONVES_Y + 0.90, 0.0), Vector3(0.36, 1.80, 0.36))
 
 	# Rampa suave na escada de corda (em coords do barco/mundo) para subir da areia ao conves.
