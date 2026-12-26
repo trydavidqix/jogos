@@ -25,8 +25,9 @@ func _input(e:InputEvent) -> void:
 		meio="F"
 		if e.keycode==KEY_ESCAPE and not e.echo: salto=true
 	elif e is InputEventJoypadButton and e.pressed:
-		meio="□"
+		meio=Entradas.rotulo("X")
 		if e.button_index==JOY_BUTTON_B and festa.modo in ["velas","palmas","cozinha","prato"]: salto=true
+	elif e is InputEventJoypadMotion and absf(e.axis_value)>.4: meio=Entradas.rotulo("X")
 	elif (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)) and e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
 		meio="●" if e is InputEventScreenTouch else "F"
 		if pular.has_point(e.position): salto=true
@@ -83,7 +84,7 @@ func _draw() -> void:
 	if festa.modo in ["velas","palmas","cozinha","prato"]:
 		pular=Rect2(size.x-204,38,164,58)
 		_fundo(pular,Color("142b38d9"),PAPEL)
-		_letra(("Pular" if festa.em_festa() else "Voltar")+("  ○" if meio=="□" else ("  Esc" if meio=="F" else "")),pular,23,PAPEL)
+		_letra(("Pular" if festa.em_festa() else "Voltar")+("  "+Entradas.rotulo("B") if meio==Entradas.rotulo("X") else ("  Esc" if meio=="F" else "")),pular,23,PAPEL)
 	if id=="" and festa.modo=="sala":
 		if festa.sala.acesa:
 			if festa.tempo<1.6 or festa.tempo>6.2: return

@@ -125,11 +125,11 @@ func _draw() -> void:
 		draw_line(livro+Vector2(4+17*i,8),livro+Vector2(11+17*i,8),VERDE,2.)
 	texto(livro+Vector2(77,13),"%d / 5"%jogo.caderno.recordes.size(),23,PAPEL,true)
 	if not jogo.entradas.controles_toque_visiveis():
-		_tecla(botao.end-Vector2(5,1),"Y" if jogo.controle else "C",16)
+		_tecla(botao.end-Vector2(5,1),Entradas.rotulo("Y") if jogo.controle else "C",16)
 	if f != &"livre":
 		voltar = Rect2(26,26,141,56)
 		caixa(voltar,NOITE,27,PAPEL,2)
-		texto(voltar.get_center(),"‹  Sair" if not jogo.controle else "B   Sair",23,PAPEL)
+		texto(voltar.get_center(),"‹  Sair" if not jogo.controle else Entradas.rotulo("B")+"   Sair",23,PAPEL)
 	if f==&"mostra" or f==&"cesto":
 		if f==&"mostra" and jogo.lance.tempo>.74: _fala("Que beleza de peixe!",tela)
 		_cartao(tela)
@@ -177,7 +177,7 @@ func _acao(dica:String,tela:Vector2,perigo:bool) -> void:
 	if jogo.entradas.controles_toque_visiveis():
 		draw_circle(b,22,OURO)
 		draw_arc(b,12,0,TAU,32,NOITE,3,true)
-	else: _tecla(b,"X" if jogo.controle else "F",24)
+	else: _tecla(b,Entradas.rotulo("X") if jogo.controle else "F",24)
 	texto(p+Vector2(23,0),dica,28,PAPEL,true)
 
 func _fala(fala:String,tela:Vector2) -> void:
@@ -225,7 +225,7 @@ func _livro(tela:Vector2) -> void:
 	texto(p+Vector2(-485,-281),"%d / 5"%jogo.caderno.recordes.size(),28,OURO,true)
 	voltar = Rect2(p+Vector2(485,-318),Vector2(73,73))
 	draw_circle(voltar.get_center(),29,NOITE)
-	texto(voltar.get_center(),"B" if jogo.controle else "×",37,PAPEL)
+	texto(voltar.get_center(),Entradas.rotulo("B") if jogo.controle else "×",37,PAPEL)
 	for i in 5:
 		var b := p+Vector2((i-1)*365,-91) if i<3 else p+Vector2((i-3.5)*365,169)
 		var visto:bool = jogo.caderno.recordes.has(Lance.TIPOS[i])

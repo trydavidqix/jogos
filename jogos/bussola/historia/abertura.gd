@@ -48,8 +48,13 @@ func _process(delta: float) -> void:
 	if em_cena:
 		var aperta := Input.is_key_pressed(KEY_ESCAPE) or Input.is_joy_button_pressed(0, JOY_BUTTON_START)
 		_pressao = _pressao + delta if aperta else 0.0
+		if not Input.get_connected_joypads().is_empty(): tela.pular.text = "Segure Esc ou Options para pular" if Entradas.rotulo("X") != "X" else "Segure Esc ou Start para pular"
 		if _pressao > 0.6: pulou = true
-	elif _guia != null: _guiar()
+	else:
+		if _guia != null: _guiar()
+		if pesca != null and (festa == null or festa.modo == "fora"):  # em casa nao ha pesca nem caderno
+			var ligada: bool = not vila.dentro
+			pesca.process_mode = Node.PROCESS_MODE_INHERIT if ligada else Node.PROCESS_MODE_DISABLED; pesca.painel.visible = ligada
 
 
 ## Espera t segundos; volta logo se a cena foi saltada

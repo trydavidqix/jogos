@@ -10,6 +10,7 @@ var mico: Companheiro
 var camera: CameraOrbital
 var quarto: Node3D
 var dentro := false
+var trancada := false  ## a porta do quarto espera pelo fim da conversa
 var exterior := Node3D.new()
 var origem_quarto := Vector3(-12,ALTO+3.45,-16.92)
 var vista_quarto: Camera3D
@@ -125,7 +126,8 @@ func _physics_process(_dt:float) -> void:
 	var p := menino.position
 	if dentro:
 		if p.z < origem_quarto.z-3.68 and absf(p.x-origem_quarto.x)<.85:
-			mudar(false)
+			if trancada: menino.position.z = origem_quarto.z-3.6
+			else: mudar(false)
 	elif absf(p.x-PORTA)<.7 and p.z < -14.25 and p.z > -15.3 and absf(p.y-ALTO-.36)<1.9:
 		mudar(true)
 

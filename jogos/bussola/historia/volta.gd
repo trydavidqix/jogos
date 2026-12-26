@@ -68,7 +68,7 @@ func _perto() -> int:
 
 ## Dentro de casa a rua fica sem colisao: a mamae da rua espera, e a do quarto aparece
 func _mostra() -> void:
-	var rua: bool = not vila.dentro and modo != "quarto" and modo != "conversa"
+	var rua: bool = not vila.dentro and modo != "espera" and modo != "quarto" and modo != "conversa"
 	mae.visible = rua; mae.process_mode = Node.PROCESS_MODE_INHERIT if rua else Node.PROCESS_MODE_DISABLED
 	var sala: bool = vila.dentro and modo in ["quarto", "conversa"]
 	_na_sala.visible = sala; (_corpo.get_child(0) as CollisionShape3D).disabled = not sala
@@ -77,7 +77,8 @@ func _mostra() -> void:
 func _physics_process(_dt: float) -> void:
 	_mostra()
 	var segura := Input.is_action_pressed(&"agir"); var fazer: bool = convite.pedido or (segura and not _segurava); _segurava = segura; convite.pedido = false; convite.salto = false
-	if historia.festa != null: historia.festa.porto = null if _falando else historia.porto  # nada de "Entrar" por cima das falas
+	if historia.festa != null: historia.festa.porto = null  # a festa acabou: a taverna nao volta a abrir nesta parte
+	vila.trancada = _falando and vila.dentro
 	convite.queue_redraw()
 	if _estava != vila.dentro:
 		_estava = vila.dentro
@@ -101,6 +102,18 @@ func _process(_dt: float) -> void:
 
 
 ## A mamae vai a frente e espera se o menino ficar para tras; verdadeiro quando os dois chegaram
+## O menino correu a frente? Entao ela nao para: apressa-se atras dele
+func _a_frente() -> bool:
+	var fim: Vector2 = CASA[-1] if modo == "casa" else FORJA[-1]; var m := Vector2(vila.menino.position.x, vila.menino.position.z)
+	var resta := 0.0; var de := Vector2(mae.position.x, mae.position.z)
+	for q: Vector2 in _rota: resta += de.distance_to(q); de = q
+	var dele := INF; var soma := 0.0; var pontos: Array[Vector2] = CASA if modo == "casa" else FORJA
+	for i in range(pontos.size() - 1, -1, -1):
+		if i < pontos.size() - 1: soma += pontos[i].distance_to(pontos[i + 1])
+		dele = minf(dele, soma + m.distance_to(pontos[i]))
+	return dele < resta - 1.0 or m.distance_to(fim) < 3.0
+
+
 func _guiar() -> bool:
 	if vila.dentro: return false
 	var p := Vector2(mae.position.x, mae.position.z); var perto: float = mae.position.distance_to(vila.menino.position)
@@ -108,7 +121,8 @@ func _guiar() -> bool:
 	mae.pontos_passeio.clear()
 	if _rota.is_empty(): return perto < 4.0
 	if modo == "encontro" and perto < 2.4: _rota.clear(); return true
-	if perto < 6.0 or modo == "encontro": mae.pontos_passeio.append(Vector3(_rota[0].x, vila.altura(_rota[0].x, _rota[0].y), _rota[0].y))
+	var frente := modo != "encontro" and _a_frente(); mae.velocidade_andar = 3.4 if frente and perto > 3.0 else 2.0
+	if perto < 6.0 or frente or modo == "encontro": mae.pontos_passeio.append(Vector3(_rota[0].x, vila.altura(_rota[0].x, _rota[0].y), _rota[0].y))
 	return false
 
 
@@ -129,7 +143,10 @@ func _encontro() -> void:
 
 
 func _quarto() -> void:
-	modo = "quarto"; _falando = true; tela.objetivo(""); chegou_casa.emit(); _mostra()
+	_falando = true; tela.objetivo("")
+	if mae.position.distance_to(Vector3(-9, vila.altura(-9, -12.6), -12.6)) > 5.0:  # ele chegou primeiro
+		modo = "espera"; await _fala("Mico", "Ganhamos da mamãe!", 2.6)
+	modo = "quarto"; chegou_casa.emit(); _mostra()
 	await _fala("Mamãe", "Filho, seu quarto está uma bagunça!"); await _fala("Mamãe", "Arruma para mim, por favor?")
 	_falando = false; objetivo()
 
@@ -156,10 +173,10 @@ func _hora(h: float) -> void:
 
 
 func _preocupada() -> void:
-	modo = "conversa"; tela.objetivo(""); quarto_arrumado.emit(); await get_tree().create_timer(1.4).timeout
+	modo = "conversa"; _falando = true; tela.objetivo(""); quarto_arrumado.emit(); await get_tree().create_timer(1.4).timeout
 	await _fala("Mamãe", "Que quarto lindo! Obrigada, filho."); await _fala("Mamãe", "Já está escurecendo e o papai não voltou..."); await _fala("Mamãe", "Filho, tô preocupada com o papai."); await _fala("Você", "Vamos na forja procurar ele!"); await _fala("Mamãe", "Vamos. Fica perto de mim.")
 	mae.position = Vector3(-8.9, vila.altura(-8.9, -12.0) + .05, -12.0); mae.velocity = Vector3.ZERO; mae.reset_physics_interpolation()
-	_rota.assign(FORJA); modo = "caminho"; objetivo()
+	_rota.assign(FORJA); modo = "caminho"; _falando = false; objetivo()
 
 
 func _forja() -> void:

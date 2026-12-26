@@ -26,6 +26,15 @@ var _btn_saltar: Panel
 var _btn_agir: Panel
 
 
+## Letra ou simbolo do botao, conforme o controle ligado: "X", "Y", "B" ou os do PlayStation
+static func rotulo(letra: String) -> String:
+	for c: int in Input.get_connected_joypads():
+		var nome := Input.get_joy_name(c).to_lower()
+		for marca: String in ["ps3", "ps4", "ps5", "playstation", "dualsense", "dualshock", "sony"]:
+			if marca in nome: return {"X": "□", "Y": "△", "B": "○", "A": "✕"}.get(letra, letra)
+	return letra
+
+
 static func garantir_acoes() -> void:
 	_criar_acao(&"mover_esquerda", 0.2, [
 		_tecla(KEY_A), _tecla(KEY_LEFT),
