@@ -1,7 +1,7 @@
 class_name Legenda
 extends CanvasLayer
 ## Falas em baixo, objetivo em cima, palpebras e escurecer. Uma frase de cada vez.
-const CORES := {"Mamãe": "ff9db0", "Papai": "ffc36b", "Vovó": "e3b8ff", "Vovô": "9fd8ff", "Mico": "ffa53d", "Você": "ffffff"}
+const CORES := {"Mamãe": "ff9db0", "Papai": "ffc36b", "Vovó": "e3b8ff", "Vovô": "9fd8ff", "Mico": "ffa53d", "Você": "ffffff", "Capitão": "b9c7d9"}
 var caixa := PanelContainer.new()
 var quem := Label.new()
 var fala := Label.new()

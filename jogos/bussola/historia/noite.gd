@@ -1,11 +1,14 @@
 extends Node3D
 ## A noite da fuga: janela do quarto, taverna fechada, equipamento e barco do avo. Sem pressa e sem derrota.
+signal ouviram
+signal reconheceu
 signal fugiu
 signal entrou_taverna
 signal tudo_pronto
 signal partiu
 const Rede := preload("res://historia/rede.gd")
 const INTERIOR := "res://festa/noite.tscn"
+const SALA_CASA := "res://casa/sala_noite.tscn"
 const LONGE := Vector3(60, 2.3, 154)  ## onde o interior fica, fora da vista do porto
 const REDE := Vector3(-3.4, 1.62, 1.36)
 const PORTA_TAVERNA := Vector2(0, 1.0)
@@ -18,7 +21,9 @@ var tela: Legenda
 var dupla := Dupla.new()
 var rede: Node3D
 var sala: Node3D
-var modo := "espera"  ## espera, janela, rua, porta, subir, equipar, saida, pier, fim
+var escada := preload("res://historia/escada.gd").new()
+var livro: LivroBrasoes
+var modo := "espera"  ## espera, vozes, livro, janela, rua, porta, subir, equipar, saida, pier, fim
 var levadas := {}
 var festa := self  ## o convite le daqui
 var convite := preload("res://festa/convite.gd").new()
@@ -31,18 +36,59 @@ var _aviso := 0.0
 func _ready() -> void:
 	vila = historia.vila; tela = historia.tela
 	var camada := CanvasLayer.new(); camada.layer = 14; add_child(camada); camada.add_child(convite); convite.festa = self
-	for q: Array in [["janela", "Sair pela janela"], ["varanda", "Entrar pela janela"], ["pegar", "Pegar"], ["porta", "Abrir"], ["fora", "Sair"], ["barco", "Partir"]]: convite.palavras[q[0]] = q[1]
+	for q: Array in [["escada", "Espiar da escada"], ["livro", "Abrir o livro"], ["janela", "Sair pela janela"], ["varanda", "Entrar pela janela"], ["pegar", "Pegar"], ["porta", "Abrir"], ["fora", "Sair"], ["barco", "Partir"]]: convite.palavras[q[0]] = q[1]
 	add_child(dupla); dupla.preparar(vila.menino, vila.mico, vila.camera); dupla.trocou.connect(func(_q: StringName) -> void: objetivo())
 	rede = Rede.new().montar(); rede.position = REDE; add_child(rede)
+	add_child(escada); escada.tela = tela
+	if escada.cena == null and ResourceLoader.exists(SALA_CASA): escada.cena = load(SALA_CASA)
 	if cena_sala == null and ResourceLoader.exists(INTERIOR): cena_sala = load(INTERIOR)
+
+
+## Todas as pecas da noite ja estao no jogo?
+func completa() -> bool:
+	return escada.cena != null and cena_sala != null and ResourceLoader.exists("res://personagens/%s.glb" % escada.capitao_glb)
+
+
+## Depois do "vai dormir": escurece, passa um tempo e ouvem-se vozes la embaixo
+func anoitecer() -> void:
+	_falando = true; modo = "vozes"; await tela.escurece(1.0, 1.0).finished
+	if historia.volta != null: historia.volta.modo = "acabou"; historia.volta._mostra(); historia.volta.process_mode = Node.PROCESS_MODE_DISABLED; historia.volta.convite.hide()
+	_dorme_a_vila(); vila.trancada = true
+	if not vila.dentro: vila.mudar(true)
+	_poe(vila.menino, vila.origem_quarto + Vector3(.9, .05, .9), PI); _poe(vila.mico, vila.origem_quarto + Vector3(.2, .05, .6), PI)
+	tela.diz("", "( mais tarde, naquela noite... )"); await get_tree().create_timer(2.2).timeout; tela.diz("", ""); await tela.escurece(0.0, 1.0).finished
+	await _fala("Mico", "Ei... está ouvindo? Vozes lá embaixo.", 2.8); await _fala("Você", "Vamos espiar. Sem barulho.", 2.4)
+	_conversa(false)
+
+
+func _espia() -> void:
+	_conversa(true); await tela.escurece(1.0, .5).finished
+	vila.quarto.hide(); escada.tocar(); await escada.acabou
+	vila.quarto.show(); vila.vista_quarto.current = true
+	_poe(vila.menino, vila.origem_quarto + Vector3(.6, .05, .4)); _poe(vila.mico, vila.origem_quarto + Vector3(1.3, .05, .7)); modo = "livro"; ouviram.emit()
+	await tela.escurece(0.0, .6).finished; await _fala("Você", "O brasão do mapa! Vamos procurar no livro.", 3.0); _conversa(false)
+
+
+func _le() -> void:
+	_conversa(true)
+	if livro == null: livro = LivroBrasoes.new(); add_child(livro)
+	livro.abrir(); var certo: bool = await livro.fechou
+	if not certo: _conversa(false); return
+	reconheceu.emit()
+	await _fala("Você", "É este! O papai deve estar lá.", 2.8); await _fala("Mico", "Então a gente precisa salvar o papai!", 2.8); await _fala("Você", "Vamos. Pela janela!", 2.2)
+	_conversa(false); vila.trancada = true; comecar()
+
+
+func _dorme_a_vila() -> void:
+	historia.relogio.hora(historia.porto, 2.0, 1.0)
+	for m: Morador in historia.porto.moradores.duplicate():
+		historia.porto.moradores.erase(m); m.visible = false; m.process_mode = Node.PROCESS_MODE_DISABLED
+	if historia.pesca != null: historia.pesca.painel.hide()
 
 
 ## Chamado quando os dois decidem salvar o papai, ainda no quarto
 func comecar() -> void:
-	modo = "janela"; historia.relogio.hora(historia.porto, 2.0, 1.0)
-	for m: Morador in historia.porto.moradores.duplicate():  # a vila dorme
-		historia.porto.moradores.erase(m); m.visible = false; m.process_mode = Node.PROCESS_MODE_DISABLED
-	if historia.pesca != null: historia.pesca.painel.hide()
+	modo = "janela"; _dorme_a_vila()
 	objetivo()
 
 
@@ -50,6 +96,8 @@ func objetivo() -> void:
 	if _falando: tela.objetivo(""); return
 	var troca := Entradas.rotulo("LB") if convite.meio == Entradas.rotulo("X") else "Q"
 	match modo:
+		"vozes": tela.objetivo("Vá até a porta do quarto e escute")
+		"livro": tela.objetivo("Abra o livro de brasões")
 		"janela": tela.objetivo("Vá até a janela do quarto")
 		"rua", "porta": tela.objetivo("Vá até a taverna da vovó, sem fazer barulho")
 		"subir": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba pela rede até a varanda")
@@ -76,6 +124,8 @@ func pista() -> String:
 	if _falando or dupla._voando: return ""
 	var p: Vector3 = _quem().global_position
 	match modo:
+		"vozes": if vila.dentro and p.z - vila.origem_quarto.z < -2.4 and absf(p.x - vila.origem_quarto.x) < 1.5: return "escada"
+		"livro": if vila.dentro: return "livro"
 		"janela":
 			var q: Vector3 = p - vila.origem_quarto
 			if vila.dentro and q.z > 2.2 and absf(q.x) < 1.6: return "janela"
@@ -115,6 +165,8 @@ func _physics_process(dt: float) -> void:
 		if modo == "equipar" and fazer: _alto_demais()
 		return
 	match id:
+		"escada": _espia()
+		"livro": _le()
 		"janela": _foge()
 		"porta": _trancada()
 		"varanda": _entra()
@@ -149,7 +201,7 @@ func _foge() -> void:
 	await _fala("Mico", "Pela janela? Adoro janelas!", 2.4); await _fala("Você", "Shhh! Não acorda a mamãe.", 2.4)
 	await tela.escurece(1.0, .6).finished
 	tela.diz("", "( os lençóis viram uma corda... )")
-	vila.mudar(false); var y: float = vila.altura(-10.6, -12.4)
+	vila.trancada = false; vila.mudar(false); var y: float = vila.altura(-10.6, -12.4)
 	_poe(vila.menino, Vector3(-10.6, y + .06, -12.4), PI); _poe(vila.mico, Vector3(-11.3, vila.altura(-11.3, -12.2) + .06, -12.2), PI); vila.camera.teletransportar()
 	await get_tree().create_timer(1.8).timeout; tela.diz("", ""); tela.escurece(0.0, .8)
 	modo = "rua"; _conversa(false); fugiu.emit()

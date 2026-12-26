@@ -26,6 +26,7 @@ var _guia: Morador
 var pesca: Node3D
 var festa: Node3D
 var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
+var noite: Node3D  ## a escada, o livro, a fuga e o barco
 var bagunca: Node3D
 var oficina := preload("res://oficina_pai/oficina.gd").new()
 var relogio := preload("res://ceu/hora.gd").new()
@@ -218,9 +219,16 @@ func _na_taverna(nome: StringName) -> void:
 		pesca.process_mode = Node.PROCESS_MODE_INHERIT if fora else Node.PROCESS_MODE_DISABLED; pesca.painel.visible = fora
 		if not festa.apagou: tela.objetivo("Leve o peixe para a vovó, na taverna" if fora else "Cozinhe com a vovó no fogão")
 		elif fora and volta == null:
-			volta = preload("res://historia/volta.gd").new(); volta.name = "Volta"; volta.historia = self; add_child(volta)
+			volta = preload("res://historia/volta.gd").new(); volta.name = "Volta"; volta.historia = self; add_child(volta); volta.hora_de_dormir.connect(_anoitece)
 		elif volta != null: volta.objetivo() if fora else tela.objetivo("")
 	elif nome == &"panela" or nome == &"parabens": tela.objetivo("")
+
+
+## A noite so comeca quando todas as pecas dela estao no jogo
+func _anoitece() -> void:
+	noite = preload("res://historia/noite.gd").new(); noite.name = "Noite"; noite.historia = self; add_child(noite)
+	if noite.completa(): noite.anoitecer()
+	else: noite.queue_free(); noite = null
 
 
 func _depois_da_festa() -> void:
