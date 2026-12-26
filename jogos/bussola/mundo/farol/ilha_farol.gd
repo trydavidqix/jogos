@@ -377,7 +377,7 @@ func _encher_penhascos() -> void:
 		var teto: float = y_max - 0.18
 		var miolo := PackedVector3Array()
 		for v2: Vector3 in verts:
-			var p: Vector3 = centro + (v2 - centro) * 0.82
+			var p: Vector3 = centro + (v2 - centro) * 0.96
 			p.y = minf(v2.y, teto)
 			miolo.append(p)
 			miolo.append(Vector3(p.x, y_min - 0.04, p.z))
