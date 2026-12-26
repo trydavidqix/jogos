@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Bússola das Marés"
 config/version="0.1.0"
-run/main_scene="res://mundo/jogo.tscn"
+run/main_scene="res://historia/abertura.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [display]
