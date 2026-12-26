@@ -10,6 +10,7 @@ var praia: Node3D
 var menino: CharacterBody3D
 var mico: CharacterBody3D
 var camera: Node3D
+var moradores: Array[Morador] = []
 
 
 static func _capsula(raio: float, alto: float) -> CollisionShape3D:
@@ -32,6 +33,15 @@ static func _encaixe(corpo: Node3D, osso: StringName, onde: Vector3) -> Node3D:
 	return n
 
 
+## Familia na praia. Pontos (x, z) do passeio; passadas medidas ao gerar cada modelo
+func _morador(nome: String, glb: String, raio: float, alto: float, palpebra: Color, passada: Vector2, andar: float, pontos: Array[Vector2]) -> Morador:
+	var m := Morador.new(); m.name = nome; m.add_child(_capsula(raio, alto)); m.velocidade_andar = andar
+	for q: Vector2 in pontos: m.pontos_passeio.append(Vector3(q.x, praia.altura(q.x, q.y), q.y))
+	veste(m, glb, palpebra, passada.x, passada.y)
+	m.position = m.pontos_passeio[0] + Vector3(0, 0.1, 0); add_child(m); moradores.append(m)
+	return m
+
+
 func _ready() -> void:
 	praia = load("res://mundo/praia.tscn").instantiate(); add_child(praia)
 	menino = JOGADOR.new(); menino.name = "Menino"; menino.add_child(_capsula(0.24, 1.2)); menino.add_to_group(&"jogador")
@@ -46,3 +56,5 @@ func _ready() -> void:
 	mico.position = menino.position + Vector3(1.1, 0.1, 0.4); add_child(mico)
 	camera = CAMERA.new(); camera.alvo = menino; camera.deslocamento_alvo = Vector3(0, 1.05, 0); camera.distancia_base = 3.9; camera.distancia_min = 1.8; add_child(camera)
 	mico.camera = camera.camera
+	_morador("Pai", "res://personagens/pai.glb", 0.30, 1.72, Color(0.80, 0.50, 0.34), Vector2(0.751, 1.889), 1.25, [Vector2(-7.0, 7.0), Vector2(-10.5, 9.0), Vector2(-8.5, 5.0)])
+	_morador("Mae", "res://personagens/mae.glb", 0.28, 1.6, Color(0.90, 0.62, 0.48), Vector2(0.58, 2.066), 1.0, [Vector2(-1.2, 7.4), Vector2(2.6, 8.8), Vector2(0.6, 5.2)])
