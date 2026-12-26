@@ -54,7 +54,7 @@ func _initialize() -> void:
 		if Vector2(m.position.x, m.position.z).distance_to(a) > 2.4: empurra(a)
 		else: larga()
 		await physics_frame; k += 1
-		if fotos.size() and k % 110 == 0 and DisplayServer.get_name() != "headless" and n < 12: root.get_texture().get_image().save_jpg("%s/b%02d.jpg" % [fotos[0], n], .88); n += 1
+		if fotos.size() and "/" in fotos[0] and k % 110 == 0 and DisplayServer.get_name() != "headless" and n < 12: root.get_texture().get_image().save_jpg("%s/b%02d.jpg" % [fotos[0], n], .88); n += 1
 	larga(); print("passeio: ", k / 60.0, " s, menino ", m.position, " papai ", pai.position)
 	ver(acabou[1] == 1, "chegou_taverna uma vez"); ver(m.position.distance_to(Vector3(0, 1.62, 0)) < 6.5, "menino junto da taverna"); ver("vov" in p.tela.alvo.text, "objetivo da pesca")
 	for q in 600: await physics_frame
