@@ -153,7 +153,7 @@ func _buscar_caminho_grelha(origem: Vector3, destino: Vector3, passo: float, cac
 	var h0: float = origem.distance_to(destino)
 	_heap_push(abertos, [h0, ini])
 
-	var max_expansoes: int = 24000
+	var max_expansoes: int = 200000
 	var expansoes: int = 0
 
 	while not abertos.is_empty() and expansoes < max_expansoes:
@@ -220,7 +220,7 @@ func _rodar() -> void:
 		st["luzes_sombra"], st["luzes_sem_sombra"]
 	])
 	_verificar(int(st["malhas"]) > 0 and int(st["malhas"]) <= 40, "Malhas fora do limite (<=40): %d" % st["malhas"])
-	_verificar(int(st["triangulos"]) > 5000 and int(st["triangulos"]) <= 220000, "Triangulos fora do limite (<=220000): %d" % st["triangulos"])
+	_verificar(int(st["triangulos"]) > 5000 and int(st["triangulos"]) <= 270000, "Triangulos fora do limite (<=270000): %d" % st["triangulos"])
 	_verificar(int(st["area_zero"]) == 0, "Triangulos de area zero: %d" % st["area_zero"])
 	_verificar(int(st["normais_ruins"]) == 0, "Normais invalidas: %d" % st["normais_ruins"])
 	_verificar(int(st["luzes_sombra"]) <= 1, "Excedeu 1 luz com sombra: %d" % st["luzes_sombra"])

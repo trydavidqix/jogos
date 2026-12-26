@@ -84,6 +84,7 @@ func _garantir_construido() -> void:
 
 		var offsets: Array[Vector3] = []
 		var fugas: Array[Vector3] = []
+		var lugares := PackedVector3Array(); lugares.resize(qtd)
 		var fases: Array[float] = []
 		var escalas: Array[float] = []
 		var esc_base: float = float(cfg["escala"])
@@ -109,6 +110,7 @@ func _garantir_construido() -> void:
 			"fase": float(idx_c) * 1.35,
 			"susto_t": 0.0,
 			"susto_origem": Vector3.ZERO,
+			"posicoes": lugares,
 			"offsets": offsets,
 			"fugas": fugas,
 			"fases": fases,
@@ -140,18 +142,12 @@ func centro_cardume(idx: int) -> Vector3:
 
 func dispersao_cardume(idx: int) -> float:
 	_garantir_construido()
-	var c: Dictionary = _cardumes[idx]
-	var mm: MultiMesh = _multimeshes[int(c["especie"])]
-	var inicio: int = int(c["inicio"])
-	var qtd: int = int(c["qtd"])
-	var soma_pos := Vector3.ZERO
-	for i: int in range(qtd):
-		soma_pos += mm.get_instance_transform(inicio + i).origin
-	var med: Vector3 = soma_pos / float(qtd)
-	var soma_d: float = 0.0
-	for i: int in range(qtd):
-		soma_d += mm.get_instance_transform(inicio + i).origin.distance_to(med)
-	return soma_d / float(qtd)
+	var pts: PackedVector3Array = _cardumes[idx]["posicoes"]
+	var med := Vector3.ZERO
+	for q: Vector3 in pts: med += q / pts.size()
+	var soma := 0.0
+	for q: Vector3 in pts: soma += q.distance_to(med)
+	return soma / pts.size()
 
 func _process(delta: float) -> void:
 	_atualizar(delta)
@@ -197,6 +193,7 @@ func _atualizar(delta: float) -> void:
 		var fugas: Array = c["fugas"] as Array
 		var fases: Array = c["fases"] as Array
 		var escalas: Array = c["escalas"] as Array
+		var lugares := PackedVector3Array(); lugares.resize(qtd)
 
 		for i: int in range(qtd):
 			var fase_i: float = float(fases[i])
@@ -225,8 +222,10 @@ func _atualizar(delta: float) -> void:
 			var eixo_y: Vector3 = eixo_z.cross(eixo_x).normalized()
 			var s: float = float(escalas[i])
 			var bas := Basis(eixo_x * s, eixo_y * s, eixo_z * s)
+			lugares[i] = pos_peixe
 			mm.set_instance_transform(inicio + i, Transform3D(bas, pos_peixe))
 			mm.set_instance_custom_data(inicio + i, Color(fase_i, k_susto, 0.0, 0.0))
+		c["posicoes"] = lugares
 
 func _criar_malha_peixe(esp: int) -> ArrayMesh:
 	var o: Object = OficinaScript.new()

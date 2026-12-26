@@ -99,7 +99,7 @@ static func marcadores_mapa() -> Dictionary:
 		"subida": Vector3(-14.0, -2.5, 14.0),
 		# 12 perolas em sitios que fazem olhar em volta; 3 delas (2, 6, 10) dentro de conchas.
 		"perola0": Vector3(-27.0, relevo_recife(-27.0, 10.0) + 1.25, 10.0),
-		"perola1": Vector3(-13.5, relevo_recife(-13.5, 21.0) + 1.15, 21.0),
+		"perola1": Vector3(-13.5, relevo_recife(-13.5, 20.0) + 1.45, 20.0),
 		"perola2": Vector3(-9.6, relevo_recife(-9.6, 7.6) + 0.80, 7.6),
 		"perola3": Vector3(-4.0, -5.2, 3.0),
 		"perola4": g_luz,
@@ -108,7 +108,7 @@ static func marcadores_mapa() -> Dictionary:
 		"perola7": Vector3(15.2, relevo_recife(15.2, 14.5) + 1.25, 14.5),
 		"perola8": Vector3(26.5, relevo_recife(26.5, 1.2) + 1.65, 1.2),
 		"perola9": Vector3(13.0, relevo_recife(13.0, -14.8) + 1.35, -14.8),
-		"perola10": Vector3(21.2, relevo_recife(21.2, -18.8) + 0.80, -18.8),
+		"perola10": Vector3(18.2, relevo_recife(18.2, -16.4) + 1.6, -16.4),
 		"perola11": Vector3(24.8, -6.6, -13.6),
 	}
 

@@ -32,15 +32,16 @@ func foto(nome: String) -> void:
 
 
 ## Anda em linha reta ate ao ponto; salta quando pedido ou quando fica preso
-func vai(para: Vector3, texto: String, perto := .5, salta := false, limite := 900) -> bool:
-	var k := 0; var preso := 0; var saltos := 0; var antes: Vector3 = n._quem().global_position
+func vai(para: Vector3, texto: String, perto := .5, salta := false, limite := 1800) -> bool:
+	var k := 0; var preso := 0; var saltos := 0; var ate := 0; var desvio := 0.0; var antes: Vector3 = n._quem().global_position
 	while k < limite:
 		var q: Vector3 = n._quem().global_position; var d := Vector2(para.x - q.x, para.z - q.z)
 		if d.length() < perto and absf(q.y - para.y) < .9 and n._quem().is_on_floor(): break
-		p.vila.camera._guinada = atan2(-d.x, -d.y); p.vila.camera._tempo_sem_mexer = 0.0
+		p.vila.camera._guinada = atan2(-d.x, -d.y) + (desvio if k < ate else 0.0); p.vila.camera._tempo_sem_mexer = 0.0
 		if d.length() > perto * .5: Input.action_press(&"mover_frente")
 		else: Input.action_release(&"mover_frente")
 		preso = preso + 1 if q.distance_to(antes) < .012 else 0; antes = q
+		if preso == 14: ate = k + 40 + 12 * saltos; desvio = 1.2 if desvio <= 0.0 else -1.2
 		if (salta and k == 6) or preso > 14: Input.action_press(&"saltar"); preso = 0; saltos += 1
 		elif k % 24 == 23: Input.action_release(&"saltar")
 		await physics_frame; k += 1
