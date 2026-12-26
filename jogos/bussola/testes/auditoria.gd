@@ -58,7 +58,9 @@ func ir() -> void:
 				continue
 			var q := k + w; if vistos.has(q): continue
 			var a := p + dir * PASSO; var s := raio(a + Vector3.UP * .5, a + Vector3.DOWN * 1.3, 1)
-			if s.is_empty() or s.position.y < -.35: if p.y < 3.0: margem.append([p, a + dir * 1.6]); continue
+			if s.is_empty() or s.position.y < -.35:
+				if p.y < 3.0: margem.append([p, a + dir * 1.6])
+				continue
 			if not ve.is_empty(): atrav.append([ve.position, nomes.get(ve.collider_id, "?")])
 			vistos[q] = s.position; fila.append(q)
 	var agua := []; var provados := 0
