@@ -129,7 +129,7 @@ func _espreita() -> void:
 	cidade.show(); _gente(true); var g := cidade.global_transform; _marcha(); var de := g * Vector3(23.4, 7.5, -65.3); _mostra(de, g * Vector3(20.2, 5.1, -56.5), 0.0, 44.0); _moldura = _janela(); _plano.add_child(_moldura); tela.escurece(0.0, .5)
 	await get_tree().create_timer(1.2).timeout; await _fala("Mico", "Soldados de azul! Lá na praça!", 2.8); await get_tree().create_timer(1.6).timeout; viu_soldados.emit(); await tela.escurece(1.0, .4).finished
 	_moldura.queue_free(); for s: Ator in soldados: s.queue_free()
-	soldados.clear(); cidade.hide(); _gente(false); dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false); vila.mico.set_physics_process(false)
+	soldados.clear(); cidade.hide(); _gente(false); dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false); vila.menino.set_physics_process(false); vila.mico.set_physics_process(false)
 	_poe(vila.menino, _marca(forja, "menino")); _vira(vila.menino, mestre.global_position); _poe(vila.mico, _marca(forja, "menino") + Vector3(.55, 0, .15)); _vira(vila.mico, vila.menino.global_position)
 	var p: Vector3 = vila.menino.global_position; _mostra(p + Vector3(1.2, 1.25, -1.9), p + Vector3(.2, .85, 0), 0.0, 40.0); tela.escurece(0.0, .5)
 	await _fala("Mico", "Tem soldados lá fora! Acho que ele esconde algo.", 3.4); var s := forja.global_position; _mostra(s + Vector3(3.3, 1.75, .75), s + Vector3(.5, 1.15, .0), .9, 44.0)
@@ -154,7 +154,7 @@ func _janela() -> Node3D:
 
 ## --- o segredo ---
 func _sai_da_ferraria() -> void:
-	_conversa(true); await tela.escurece(1.0, .6).finished; dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false)
+	_conversa(true); await tela.escurece(1.0, .6).finished; dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false); vila.menino.set_physics_process(false)
 	cidade.show(); _gente(true); forja.hide(); forja.process_mode = Node.PROCESS_MODE_DISABLED; mestre.hide()
 	var g := cidade.global_transform; var aqui := g * Vector3(22.6, 4.42, -64.9); var olha := g * Vector3(22.0, 4.42, -60.0)
 	vila.mico.set_physics_process(false); _poe(vila.menino, aqui); _vira(vila.menino, olha); _poe(vila.mico, g * Vector3(23.35, 4.42, -64.5)); _vira(vila.mico, vila.menino.global_position); aprendiz.position = g * Vector3(24.5, 4.42, -69.0)
@@ -174,7 +174,7 @@ func _sai_da_ferraria() -> void:
 
 ## --- o mar ---
 func _horizonte() -> void:
-	_conversa(true); await tela.escurece(1.0, .5).finished; dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false); vila.mico.set_physics_process(false)
+	_conversa(true); await tela.escurece(1.0, .5).finished; dupla.set_physics_process(true); dupla.ativa = false; dupla.set_physics_process(false); vila.menino.set_physics_process(false); vila.mico.set_physics_process(false)
 	var g := cidade.global_transform; var ponta := g * Vector3(-.4, 1.12, 15.2); var longe := g * Vector3(-3, 1.1, 60); _poe(vila.menino, ponta); _vira(vila.menino, longe); _poe(vila.mico, g * Vector3(.45, 1.12, 15.3)); _vira(vila.mico, longe)
 	_mostra(g * Vector3(1.5, 2.5, 11.6), g * Vector3(-.6, 1.9, 20), 0.0, 50.0); tela.escurece(0.0, .9); await get_tree().create_timer(1.0).timeout
 	await _fala("Mico", "A Ilha dos Sonhos... Deve ser bem longe.", 3.0); await _fala("Você", "Não faz mal. A gente vai achar.", 2.8)

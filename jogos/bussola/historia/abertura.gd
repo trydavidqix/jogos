@@ -31,6 +31,8 @@ var ilha: Node3D  ## o barco abandonado e o farol
 var peixe: Node3D  ## o medalhao e o fundo do mar
 var porto_novo: Node3D  ## a cidade portuaria
 var ferraria: Node3D
+var preparativos: Node3D
+const Preparativos := preload("res://historia/preparativos.gd")
 const Chegada := preload("res://historia/chegada.gd")
 const Ferraria := preload("res://historia/ferraria.gd")
 var manha: Node3D  ## acordar, pescar e comer no barco
@@ -276,7 +278,14 @@ func _segue_viagem() -> void:
 func _na_ferraria() -> void:
 	if not Ferraria.completa(): await tela.escurece(1.0, 1.6).finished; _continua(); return
 	ferraria = Ferraria.new(); ferraria.name = "Ferraria"; ferraria.historia = self; ferraria.mar = mar; ferraria.chegada = porto_novo; add_child(ferraria)
-	ferraria.olhou_o_mar.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; _continua()); ferraria.comecar()
+	ferraria.olhou_o_mar.connect(_prepara); ferraria.comecar()
+
+
+func _prepara() -> void:
+	await tela.escurece(1.0, 1.2).finished
+	if not Preparativos.completa(): _continua(); return
+	preparativos = Preparativos.new(); preparativos.name = "Preparativos"; preparativos.historia = self; preparativos.mar = mar; preparativos.chegada = porto_novo; add_child(preparativos)
+	ferraria.convite.hide(); preparativos.zarpou.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; _continua()); preparativos.comecar()
 
 
 func _continua() -> void: tela.diz("", "( Continua... )")

@@ -5,6 +5,7 @@ var contas := 0
 var p: Node
 var n: Node3D
 var pasta := ""
+var para_na_fala := false
 
 
 func ver(certo: bool, texto: String) -> void:
@@ -34,7 +35,7 @@ func foto(nome: String) -> void:
 ## Anda em linha reta ate ao ponto; salta quando pedido ou quando fica preso
 func vai(para: Vector3, texto: String, perto := .5, salta := false, limite := 1800) -> bool:
 	var costas := 0; var k := 0; var preso := 0; var saltos := 0; var ate := 0; var desvio := 0.0; var antes: Vector3 = n._quem().global_position
-	while k < limite:
+	while k < limite and not (para_na_fala and n._falando):
 		var q: Vector3 = n._quem().global_position; var d := Vector2(para.x - q.x, para.z - q.z)
 		if d.length() < perto and absf(q.y - para.y) < .9 and n._quem().is_on_floor(): break
 		p.vila.camera._guinada = atan2(-d.x, -d.y) + (desvio if k < ate else 0.0); p.vila.camera._tempo_sem_mexer = 0.0

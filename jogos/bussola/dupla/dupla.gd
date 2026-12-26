@@ -43,6 +43,7 @@ var _voo_t: float = 0.0
 var _voo_dur: float = 0.5
 var _voo_de_pos: Vector3 = Vector3.ZERO
 var _voo_para_pos: Vector3 = Vector3.ZERO
+var _voo_longe: bool = false
 var _voo_arco: float = 0.6
 var _voo_guinada_de: float = 0.0
 var _voo_guinada_para: float = 0.0
@@ -305,6 +306,10 @@ func _iniciar_voo(quem: StringName) -> void:
 	var dist: float = _voo_de_pos.distance_to(_voo_para_pos)
 	_voo_dur = clampf(0.45 + dist * 0.025, 0.45, 0.90)
 	_voo_arco = clampf(0.45 + dist * 0.075, 0.45, 2.2)
+	_voo_longe = dist > 14.0  # longe: sobe por cima dos telhados, atravessa e desce
+	if _voo_longe:
+		_voo_dur = clampf(1.2 + dist * 0.018, 1.4, 2.6)
+		_voo_arco = clampf(dist * 0.32, 7.0, 18.0)
 
 	_voo_guinada_de = _camera._guinada
 	var guinada_alvo: float = _mico.angulo_frente if quem == &"mico" else _menino.angulo_frente
@@ -330,12 +335,16 @@ func _atualizar_voo(dt: float) -> void:
 	_voo_t = minf(_voo_t + dt / maxf(_voo_dur, 0.01), 1.0)
 	var u: float = smoothstep(0.0, 1.0, _voo_t)
 	var pos: Vector3 = _voo_de_pos.lerp(_voo_para_pos, u)
-	pos.y += sin(PI * u) * _voo_arco
+	if _voo_longe:
+		pos = _voo_de_pos.lerp(_voo_para_pos, smoothstep(0.18, 0.82, _voo_t))
+		pos.y += smoothstep(0.0, 0.4, _voo_t) * (1.0 - smoothstep(0.6, 1.0, _voo_t)) * _voo_arco
+	else:
+		pos.y += sin(PI * u) * _voo_arco
 	pos = _elevar_acima_chao(pos)
 
 	_camera.global_position = pos
 	_camera._guinada = lerp_angle(_voo_guinada_de, _voo_guinada_para, u)
-	_camera._inclinacao = lerpf(_voo_inc_de, _voo_inc_para, u)
+	_camera._inclinacao = lerpf(_voo_inc_de, _voo_inc_para, u) - (0.45 * sin(PI * _voo_t) if _voo_longe else 0.0)
 	_camera.rotation = Vector3(_camera._inclinacao, _camera._guinada, 0.0)
 	if _camera.braco != null:
 		_camera.braco.spring_length = lerpf(_voo_dist_de, _voo_dist_para, u)
