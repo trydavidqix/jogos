@@ -53,7 +53,8 @@ void fragment() {
 	float noite = smoothstep(1.,2.,hora);
 	vec3 sol = astro(tarde,noite);
 	float leito = max(0.,mundo.y-texture(relevo,p/lado+.5).r);
-	leito = mix(leito,14.,mar_alto*smoothstep(.36,.47,p.y/lado));
+	float alto = mar_alto*smoothstep(.36,.47,p.y/lado);
+	leito = mix(leito,14.,alto);
 	float espessura = max(0.,profundidade(SCREEN_UV,INV_PROJECTION_MATRIX)+VERTEX.z);
 
 	// Ondulações longas, pequenas cristas de vento e manchas de corrente.
@@ -97,6 +98,8 @@ void fragment() {
 	baia *= .68+.42*tinta+.19*ondula+.08*perto*(crista-.5);
 	vec3 cor = mix(baia,baia*vec3(.71,.473,.487)+vec3(.044,.018,.032),tarde);
 	cor = mix(cor,baia*vec3(.092,.123,.151),noite);
+	// No mar aberto o casco mergulhado toma a cor da agua: nada de manchas pretas na linha de agua
+	areia = mix(areia,max(areia*.6,cor*.62),alto);
 	cor = mix(cor,areia,visivel);
 
 	// Oclusão de contato da pedra e do casco, em coordenadas da enseada.
@@ -120,7 +123,7 @@ void fragment() {
 	float marola = leito+.21*(ondula-.47)+.10*(crista-.51);
 	float quebra = 1.-smoothstep(.017,.124,marola);
 	float filete = 1.-smoothstep(.013,.072+.066*tinta,espessura+.095*(crista-.5));
-	float gotas = smoothstep(.49,.74,espuma_fina)*smoothstep(.31,.67,ondula)*(1.-smoothstep(.1,.77,espessura));
+	float gotas = smoothstep(.49,.74,espuma_fina)*smoothstep(.31,.67,ondula)*(1.-smoothstep(.1,.77,espessura))*(1.-.9*alto);
 	float espuma = max(max(.81*filete,.76*quebra),gotas)*(.32+.68*smoothstep(.13,.74,espuma_fina));
 	vec3 sal = mix(mix(vec3(.78,.875,.80),vec3(.61,.427,.277),tarde),vec3(.096,.159,.188),noite);
 	ALBEDO = mix(cor,sal,espuma);

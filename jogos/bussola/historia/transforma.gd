@@ -19,6 +19,8 @@ var recife: Node3D
 var peixe: Nado
 var camera := CameraOrbital.new()
 var medalhao: Node3D
+var roda := RodaCriaturas.new()
+var _ja_brilhou := false
 var modo := "espera"  ## espera, medalhao, mergulha, nado, sobe, fim
 var perolas: Array = []
 var apanhadas := 0
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_claro.color = Color(.84, .97, 1.0, 0.0); _claro.set_anchors_preset(Control.PRESET_FULL_RECT); _claro.mouse_filter = Control.MOUSE_FILTER_IGNORE; camada.add_child(_claro)
 	convite.palavras["medalhao"] = "Olhar o medalhão"; convite.palavras["subir"] = "Voltar para o barco"
 	_plano.fov = 48.0; add_child(_plano)
+	add_child(roda); roda.escolheu.connect(func(_f: StringName) -> void: _parte()); roda.fechou.connect(func() -> void: _falando = false; objetivo())
 
 
 static func completa() -> bool: return ResourceLoader.exists("res://mundo/recife/recife.gd") and ResourceLoader.exists("res://peixe/peixe.glb")
@@ -101,8 +104,14 @@ func _leva_medalhao(q: Node3D, onde: Vector3) -> void:
 
 
 func _transforma() -> void:
-	_falando = true; objetivo(); await _fala("Você", "Este medalhão... Ele está quente!", 2.6)
-	create_tween().tween_property(_luz, "light_energy", 1.6, 1.4).set_trans(Tween.TRANS_SINE); await _fala("Mico", "Está brilhando! Olha o peixinho!", 2.8)
+	_falando = true; objetivo()
+	if not _ja_brilhou:
+		_ja_brilhou = true; await _fala("Você", "Este medalhão... Ele está quente!", 2.6)
+		create_tween().tween_property(_luz, "light_energy", 1.6, 1.4).set_trans(Tween.TRANS_SINE); await _fala("Mico", "Está brilhando! Olha o peixinho!", 2.8)
+	roda.abrir()
+
+
+func _parte() -> void:
 	await _fala("Você", "Parece que ele quer a água. Me espera aqui!", 3.0); await _fala("Mico", "Eu fico no barco!", 1.8); modo = "mergulha"
 	await _mergulha(); await _vira()
 

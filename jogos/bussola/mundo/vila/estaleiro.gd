@@ -41,7 +41,17 @@ func equipar(pai:Node3D,longe:bool) -> void:
 		tubo(casco(i,1)+Y*.069,casco(i,1)+Y*.148,.126,MEL)
 	for j in 9:
 		var l:=j*.148-.592
-		caixa(Vector3(0,.154,l),Vector3(3.34-absf(l)*2.1,.093,.142),MEL)
+		# Cada tabua para onde o casco fecha, para a ponta nao furar o costado
+		var pontas:=[0.0,0.0]
+		for s in 2:
+			for i in 40:
+				var h:=.5+(.5-i/80.0)*(1 if s else -1)
+				var uu:=(h*2-1)*(h*2-1)
+				var k:=clampf((.2+.386-uu*(.324+(.144 if s else 0)))/1.103,0,1)-.09
+				var q:=casco(h,maxf(k,0))
+				if q.z>absf(l)+.12: pontas[s]=q.x; break
+		var larg:float=minf(pontas[1]-pontas[0],3.34-absf(l)*2.1)
+		if larg>.1: caixa(Vector3(clampf(0,pontas[0]+larg*.5,pontas[1]-larg*.5),.154,l),Vector3(larg,.093,.142),MEL)
 	for x in [-1.01,.703]:
 		caixa(Vector3(x,.506,0),Vector3(.32,.08,1.267),MEL,.019)
 	tubo(Vector3(.496,.165,0),Vector3(.39,3.892,0),.084,P,10,.058)

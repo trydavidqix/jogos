@@ -21,7 +21,14 @@ var farol: Node3D
 var modo := "espera"  ## espera, vela, rumo, luz, fim
 var _avo: Node3D
 var _poses: Array[PoseAlvo] = []
-var _agua: ShaderMaterial
+## O mar troca de material com a hora do dia: usar sempre o que esta posto
+var _agua: ShaderMaterial:
+	get:
+		if not _aberto: return null
+		var a := vila.get_node("Mar").material_override as ShaderMaterial
+		if a: a.set_shader_parameter("mar_alto", 1.0)
+		return a
+var _aberto := false
 var _falando := false
 var _aviso := 0.0
 var _direcionais := {}
@@ -36,7 +43,7 @@ func completa() -> bool: return ResourceLoader.exists(FAROL_GD)
 
 ## Ecra ja escuro: monta tudo e abre no mar
 func comecar() -> void:
-	_abre_a_baia(); _abre_o_horizonte(); _agua = vila.get_node("Mar").material_override; _agua.set_shader_parameter("mar_alto", 1.0)
+	_abre_a_baia(); _abre_o_horizonte(); _aberto = true; _agua.set_shader_parameter("mar_alto", 1.0)
 	vento.direcao = Vector3(-.12, 0, 1); vento.forca = 8.0; vento.rajada_amplitude = 1.2; add_child(vento); vento.add_to_group(&"vento")
 	_avo = vila.get_node("BarcoAvo"); _avo.atracado = false; _avo.set_process(false); _avo.casco.transform = Transform3D.IDENTITY
 	var forma := CollisionShape3D.new(); var caixa := BoxShape3D.new(); caixa.size = Vector3(1.9, 1.0, 4.6); forma.shape = caixa; forma.position.y = .45; barco.add_child(forma)

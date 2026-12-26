@@ -32,8 +32,7 @@ func medalhao() -> Node3D:
 	camada = -1; juntar(n, "Peca"); return n
 
 
-func _bicho(i: int) -> void:
-	var c := BRONZE_LUZ
+func _bicho(i: int, c := BRONZE_LUZ) -> void:
 	match i:
 		0: # gaivota
 			for s in [-1, 1]: viga(Vector3(0, 0, .01), Vector3(.08 * s, .06, .01), .035, c); viga(Vector3(.08 * s, .06, .01), Vector3(.16 * s, .0, .01), .028, c)

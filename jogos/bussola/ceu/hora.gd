@@ -62,7 +62,8 @@ func _preparar(v) -> void:
 	_luz_quarto=_pintar(v.quarto.get_node("Sotao"),preload("lampiao.gdshader"))
 	var agua:ShaderMaterial=v.get_node("Mar").material_override
 	_mar=_pintar(v.get_node("Mar"),preload("mare.gdshader"))
-	for k in ["lado","relevo","amarra"]: _mar.set_shader_parameter(k,agua.get_shader_parameter(k))
+	for k in ["lado","relevo","amarra","giro_amarra","mar_alto"]:
+		if agua.get_shader_parameter(k)!=null: _mar.set_shader_parameter(k,agua.get_shader_parameter(k))
 	# Luz local alcança também os corpos que passam em frente aos lampiões.
 	for ponto:Vector3 in [Vector3(-.72,3.682,1.08),Vector3(-5.82,5.41,-.95)]:
 		var fonte:=OmniLight3D.new()
