@@ -44,6 +44,9 @@ var _guinada: float = 0.0
 var _inclinacao: float = 0.0
 var _tempo_sem_mexer: float = 0.0
 var _alinhando_manual: bool = false
+var _tempo_ar := 0.
+var _baixa := 0.
+var _centro_y := 0.
 
 
 func _ready() -> void:
@@ -86,6 +89,9 @@ func _ready() -> void:
 func teletransportar() -> void:
 	if alvo != null:
 		global_position = alvo.global_position + deslocamento_alvo
+	_centro_y=global_position.y
+	_tempo_ar=0.
+	_baixa=0.
 	rotation = Vector3(_inclinacao, _guinada, 0.0)
 	reset_physics_interpolation()
 
@@ -161,16 +167,28 @@ func _physics_process(delta: float) -> void:
 
 	# Seguimento suave independente de FPS
 	var ponto_alvo: Vector3 = alvo.global_position + deslocamento_alvo
+	var piloto:=alvo is _Jogador or alvo is Companheiro
+	var ritmo:=0.
+	if piloto:
+		var voando:bool=alvo.estado in [_Jogador.Estado.PULANDO,_Jogador.Estado.CAINDO,_Jogador.Estado.PLANANDO] if alvo is _Jogador else alvo.estado==Companheiro.Estado.PULANDO
+		_tempo_ar=_tempo_ar+delta if voando else 0.
+		# O braço permanece aberto no salto em corrida. Descer o foco
+		# gradualmente revela o piso de chegada sem seguir a oscilação do quadril.
+		ritmo=smoothstep(alvo.velocidade_andar*.94,alvo.velocidade_correr,_velocidade_alvo())
+		var longo:=smoothstep(.15,.43,_tempo_ar)
+		var peso:=1. if alvo is _Jogador else .65
+		_baixa=lerpf(_baixa,longo*peso*(.12+.17*ritmo),1.-exp(-delta*9.))
+		if global_position.distance_squared_to(ponto_alvo)>144.:
+			teletransportar()
+			return
+		_centro_y=lerpf(_centro_y,ponto_alvo.y-_baixa,1.-exp(-delta*(21. if voando else 14.)))
+		ponto_alvo.y=_centro_y
 	global_position = global_position.lerp(ponto_alvo, 1.0 - exp(-suavizacao_posicao * delta))
 	rotation = Vector3(_inclinacao, _guinada, 0.0)
 
 	# Distancia abre ao correr
-	var correndo: bool = false
-	if alvo is _Jogador:
-		correndo = (alvo as _Jogador).estado == _Jogador.Estado.CORRENDO
-	else:
-		correndo = _velocidade_alvo() >= velocidade_abrir_distancia
-	var extra: float = distancia_extra_correr if correndo else 0.0
+	if not piloto:ritmo=1. if _velocidade_alvo()>=velocidade_abrir_distancia else 0.
+	var extra:=distancia_extra_correr*ritmo
 	var comp_desejado: float = clampf(distancia_base, distancia_min, distancia_max) + extra
 	braco.spring_length = lerpf(braco.spring_length, comp_desejado, 1.0 - exp(-suavizacao_distancia * delta))
 
@@ -187,8 +205,8 @@ func _girar(delta_rad: Vector2) -> void:
 
 
 func _obter_angulo_costas() -> float:
-	if alvo is _Jogador:
-		return (alvo as _Jogador).angulo_frente
+	if alvo is _Jogador or alvo is Companheiro:
+		return alvo.angulo_frente
 	return alvo.global_rotation.y + angulo_extra
 
 

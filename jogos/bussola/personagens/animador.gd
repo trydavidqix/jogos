@@ -76,6 +76,8 @@ var _perna: float = 0.0  ## 0 = clipes antigos, sem trote
 var _marcha: int = 0
 const Escalada = preload("res://personagens/escalada.gd")
 var _escalada: Escalada
+const Mistura = preload("res://personagens/movimentos/mistura.gd")
+var _mistura: Mistura
 
 
 func _ready() -> void:
@@ -100,7 +102,16 @@ func vincular() -> void:
 	_medir_perna()
 	if corpo is ModeloPersonagem and corpo.cara:
 		var s: Skeleton3D = corpo.esqueleto
-		if not s.has_node("Apoio"):
+		var menino:=personagem is _Jogador and s.get_bone_count()==44
+		var mico:=personagem is _Companheiro and s.get_bone_count()==54
+		if not s.has_node("Apoio") and (menino or mico):
+			var biblioteca:=preload("res://personagens/movimentos/mico_acoes.glb") if mico else preload("res://personagens/movimentos/menino_acoes.glb")
+			_mistura=Mistura.new(personagem,s,reprodutor,biblioteca)
+			var solas:=preload("res://personagens/movimentos/solas.gd").new()
+			solas.name="Apoio"
+			s.add_child(solas)
+			solas.ligar(_mistura)
+		elif not s.has_node("Apoio"):
 			var apoio := preload("res://personagens/apoio.gd").new()
 			apoio.name = "Apoio"
 			s.add_child(apoio)
@@ -164,6 +175,7 @@ func _process(delta: float) -> void:
 	if desejado == &"nadar" and vel_plana < 0.7 and _buscar_no_mapa(&"boiar") != &"":
 		desejado = &"boiar"
 	if _escalada and desejado in Escalada.NOMES:
+		if _mistura:_mistura.soltar()
 		clipe_atual = desejado
 		clipe_logico = desejado
 		_timer_pousar = 0.
@@ -180,6 +192,8 @@ func _process(delta: float) -> void:
 		return
 	if _escalada and clipe_logico in Escalada.NOMES:
 		_escalada.soltar()
+	if _mistura and _mistura.tocar(self,desejado,vel_plana,delta):
+		return
 	_atualizar_reproducao(desejado, vel_plana)
 	_atualizar_corpo(delta, vel_plana)
 
@@ -187,12 +201,14 @@ func _process(delta: float) -> void:
 func _modo_escalada() -> StringName:
 	if personagem is _Companheiro:
 		return personagem.get_meta("escalada","")
+	if personagem._topo_t>=0.:return &""
 	return &"parede" if personagem.estado == _Jogador.Estado.ESCALANDO else &""
 
 
 func _physics_process(_delta: float) -> void:
 	if _escalada and is_instance_valid(personagem):
 		_escalada.medir(personagem,_modo_escalada())
+		if _mistura:_mistura.sondar()
 
 
 func _velocidade_parede() -> Vector2:
@@ -204,6 +220,11 @@ func _velocidade_parede() -> Vector2:
 
 
 func _escolher_clipe_logico() -> StringName:
+	if _mistura and personagem is _Companheiro:
+		var meio:StringName=personagem.get_meta("meio",&"")
+		if meio!=&"":return meio
+	if _mistura and personagem is _Jogador and personagem._topo_t>=0.:return &"transpor"
+	if _mistura and personagem is _Jogador and personagem._saida_t>=0.:return &"sair"
 	if _escalada:
 		var modo := _modo_escalada()
 		if modo == &"borda": return &"subir_borda"
@@ -354,11 +375,17 @@ func _atualizar_corpo(delta: float, vel_plana: float) -> void:
 func _ao_saltar() -> void:
 	_timer_pousar = 0.0
 	_timer_acenar = 0.0
+	if _mistura:
+		_mistura.saltar()
+		return
 	if ativar_elastico:
 		_elastico_impulso = forca_esticar_salto
 
 
 func _ao_pousar(forca: float) -> void:
+	if _mistura:
+		_mistura.pousar(forca)
+		return
 	_intensidade_pouso = clampf(
 		(forca - forca_pouso_min) / maxf(forca_pouso_forte - forca_pouso_min, 0.1),
 		0.0,

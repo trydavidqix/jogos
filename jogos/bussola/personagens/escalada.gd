@@ -176,6 +176,9 @@ func _pose(nome: StringName, f: float, direcao: Vector2):
 		var tornozelo := Vector3(.096*lado,.106,.083) if pequeno else Vector3(.152*lado,.247,.125)
 		punho += Vector3(mao.x*direcao.x,mao.x*direcao.y,0.)+Vector3(.017*lado,0.,-.036)*mao.y
 		tornozelo += Vector3(pe.x*direcao.x,pe.x*direcao.y,0.)+Vector3(.016*lado,.015,-.04)*pe.y
+		if not borda:
+			punho.z+=_relevo[0 if lado>0. else 1]
+			tornozelo.z+=_relevo[2 if lado>0. else 3]
 		if borda:
 			# Mesmo avanço do controle: a mão segura a quina até o peito passar.
 			var toma := smoothstep(0.,.18,f)
@@ -209,11 +212,13 @@ var _pedra := Vector3.ZERO
 var _normal := Vector3.ZERO
 var _erro_topo := 0.
 var _antes := &""
+var _relevo:=Vector4.ZERO
 
 func medir(p: CharacterBody3D, modo: StringName):
 	var troca := _antes != modo
 	_antes = modo
 	if modo == &"":
+		_relevo=Vector4.ZERO
 		_normal = Vector3.ZERO
 		return
 	var direta := p.get_world_3d().direct_space_state
@@ -232,8 +237,20 @@ func medir(p: CharacterBody3D, modo: StringName):
 	if hit and absf(hit.normal.y)<.65 and hit.collider.is_in_group(&"escalavel"):
 		_normal = hit.normal
 		_pedra = hit.position
+		# Cada punho e tornozelo procura a pedra na sua altura. Uma parede
+		# plana conserva exatamente as distâncias do ciclo original.
+		var nomes:=["maoE","maoD","peE","peD"]
+		for i in 4:
+			var q:=_esqueleto.to_global(_esqueleto.get_bone_global_pose(_indices[nomes[i]]).origin)
+			var plano:=q-_normal*_normal.dot(q-_pedra)
+			var toque:=direta.intersect_ray(PhysicsRayQueryParameters3D.create(plano+_normal*.14,plano-_normal*.14,mask,[p.get_rid()]))
+			var ajuste:=0.
+			if toque and toque.normal.dot(_normal)>.6 and toque.collider.is_in_group(&"escalavel"):
+				ajuste=clampf(_normal.dot(plano-toque.position),-.075,.075)
+			_relevo[i]=move_toward(_relevo[i],ajuste,.018)
 	else:
 		_normal = Vector3.ZERO
+		_relevo=Vector4.ZERO
 
 func _alinhar():
 	if _normal.is_zero_approx(): return
@@ -276,7 +293,8 @@ func soltar():
 func _ajustar_direcao():
 	if _ultimo == &"": return
 	_alinhar()
-	if _ultimo != &"escalar" or absf(_sentido.x) < .0001: return
-	_pose(&"escalar",fase,_sentido)
+	if _ultimo==&"subir_borda":return
+	if (_ultimo!=&"escalar" or absf(_sentido.x)<.0001) and _relevo.length_squared()<.000001:return
+	_pose(_ultimo,fase,_sentido)
 	for i in _rotacoes:
 		_esqueleto.set_bone_pose_rotation(i,_rotacoes[i])

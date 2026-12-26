@@ -44,6 +44,9 @@ var _topo_de: Vector3 = Vector3.ZERO
 var _topo_para: Vector3 = Vector3.ZERO
 var _ultima_pos_seca: Vector3 = Vector3.ZERO
 var _tem_pos_seca: bool = false
+var _nado:=false
+var _saindo:=false
+var _planar:=0.
 
 
 func _ready() -> void:
@@ -78,6 +81,13 @@ func ativar(sim: bool) -> void:
 	_cortou_salto = false
 	escalando = false
 	_topo_t = -1.0
+	_nado=false
+	_saindo=false
+	_planar=0.
+	if mico:
+		mico.set_meta("controle_ativo",_ativo)
+		mico.set_meta("meio",&"")
+		mico.set_meta("nivel_nado",nivel_agua)
 	if mico != null: mico.set_meta("escalada", "")
 	# Evita salto ou acao acidental se a tecla ja estava premida ao trocar
 	_saltar_antes = Input.is_action_pressed(&"saltar")
@@ -93,6 +103,15 @@ func ativar(sim: bool) -> void:
 ## O Animador le isto para mostrar as maos na parede e a subida da borda
 func _contar_ao_corpo() -> void:
 	var modo := "borda" if _topo_t >= 0.0 else ("parede" if escalando else "")
+	var meio:=&""
+	if _saindo and _topo_t>=0.:
+		meio=&"sair"
+		mico.set_meta("saida_agua",_topo_t)
+		modo=""
+	elif _nado:
+		meio=&"nadar"
+	elif _planar>=.12 and modo=="" and not mico.is_on_floor():meio=&"planar"
+	mico.set_meta("meio",meio)
 	mico.set_meta("escalada", modo)
 	if modo != "parede": mico.set_meta("escalada_vel", Vector2.ZERO); return
 	var direita := Vector3.UP.cross(_normal_parede).normalized()
@@ -136,9 +155,15 @@ func _physics_process(delta: float) -> void:
 		_timer_pedido_salto = maxf(_timer_pedido_salto - delta, 0.0)
 
 	var dir_mundo: Vector3 = _entrada_para_mundo(entrada)
+	if mico.is_on_floor() and mico.velocidade_plana<.15 and entrada.length() < .12 and entrada.length()>.01:
+		_virar_para(dir_mundo,delta)
+		dir_mundo=Vector3.ZERO
 
 	if _topo_t >= 0.0:
 		_processar_subida_borda(delta)
+		if _topo_t<0.:_saindo=false
+	elif _nado:
+		_nadar(delta,dir_mundo,correndo_btn,saltou_agora)
 	elif escalando:
 		_processar_escalada(delta, entrada, saltou_agora, agiu_agora)
 	else:
@@ -175,6 +200,9 @@ func _processar_terra_e_ar(
 		_timer_borda = maxf(_timer_borda - delta, 0.0)
 
 	var vel_h: Vector3 = Vector3(mico.velocity.x, 0.0, mico.velocity.z)
+	mico.set_meta("freia",no_chao_antes and dir_mundo.is_zero_approx())
+	mico.set_meta("inverte",no_chao_antes and vel_h.normalized().dot(dir_mundo)<-.62)
+	_planar=_planar+delta if not no_chao_antes and mico.velocity.y<-.5 and saltar_segurado else 0.
 	var vel_alvo: float = velocidade_correr if correndo_btn else velocidade_andar
 	var taxa: float = aceleracao_chao if no_chao_antes else aceleracao_ar
 
@@ -191,6 +219,7 @@ func _processar_terra_e_ar(
 	mico.velocity.z = vel_h.z
 
 	if _timer_pedido_salto > 0.0 and _timer_borda > 0.0:
+		_desviar_quina(dir_mundo)
 		mico.velocity.y = velocidade_salto
 		_timer_pedido_salto = 0.0
 		_timer_borda = 0.0
@@ -202,7 +231,9 @@ func _processar_terra_e_ar(
 			mico.velocity.y *= corte_salto
 			_cortou_salto = true
 		if not no_chao_antes:
-			mico.velocity.y = maxf(mico.velocity.y - gravidade * delta, -velocidade_queda_maxima)
+			if _planar>=.12:
+				mico.velocity.y=move_toward(mico.velocity.y,-2.25,gravidade*1.5*delta)
+			else:mico.velocity.y = maxf(mico.velocity.y - gravidade * delta, -velocidade_queda_maxima)
 
 	if (no_chao_antes or _timer_degrau > 0.0) and mico.velocity.y <= 0.1 and vel_h.length() > 0.1:
 		_tentar_subir_degrau(delta, vel_h)
@@ -224,6 +255,22 @@ func _processar_terra_e_ar(
 	elif _timer_degrau <= 0.0:
 		mico._definir_estado(Companheiro.Estado.PULANDO)
 
+
+func _desviar_quina(entrada:Vector3) -> void:
+	# Uma quina sobre a cabeça não deve consumir o salto se a cápsula
+	# passa logo ao lado. Testa o trajeto inteiro, inclusive o recuo.
+	var t:=mico.global_transform
+	var alto:=Vector3.UP*.38
+	var choque:=KinematicCollision3D.new()
+	if not mico.test_move(t,alto,choque) or choque.get_normal().y>-.65:return
+	var frente:=entrada.normalized() if not entrada.is_zero_approx() else _frente()
+	var lado:=frente.cross(Vector3.UP)
+	for d:float in [.06,.12,.18,.24]:
+		for rumo:Vector3 in [-frente,lado,-lado,frente]:
+			var passo:=rumo*d
+			if mico.test_move(t,passo) or mico.test_move(t.translated(passo),alto):continue
+			mico.move_and_collide(passo)
+			return
 
 func _tentar_iniciar_escalada(dir_mundo: Vector3, agiu_agora: bool) -> bool:
 	if _cooldown_escalar > 0.0:
@@ -262,6 +309,9 @@ func _processar_escalada(
 		_cooldown_escalar = 0.28
 		mico.velocity = _normal_parede * 4.8 + Vector3.UP * (velocidade_salto * 0.8)
 		mico._definir_estado(Companheiro.Estado.PULANDO)
+		_timer_pedido_salto=0.
+		_timer_borda=0.
+		mico.move_and_slide()
 		return
 
 	if agiu_agora or (mico.is_on_floor() and entrada.y > 0.25):
@@ -328,6 +378,7 @@ func _iniciar_subida_borda() -> bool:
 		if norm.y < cos(mico.floor_max_angle) - 0.01:
 			continue
 		var pos_topo: Vector3 = (hit["position"] as Vector3) + Vector3.UP * 0.04
+		if _nado and (pos_topo.y<nivel_agua+.04 or pos_topo.y<=mico.global_position.y):continue
 		var base_teste: Transform3D = mico.global_transform.translated(_normal_parede * 0.02)
 		var subida: Vector3 = Vector3.UP * maxf(pos_topo.y - mico.global_position.y, 0.0)
 		var desloc_h: Vector3 = Vector3(pos_topo.x - base_teste.origin.x, 0.0, pos_topo.z - base_teste.origin.z)
@@ -379,7 +430,18 @@ func _chao_firme() -> bool:
 
 
 func _verificar_agua() -> void:
+	if _nado or _saindo:return
 	if nivel_agua - mico.global_position.y < profundidade_peito:
+		return
+	# A queda acidental conserva o resgate da dupla. Agir ao mergulhar
+	# confirma o nado, sem acrescentar ações nem estados à API pública.
+	if Input.is_action_pressed("agir"):
+		_nado=true
+		_planar=0.
+		escalando=false
+		mico.velocity.y*=.18
+		mico.set_meta("nivel_nado",nivel_agua)
+		mico._definir_estado(Companheiro.Estado.ANDANDO)
 		return
 	if not _tem_pos_seca:
 		return
@@ -390,6 +452,29 @@ func _verificar_agua() -> void:
 	mico.velocidade_plana = 0.0
 	mico.reset_physics_interpolation()
 	mico._definir_estado(Companheiro.Estado.PARADO)
+
+
+func _nadar(dt:float,dir:Vector3,rapido:bool,saltar:bool):
+	if dir.length_squared()>.001:_virar_para(dir,dt)
+	var h:=mico.velocity.slide(Vector3.UP).move_toward(dir*(6. if rapido else 3.8),13.*dt)
+	var alvo:=nivel_agua-profundidade_peito
+	mico.velocity=h+Vector3.UP*lerpf(mico.velocity.y,clampf((alvo-mico.global_position.y)*7.,-3.,3.),1.-exp(-dt*10.))
+	mico.move_and_slide()
+	if mico.is_on_floor() and mico.global_position.y>alvo+.05:
+		_nado=false
+		return
+	if dir.length_squared()>.04 or saltar:
+		_normal_parede=-_frente()
+		if _iniciar_subida_borda():
+			_nado=false
+			_saindo=true
+			_timer_pedido_salto=0.
+			return
+	if saltar:
+		_nado=false
+		mico.velocity.y=velocidade_salto*.82
+		mico._definir_estado(Companheiro.Estado.PULANDO)
+		mico.move_and_slide()
 
 
 func _tentar_subir_degrau(delta: float, vel_h: Vector3) -> void:

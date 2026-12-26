@@ -32,7 +32,7 @@ signal mudou_estado(novo: Estado)
 @export var velocidade_salto: float = 10.5
 @export var corte_salto: float = 0.45
 @export var tempo_borda: float = 0.14
-@export var tempo_pedido_salto: float = 0.14
+@export var tempo_pedido_salto: float = 0.15
 @export var velocidade_queda_maxima: float = 28.0
 
 @export_group("Planar")
@@ -81,6 +81,10 @@ var _empurra_borda: float = 0.0  ## ha quanto tempo nada contra uma margem
 var _saida_t: float = -1.0  ## a subir da agua para a margem, de 0 a 1
 var _saida_de: Vector3
 var _saida_para: Vector3
+var _topo_t := -1.
+var _topo_de:Vector3
+var _topo_para:Vector3
+var _quina:Vector3
 var _cortou_salto: bool = false
 var _esgotado: bool = false
 var _normal_parede: Vector3 = Vector3.BACK
@@ -125,8 +129,14 @@ func _physics_process(delta: float) -> void:
 		_timer_pedido_salto = maxf(_timer_pedido_salto - delta, 0.0)
 
 	var dir_mundo: Vector3 = _entrada_para_mundo(entrada)
+	# Um toque leve no analógico orienta os pés sem deslocar a cápsula.
+	if is_on_floor() and estado==Estado.PARADO and entrada.length() < .16 and entrada.length() > .01:
+		_virar_para(dir_mundo,delta)
+		dir_mundo=Vector3.ZERO
 
-	if _saida_t >= 0.0:
+	if _topo_t>=0.:
+		_transpor(delta)
+	elif _saida_t >= 0.0:
 		_subir_margem(delta)
 	elif estado == Estado.ESCALANDO:
 		_processar_escalada(delta, entrada, saltou_agora, agiu_agora)
@@ -180,6 +190,9 @@ func _processar_terra_e_ar(
 
 	# Movimento horizontal
 	var vel_h := Vector3(velocity.x, 0.0, velocity.z)
+	var inversao:=no_chao_antes and vel_h.length()>2.1 and vel_h.normalized().dot(dir_mundo)<-.62
+	set_meta(&"inverte",inversao)
+	set_meta(&"freia",no_chao_antes and dir_mundo.is_zero_approx())
 	var vel_alvo: float = velocidade_correr if correndo_btn else velocidade_andar
 	var taxa: float = aceleracao_chao
 	if quer_planar:
@@ -193,7 +206,11 @@ func _processar_terra_e_ar(
 		if no_chao_antes and vel_h.dot(dir_mundo) < 0.0:
 			taxa = travagem_chao
 		vel_h = vel_h.move_toward(alvo_h, taxa * delta)
-		_virar_para(dir_mundo, delta)
+		if inversao:
+			var rumo:=atan2(-dir_mundo.x,-dir_mundo.z)
+			angulo_frente=rotate_toward(angulo_frente,rumo,velocidade_giro*delta)
+		else:
+			_virar_para(dir_mundo, delta)
 	elif no_chao_antes:
 		vel_h = vel_h.move_toward(Vector3.ZERO, travagem_chao * delta)
 
@@ -212,7 +229,8 @@ func _processar_terra_e_ar(
 	else:
 		# Corte de salto variavel ao soltar cedo
 		if velocity.y > 0.0 and not saltar_segurado and not _cortou_salto and estado == Estado.PULANDO:
-			velocity.y *= corte_salto
+			var trecho:=1.-clampf(velocity.y/velocidade_salto,0.,1.)
+			velocity.y *= lerpf(corte_salto,1.,smoothstep(.16,.88,trecho))
 			_cortou_salto = true
 
 		if quer_planar:
@@ -318,6 +336,10 @@ func _tentar_sair_da_agua(delta: float, dir_mundo: Vector3, saltou_agora: bool) 
 		if hit.is_empty() or (hit["normal"] as Vector3).y < cos(floor_max_angle):
 			continue
 		var topo: Vector3 = hit["position"] + Vector3.UP * 0.04
+		# Nade até a distância de alcance da mão antes de se içar no cais.
+		var origem:=Vector3(global_position.x,topo.y-.12,global_position.z)
+		var face:=espaco.intersect_ray(PhysicsRayQueryParameters3D.create(origem,origem+dir*longe,collision_mask,[get_rid()]))
+		if face and origem.distance_to(face.position)>.39 and not saltou_agora:continue
 		var subida := Vector3.UP * (topo.y - global_position.y)
 		if test_move(global_transform, subida) or test_move(global_transform.translated(subida), dir * longe):
 			continue
@@ -325,6 +347,7 @@ func _tentar_sair_da_agua(delta: float, dir_mundo: Vector3, saltou_agora: bool) 
 		_saida_t = 0.0
 		_saida_de = global_position
 		_saida_para = topo
+		_quina=Vector3(face.position.x,topo.y-.035,face.position.z) if face else topo
 		velocity = Vector3.ZERO
 		_definir_estado(Estado.PULANDO)
 		saltou.emit()
@@ -375,6 +398,7 @@ func _processar_escalada(
 	if hit.is_empty():
 		_cooldown_escalar = 0.25
 		if -entrada.y > 0.1:
+			if _buscar_topo():return
 			velocity = -_normal_parede * 2.5 + Vector3.UP * (velocidade_salto * 0.6)
 			_definir_estado(Estado.PULANDO)
 		else:
@@ -391,9 +415,13 @@ func _processar_escalada(
 
 	if saltou_agora:
 		velocity = _normal_parede * 4.5 + Vector3.UP * (velocidade_salto * 0.8)
+		_timer_pedido_salto=0.
+		_timer_borda=0.
+		_cortou_salto=false
 		_cooldown_escalar = 0.25
 		_definir_estado(Estado.PULANDO)
 		saltou.emit()
+		move_and_slide()
 		return
 
 	if agiu_agora or (is_on_floor() and entrada.y > 0.25):
@@ -421,6 +449,35 @@ func _processar_escalada(
 
 	move_and_slide()
 
+
+func _buscar_topo()->bool:
+	var frente:=(-_normal_parede).slide(Vector3.UP).normalized()
+	var alvo:=global_position+frente*.56
+	var raio:=PhysicsRayQueryParameters3D.create(alvo+Vector3.UP*(altura_peito+.38),alvo,collision_mask,[get_rid()])
+	var hit:=get_world_3d().direct_space_state.intersect_ray(raio)
+	if hit.is_empty() or hit.normal.y<cos(floor_max_angle):return false
+	var subida:Vector3=Vector3.UP*(hit.position.y-global_position.y+.035)
+	var livre:=global_transform.translated(-frente*.015)
+	if test_move(livre,subida) or test_move(livre.translated(subida),frente*.575):return false
+	_topo_de=global_position
+	_topo_para=global_position+subida+frente*.56
+	_quina=global_position+subida+frente*.24-Vector3.UP*.035
+	_topo_t=0.
+	velocity=Vector3.ZERO
+	return true
+
+func _transpor(dt:float):
+	_topo_t=minf(1.,_topo_t+dt/.5)
+	var sobe:=smoothstep(0.,.68,_topo_t)
+	var anda:=smoothstep(.52,1.,_topo_t)
+	global_position=_topo_de.lerp(_topo_para,anda)
+	global_position.y=lerpf(_topo_de.y,_topo_para.y,sobe)
+	if _topo_t>=1.:
+		_topo_t=-1.
+		_cooldown_escalar=.2
+		velocity=Vector3.DOWN
+		move_and_slide()
+		_definir_estado(Estado.PARADO if is_on_floor() else Estado.CAINDO)
 
 func _tentar_subir_degrau(delta: float, vel_h: Vector3) -> void:
 	var dir_h: Vector3 = vel_h.normalized()
