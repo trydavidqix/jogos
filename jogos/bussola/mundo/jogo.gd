@@ -58,3 +58,5 @@ func _ready() -> void:
 	mico.camera = camera.camera
 	_morador("Pai", "res://personagens/pai.glb", 0.30, 1.72, Color(0.80, 0.50, 0.34), Vector2(0.751, 1.889), 1.25, [Vector2(-7.0, 7.0), Vector2(-10.5, 9.0), Vector2(-8.5, 5.0)])
 	_morador("Mae", "res://personagens/mae.glb", 0.28, 1.6, Color(0.90, 0.62, 0.48), Vector2(0.58, 2.066), 1.0, [Vector2(-1.2, 7.4), Vector2(2.6, 8.8), Vector2(0.6, 5.2)])
+	_morador("AvoCozinheira", "res://personagens/avo-cozinheira.glb", 0.32, 1.47, Color(0.82, 0.48, 0.30), Vector2(0.511, 1.82), 0.8, [Vector2(3.8, 5.6), Vector2(6.4, 7.0), Vector2(4.6, 3.6)])
+	_morador("AvoPescador", "res://personagens/avo-pescador.glb", 0.28, 1.66, Color(0.86, 0.54, 0.36), Vector2(0.734, 1.844), 0.95, [Vector2(-4.4, 14.0), Vector2(-0.8, 12.6), Vector2(-6.6, 12.0)])
