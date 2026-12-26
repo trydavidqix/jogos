@@ -16,7 +16,7 @@ func montar(cena) -> void:
 	rng.seed=417
 	var topo:=Vector3(24,vla.relevo(24,-28),-28)
 	preload("res://mundo/kit/vila_kit.gd").farol(cena,topo)
-	vla.caixa(topo+Y*4,Vector3(2.56,8,2.56))
+	vla.caixa(topo+Y*4,Vector3(3.02,8,3.02))
 	var n_casa:=0
 	for q:Array in [[-18,-20,.4,.87],[-6.3,-22,-.44,.74],[-1.3,-19,.23,.99],[5,-15,-.38,.833],[10.9,-18,.32,.72],[16.4,-12,.22,.924],[21,-8,-.39,.718],[-14,-28,.15,.861],[-24,-14,1.3,.892],[1.5,-28,-.43,.93],[9,-27,.13,.915],[13.3,-29,-.26,.804]]:
 		var y:float=vla.altura(q[0],q[1])
@@ -31,7 +31,7 @@ func montar(cena) -> void:
 		local(pos,q[2])
 		caixa(-Y*.62,Vector3(corpo.x*e_casa*.98,1.3,corpo.y*e_casa*.98),"9c8271",.05)
 		volta()
-		vla.caixa(pos+Y,Vector3(4.14*q[3],4,3.71*q[3]))
+		vla.caixa(pos+Y,Vector3(corpo.x*e_casa*.98,4,corpo.y*e_casa*.98))
 		vla.solido.get_child(-1).rotation.y=q[2]
 	juntar(cena,"AlicercesCasario",120)
 	pedreiras()

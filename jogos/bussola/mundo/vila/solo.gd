@@ -37,7 +37,7 @@ func altura(x:float,z:float) -> float:
 		return maxf(DEQUE, CAIS-(z-5)*.54/1.35)
 	if absf(x-2)<=1.4 and z>=5 and z<=9:
 		return CAIS-(z-5)*.54
-	if absf(x+12)<4.2 and z<=-13.6 and z>=-20: return ALTO+.36
+	if x>=-15.02 and x<=-7.98 and z<=-13.50 and z>=-20.20: return ALTO+.36
 	if x>=-22 and x<=-5 and z<=-10 and z>=-24:
 		if absf(x-PORTA)<1.02 and z<=-12.8:
 			return ALTO+clampf((-z-12.8)*.45,0,.36)
@@ -118,21 +118,21 @@ func bases() -> void:
 	caixa(Vector3(-13.5,ALTO-2.7,-17), Vector3(17,5.4,14))
 	rampa(-7,3.4,0,CAIS,-10,ALTO)
 	rampa(PORTA,2.04,-12.8,ALTO,-13.6,ALTO+.36)
-	caixa(Vector3(-12,ALTO+.18,-16.8),Vector3(8.4,.36,6.4))
+	caixa(Vector3(-11.5,ALTO+.18,-16.85),Vector3(7.04,.36,6.70))
 	rampa(2,2.8,5,CAIS,9,-.54)
 	rampa(-10,2.9,5,CAIS,6.35,DEQUE)
 	caixa(Vector3(-10,DEQUE-.14,12.975),Vector3(2.90,.28,13.25))
-	# Fachada da casa e corredor da porta (1,44 x 2,10).
-	for x in [-15.0,-7.95]: caixa(Vector3(x,ALTO+1.6,-16.9),Vector3(.24,3.2,6.2))
-	caixa(Vector3(-13.08,ALTO+1.6,-14),Vector3(3.82,3.2,.22))
-	caixa(Vector3(-8.84,ALTO+1.6,-14),Vector3(1.78,3.2,.22))
-	caixa(Vector3(-11.5,ALTO+1.6,-19.9),Vector3(7,3.2,.2))
+	# Fachada da casa e corredor da porta (1,44 x 2,10), no plano da malha visível.
+	for x in [-15.02,-7.98]: caixa(Vector3(x,ALTO+1.6,-16.955),Vector3(.24,3.2,6.27))
+	caixa(Vector3(-13.155,ALTO+1.6,-13.93),Vector3(3.97,3.2,.22))
+	caixa(Vector3(-8.795,ALTO+1.6,-13.93),Vector3(1.87,3.2,.22))
+	caixa(Vector3(-11.5,ALTO+1.6,-20.09),Vector3(7.28,3.2,.22))
 	for z in [-13.9,-17,-19.7]: caixa(Vector3(-16,ALTO+1.7,z),Vector3(.3,3.4,.3))
 	caixa(Vector3(-11.5,ALTO+3.1,-16.9),Vector3(7.23,.27,6.1))
-	caixa(Vector3(PORTA,ALTO+2.72,-14),Vector3(1.47,.52,.21))
+	caixa(Vector3(PORTA,ALTO+2.72,-13.93),Vector3(1.47,.52,.21))
 	# A galeria da taverna e o vão central da forja são transitáveis.
-	for x in [-4.42,4.42]:
-		caixa(Vector3(x,CAIS+2.9,-3),Vector3(.25,5.8,6))
+	caixa(Vector3(-4.42,CAIS+2.9,-3),Vector3(.25,5.8,6))
+	caixa(Vector3(4.55,CAIS+2.9,-3),Vector3(.25,5.8,6))
 	for x in [-4.25,-1.92,1.92,4.25]: caixa(Vector3(x,CAIS+1.4,0),Vector3(.46,2.8,.46))
 	caixa(Vector3(0,CAIS+2.9,-5.95),Vector3(9,5.8,.2))
 	caixa(Vector3(0,CAIS+4.41,-3),Vector3(8.99,2.94,6))
