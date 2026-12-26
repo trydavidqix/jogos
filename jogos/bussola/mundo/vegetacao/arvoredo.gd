@@ -60,7 +60,7 @@ func _tintas() -> void:
 		_casca.append(casca)
 
 ## Uma arvore em qualquer lugar. altura(x,z) diz onde as folhas soltas pousam.
-func arvore(bosque:Node3D, especie:int, variante:int, lugar:Vector3, esc:float, giro:float, altura:Callable) -> StaticBody3D:
+func arvore(bosque:Node3D, especie:int, variante:int, lugar:Vector3, esc:float, giro:float, altura:Callable, fisica:=true) -> StaticBody3D:
 	if _casca.is_empty(): _tintas()
 	var nome: String = ESPECIES[especie]+str(variante)
 	var arv := StaticBody3D.new()
@@ -86,8 +86,8 @@ func arvore(bosque:Node3D, especie:int, variante:int, lugar:Vector3, esc:float, 
 			m.visibility_range_begin = [0.,20.,40.][lod]*esc
 			m.visibility_range_end = [20.,40.,0.][lod]*esc
 			arv.add_child(m)
-	_colisao(arv,especie,variante,esc)
-	if especie!=2: _queda(arv,_lotes[chave],esc,altura)
+	if fisica: _colisao(arv,especie,variante,esc)
+	if especie!=2 and fisica: _queda(arv,_lotes[chave],esc,altura)
 	return arv
 
 func _colisao(arv: StaticBody3D, especie: int, variante: int, esc: float) -> void:

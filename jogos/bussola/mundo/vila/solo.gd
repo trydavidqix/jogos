@@ -65,6 +65,7 @@ func terreno() -> void:
 			var y := relevo(x,z)
 			a.append(y)
 			s.set_normal(Vector3(relevo(x-.5,z)-relevo(x+.5,z),1,relevo(x,z-.5)-relevo(x,z+.5)).normalized())
+			s.set_color(Color(1.-smoothstep(1.9,3.1,y+_r.get_noise_2d(x*9,z*9)*.8),0,0))
 			s.add_vertex(Vector3(x,y,z))
 	for j in 220:
 		for i in 220:
@@ -73,7 +74,7 @@ func terreno() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = s.commit()
 	m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.material_override = preload("pintor.gd").pintar(preload("restinga.gdshader"))
+	m.material_override = preload("pintor.gd").pintar(preload("res://mundo/aldeia/chao.gdshader"))
 	add_child(m)
 	var mapa := HeightMapShape3D.new()
 	mapa.map_width = 221

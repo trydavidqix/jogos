@@ -108,13 +108,34 @@ func campo(e,poses:Array[Transform3D]) -> void:
 			if absf(h-t.origin.y-.1)>.14: continue
 			var k:=r.randf_range(.68,1.47)*(.87+.25*cos(u*.97+v*.51))
 			grupos[setor].append(Transform3D(Basis(Vector3.UP,r.randf()*TAU).scaled(Vector3.ONE*k),Vector3(u,h-.083,v)))
-	# A longa vista conserva a massa do campo, o detalhe desaparece por faixa.
-	var mato:=tufo()
-	e.lote(e.vla,"Relva",mato,base,92,false)
-	for i in grupos.size():
-		var grupo:Array[Transform3D]=[]
-		grupo.assign(grupos[i])
-		e.lote(e.vla,"Campo%d"%i,mato,grupo,51,false)
+	# Prado comum do jogo (rasteira, media, espiga), em blocos de 9 m que somem ao pe da cor do chao.
+	var mat:=preload("pintor.gd").pintar(load("res://mundo/aldeia/erva.gdshader"))
+	var blocos:={}
+	var todos:Array[Transform3D]=base.duplicate()
+	for grupo:Array in grupos:
+		for g:Transform3D in grupo: todos.append(g)
+	for g in todos:
+		var especie:=0 if r.randf()<.2 else (2 if sin(g.origin.x*.4)*cos(g.origin.z*.35)>.45 else 1)
+		var chave:=Vector3i(floori(g.origin.x/9.),floori(g.origin.z/9.),especie)
+		if not blocos.has(chave): blocos[chave]=[]
+		blocos[chave].append(g)
+	for chave:Vector3i in blocos:
+		var o:=Vector3(chave.x*9.,0,chave.y*9.)
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=load("res://mundo/vegetacao/prado.gd").MODELOS[chave.z]
+		mm.instance_count=blocos[chave].size()
+		for i in mm.instance_count:
+			var g:Transform3D=blocos[chave][i]
+			mm.set_instance_transform(i,Transform3D(g.basis.scaled(Vector3(1.15,.95,1.15)),g.origin-o+Vector3.UP*.05))
+		var mi:=MultiMeshInstance3D.new()
+		mi.name="Tufo"
+		mi.multimesh=mm
+		mi.position=o
+		mi.material_override=mat
+		mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end=44. if chave.z else 34.
+		e.vla.add_child(mi,true)
 
 func nivel(a:PackedFloat32Array,x:float,z:float) -> float:
 	var i:=(floori(z)+130)*221+floori(x)+110

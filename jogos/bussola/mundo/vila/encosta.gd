@@ -4,8 +4,15 @@ var vla
 
 const MATA:=["245a37","387444","438840","729833","567235"]
 
+const Kit:=preload("res://mundo/kit/kit.gd")
+const Casario:=preload("res://mundo/cidade/casario_kit.gd")
+const Prado:=preload("res://mundo/vegetacao/prado.gd")
+var arvoredo:=preload("res://mundo/vegetacao/arvoredo.gd").new()
+var penedos:={}  ## rochas do kit no lugar das lajes, mesma posicao e mesma colisao
+
 func montar(cena) -> void:
 	vla=cena
+	preload("res://mundo/vegetacao/vento.gd").instalar(cena)
 	rng.seed=417
 	var topo:=Vector3(24,vla.relevo(24,-28),-28)
 	local(topo,Basis.from_scale(Vector3(.941,.96,.941)))
@@ -13,18 +20,24 @@ func montar(cena) -> void:
 	volta()
 	vla.caixa(topo+Y*4,Vector3(2.56,8,2.56))
 	juntar(cena,"Farol",180)
-	var casas: Array[Transform3D]=[]
-	casinha()
-	var modelo:=malha()
+	var n_casa:=0
 	for q:Array in [[-18,-20,.4,.87],[-6.3,-22,-.44,.74],[-1.3,-19,.23,.99],[5,-15,-.38,.833],[10.9,-18,.32,.72],[16.4,-12,.22,.924],[21,-8,-.39,.718],[-14,-28,.15,.861],[-24,-14,1.3,.892],[1.5,-28,-.43,.93],[9,-27,.13,.915],[13.3,-29,-.26,.804]]:
 		var y:float=vla.altura(q[0],q[1])
 		var pos:=Vector3(q[0],y,q[1])
-		casas.append(Transform3D(Basis(Y,q[2]).scaled(Vector3.ONE*q[3]),pos))
+		n_casa+=1
+		var tipo_casa:int=[1,3,2,5,3][n_casa%5]
+		var corpo:Vector2=Casario.CORPO[tipo_casa]
+		var e_casa:float=q[3]*4.9/corpo.x
+		var casa_nova:=Kit.peca("casa_%d"%tipo_casa,false,-1,Casario.tom(n_casa))
+		cena.add_child(casa_nova)
+		casa_nova.transform=Transform3D(Basis(Y,q[2]+PI).scaled(Vector3.ONE*e_casa),pos-Y*.05)
+		local(pos,q[2])
+		caixa(-Y*.62,Vector3(corpo.x*e_casa*.98,1.3,corpo.y*e_casa*.98),"9c8271",.05)
+		volta()
 		vla.caixa(pos+Y,Vector3(4.14*q[3],4,3.71*q[3]))
 		vla.solido.get_child(-1).rotation.y=q[2]
-	lote(cena,"Casario",modelo,casas,86)
+	juntar(cena,"AlicercesCasario",120)
 	pedreiras()
-	juntar(cena,"Paredoes",180,false)
 	jardim()
 	vegetacao()
 	relva()
@@ -132,11 +145,14 @@ func pedra(p:Vector3,l:float,h:float,verde:=false,escarpa:=false) -> void:
 			# O contorno de colisão e o número de sorteios originais ficam intactos.
 			var tintas_rocha:=[]
 			for i in 8: tintas_rocha.append(sorte(MINERAL))
-			camada=8
-			estrato(a,b,tintas_rocha,k,escarpa or h>4.5)
 		a=b
 	if not pts.is_empty(): vla.convexo(pts)
-	face(a,sorte(MATA if verde else MINERAL),Y)
+	sorte(MATA if verde else MINERAL)
+	var qual:=1+int(absf(p.x*7.3+p.z*3.1))%5
+	var chave:="%d%d"%[qual,0 if absf(p.x)<30 and p.z>-32 else 1]
+	var medida:Vector3=(Kit.ler("rocha_grande_%d"%qual)[0] as Mesh).get_aabb().size
+	if not penedos.has(chave): penedos[chave]=[] as Array[Transform3D]
+	penedos[chave].append(Transform3D(origem.basis*Basis.from_scale(Vector3(l*2.35/medida.x,h*1.03/medida.y,l*2.35/medida.z)),origem.origin))
 	if verde:
 		for i in 8:
 			var raiz:Vector3=origem*(a[i]*.81+a[(i+4)%8]*.19)
@@ -231,7 +247,7 @@ func vegetacao() -> void:
 		var x:=rng.randf_range(-32.8,-7.3)
 		var z:=rng.randf_range(-41.0,-29.3)
 		if vla.relevo(x,z)>3.6: palmas.append(Transform3D(Basis(Y,j).scaled(Vector3.ONE*.866),Vector3(x,vla.relevo(x,z)-.1,z)))
-	bosque.palmeiras(self,palmas)
+	for i in palmas.size(): _arvore(2,i,palmas[i],.86)
 	var matas:Array[Transform3D]=[]
 	for i in 39:
 		var x:=rng.randf_range(-39,38)
@@ -248,8 +264,10 @@ func vegetacao() -> void:
 		var y:float=vla.relevo(x,z)
 		if x<14 and y>2:
 			matas.append(Transform3D(Basis(Y,k*.83).scaled(Vector3.ONE*rng.randf_range(.52,.9)),Vector3(x,y-.8,z)))
-	var arvore:=bosque.arvore(preload("arvore.res"),false)
-	lote(vla,"Mata",arvore,matas,126,false)
+	for i in matas.size(): _arvore(i%2,i,matas[i],.95)
+
+func _arvore(especie:int,i:int,t:Transform3D,k:float) -> void:
+	arvoredo.arvore(vla,especie,(i/2)%2,t.origin,t.basis.get_scale().x*k,t.basis.get_euler().y,vla.altura,false)
 
 func relva() -> void:
 	# Quatro lâminas antigas, dois sorteios por lâmina.
@@ -316,6 +334,7 @@ func costa() -> void:
 			dupla([meio-Z*.067,meio+Z*.1,meio+Vector3(.626*j,.06,0)],PANO)
 		bola(p,Vector3(.138,.111,.276),PANO)
 	juntar(vla,"Costoes",140,false)
+	for chave:String in penedos: Casario.lote(vla,"Penedos_"+chave,Kit.ler("rocha_grande_"+chave[0])[int(chave[1])],penedos[chave],true,Casario.tom(0))
 
 # Quatro tufos diferentes por copa, com folhas orientadas para fora.
 # A silhueta e o vento vêm do mesmo material da mata da praia.
