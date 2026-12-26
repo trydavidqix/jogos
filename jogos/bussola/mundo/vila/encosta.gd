@@ -1,0 +1,277 @@
+extends "res://mundo/vila/oficina.gd"
+
+var vla
+const FOLHA:=["305828","49842a","97bf25","79a127","4a7b27"]
+const MATA:=["245a37","387444","438840","729833","567235"]
+const BASALTO:=["706773","786977","928179","746d7c","6f5f69","83707b"]
+
+func montar(cena) -> void:
+	vla=cena
+	rng.seed=417
+	var topo:=Vector3(26,vla.relevo(26,-32),-32)
+	local(topo,Basis.from_scale(Vector3(1.136,1.244,1.136)))
+	farol(O)
+	volta()
+	vla.caixa(topo+Y*4,Vector3(2.56,8,2.56))
+	juntar(cena,"Farol",180)
+	var casas: Array[Transform3D]=[]
+	casinha()
+	var modelo:=malha()
+	for q:Array in [[-18,-20,.4,.87],[-6.3,-22,-.44,.74],[-1.3,-19,.23,.99],[5,-15,-.38,.833],[10.9,-18,.32,.72],[16.4,-12,.22,.924],[21,-8,-.39,.718],[-14,-28,.15,.861],[-24,-14,1.3,.892],[1.5,-28,-.43,.93],[9,-27,.13,.915],[15,-24,-.26,.804]]:
+		var y:float=vla.altura(q[0],q[1])
+		var pos:=Vector3(q[0],y,q[1])
+		casas.append(Transform3D(Basis(Y,q[2]).scaled(Vector3.ONE*q[3]),pos))
+		vla.caixa(pos+Y,Vector3(4.14*q[3],4,3.71*q[3]))
+		vla.solido.get_child(-1).rotation.y=q[2]
+	lote(cena,"Casario",modelo,casas,86)
+	pedreiras()
+	juntar(cena,"Paredoes",180,false)
+	jardim()
+	vegetacao()
+	relva()
+	costa()
+
+func farol(p:Vector3) -> void:
+	local(p)
+	torno(O,[-1,1.79,.366,1.64,.52,1.535,6.1,.94,6.18,1.15,6.436,1.185],CAL,18)
+	tubo(Y*.373,Y*.65,1.556,CAL2,18)
+	tubo(Y*5.73,Y*5.931,1.063,AZ,18)
+	tubo(Y*6.324,Y*6.594,1.329,ESC,18)
+	tubo(Y*6.594,Y*7.658,.846,"ffdc83",12)
+	for i in 12:
+		var d:=X*cos(TAU*i/12)+Z*sin(TAU*i/12)
+		tubo(d*.869+Y*6.57,d*.869+Y*7.699,.062,P)
+		tubo(d*1.259+Y*6.586,d*1.259+Y*7.22,.034,ESC,5)
+	local(Y*7.22,Basis(X,PI/2))
+	argola(O,1.262,.043,P,12)
+	volta()
+	torno(O,[7.642,1.236,7.77,1.24,8.52,.146],BARRO[0],14)
+	tubo(Y*8.46,Y*8.9,.05,OURO)
+	for i in range(1,4):
+		local(Y*(1.46*i)+Z*(1.56-i*.136),.01)
+		caixa(O,Vector3(.34,.71,.084),ANIL,.027)
+		volta()
+	volta()
+
+func casinha() -> void:
+	caixa(Y*.773,Vector3(4.14,3.664,3.708),CAL)
+	caixa(Vector3(.835,.721,1.897),Vector3(.941,2.176,.076),P)
+	caixa(Vector3(-.853,1.419,1.912),Vector3(.915,1.088,.12),AZ)
+	caixa(Vector3(-.853,1.419,1.983),Vector3(.679,.89,.036),ESC)
+	caixa(Vector3(-.853,1.419,2.014),Vector3(.068,.916,.046),CAL2)
+	for e in [-1,1]:
+		caixa(Vector3(2.078*e,1.389,0),Vector3(.13,1.063,.865),AZ)
+		caixa(Vector3(2.146*e,1.389,0),Vector3(.047,.874,.651),ESC)
+		dupla([Vector3(-2.056,2.595,e*1.852),Vector3(0,3.853,e*1.852),Vector3(2.056,2.595,e*1.852)],CAL)
+		local(Vector3(e*1.167,3.249,0),Basis(Z,-e*.521))
+		caixa(O,Vector3(2.743,.187,4.432),"cb522c",.027)
+		for j in 15:
+			telha(Vector3(1.35*e,.088,-2.066+j*.293),Vector3(-1.35*e,.088,-2.066+j*.293),.15,sorte(BARRO),3)
+		volta()
+	for lado in [-1,1]:
+		caixa(Vector3(-.85+lado*.522,1.414,1.993),Vector3(.171,1.053,.104),AZ)
+		caixa(Vector3(1.924*lado,.86,1.88),Vector3(.142,3.3,.163),P)
+	caixa(Vector3(.835,1.811,1.954),Vector3(1.081,.144,.153),MEL)
+	caixa(Vector3(0,.039,1.876),Vector3(4.114,.193,.057),CAL2)
+	caixa(Vector3(-.85,1.402,2.025),Vector3(.755,.065,.036),CAL2)
+	caixa(Vector3(-.85,.828,1.943),Vector3(1.23,.114,.244),AZ)
+	tubo(Vector3(0,4,-2.238),Vector3(0,4,2.238),.127,BARRO[1])
+	caixa(Vector3(1.293,3.302,-.817),Vector3(.444,1.553,.444),CAL)
+	caixa(Vector3(1.293,4.084,-.817),Vector3(.554,.173,.554),BARRO[1])
+
+func pedra(p:Vector3,l:float,h:float,verde:=false) -> void:
+	local(p,rng.randf()*TAU)
+	var d:=Vector3(rng.randf_range(-.24,.24),0,rng.randf_range(-.28,.28))
+	var a:=[]
+	var pts:=PackedVector3Array()
+	for k in [0.0,.62,.86,1.0]:
+		var b:=[]
+		for i in 8:
+			var u:=i*PI/4
+			var r:float=l*(1.09-.29*k*k-(.19 if k==1 else 0.0))*rng.randf_range(.85,1.16)
+			b.append(Vector3(r*cos(u),h*k+rng.randf_range(-.049,.049)*l,r*sin(u)) + d*k*l)
+		if k!=.86 and absf(p.x)<50 and absf(p.z)<47:
+			for vertice in b: pts.append(origem*vertice)
+		if not a.is_empty():
+			for i in 8:
+				var j:=(i+1)%8
+				face([a[i],a[j],b[j],b[i]],sorte(MATA if verde and k==1 else BASALTO),Vector3(cos(i*PI/4),0,sin(i*PI/4)))
+		a=b
+	if not pts.is_empty(): vla.convexo(pts)
+	face(a,sorte(MATA if verde else ROCHA),Y)
+	volta()
+
+func pedreiras() -> void:
+	# Uma muralha de rocha enquadra a torre e desce para a ponta do porto.
+	for i in 71:
+		var x:=rng.randf_range(-46,47)
+		var z:=rng.randf_range(-38,-26) if x<16 else rng.randf_range(-29,-18)
+		var h:float=vla.relevo(x,z)
+		if h<1.6 or x>13: continue
+		pedra(Vector3(x,h-9,z),rng.randf_range(1.51,3.183),rng.randf_range(8.62,10.01),true)
+	for i in 48:
+		var x:=rng.randf_range(-36,-21)
+		var z:=rng.randf_range(-16,9)
+		var h:float=vla.relevo(x,z)
+		pedra(Vector3(x,h-4,z),rng.randf_range(1,3),rng.randf_range(4,6),true)
+	for i in 25:
+		var x:=rng.randf_range(-22,-18)
+		var z:=rng.randf_range(-7,13)
+		pedra(Vector3(x,vla.relevo(x,z)-1.2,z),rng.randf_range(.63,1.17),rng.randf_range(1.2,2))
+	for i in 23:
+		var p:=Vector3(rng.randf_range(1,12),-2.0,rng.randf_range(20,29))
+		pedra(p,rng.randf_range(.61,1.857),rng.randf_range(2.01,2.92))
+	for i in 4:
+		var p:Vector3=[Vector3(-34,-3,58),Vector3(18,-3,71),Vector3(87,-5,-19),Vector3(-87,-3,2)][i]
+		for k in 15:
+			var a:=rng.randf_range(-15,15)
+			pedra(p+Vector3(a,0,rng.randf_range(-5,5)),rng.randf_range(2.85,7),rng.randf_range(5.1,14.2)-absf(a)*.35,true)
+	for i in 7: pedra(Vector3(.46+sin(i)*.46,-1.34,6.007+i*.253),.416,1.56)
+
+func jardim() -> void:
+	var arbustos:Array[Transform3D]=[]
+	for i in 6:
+		flor(Vector3(.242*cos(i*1.6),.21*sin(i*.88),.234*sin(i*1.6)),.34)
+	var moita:=malha()
+	for i in 72:
+		var x:=rng.randf_range(-19,-8.77)
+		var y:=rng.randf_range(1.9,6.38)
+		if sin(.927*x+.381*y)<-.26: continue
+		var b:=Vector3(x,y,-9.798)
+		arbustos.append(Transform3D(Basis(Y,rng.randf()*.3).scaled(Vector3.ONE*rng.randf_range(.76,1.48)),b))
+	for i in 24:
+		var z:=-.372-i*.387
+		if i%7 in [1,2,3]: continue
+		var b:=Vector3(-9+rng.randf_range(-.42,.09),1.713-.468*z+rng.randf_range(-.3,.12),z)
+		arbustos.append(Transform3D(Basis(Y,i*.3).scaled(Vector3.ONE*rng.randf_range(.66,1.35)),b))
+	lote(vla,"Primaveras",moita,arbustos,46,false)
+	var plantas:Array[Transform3D]=[]
+	for i in 21:
+		var d:=X*cos(i*2.176)+Z*sin(i*2.176)
+		var u:=d.cross(Y)
+		var a:=d*rng.randf_range(.65,1.026)+Y*rng.randf_range(.23,1.04)
+		var b:=a*.542+Y*.321
+		dupla([O,b-u*.165,a],sorte(FOLHA))
+		dupla([O,a,b+u*.165],sorte(FOLHA))
+	var planta:=malha()
+	for i in 132:
+		var b:=Vector3(rng.randf_range(-17.72,-9),1.52,rng.randf_range(-9.8,-2.1))
+		if i<34:
+			if i%7 in [2,3]: continue
+			b=Vector3(-5.056,1.44+.143*i,-.308*i)
+		if i>104: b=Vector3(rng.randf_range(-20,-14),6.254,-10.65)
+		plantas.append(Transform3D(Basis(Y,rng.randf()*6).scaled(Vector3.ONE*rng.randf_range(.38,.786 if i<34 else 1.24)),b))
+	lote(vla,"Bromelias",planta,plantas,51)
+
+func vegetacao() -> void:
+	var palmas:Array[Transform3D]=[]
+	for p:Vector3 in [Vector3(-17,1.57,-1),Vector3(-5.55,6.23,-14.88),Vector3(-21.57,6.242,-17.44),Vector3(17,1.582,-3),Vector3(5.47,1.355,-7.3),Vector3(-17.65,1.42,-7)]:
+		var k:=rng.randf_range(.91,1.21) if p.x<-14 else rng.randf_range(1.14,1.46)
+		var giro:=rng.randf()*6
+		if p.x>-6 and p.x<0: giro=.24
+		if p.x<-14: giro=3.54
+		palmas.append(Transform3D(Basis(Y,giro).scaled(Vector3.ONE*k),p))
+		vla.caixa(p+Y*2,Vector3(.47,4,.47))
+	for i in 26:
+		var x:=rng.randf_range(-37,37)
+		var z:=rng.randf_range(-45,-21)
+		if Vector2(x-26,z+32).length()<6 or (x<0 and z>-28) or vla.relevo(x,z)<.7: continue
+		if x>13 and x<34 and z>-36: continue
+		var k:=rng.randf_range(.644,1.30)
+		palmas.append(Transform3D(Basis(Y,rng.randf()*6).scaled(Vector3.ONE*k),Vector3(x,vla.relevo(x,z)-.13,z)))
+	for p in [Vector3(-16.9,1.17,9.9),Vector3(17,1.22,-8.3),Vector3(16,3.77,-15.41),Vector3(22,4.68,-17.68)]:
+		palmas.append(Transform3D(Basis(Y,-.068).scaled(Vector3.ONE*1.25),p))
+	lote(vla,"Coqueiros",vla._palmeira(),palmas,100)
+	var matas:Array[Transform3D]=[]
+	for i in 39:
+		var x:=rng.randf_range(-39,38)
+		var z:=rng.randf_range(-49,-24)
+		if Vector2(x-26,z+32).length()<9 or (x<0 and z>-29): continue
+		if i%6==0:
+			x=rng.randf_range(-30,-22)
+			z=rng.randf_range(-16,7)
+		var k:=rng.randf_range(.641,1.19)
+		matas.append(Transform3D(Basis(Y,rng.randf()*TAU).scaled(Vector3.ONE*k),Vector3(x,vla.relevo(x,z)-.18,z)))
+	for k in 24:
+		var x:=rng.randf_range(-32.8,28.5)
+		var z:=rng.randf_range(-39,-25)
+		var y:float=vla.relevo(x,z)
+		if Vector2(x-26,z+32).length()>9 and y>2:
+			matas.append(Transform3D(Basis(Y,k*.83).scaled(Vector3.ONE*rng.randf_range(.52,.9)),Vector3(x,y-.8,z)))
+	lote(vla,"Mata",vla._arvore(),matas,106,false)
+
+func relva() -> void:
+	var s:=SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:
+		var rot:=Basis(Y,1.71*i)
+		var largura:=rng.randf_range(.028,.057)
+		var h:=rng.randf_range(.188,.415)
+		for p:Vector3 in [Vector3(-largura,0,.052),Vector3(largura,0,.052),Vector3(0,h,.166)]:
+			s.set_normal(Y)
+			s.set_uv(Vector2(.5,1.0-p.y/h))
+			s.add_vertex(rot*p)
+	var capim:=s.commit()
+	capim.surface_set_material(0,vla._mat("erva"))
+	var tufos:Array[Transform3D]=[]
+	for i in 26005:
+		var x:=rng.randf_range(-32.8,31.2)
+		var z:=rng.randf_range(-39,12)
+		if z>-10 and absf(x)<18: continue
+		if x>-22 and x<-5 and z>=-24 and z<-9: continue
+		var h:float=vla.relevo(x,z)
+		if h<1.84 or vla.normal(x,z).y<.784: continue
+		var k:=rng.randf_range(.55,1.44)
+		tufos.append(Transform3D(Basis(Y,k*22).scaled(Vector3.ONE*k),Vector3(x,h-.061,z)))
+	lote(vla,"Relva",capim,tufos,71,false)
+
+func costa() -> void:
+	# Maciços de folhagem nos cabeços; volumes de fundo em camadas.
+	for i in 95:
+		var x:=rng.randf_range(-41.0,41.0)
+		var z:=rng.randf_range(-40,-23)
+		var y:float=vla.relevo(x,z)
+		if y<2 or x>13 or (x<-4 and z>-27): continue
+		var r:=rng.randf_range(1.448,3.722)
+		for j in 3:
+			bola(Vector3(x+sin(i*j)*1.69,y+.6+.64*j,z+cos(i+j)),Vector3(r,.65*r,r),sorte(MATA),9)
+	for i in 38:
+		var a:=i/37.0
+		var r:=rng.randf_range(1.47,2.95)
+		var p:=Vector3(17+24*a,0,-13-a*16)
+		p.y=vla.relevo(p.x,p.z)
+		if p.y<1.6: continue
+		var h:=minf(13.46,p.y+.41)
+		pedra(Vector3(p.x,-2,p.z),r,h+2,true)
+		bola(Vector3(p.x,h+.073,p.z),Vector3(r,r*.385,r),sorte(MATA))
+	for i in 25:
+		var x:=rng.randf_range(-3.73,3)
+		var z:=rng.randf_range(17.3,18.75)
+		if x<-.39: z+=1.46
+		var r:=rng.randf_range(.325,1.12)
+		pedra(Vector3(x,-1.35,z),r,1.612+rng.randf_range(0,.61))
+	for i in 18:
+		var x:=rng.randf_range(-18.2,-14.5)
+		pedra(Vector3(x,-1.03,rng.randf_range(5.68,13.21)),1.71,rng.randf_range(2,3.7),true)
+	for i in 38:
+		var b:=Vector3(rng.randf_range(-14.76,-12.49),rng.randf_range(1.54,3.456),rng.randf_range(8.5,12.41))
+		bola(b,Vector3(.88,.82,.863),sorte(MATA),8)
+		for j in 3: flor(b+Vector3(.42,.27,.54)*sin(.68*j+.31),.543)
+	# De longe, a falésia lê-se em lascas verticais, separadas por ocres e violetas.
+	for i in 15:
+		var x:=15.3+i*1.854
+		var h:=rng.randf_range(10.73,12.13)-maxf(0,(x-24)*.536)
+		var b:=Vector3(x,-3,-14.9-.38*(x-13)+sin(i*2.7)*1.22)
+		pedra(b,2.783,3+h,true)
+		for j in 3:
+			var copa:=b+Vector3(.61*j-.6,h+2.688+.461*j,-.461*j)
+			bola(copa,Vector3(1.732,1.22,1.895),sorte(MATA),9)
+	# Siluetas de gaivotas sobre o canal.
+	for i in 5:
+		var p:=Vector3(19+3.1*i,11+2.25*sin(i*.88),-10+i*2.7)
+		for j in [-1,1]:
+			var meio:=p+Vector3(.51*j,.244,0)
+			dupla([p-Z*.1,p+Z*.129,meio+Z*.1,meio-Z*.067],PANO)
+			dupla([meio-Z*.067,meio+Z*.1,meio+Vector3(.626*j,.06,0)],PANO)
+		bola(p,Vector3(.138,.111,.276),PANO)
+	juntar(vla,"Costoes",140,false)
