@@ -78,6 +78,7 @@ func ativar(sim: bool) -> void:
 	_cortou_salto = false
 	escalando = false
 	_topo_t = -1.0
+	if mico != null: mico.set_meta("escalada", "")
 	# Evita salto ou acao acidental se a tecla ja estava premida ao trocar
 	_saltar_antes = Input.is_action_pressed(&"saltar")
 	_agir_antes = Input.is_action_pressed(&"agir")
@@ -87,6 +88,15 @@ func ativar(sim: bool) -> void:
 		if mico.is_on_floor() and nivel_agua - mico.global_position.y < profundidade_peito * 0.5 and _chao_firme():
 			_ultima_pos_seca = mico.global_position
 			_tem_pos_seca = true
+
+
+## O Animador le isto para mostrar as maos na parede e a subida da borda
+func _contar_ao_corpo() -> void:
+	var modo := "borda" if _topo_t >= 0.0 else ("parede" if escalando else "")
+	mico.set_meta("escalada", modo)
+	if modo != "parede": mico.set_meta("escalada_vel", Vector2.ZERO); return
+	var direita := Vector3.UP.cross(_normal_parede).normalized()
+	mico.set_meta("escalada_vel", Vector2(mico.velocity.dot(direita), mico.velocity.dot(_normal_parede.cross(direita))))
 
 
 func esta_no_ar() -> bool:
@@ -136,6 +146,7 @@ func _physics_process(delta: float) -> void:
 
 	_verificar_agua()
 
+	_contar_ao_corpo()
 	if not escalando:
 		mico.velocidade_plana = Vector2(mico.velocity.x, mico.velocity.z).length()
 	if mico.corpo != null:

@@ -74,6 +74,8 @@ var _elastico_atual: float = 0.0
 var _escala_base: Vector3 = Vector3.ONE
 var _perna: float = 0.0  ## 0 = clipes antigos, sem trote
 var _marcha: int = 0
+const Escalada = preload("res://personagens/escalada.gd")
+var _escalada: Escalada
 
 
 func _ready() -> void:
@@ -90,6 +92,10 @@ func vincular() -> void:
 	if reprodutor == null:
 		reprodutor = _buscar_reprodutor(corpo if corpo != null else personagem)
 
+	if _escalada == null and reprodutor and corpo is ModeloPersonagem and corpo.cara and (personagem is _Companheiro or personagem is _Jogador):
+		process_physics_priority = 1 # Depois de o controle mover a cápsula e escrever os metadados.
+		_escalada = Escalada.new(corpo.esqueleto,reprodutor)
+	set_physics_process(_escalada != null)
 	_indexar_clipes()
 	_medir_perna()
 	if corpo is ModeloPersonagem and corpo.cara:
@@ -157,11 +163,52 @@ func _process(delta: float) -> void:
 	var desejado: StringName = _marcha_certa(_escolher_clipe_logico(), vel_plana)
 	if desejado == &"nadar" and vel_plana < 0.7 and _buscar_no_mapa(&"boiar") != &"":
 		desejado = &"boiar"
+	if _escalada and desejado in Escalada.NOMES:
+		clipe_atual = desejado
+		clipe_logico = desejado
+		_timer_pousar = 0.
+		_timer_acenar = 0.
+		_inclinacao_curva = 0.
+		_inclinacao_acel = 0.
+		_elastico_impulso = 0.
+		_elastico_atual = 0.
+		_vel_plana_antes = vel_plana
+		_angulo_antes = _obter_angulo()
+		corpo.rotation = Vector3(0.,_angulo_antes,0.)
+		corpo.scale = _escala_base
+		_escalada.tocar(reprodutor,desejado,_velocidade_parede(),delta)
+		return
+	if _escalada and clipe_logico in Escalada.NOMES:
+		_escalada.soltar()
 	_atualizar_reproducao(desejado, vel_plana)
 	_atualizar_corpo(delta, vel_plana)
 
 
+func _modo_escalada() -> StringName:
+	if personagem is _Companheiro:
+		return personagem.get_meta("escalada","")
+	return &"parede" if personagem.estado == _Jogador.Estado.ESCALANDO else &""
+
+
+func _physics_process(_delta: float) -> void:
+	if _escalada and is_instance_valid(personagem):
+		_escalada.medir(personagem,_modo_escalada())
+
+
+func _velocidade_parede() -> Vector2:
+	if personagem is _Companheiro:
+		return personagem.get_meta("escalada_vel",Vector2.ZERO)
+	var j := personagem as _Jogador
+	var direita := Vector3.UP.cross(j._normal_parede).normalized()
+	return Vector2(j.velocity.dot(direita),j.velocity.dot(j._normal_parede.cross(direita)))
+
+
 func _escolher_clipe_logico() -> StringName:
+	if _escalada:
+		var modo := _modo_escalada()
+		if modo == &"borda": return &"subir_borda"
+		if modo == &"parede":
+			return &"escalar" if _velocidade_parede().length()>.01 else &"escalar_parado"
 	if _timer_pousar > 0.0:
 		return &"pousar"
 	if _timer_acenar > 0.0:
