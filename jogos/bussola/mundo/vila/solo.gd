@@ -37,8 +37,9 @@ func altura(x:float,z:float) -> float:
 		return maxf(DEQUE, CAIS-(z-5)*.54/1.35)
 	if absf(x-2)<=1.4 and z>=5 and z<=9:
 		return CAIS-(z-5)*.54
-	if x>=-16.25 and x<=-7.70 and z<=-13.55 and z>=-20.20: return ALTO+.36
-	if absf(x-PORTA)<1.15 and z<=-13.20 and z>=-13.55: return ALTO+.36
+	if z<=-13.58 and z>=-20.20 and x>=-16.25 and x<=-7.70: return ALTO+.36
+	if z<=-13.48 and z>-13.58 and ((x>=-16.25 and x<=-11.55) or (x>=-9.15 and x<=-7.70)): return ALTO+.36
+	if x>=-11.40 and x<=-9.20 and z<=-13.20 and z>=-13.58: return ALTO+.36
 	if x>=-22 and x<=-5 and z<=-10 and z>=-24:
 		if absf(x-PORTA)<1.02 and z<=-12.8:
 			return ALTO+clampf((-z-12.8)*.45,0,.36)
@@ -119,15 +120,19 @@ func bases() -> void:
 	caixa(Vector3(-13.5,ALTO-2.7,-17), Vector3(17,5.4,14))
 	rampa(-7,3.4,0,CAIS,-10,ALTO)
 	rampa(PORTA,2.04,-12.8,ALTO,-13.6,ALTO+.36)
-	caixa(Vector3(-11.975,ALTO+.18,-16.875),Vector3(8.55,.36,6.65))
-	caixa(Vector3(PORTA,ALTO+.18,-13.375),Vector3(2.30,.36,.35))
+	caixa(Vector3(-11.975,ALTO+.18,-16.89),Vector3(8.55,.36,6.62))
+	caixa(Vector3(-13.90,ALTO+.18,-13.53),Vector3(4.70,.36,.10))
+	caixa(Vector3(-8.425,ALTO+.18,-13.53),Vector3(1.45,.36,.10))
+	caixa(Vector3(-10.30,ALTO+.18,-13.39),Vector3(2.20,.36,.38))
 	caixa(Vector3(-16.00,ALTO+.555,-13.90),Vector3(.30,.39,.30))
+	caixa(Vector3(-15.62,ALTO+1.6,-13.88),Vector3(1.05,3.2,.70))
 	caixa(Vector3(-8.20,ALTO+.555,-14.10),Vector3(.30,.39,.30))
 	rampa(2,2.8,5,CAIS,9,-.54)
 	rampa(-10,2.9,5,CAIS,6.35,DEQUE)
 	caixa(Vector3(-10,DEQUE-.14,12.975),Vector3(2.90,.28,13.25))
 	# Fachada da casa e corredor da porta (1,44 x 2,10), no plano da malha visível.
-	for x in [-15.02,-7.98]: caixa(Vector3(x,ALTO+1.6,-16.955),Vector3(.24,3.2,6.27))
+	caixa(Vector3(-15.02,ALTO+1.6,-16.80),Vector3(.24,3.2,6.60))
+	caixa(Vector3(-7.98,ALTO+1.6,-16.955),Vector3(.24,3.2,6.27))
 	caixa(Vector3(-13.155,ALTO+1.6,-13.93),Vector3(3.97,3.2,.22))
 	caixa(Vector3(-8.795,ALTO+1.6,-13.93),Vector3(1.87,3.2,.22))
 	caixa(Vector3(-11.5,ALTO+1.6,-20.09),Vector3(7.28,3.2,.22))
