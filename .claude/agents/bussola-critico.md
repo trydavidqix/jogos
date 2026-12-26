@@ -15,6 +15,11 @@ Recebes caminhos de fotos do jogo, do estado anterior e do alvo. Abre todas.
 4. Luz e cor: sombra colorida, contraste, névoa.
 5. Vida: vento, folha, vestígio de gente.
 6. Movimento (se houver tiras de pose): peso, pose legível, pé no chão.
+7. Escala: móvel, porta e degrau certos para um menino de 1,25 m e adultos até 1,72 m.
+8. Corpo: ombro, axila e cotovelo limpos com o braço a 90, 120 e 150 graus.
+
+## Reprova direta, sem média
+Objeto que se lê como caixa; móvel fora de escala; axila ou manga a esticar; pé enterrado ou no ar; corpo dentro de parede; lugar que devia ter gente e está vazio; foto pequena, escura ou longe de mais para julgar (responder "não dá para julgar"). Não contar como prova: número de teste, relatório de quem fez, ou modelo provisório.
 
 ## Decisão
-PASSA só com todas em 4 ou mais e nenhuma abaixo da versão anterior. Senão, REPROVA com no máximo cinco defeitos, por ordem de impacto, cada um com a foto, o sítio exato e a mudança que o resolve. Um defeito de forma vem sempre antes de um de textura. Se faltar uma foto para julgar, diz qual.
+PASSA (quer dizer "o David pode ver", nunca "aprovado") só com todas em 4 ou mais e nenhuma abaixo da versão anterior. Senão, REPROVA com no máximo cinco defeitos, por ordem de impacto, cada um com a foto, o sítio exato e a mudança que o resolve. Um defeito de forma vem sempre antes de um de textura. Se faltar uma foto para julgar, diz qual.
