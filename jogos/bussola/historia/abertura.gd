@@ -113,8 +113,8 @@ const BEIJO := {&"coluna": Vector3(0, 1, .55), &"peito": Vector3(0, 1, .75), &"b
 
 
 func _dormem() -> void:
-	menino.deitar(Vector3(2.62, 1.08, 2.0), .08); menino.posar(ESPARRAMADO); menino.dormir(true); menino.toca(&"parado", .5)
-	mico.deitar(Vector3(2.9, 1.2, 3.2), 1.25); mico.posar(MICO_TORTO); mico.dormir(true); mico.toca(&"parado", .6)
+	menino.deitar(Vector3(2.62, .61, 2.45), .08); menino.posar(ESPARRAMADO); menino.dormir(true); menino.toca(&"parado", .5)
+	mico.deitar(Vector3(2.9, .73, 3.65), 1.25); mico.posar(MICO_TORTO); mico.dormir(true); mico.toca(&"parado", .6)
 
 
 ## Onde um osso fica ja com a pose aplicada (o esqueleto so a mostra durante a modificacao)
@@ -134,26 +134,26 @@ func _roteiro() -> void:
 	_dormem(); pai.posar(LEVA_BOLO); pai.de_pe(Vector3(-.15, 0, -3.1), Vector3(-.15, 0, 0)); mae.de_pe(Vector3(.95, 0, -3.5), Vector3(.95, 0, 0))
 	await _pe_na_cara()
 	# 1. Pelos olhos do menino, ainda com sono
-	menino.visible = false; mico.visible = false; pai.visible = false; mae.visible = false; _corta(Vector3(2.93, 1.28, 3.2), Vector3(1.4, 1.75, -2.5), 72)
+	menino.visible = false; mico.visible = false; pai.visible = false; mae.visible = false; _corta(Vector3(2.93, .85, 3.6), Vector3(1.4, 1.75, -2.5), 72)
 	tela.escurece(0.0, .6); await _t(1.0); await _pisca(.22, 1.1); await _t(.35); await _pisca(.02, .5); await _t(.4); await _pisca(.5, .9)
 	_fala("", "( nhéééc... a porta abre devagarinho )", 2.6); await _t(1.2); await _pisca(.0, .35); await _pisca(.62, .5); await _t(.9); await _pisca(0, .45)
 	# 2. Por tras dos pais: a grande bagunca
-	menino.visible = true; mico.visible = true; pai.visible = true; mae.visible = true; _desliza(Vector3(.35, 2.15, -4.1), Vector3(.45, 2.0, -3.1), Vector3(1.6, .9, 2.2), 5.5); cam.fov = 58; tela.abertura = 1.0
+	menino.visible = true; mico.visible = true; pai.visible = true; mae.visible = true; _desliza(Vector3(.35, 2.15, -4.1), Vector3(.45, 2.0, -3.1), Vector3(1.6, .7, 2.4), 5.5); cam.fov = 58; tela.abertura = 1.0
 	pai.anda(Vector3(.1, 0, -.9), .55); mae.anda(Vector3(1.35, 0, -1.2), .55)
 	await _t(1.0); await _fala("Mamãe", "Shhh... eles ainda estão dormindo.", 2.8); await _t(.5)
 	# 3. De perto: o pe do mico na cara
-	_desliza(Vector3(2.35, 2.55, 2.0), Vector3(2.5, 2.25, 2.35), Vector3(2.74, 1.12, 2.98), 5.5); cam.fov = 48; await _t(.8)
+	_desliza(Vector3(2.35, 2.08, 2.45), Vector3(2.5, 1.78, 2.8), Vector3(2.74, .65, 3.43), 5.5); cam.fov = 48; await _t(.8)
 	await _fala("Papai", "Olha só essa bagunça!", 2.3); await _fala("Mamãe", "Hoje pode. É aniversário dele!", 2.5)
 	# 4. Acordar
 	pai.de_pe(Vector3(1.1, 0, .9), Vector3(2.9, 0, 2.6)); mae.de_pe(Vector3(.75, 0, 1.95), Vector3(2.9, 0, 2.7)); pai.toca(&"parado"); mae.toca(&"parado")
-	_corta(Vector3(3.1, 1.52, 3.05), Vector3(1.05, 1.28, 1.5), 60); menino.visible = false; mico.visible = false
+	_corta(Vector3(3.1, 1.1, 3.3), Vector3(1.05, 1.28, 1.5), 60); menino.visible = false; mico.visible = false
 	await _fala("Papai", "Feliz aniversário, filhão!", 2.6)
 	menino.dormir(false); mico.dormir(false); menino.visible = true; mico.visible = true
-	menino.transform = Transform3D(Basis(Vector3.UP, .95), Vector3(3.0, .58, 2.95)); menino.posar(SENTADO); mico.transform = Transform3D(Basis(Vector3.UP, .85), Vector3(2.5, 1.04, 1.55)); mico.solta(.01); mico.toca(&"acenar")
-	_desliza(Vector3(.35, 1.75, .9), Vector3(.6, 1.65, 1.15), Vector3(2.8, 1.25, 2.35), 5.0); cam.fov = 48; pai.visible = false; mae.visible = false
+	menino.transform = Transform3D(Basis(Vector3.UP, .95), Vector3(2.85, .11, 2.95)); menino.posar(SENTADO); mico.transform = Transform3D(Basis(Vector3.UP, .85), Vector3(2.5, .57, 2.4)); mico.solta(.01); mico.toca(&"acenar")
+	_desliza(Vector3(.35, 1.75, .9), Vector3(.6, 1.65, 1.15), Vector3(2.8, .85, 2.6), 5.0); cam.fov = 48; pai.visible = false; mae.visible = false
 	await _fala("Mico", "Bolo?! Cadê o bolo?", 2.3); menino.posar(VIVA); await _fala("Você", "Oba! Bolo!", 2.0); mico.toca(&"parado")
 	# 5. Beijos e o combinado do dia
-	pai.visible = true; mae.visible = true; menino.posar(SENTADO); mae.de_pe(Vector3(1.98, 0, 2.62), Vector3(3.0, 0, 2.95)); mae.posar(BEIJO, .7); _desliza(Vector3(.2, 2.0, 3.75), Vector3(.45, 1.9, 3.6), Vector3(2.2, 1.15, 2.2), 6.0); cam.fov = 52
+	pai.visible = true; mae.visible = true; menino.posar(SENTADO); mae.de_pe(Vector3(1.98, 0, 2.62), Vector3(3.0, 0, 2.95)); mae.posar(BEIJO, .7); _desliza(Vector3(3.5, 1.65, .25), Vector3(3.35, 1.5, .5), Vector3(2.4, .85, 2.7), 6.0); cam.fov = 52
 	await _fala("Mamãe", "Parabéns, meu amor. Muitos beijos!", 2.8); mae.solta(.6)
 	await _fala("Papai", "Agora a gente precisa trabalhar.", 2.6); await _fala("Mamãe", "Hoje você fica com a vovó, na taverna.", 2.9)
 	mico.toca(&"acenar"); await _fala("Mico", "Comida da vovó? Eu vou!", 2.4)

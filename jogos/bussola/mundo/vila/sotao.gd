@@ -1,5 +1,13 @@
 extends "res://mundo/vila/pintor.gd"
 
+## Moveis a medida do menino (1,25 m): peca, lugar e giro
+const MOVEIS:=[
+	[preload("moveis/cama.glb"),Vector3(2.87,0,3.1),0.0],
+	[preload("moveis/mesa.glb"),Vector3(-3.68,0,2.4),PI*.5],
+	[preload("moveis/cadeira.glb"),Vector3(-2.98,0,2.32),-1.38],
+]
+const TAMPO:=.722
+
 func montar(pai:Node3D) -> void:
 	mat=pintar(preload("janela.gdshader"))
 	# Piso de réguas e tábuas do forro, saída a norte.
@@ -57,11 +65,13 @@ func montar(pai:Node3D) -> void:
 		bola(q,Vector3(.067,.064,.117),P)
 		fio([q,q+Vector3(.16,-.43,-.082),q+Vector3(0,-.584,-.114),q+Vector3(-.175,-.44,-.058),q],.023,OURO)
 		bola(q-Y*.586-Z*.162,Vector3(.153,.213,.105),AZ if i==0 else MEL)
+	na_mesa(Vector3(-2.764,1.01,.968),Vector3(-3.86,TAMPO,2.56))
 	for i in 4:
 		local(Vector3(-2.98+i*.136,1.21,.977),Basis(Z,.352*i))
 		bola(O,Vector3(.126,.184,.078),PANO if i%2 else "ef865f")
 		volta()
 	torno(Vector3(-2.764,1.01,.968),[0,.134,.081,.198,.196,.274],AZ)
+	volta()
 	enchimento(Vector3(1.113,.107,2.443),Vector3(.508,.094,.352),"b43c28")
 	enchimento(Vector3(.77,.059,2.283),Vector3(.366,.053,.272),AZ)
 	# A beirada das telhas da varanda continua fora da janela.
@@ -70,6 +80,11 @@ func montar(pai:Node3D) -> void:
 	chamine(Vector3(-1.696,.625,-.35),1.171,.539)
 	volta()
 	juntar(pai,"Sotao")
+	for m in MOVEIS:
+		var o:Node3D=m[0].instantiate()
+		o.position=m[1]
+		o.rotation.y=m[2]
+		pai.add_child(o)
 	var luz:=OmniLight3D.new()
 	luz.light_color=Color("ffcc98")
 	luz.omni_attenuation=.42
@@ -80,17 +95,6 @@ func montar(pai:Node3D) -> void:
 
 func cama() -> void:
 	# +X é a esquerda de quem olha a janela.
-	var p:=Vector3(2.87,0,2.37)
-	caixa(p+Y*.44,Vector3(1.84,.165,3.55),P,.045)
-	caixa(p+Vector3(0,.99,1.62),Vector3(1.84,1.17,.18),MEL,.084)
-	for i in [-1,1]:
-		for j in [-1,1]:
-			var h:=1.61 if j>0 else .92
-			var b:=p+Vector3(i*.892,0,j*1.648)
-			tubo(b,b+Y*h,.104,P)
-			bola(b+Y*h,Vector3.ONE*.14,MEL)
-			caixa(b+Vector3(0,.517,-j*.78),Vector3(.121,.27,1.57),MEL,.032)
-	roupa_cama(p)
 	rede(Vector3(3.93,2.17,3.12),Vector3(1.849,3.366,4.07),1.025)
 	var b:=Vector3(1.339,.02,3.331)
 	caixa(b+Y*.31,Vector3(1.09,.605,.83),P,.043)
@@ -109,10 +113,13 @@ func cama() -> void:
 		enchimento(b+Vector3(i*.218-.325,.631,-.262),Vector3(.169,.117+.042*sin(i*8),.252),[AZ,PANO,"b42a22","ffcb76"][i])
 		caixa(b+Vector3(i*.218-.325,.491,-.476),Vector3(.238,.33,.06),[AZ,PANO,"b42a22","ffcb76"][i],.024)
 
+# Encolhe o que estava na escrivaninha antiga e assenta-o na nova. Fecha com volta().
+func na_mesa(antes:Vector3,agora:Vector3,t:=.42) -> void:
+	local(agora-antes*t,Basis.IDENTITY.scaled(Vector3.ONE*t))
+
 func escrivaninha() -> void:
-	mesa(Vector3(-2.74,0,2.38),1.832,3.5,1.02)
-	banqueta(Vector3(-1.569,0,1.76))
 	# Maquete do barco, cartas náuticas e bússola.
+	na_mesa(Vector3(-2.84,1.04,3.17),Vector3(-3.7,TAMPO,2.88))
 	local(Vector3(-2.84,1.04,3.17),-.46)
 	caixa(Vector3(0,.085,0),Vector3(.51,.17,.22),ESC,.035)
 	for i in [-1,1]:
@@ -123,10 +130,19 @@ func escrivaninha() -> void:
 	dupla([Vector3(.145,.3,0),Vector3(.128,.966,0),Vector3(.59,.336,0)],PANO)
 	fio([Vector3(-.56,.227,0),Vector3(.08,1.06,0),Vector3(.596,.25,0)],.008,OURO)
 	volta()
+	volta()
+	na_mesa(Vector3(-2.476,1.022,2.198),Vector3(-3.66,TAMPO,2.4))
 	carta(Vector3(-2.476,1.033,2.198),-.176,.958)
+	volta()
+	na_mesa(Vector3(-2.332,1.03,1.46),Vector3(-3.6,TAMPO,2.12))
 	carta(Vector3(-2.332,1.066,1.46),.217,.812)
+	volta()
+	na_mesa(Vector3(-3.144,1.031,1.725),Vector3(-3.88,TAMPO,1.84))
 	candeeiro()
+	volta()
+	na_mesa(Vector3(-2.089,1.07,1.203),Vector3(-3.5,TAMPO,1.83),.38)
 	bussola()
+	volta()
 	local(Vector3(-4.11,1.321,3.54),PI*.5)
 	for i in 5: argola(Vector3(0,0,.043*i),.31+.012*sin(i*3),.038,"c38242",23)
 	for i in 4: argola(Vector3(.014,-.148,.057*i),.218,.026,OURO,20)
@@ -212,41 +228,6 @@ func enchimento(p:Vector3,tam:Vector3,tom:String) -> void:
 	costura.append(costura[0])
 	fio(costura,.012,variar(tom,.81))
 	camada=fibra_antes
-
-func dobra(i:int,j:int) -> Vector3:
-	var z:=j/21.0
-	var u:=i/32.0
-	var x:=maxf(-.967,1.055-2.85*u)
-	var y:=1.026+.031*sin(11*z+5*u)+.019*sin(21*u+z)
-	var canto:=smoothstep(.597,.754,u)
-	y-=.096*canto+maxf(0,u-.709)*1.95
-	x+=canto*(.032*sin(19*z+.51)+.018*cos(32*z)+.039*(.8-u))
-	return Vector3(x,y,-.235-z*1.196+.04*sin(10*u+z))
-
-func roupa_cama(p:Vector3) -> void:
-	camada=6
-	enchimento(p+Y*.647,Vector3(.899,.217,1.665),"dda672")
-	enchimento(p+Y*.805,Vector3(.935,.166,1.643),"fff3d5")
-	local(p+Vector3(-.06,.998,1.121),Basis(Y,-.16)*Basis(X,-.52))
-	enchimento(O,Vector3(.768,.192,.517),"ffebc7")
-	volta()
-	# Lençol virado por cima da manta e almofada menor.
-	local(p+Vector3(.446,.99,.677),Basis(Y,.39)*Basis(X,-.3))
-	enchimento(O,Vector3(.465,.138,.371),"efc99c")
-	volta()
-	local(p)
-	for i in 32:
-		for j in 21:
-			var cor_m:="28518a"
-			if j in [1,2,6,12,17,18,20]: cor_m="ffebc6"
-			elif j in [3,16]: cor_m="6085a4"
-			dupla([dobra(i,j),dobra(i+1,j),dobra(i+1,j+1),dobra(i,j+1)],variar(cor_m,.95+.095*sin(j*.91+i*.36)))
-		for j in [0,21]: tubo(dobra(i,j),dobra(i+1,j),.023,PANO)
-	for j in 22:
-		var a:=dobra(32,j)
-		tubo(a,a-Y*(.079+.024*sin(j))-.018*X,.017,PANO,5)
-	volta()
-	camada=-1
 
 func bota(p:Vector3,g:Basis) -> void:
 	local(p,g)
