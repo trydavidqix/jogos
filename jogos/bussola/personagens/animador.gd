@@ -3,6 +3,7 @@ extends Node
 
 const _Jogador := preload("res://jogador/jogador.gd")
 const _Companheiro := preload("res://companheiro/companheiro.gd")
+const _Morador := preload("res://personagens/morador.gd")
 
 const RESERVAS: Dictionary = {
 	&"parado": [&"sentar", &"andar"],
@@ -167,6 +168,18 @@ func _escolher_clipe_logico() -> StringName:
 				return &"sentar"
 			_Companheiro.Estado.NAS_COSTAS:
 				return &"costas"
+			_:
+				return &"parado"
+
+	if personagem is _Morador:
+		var m := personagem as _Morador
+		match m.estado:
+			_Morador.Estado.PASSEANDO:
+				return &"andar"
+			_Morador.Estado.ACENANDO:
+				return &"acenar"
+			_Morador.Estado.SENTADO:
+				return &"sentar"
 			_:
 				return &"parado"
 
@@ -341,6 +354,8 @@ func _obter_velocidade_plana() -> float:
 		return (personagem as _Jogador).velocidade_plana
 	if personagem is _Companheiro:
 		return (personagem as _Companheiro).velocidade_plana
+	if personagem is _Morador:
+		return (personagem as _Morador).velocidade_plana
 	if personagem is CharacterBody3D:
 		var v: Vector3 = (personagem as CharacterBody3D).velocity
 		return Vector2(v.x, v.z).length()
@@ -358,6 +373,8 @@ func _obter_angulo() -> float:
 		return (personagem as _Jogador).angulo_frente
 	if personagem is _Companheiro:
 		return (personagem as _Companheiro).angulo_frente
+	if personagem is _Morador:
+		return (personagem as _Morador).angulo_frente
 	if corpo != null:
 		return corpo.rotation.y
 	return personagem.rotation.y
