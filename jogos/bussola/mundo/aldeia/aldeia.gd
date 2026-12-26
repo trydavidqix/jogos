@@ -406,55 +406,12 @@ func _chao() -> void:
 	add_child(m)
 	m.create_trimesh_collision()
 
-static func tufo(r:RandomNumberGenerator) -> Mesh:
-	# touceira de laminas curvas
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 7:
-		var a:=TAU*i/7+r.randf()
-		var d:=Vector3(cos(a),0,sin(a))
-		var u:=Vector3(-d.z,0,d.x)
-		var pe:=d*r.randf_range(.03,.2)
-		var h:=r.randf_range(.30,.52)
-		var l:=r.randf_range(.022,.034)
-		var ps:=[pe-u*l,pe+u*l,pe+d*.05+Y*h*.55-u*l*.8,pe+d*.05+Y*h*.55+u*l*.8,pe+d*h*.42+Y*h]
-		var us:=[0.,0.,.55,.55,1.]
-		for k:int in [0,1,2,1,3,2,2,3,4]:
-			st.set_uv(Vector2(0,us[k]))
-			st.set_normal(Y)
-			st.add_vertex(ps[k])
-	return st.commit()
-
 func _erva() -> void:
-	var touceira:=tufo(r)
-	var mat:=Pintor.pintar(preload("erva.gdshader"))
-	var bloco:=9.
-	var gi:=int(LADO*2/bloco)
-	for cx in gi:
-		for cz in gi:
-			var ox:=-LADO+cx*bloco
-			var oz:=-LADO-16+cz*bloco
-			if oz>24.: continue
-			var xs:Array[Transform3D]=[]
-			for k in 1050:
-				var x:=ox+r.randf()*bloco
-				var z:=oz+r.randf()*bloco
-				if trilho(x,z)>r.randf_range(.1,.5) or _dentro(x,z): continue
-				var s:=r.randf_range(.65,1.15)*(1.+.5*n1.get_noise_2d(x*4.,z*4.))
-				xs.append(Transform3D(Basis(Y,r.randf()*TAU).scaled(Vector3(1.15,s,1.15)),Vector3(x-ox,altura(x,z)-.03,z-oz)))
-			if xs.is_empty(): continue
-			var mm:=MultiMesh.new()
-			mm.transform_format=MultiMesh.TRANSFORM_3D
-			mm.mesh=touceira
-			mm.instance_count=xs.size()
-			for k in xs.size(): mm.set_instance_transform(k,xs[k])
-			var mi:=MultiMeshInstance3D.new()
-			mi.multimesh=mm
-			mi.position=Vector3(ox,0,oz)
-			mi.material_override=mat
-			mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_end=66.
-			add_child(mi)
+	add_child(preload("res://mundo/vegetacao/passos.gd").new())
+	var terreno:=preload("res://mundo/vegetacao/solo_aldeia.gd").new(self)
+	var mat:=Pintor.pintar(load("res://mundo/aldeia/erva.gdshader"))
+	preload("res://mundo/vegetacao/prado.gd").new().plantar(self,mat,terreno)
+	preload("res://mundo/vegetacao/jardim.gd").new().plantar(self,terreno)
 
 func _dentro(x:float,z:float) -> bool:
 	for c:Array in CASAS:
@@ -463,15 +420,8 @@ func _dentro(x:float,z:float) -> bool:
 	return Vector2(x,z).distance_to(TORRE)<2.6
 
 func _arvores() -> void:
-	var b:Object=load("res://mundo/vila/bosque.gd").new()
-	var m:ArrayMesh=b.arvore(preload("res://mundo/vila/arvore.res"),false)
-	for q:Array in [[-8.2,-15.5,1.75],[-15.5,-1.5,1.5],[17.,-20.,1.35],[-14.,-31.,1.2],[13.5,-37.,1.1],[-30.,-10.,1.4],[31.,-26.,1.4],[-27.,-38.,1.3],[24.,-46.,1.3],[-3.,-54.,1.2],[36.,-40.,1.3],[-38.,-30.,1.3]]:
-		var i:=MeshInstance3D.new()
-		i.mesh=m
-		i.position=Vector3(q[0],altura(q[0],q[1])-.1,q[1])
-		i.rotation.y=q[0]
-		i.scale=Vector3.ONE*q[2]
-		add_child(i)
+	add_child(preload("res://mundo/vegetacao/vento.gd").new())
+	preload("res://mundo/vegetacao/arvoredo.gd").new().plantar(self)
 
 func _serras() -> void:
 	var fr:=FastNoiseLite.new()

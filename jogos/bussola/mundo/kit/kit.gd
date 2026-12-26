@@ -19,7 +19,11 @@ static func ler(nome: String) -> Array:
 	if malhas.has(nome): return malhas[nome]
 	var caminho := BASE+"pecas/"+nome+".glb"
 	var cena: Node
-	if ResourceLoader.exists(caminho, "PackedScene") and FileAccess.file_exists(caminho+".import"):
+	var cfg:=ConfigFile.new()
+	var pronto:=not FileAccess.file_exists(caminho)
+	if FileAccess.file_exists(caminho+".import") and cfg.load(caminho+".import")==OK:
+		pronto=pronto or FileAccess.file_exists(cfg.get_value("remap","path",""))
+	if pronto:
 		cena = (load(caminho) as PackedScene).instantiate()
 	else:
 		var gltf := GLTFDocument.new()
@@ -27,6 +31,9 @@ static func ler(nome: String) -> Array:
 		var erro := gltf.append_from_file(caminho, estado)
 		assert(erro==OK, caminho)
 		cena = gltf.generate_scene(estado)
+	return extrair(nome,cena)
+
+static func extrair(nome:String, cena:Node) -> Array:
 	var lotes := [null,null,null]
 	for mi:MeshInstance3D in cena.find_children("*","MeshInstance3D",true,false):
 		lotes[int(mi.name.right(1))]=mi.mesh
@@ -68,6 +75,8 @@ static func peca(nome: String, fisica := true, nivel := -1, material: Material =
 	var no:=Node3D.new()
 	no.name=nome
 	var lotes:=ler(nome)
+	var limites:AABB=lotes[0].get_aabb()
+	for mi:Mesh in lotes: limites=limites.merge(mi.get_aabb())
 	var d:=clampf(v(info.tamanho).length()*2.2,9.,38.)
 	for j in 3:
 		if nivel!=-1 and nivel!=j: continue
@@ -76,6 +85,8 @@ static func peca(nome: String, fisica := true, nivel := -1, material: Material =
 		m.mesh=lotes[j]
 		m.material_override=material if material else tinta
 		if nivel==-1:
+			# Mesmo centro para que os limiares coincidam entre os três níveis.
+			m.custom_aabb=limites
 			m.visibility_range_begin=[0.,d,2.25*d][j]
 			m.visibility_range_end=[d,2.25*d,0.][j]
 		no.add_child(m)
@@ -95,3 +106,9 @@ static func instalar(a: Node3D, todas := false) -> void:
 		nova.rotation.y=c[2]+PI
 		nova.position=Vector3(c[0],a.altura(c[0],c[1])-.05,c[1])-nova.basis*v(dados()[nome].encaixe)
 		antigas[i].free()
+	if todas:
+		var torre:=peca("torre")
+		a.add_child(torre)
+		torre.rotation.y=PI+.41
+		torre.position=Vector3(a.TORRE.x,a.altura(a.TORRE.x,a.TORRE.y)-.23,a.TORRE.y)-torre.basis*v(dados()["torre"].encaixe)
+		a.get_node("Torre").free()

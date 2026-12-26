@@ -4,6 +4,7 @@ extends "res://mundo/vila/pintor.gd"
 ## sacos de pano com boca atada e grao a vista, e apoios solidos das 3 rotas de trepar.
 
 const ObraScript = preload("obra_cidade.gd")
+const Kit := preload("res://mundo/kit/kit.gd")
 
 const VERMELHO := "cf3e2c"
 const AZUL_TOLDO := "2a5d96"
@@ -35,8 +36,10 @@ func construir(pai: Node3D, rotas: Array) -> Dictionary:
 		_posicionar_banca(spec, true)
 	juntar(pai, "BancasMercadoria", 88.0)
 
-	_construir_apoios_trepar(rotas)
+	_construir_apoios_trepar(pai, rotas)
 	colisoes.append(juntar(pai, "TreparApoios"))
+	_caixas_trepar(rotas)
+	var cx := juntar(pai, "TreparCaixas"); cx.visible = false; colisoes.append(cx)  # so fisica: o que se ve sao os caixotes do kit
 
 	return {"colisoes": colisoes}
 
@@ -332,56 +335,52 @@ func _mercadoria(tipo: String) -> void:
 
 ## Constroi os degraus solidos e visiveis das 3 rotas de trepar (caixotes, toldo, varanda, beiral e telhado),
 ## orientados ao longo da curva da rua e apoiados com maos francesas na fachada.
-func _construir_apoios_trepar(rotas: Array) -> void:
+func _caixas_trepar(rotas: Array) -> void:
+	for passos: Array in rotas:
+		for st: Dictionary in passos:
+			if not String(st["tipo"]).begins_with("caixote"): continue
+			var p: Vector3 = st["pos"]; var tam: Vector3 = st["tam"]; local(p, _basis_rota(p))
+			caixa(Vector3(0.0, -tam.y * 0.5 - 0.12, 0.0), Vector3(tam.x, tam.y + 0.24, tam.z), P, 0.02); volta()
+
+func _basis_rota(p: Vector3) -> Basis:
+	var pr: Vector2 = ObraScript.projetar_rua(p.x, p.z)
+	return _basis_frente(ObraScript.rua_direita(pr.x) * (1.0 if pr.y < 0.0 else -1.0))
+
+## Caixotes do kit no chao; dai para cima, sobrados de tabuas presos a parede por maos francesas.
+## O topo de cada apoio fica exato em p.y e a tabua vai da borda da rua ate a fachada.
+func _construir_apoios_trepar(pai: Node3D, rotas: Array) -> void:
 	for r_i: int in rotas.size():
-		var passos: Array = rotas[r_i] as Array
+		var passos: Array = rotas[r_i]
 		for k: int in range(1, passos.size()):
-			var st: Dictionary = passos[k] as Dictionary
-			var p: Vector3 = st["pos"] as Vector3
-			var tam: Vector3 = st["tam"] as Vector3
-			var tipo: String = str(st["tipo"])
+			var st: Dictionary = passos[k]; var p: Vector3 = st["pos"]; var tam: Vector3 = st["tam"]; var tipo: String = st["tipo"]
+			var bas := _basis_rota(p)
+			if tipo.begins_with("caixote"):
+				var n := 1 if tipo == "caixote" else 2; var alto := tam.y / n
+				for i in n:
+					var no: Node3D = Kit.peca("caixote", false); pai.add_child(no)
+					var gira := Basis(Vector3.UP, 0.05 * (1 if i else -1))
+					no.transform = Transform3D(bas * gira * Basis.from_scale(Vector3((tam.x + 0.02) / 1.251, alto / 0.8625, (tam.z + 0.02) / 1.026)), p - Vector3.UP * (tam.y - i * alto))
+				continue
 			var pr: Vector2 = ObraScript.projetar_rua(p.x, p.z)
-			var dir_r: Vector3 = ObraScript.rua_direita(pr.x)
-			var lado_r := -1.0 if pr.y < 0.0 else 1.0
-			var bas := _basis_frente(-dir_r * lado_r)
+			var fundo := -(ObraScript.rua_meia_largura(pr.x) - absf(pr.y) + 0.45); var frente := tam.z * 0.5
 			local(p, bas)
-			if tipo == "caixote":
-				# Caixote baixo com ripas e travessas (topo exato em y = 0 local = p.y).
-				caixa(Vector3(0.0, -tam.y * 0.5 - 0.12, 0.0), Vector3(tam.x, tam.y + 0.24, tam.z), P, 0.02)
-				caixa(Vector3(0.0, -0.05, 0.0), Vector3(tam.x + 0.04, 0.10, tam.z + 0.04), MEL, 0.012)
-				caixa(Vector3(0.0, -tam.y * 0.5, 0.0), Vector3(tam.x + 0.05, 0.09, tam.z + 0.05), ESC, 0.01)
-			elif tipo == "caixote_alto":
-				# Pilha de dois caixotes robustos com cintas de madeira (topo exato em p.y).
-				caixa(Vector3(0.0, -tam.y * 0.5 - 0.12, 0.0), Vector3(tam.x, tam.y + 0.24, tam.z), MEL, 0.02)
-				caixa(Vector3(0.0, -0.05, 0.0), Vector3(tam.x + 0.04, 0.10, tam.z + 0.04), P, 0.012)
-				caixa(Vector3(0.0, -tam.y * 0.50, 0.0), Vector3(tam.x + 0.06, 0.09, tam.z + 0.06), ESC, 0.01)
-			elif tipo == "toldo":
-				# Marquise/toldo firme com prancha de madeira, maos francesas e faixas de pano (topo exato em p.y).
-				caixa(Vector3(0.0, -0.11, 0.0), Vector3(tam.x, 0.14, tam.z), P, 0.015)
-				for sx: float in [-0.42, 0.42]:
-					viga(Vector3(sx * tam.x, -0.68, -tam.z * 0.58), Vector3(sx * tam.x, -0.14, tam.z * 0.34), 0.09, ESC, 0.09, 0.01)
+			var larg := tam.x / 5.0
+			for i in 5:  # tabuas gastas, cada uma com o seu comprimento
+				var sai := 0.07 * sin(i * 2.3 + k + r_i)
+				caixa(Vector3((i - 2.0) * larg, -0.05, (fundo + frente + sai) * 0.5), Vector3(larg - 0.025, 0.10, frente - fundo + sai), [P, MEL, P, ESC][(i + k) % 4], 0.025)
+			viga(Vector3(-tam.x * 0.54, -0.17, frente - 0.16), Vector3(tam.x * 0.54, -0.17, frente - 0.16), 0.14, ESC, 0.14, 0.03)
+			viga(Vector3(-tam.x * 0.52, -0.17, fundo + 0.62), Vector3(tam.x * 0.52, -0.17, fundo + 0.62), 0.13, ESC, 0.13, 0.03)
+			for sx: float in [-0.40, 0.40]:
+				viga(Vector3(sx * tam.x, -0.86, fundo + 0.42), Vector3(sx * tam.x, -0.20, frente - 0.20), 0.12, P, 0.13, 0.03)
+				viga(Vector3(sx * tam.x, -1.0, fundo + 0.46), Vector3(sx * tam.x, -0.10, fundo + 0.46), 0.15, ESC, 0.14, 0.03)
+			if tipo == "toldo":  # sanefa de pano a volta da borda
 				camada = 6
-				var c_risca := VERMELHO if r_i % 2 == 1 else AZUL_TOLDO
-				for fi: int in 5:
-					var fx := -tam.x * 0.5 + (float(fi) + 0.5) * (tam.x / 5.0)
-					caixa(Vector3(fx, -0.025, 0.0), Vector3(tam.x / 5.0 - 0.004, 0.05, tam.z + 0.04), PANO if fi % 2 == 0 else c_risca)
+				var risca := VERMELHO if r_i % 2 == 1 else AZUL_TOLDO
+				for i in 7:
+					caixa(Vector3((i - 3) * tam.x / 7.0, -0.22 - 0.03 * (i % 2), frente + 0.06), Vector3(tam.x / 7.0 - 0.006, 0.30 + 0.06 * (i % 2), 0.03), PANO if i % 2 == 0 else risca, 0.012)
 				camada = -1
-			elif tipo == "varanda":
-				# Varanda saliente de madeira com maos francesas e postes de canto (topo em p.y).
-				caixa(Vector3(0.0, -0.11, 0.0), Vector3(tam.x, 0.22, tam.z), MEL, 0.02)
-				caixa(Vector3(0.0, -0.28, 0.0), Vector3(tam.x * 0.85, 0.14, tam.z * 0.85), ESC, 0.012)
-				for sx: float in [-0.44, 0.44]:
-					viga(Vector3(sx * tam.x, -0.78, -tam.z * 0.54), Vector3(sx * tam.x, -0.18, tam.z * 0.34), 0.10, ESC, 0.10, 0.01)
-					tubo(Vector3(sx * tam.x, 0.0, tam.z * 0.42), Vector3(sx * tam.x, 0.65, tam.z * 0.42), 0.04, P, 6)
-			elif tipo == "beiral":
-				# Beiral / marquise de madeira com caibros presos na fachada (topo em p.y).
-				caixa(Vector3(0.0, -0.10, 0.0), Vector3(tam.x, 0.20, tam.z), P, 0.018)
-				caixa(Vector3(0.0, -0.24, 0.0), Vector3(tam.x * 0.82, 0.12, tam.z * 0.82), ESC, 0.012)
-				for sx: float in [-0.40, 0.40]:
-					viga(Vector3(sx * tam.x, -0.68, -tam.z * 0.52), Vector3(sx * tam.x, -0.16, tam.z * 0.30), 0.09, ESC, 0.09, 0.01)
-			else:
-				# Passadico solido de madeira assente sobre o beiral do telhado (topo exato em telhadoN).
-				caixa(Vector3(0.0, -0.12, 0.0), Vector3(tam.x, 0.24, tam.z), MEL, 0.02)
-				caixa(Vector3(0.0, -0.26, 0.0), Vector3(tam.x * 0.90, 0.12, tam.z * 0.90), ESC, 0.012)
-				caixa(Vector3(0.0, -0.42, 0.0), Vector3(tam.x * 0.72, 0.22, tam.z * 0.72), P, 0.012)
 			volta()
+			if tipo in ["varanda", "telhado"]:
+				for sx: float in [-0.38, 0.38]:
+					var no: Node3D = Kit.peca("vaso", false); pai.add_child(no)
+					no.transform = Transform3D(bas * Basis.from_scale(Vector3.ONE * 0.62), p + bas * Vector3(sx * tam.x, 0.0, fundo + 0.68))

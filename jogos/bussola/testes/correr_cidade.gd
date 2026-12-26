@@ -45,10 +45,11 @@ func _inspecionar(raiz: Node) -> Dictionary:
 			if mmi.multimesh != null:
 				mesh = mmi.multimesh.mesh
 				instancias = maxi(1, mmi.multimesh.instance_count)
-		if mesh == null or String(no.name) in ["LOD1", "LOD2"]:  # so conta o nivel de perto
+		if mesh == null or "LOD1" in String(no.name) or "LOD2" in String(no.name):  # so conta o nivel de perto
 			continue
 		var zero_antes := int(stats["area_zero"])
-		stats["malhas"] = int(stats["malhas"]) + 1
+		var rasteira: bool = (no as GeometryInstance3D).visibility_range_end in [30.0, 34.0, 44.0]  # erva e folhas soltas: so existem ao pe
+		if not rasteira: stats["malhas"] = int(stats["malhas"]) + 1
 		var nome_no: String = String(no.name)
 		var checar_aresta := (nome_no == "Terreno" or nome_no == "Calcada")
 		for s_idx: int in range(mesh.get_surface_count()):

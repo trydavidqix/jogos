@@ -144,6 +144,8 @@ static func relevo_cidade(x: float, z: float) -> float:
 		var k := _smooth01((7.0 - dist_borda) / 6.5)
 		var alvo := y_calc - 0.08 if dist_borda < 1.2 else y_calc + 0.12
 		h = lerpf(h, alvo, k)
+	if z > -5.5 and absf(x) < 31.0:  # a areia mergulha por baixo do cais e a muralha fica a vista
+		h = lerpf(h, minf(h, -2.6), _smooth01((z + 5.5) / 5.0) * _smooth01((31.0 - absf(x)) / 2.6))
 	return h
 
 static func _distancia_a_calcada(x: float, z: float) -> float:
