@@ -17,5 +17,7 @@ void fragment(){
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 }
 void light(){
-	DIFFUSE_LIGHT += luz_porto(NORMAL,LIGHT,VIEW,ATTENUATION,LIGHT_COLOR,LIGHT_IS_DIRECTIONAL,0.);
+	// Lanterna: a lona deixa passar a luz, por isso nao marca as facetas do pano.
+	if(LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT += luz_porto(NORMAL,LIGHT,VIEW,ATTENUATION,LIGHT_COLOR,true,0.);
+	else DIFFUSE_LIGHT += .42*ATTENUATION*LIGHT_COLOR/PI;
 }
