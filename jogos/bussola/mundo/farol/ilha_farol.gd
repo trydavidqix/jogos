@@ -467,13 +467,18 @@ func _colisao_volume_sob_ilha() -> void:
 		corpo.queue_free()
 
 func _prisma_triangulo(corpo: StaticBody3D, a: Vector3, b: Vector3, c: Vector3, fundo: float) -> int:
+	# Folga curta para os prismas vizinhos se sobreporem e o menino nao ficar preso na junta.
+	var meio := Vector3((a.x + b.x + c.x) / 3.0, 0.0, (a.z + b.z + c.z) / 3.0)
+	var aa := _afasta_xz(a, meio, 0.10)
+	var bb := _afasta_xz(b, meio, 0.10)
+	var cc := _afasta_xz(c, meio, 0.10)
 	var pts := PackedVector3Array([
-		Vector3(a.x, a.y - 0.08, a.z),
-		Vector3(b.x, b.y - 0.08, b.z),
-		Vector3(c.x, c.y - 0.08, c.z),
-		Vector3(a.x, fundo, a.z),
-		Vector3(b.x, fundo, b.z),
-		Vector3(c.x, fundo, c.z),
+		Vector3(aa.x, a.y - 0.08, aa.z),
+		Vector3(bb.x, b.y - 0.08, bb.z),
+		Vector3(cc.x, c.y - 0.08, cc.z),
+		Vector3(aa.x, fundo, aa.z),
+		Vector3(bb.x, fundo, bb.z),
+		Vector3(cc.x, fundo, cc.z),
 	])
 	var forma := ConvexPolygonShape3D.new()
 	forma.points = pts
@@ -481,6 +486,12 @@ func _prisma_triangulo(corpo: StaticBody3D, a: Vector3, b: Vector3, c: Vector3, 
 	col.shape = forma
 	corpo.add_child(col)
 	return 1
+
+func _afasta_xz(p: Vector3, meio: Vector3, folga: float) -> Vector3:
+	var d := Vector3(p.x - meio.x, 0.0, p.z - meio.z)
+	if d.length() < 0.001:
+		return p
+	return p + d.normalized() * folga
 
 func _linha_seca_praia(x: float) -> Vector2:
 	# z e altura do primeiro chao seco, vindo do mar para a ilha.
