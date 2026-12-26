@@ -2,8 +2,10 @@ extends Node3D
 ## Abertura: o menino acorda no aniversario, a familia entra com o bolo e o papai leva-o a taverna.
 signal cena_acabou
 signal chegou_taverna
+signal festa_feita
 signal tem_peixe  ## o menino acabou de pescar o peixe da vovo
 const Pesca := preload("res://pesca/pesca.gd")
+const Festa := preload("res://festa/festa.gd")
 const BOCHECHA := Vector3(-.07, .125, .075)  ## da base da cabeca ate a face virada para o mico
 const PELE := Color(0.80, 0.50, 0.34)
 var porto: Node3D
@@ -22,6 +24,8 @@ var _pressao := 0.0
 var _rota: Array[Vector2] = []
 var _guia: Morador
 var pesca: Node3D
+var festa: Node3D
+var _peixe := &"pescada"
 var _olhos: Tween
 
 
@@ -175,7 +179,7 @@ func _chegada() -> void:
 	# o papai segue para a forja
 	_guia.pontos_passeio.assign([Vector3(8.0, vila.altura(8, 2.2), 2.2), Vector3(10.6, vila.altura(10.6, 1.6), 1.6), Vector3(10.55, vila.altura(10.55, -1), -1)]); _guia.pausa_min = 1.5; _guia.pausa_max = 4.0; _guia.velocidade_andar = 1.25; _guia = null
 	_espera(&"AvoPescador", [Vector2(-3.5, 3.6), Vector2(-9.9, 4.2), Vector2(-10, 9), Vector2(-10.3, 13), Vector2(-9.8, 16.3)], false)
-	pesca = Pesca.new(); pesca.name = "Pesca"; porto.add_child(pesca); pesca.objetivo(1); pesca.efeito.connect(_pescando); pesca.terminou.connect(_pescou)
+	pesca = Pesca.new(); pesca.name = "Pesca"; porto.add_child(pesca); pesca.objetivo(1); pesca.efeito.connect(_pescando); pesca.terminou.connect(_pescou); pesca.pescou.connect(func(id: StringName, _cm: float) -> void: _peixe = id)
 	tela.objetivo("Encontre o vovô no píer para pescar"); chegou_taverna.emit()
 
 
@@ -185,7 +189,25 @@ func _pescando(fase: StringName) -> void:
 
 func _pescou(quantos: int) -> void:
 	if quantos < 1: tela.objetivo("Pesque com o vovô no píer"); return
-	await _dito("Vovô", "Que peixão! A vovó vai adorar."); tela.objetivo("Leve o peixe para a vovó"); tem_peixe.emit()
+	if festa != null:
+		if festa.modo == "fora" and not festa.pronto: festa.peixe_da_vez = _peixe
+		return
+	festa = Festa.new(); festa.name = "Festa"; festa.peixe_da_vez = _peixe; porto.add_child(festa); festa.efeito.connect(_na_taverna); festa.festa_acabou.connect(_depois_da_festa)
+	await _dito("Vovô", "Que peixão! A vovó vai adorar.")
+	festa.porto = porto; tela.objetivo("Leve o peixe para a vovó, na taverna"); tem_peixe.emit()
+
+
+## A porta da taverna abre-se para dentro e para fora; la dentro a pesca descansa
+func _na_taverna(nome: StringName) -> void:
+	if nome == &"porta":
+		var fora: bool = festa.modo == "fora"
+		pesca.process_mode = Node.PROCESS_MODE_INHERIT if fora else Node.PROCESS_MODE_DISABLED; pesca.painel.visible = fora
+		if not festa.apagou: tela.objetivo("Leve o peixe para a vovó, na taverna" if fora else "Cozinhe com a vovó no fogão")
+	elif nome == &"panela" or nome == &"parabens": tela.objetivo("")
+
+
+func _depois_da_festa() -> void:
+	tela.objetivo("Espere a mamãe na porta da taverna"); festa_feita.emit()
 
 
 func _dito(nome: String, texto: String) -> void:

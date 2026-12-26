@@ -63,4 +63,38 @@ func _initialize() -> void:
 	p.pesca.terminou.emit(0); ver("Pesque" in p.tela.alvo.text, "sem peixe, continua a pedir: " + p.tela.alvo.text)
 	p.pesca.terminou.emit(1); for q in 200: await process_frame
 	ver("vov" in p.tela.alvo.text and "Leve" in p.tela.alvo.text, "com peixe, leva a vovo: " + p.tela.alvo.text)
+	await _festa()
 	print("%d testes, %d falhas" % [contas, falhas]); quit(1 if falhas else 0)
+
+
+func aperta() -> void:
+	Input.action_press(&"agir")
+	for q in 4: await physics_frame
+	Input.action_release(&"agir")
+	for q in 4: await physics_frame
+
+
+## Do cais a mesa: entra pela porta, cozinha, sopra as velas e sai
+func _festa() -> void:
+	var m: CharacterBody3D = p.vila.menino; var f: Node3D = p.festa; ver(f != null and f.modo == "fora", "a taverna espera pelo peixe")
+	if f == null: return
+	m.global_position = p.vila.get_node("taverna").global_position + Vector3(0, .2, 1.6); m.velocity = Vector3.ZERO; m.reset_physics_interpolation()
+	for q in 20: await physics_frame
+	ver(f.pista() == "entrar", "convite para entrar"); await aperta(); ver(f.modo == "sala" and "Cozinhe" in p.tela.alvo.text, "dentro da taverna: " + p.tela.alvo.text); ver(not p.pesca.can_process(), "a pesca descansa")
+	f.cozinhar(p._peixe)
+	for g in 3:
+		for q in 140: await physics_frame
+		await aperta()
+		for q in 150: await physics_frame
+	for q in 100: await physics_frame
+	ver(f.modo == "prato" and f.pronto, "prato pronto"); await aperta(); ver(f.modo == "velas", "festa")
+	var longe: float = f.sala.to_local(p.porto.get_node("Pai").global_position).length(); ver(longe > 30 and not p.porto.get_node("Mae").visible, "papai e mamae nao estao na festa (%.0f m)" % longe)
+	if "/" in str(OS.get_cmdline_user_args()) and DisplayServer.get_name() != "headless":
+		for q in 300: await physics_frame
+		root.get_texture().get_image().save_jpg(OS.get_cmdline_user_args()[0] + "/festa.jpg", .9)
+	for q in 440: await physics_frame
+	await aperta()
+	for q in 60 * 24: await physics_frame
+	ver(f.modo == "sala" and "mam" in p.tela.alvo.text, "depois da festa: " + p.tela.alvo.text); f.sair()
+	for q in 10: await physics_frame
+	ver(f.modo == "fora" and p.pesca.can_process() and p.vila.camera.camera.current, "de volta ao cais")
