@@ -3,7 +3,7 @@
 Aventura marítima 3D em terceira pessoa, original, para PC (Steam), Android e iPhone. Sem multijogador.
 
 ## Base
-- Godot 4.8, GDScript, renderizador Mobile em todas as plataformas (um só visual para manter).
+- Godot 4.8, GDScript. Forward+ no PC e renderizador Mobile no celular (definido em `project.godot`).
 - Blender 5.3 para personagens e peças, exportados em GLB.
 - Android gera-se no Windows. iPhone precisa de um Mac com Xcode.
 
