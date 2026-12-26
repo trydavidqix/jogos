@@ -26,6 +26,7 @@ var _guia: Morador
 var pesca: Node3D
 var festa: Node3D
 var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
+var mar: Node3D  ## a travessia ate ao farol
 var noite: Node3D  ## a escada, o livro, a fuga e o barco
 var bagunca: Node3D
 var oficina := preload("res://oficina_pai/oficina.gd").new()
@@ -227,8 +228,18 @@ func _na_taverna(nome: StringName) -> void:
 ## A noite so comeca quando todas as pecas dela estao no jogo
 func _anoitece() -> void:
 	noite = preload("res://historia/noite.gd").new(); noite.name = "Noite"; noite.historia = self; add_child(noite)
-	if noite.completa(): noite.anoitecer()
-	else: noite.queue_free(); noite = null
+	mar = preload("res://historia/mar.gd").new(); mar.name = "Travessia"; mar.historia = self; add_child(mar)
+	if noite.completa() and mar.completa(): noite.partiu.connect(_zarpa); mar.chegou.connect(_avista); noite.anoitecer()
+	else: noite.queue_free(); noite = null; mar.queue_free(); mar = null
+
+
+func _zarpa() -> void:
+	noite.dupla.process_mode = Node.PROCESS_MODE_DISABLED; noite.convite.hide(); mar.comecar(); tela.escurece(0.0, 1.4)
+
+
+## A missao seguinte ainda nao existe: fecha o capitulo com calma
+func _avista() -> void:
+	await get_tree().create_timer(3.0).timeout; await tela.escurece(1.0, 1.6).finished; tela.diz("", "( Continua na ilha do farol... )")
 
 
 func _depois_da_festa() -> void:

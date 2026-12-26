@@ -58,6 +58,10 @@ var leme: float = 0.0
 var velocidade_plana: float = 0.0
 var encalhado: bool = false
 var piloto: Node3D = null
+## Na historia ninguem salta para a agua por engano: `agir` serve para outras coisas
+var preso_a_bordo: bool = false
+## Com o mapa aberto o barco segue sozinho o rumo que levava
+var maos_ocupadas: bool = false
 var alvo_camera: Node3D
 var casco: Node3D
 
@@ -166,7 +170,7 @@ func _physics_process(delta: float) -> void:
 	var ativo: bool = piloto != null or controle_direto
 	var entrada: Vector2 = Vector2.ZERO
 	var re_ativa: bool = false
-	if ativo:
+	if ativo and not maos_ocupadas:
 		entrada = Input.get_vector(
 			&"mover_esquerda", &"mover_direita", &"mover_frente", &"mover_tras"
 		)
@@ -330,7 +334,7 @@ func _processar_embarque() -> void:
 	var agir_segurado: bool = Input.is_action_pressed(&"agir")
 	var agiu_agora: bool = not _agir_antes and (agir_segurado or Input.is_action_just_pressed(&"agir"))
 	_agir_antes = agir_segurado
-	if not agiu_agora:
+	if not agiu_agora or preso_a_bordo:
 		return
 	if piloto != null:
 		desembarcar()

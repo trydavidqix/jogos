@@ -7,6 +7,8 @@ uniform sampler2D prof : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D relevo : filter_linear, repeat_disable;
 uniform float lado = 220.0;
 uniform vec2 amarra;
+uniform float giro_amarra = 0.;
+uniform float mar_alto = 0.; // 1 na travessia: fora do mapa da enseada a agua e funda
 varying vec3 mundo;
 
 void vertex() {
@@ -51,6 +53,7 @@ void fragment() {
 	float noite = smoothstep(1.,2.,hora);
 	vec3 sol = astro(tarde,noite);
 	float leito = max(0.,mundo.y-texture(relevo,p/lado+.5).r);
+	leito = mix(leito,14.,mar_alto*smoothstep(.36,.47,p.y/lado));
 	float espessura = max(0.,profundidade(SCREEN_UV,INV_PROJECTION_MATRIX)+VERTEX.z);
 
 	// Ondulações longas, pequenas cristas de vento e manchas de corrente.
@@ -98,6 +101,7 @@ void fragment() {
 
 	// Oclusão de contato da pedra e do casco, em coordenadas da enseada.
 	vec2 q = p-amarra+dobra*.33;
+	q = vec2(q.x*cos(giro_amarra)-q.y*sin(giro_amarra),q.x*sin(giro_amarra)+q.y*cos(giro_amarra));
 	float barco = 1.-smoothstep(.73,1.48,length(q*vec2(.41,.89)));
 	float molhe = (1.-smoothstep(1.33,2.76,abs(p.x+10.+dobra.x*.31)))*(1.-smoothstep(18.9,20.36,p.y));
 	float muro = (1.-smoothstep(5.,7.14,p.y+.53*dobra.x))*(1.-smoothstep(17.,18.5,abs(p.x)));

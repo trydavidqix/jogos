@@ -23,6 +23,8 @@ var barco: Node3D = null
 var camera: Camera3D = null
 var destino: Vector3 = Vector3.ZERO
 var ativo: bool = true
+## As dicas so contam depois de o barco andar
+var dicas_ligadas: bool = true
 var aparelho_atual: int = APARELHO_TECLADO
 
 var _mapa_antes: bool = false
@@ -282,7 +284,7 @@ func _sincronizar_luz_lanterna() -> void:
 
 
 func _atualizar_dicas(dt: float) -> void:
-	if not _esta_no_barco():
+	if not dicas_ligadas or not _esta_no_barco() or (carta != null and carta.aberta):
 		return
 	_tempo_navegando += dt
 

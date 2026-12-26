@@ -32,9 +32,9 @@ const COR_FERRO: String = "353343"
 const COR_VIDRO: String = "f7fdff"
 
 @export var destino: Vector3 = Vector3(0.0, 0.0, -200.0)
-@export var deslocamento_canto: Vector2 = Vector2(0.72, -0.56) # NDC [-1..1], toda dentro da tela
+@export var deslocamento_canto: Vector2 = Vector2(0.68, -0.52) # NDC [-1..1], toda dentro da tela
 @export var distancia_camera: float = 0.88
-@export var fracao_altura_tela: float = 0.278 # ~300 px em 1080p
+@export var fracao_altura_tela: float = 0.235 # ~300 px em 1080p
 @export var mostrar_na_camera: bool = true
 
 var barco: Node3D = null

@@ -27,6 +27,8 @@ const _Jogador := preload("res://jogador/jogador.gd")
 @export var velocidade_controle: float = 2.4
 @export var atraso_alinhar: float = 2.0
 @export var velocidade_alinhar: float = 1.8
+## Descanso um pouco de lado, para a vela nao tapar quem vai ao leme
+@export var angulo_extra: float = 0.0
 
 @export_group("Colisao")
 @export var margem_parede: float = 0.12
@@ -185,7 +187,7 @@ func _girar(delta_rad: Vector2) -> void:
 func _obter_angulo_costas() -> float:
 	if alvo is _Jogador:
 		return (alvo as _Jogador).angulo_frente
-	return alvo.global_rotation.y
+	return alvo.global_rotation.y + angulo_extra
 
 
 func _velocidade_alvo() -> float:
