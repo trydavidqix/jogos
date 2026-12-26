@@ -374,10 +374,12 @@ func _encher_penhascos() -> void:
 		for v: Vector3 in verts:
 			centro += v
 		centro /= float(verts.size())
-		var teto: float = y_max - 0.18
+		# O miolo atravessa a altura do nado, senao o menino fica no oco da pedra.
+		# O topo fica dentro da pedra, abaixo do chao que se anda.
+		var teto: float = minf(y_max - 0.55, 0.72)
 		var miolo := PackedVector3Array()
 		for v2: Vector3 in verts:
-			var p: Vector3 = centro + (v2 - centro) * 0.96
+			var p: Vector3 = centro + (v2 - centro) * 0.78
 			p.y = minf(v2.y, teto)
 			miolo.append(p)
 			miolo.append(Vector3(p.x, y_min - 0.04, p.z))
@@ -452,19 +454,137 @@ func _colisao_volume_sob_ilha() -> void:
 				y = minf(y, OBRA.ATRACADOURO_Y - 0.06)
 			altos.append(Vector3(x, y, z))
 	var n_prismas: int = 0
+	var usado := {}
 	for j: int in range(nz):
 		for i: int in range(nx):
-			var a: Vector3 = altos[j * (nx + 1) + i]
-			var b: Vector3 = altos[j * (nx + 1) + i + 1]
-			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
-			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
-			if not _colisao_celula_cheia(a.y, b.y, d.y, c.y):
+			if usado.has(j * nx + i):
 				continue
-			# Dois prismas, mesma diagonal da pele, topo abaixo do chao andado.
-			n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
-			n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
+			if not _celula_cheia_em(altos, nx, i, j):
+				continue
+			# Bloco unico debaixo do chao alto: a junta de muitos prismas prendia o menino.
+			var i1: int = i
+			var j1: int = j
+			if _celula_alta_em(altos, nx, i, j):
+				while i1 + 1 < nx and not usado.has(j * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j):
+					i1 += 1
+				var cresce := true
+				while cresce and j1 + 1 < nz:
+					for ii: int in range(i, i1 + 1):
+						if usado.has((j1 + 1) * nx + ii) or not _celula_alta_em(altos, nx, ii, j1 + 1):
+							cresce = false
+							break
+					if cresce:
+						j1 += 1
+			for jj: int in range(j, j1 + 1):
+				for ii2: int in range(i, i1 + 1):
+					usado[jj * nx + ii2] = true
+			if i1 > i or j1 > j:
+				n_prismas += _prisma_bloco(corpo, altos, nx, i, j, i1, j1, fundo)
+			else:
+				var a: Vector3 = altos[j * (nx + 1) + i]
+				var b: Vector3 = altos[j * (nx + 1) + i + 1]
+				var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+				var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+				n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
+				n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
+	_tirar_prisma_coberto(corpo)
 	if n_prismas == 0:
 		corpo.queue_free()
+
+func _tirar_prisma_coberto(corpo: StaticBody3D) -> void:
+	# Prisma em cima do bloco prendia o menino na junta. O bloco ja fecha esse miolo.
+	var blocos: Array[Rect2] = []
+	for c: Node in corpo.get_children():
+		var forma := (c as CollisionShape3D).shape as ConvexPolygonShape3D
+		if forma == null or forma.points.size() != 8:
+			continue
+		blocos.append(_retangulo_xz(forma))
+	for c2: Node in corpo.get_children():
+		var col := c2 as CollisionShape3D
+		var prisma := col.shape as ConvexPolygonShape3D
+		if prisma == null or prisma.points.size() == 8:
+			continue
+		var caixa := _retangulo_xz(prisma)
+		var meio := caixa.get_center()
+		var coberto := false
+		for bloco: Rect2 in blocos:
+			if bloco.has_point(meio):
+				corpo.remove_child(col)
+				col.free()
+				coberto = true
+				break
+		if coberto:
+			continue
+		# Encosta o prisma para dentro, para a capsula no bloco nao ficar presa na junta.
+		for bloco2: Rect2 in blocos:
+			if bloco2.grow(0.03).intersects(caixa):
+				_encolher_prisma(prisma, 0.28)
+				break
+
+func _encolher_prisma(forma: ConvexPolygonShape3D, folga: float) -> void:
+	var meio := Vector3.ZERO
+	for p: Vector3 in forma.points:
+		meio += p
+	meio /= float(forma.points.size())
+	var novos := PackedVector3Array()
+	for p2: Vector3 in forma.points:
+		var d := Vector3(p2.x - meio.x, 0.0, p2.z - meio.z)
+		if d.length() > folga:
+			novos.append(p2 - d.normalized() * folga)
+		else:
+			novos.append(p2)
+	forma.points = novos
+
+func _retangulo_xz(forma: ConvexPolygonShape3D) -> Rect2:
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for p: Vector3 in forma.points:
+		mn = mn.min(Vector2(p.x, p.z))
+		mx = mx.max(Vector2(p.x, p.z))
+	return Rect2(mn, mx - mn)
+
+func _celula_cheia_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
+	var a: Vector3 = altos[j * (nx + 1) + i]
+	var b: Vector3 = altos[j * (nx + 1) + i + 1]
+	var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+	var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+	return _colisao_celula_cheia(a.y, b.y, d.y, c.y)
+
+func _celula_alta_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
+	# So junta celula cujo chao inteiro fica acima da cabeca de quem nada.
+	var a: Vector3 = altos[j * (nx + 1) + i]
+	var b: Vector3 = altos[j * (nx + 1) + i + 1]
+	var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+	var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+	return minf(minf(a.y, b.y), minf(c.y, d.y)) >= 0.72
+
+func _prisma_bloco(corpo: StaticBody3D, altos: PackedVector3Array, nx: int, i0: int, j0: int, i1: int, j1: int, fundo: float) -> int:
+	var a: Vector3 = altos[j0 * (nx + 1) + i0]
+	var b: Vector3 = altos[j0 * (nx + 1) + i1 + 1]
+	var c: Vector3 = altos[(j1 + 1) * (nx + 1) + i1 + 1]
+	var d: Vector3 = altos[(j1 + 1) * (nx + 1) + i0]
+	var ymin: float = a.y
+	for j: int in range(j0, j1 + 2):
+		for i: int in range(i0, i1 + 2):
+			ymin = minf(ymin, altos[j * (nx + 1) + i].y)
+	# Topo chato abaixo do ponto mais baixo do bloco, sem folga para fora da celula.
+	var topo: float = ymin - 0.10
+	var pts := PackedVector3Array([
+		Vector3(a.x, topo, a.z),
+		Vector3(b.x, topo, b.z),
+		Vector3(c.x, topo, c.z),
+		Vector3(d.x, topo, d.z),
+		Vector3(a.x, fundo, a.z),
+		Vector3(b.x, fundo, b.z),
+		Vector3(c.x, fundo, c.z),
+		Vector3(d.x, fundo, d.z),
+	])
+	var forma := ConvexPolygonShape3D.new()
+	forma.points = pts
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	corpo.add_child(col)
+	return 1
 
 func _prisma_triangulo(corpo: StaticBody3D, a: Vector3, b: Vector3, c: Vector3, fundo: float) -> int:
 	var pts := PackedVector3Array([
