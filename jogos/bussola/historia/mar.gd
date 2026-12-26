@@ -20,6 +20,11 @@ var camera := preload("res://jogador/camera.gd").new()
 var farol: Node3D
 var modo := "espera"  ## espera, vela, rumo, luz, fim
 var _avo: Node3D
+var alvo := FAROL       ## onde esta viagem acaba
+var saida := SAIDA
+var avista := 220.0     ## a que distancia se ve o destino
+var perto := 40.0
+var cidade := false     ## segunda viagem, de dia, para a cidade portuaria
 var _poses: Array[PoseAlvo] = []
 ## O mar troca de material com a hora do dia: usar sempre o que esta posto
 var _agua: ShaderMaterial:
@@ -65,10 +70,27 @@ func comecar() -> void:
 	modo = "vela"; _posa(); objetivo()
 
 
+## Segunda viagem: sai de novo com a vela em baixo, ecra ja escuro
+func retoma(de: Vector3, para: Vector3) -> void:
+	cidade = true; saida = de; alvo = para; avista = 170.0; perto = 46.0
+	barco.definir_vela(0); barco.global_position = de; var d := para - de; barco._guinada = atan2(-d.x, -d.z); barco.rotation = Vector3(0, barco._guinada, 0); barco.velocidade_plana = 0.0; barco.velocity = Vector3.ZERO; barco.reset_physics_interpolation()
+	for quem: CharacterBody3D in [vila.menino, vila.mico]:
+		quem.show(); quem.velocity = Vector3.ZERO; quem.set_physics_process(false); quem.collision_layer = 0
+		var corpo: ModeloPersonagem = quem.find_children("*", "ModeloPersonagem", true, false)[0]; var pose := PoseAlvo.new()
+		pose.alvo = SENTADO if quem == vila.menino else VIGIA; pose.peso = 1.0; corpo.esqueleto.add_child(pose); _poses.append(pose)
+	barco.embarcar(vila.menino); vila.mico.collision_mask = 0; barco.set_physics_process(true)
+	rumo.process_mode = Node.PROCESS_MODE_INHERIT
+	for c: Node in rumo.get_children(): if c is CanvasLayer or c is CanvasItem or c is Node3D: c.show()
+	rumo.bussola.show(); rumo.lanterna.hide(); rumo.dicas_ligadas = false
+	var ilhas: Array = rumo.carta.ilhas.duplicate(); ilhas.append({"pos": Vector2(para.x - 190.0, para.z - 90.0), "raio": 26.0, "tipo": &"vila", "nome": "Porto"}); rumo.carta.ilhas = ilhas
+	camera.set_physics_process(true); camera.set_process_unhandled_input(true); camera._guinada = barco._guinada - .5; camera.teletransportar(); camera.camera.current = true
+	modo = "vela"; _posa(); objetivo()
+
+
 ## Um plano calmo da ilha, com o barco a deslizar para o atracadouro
 func _chega() -> void:
 	var c := Camera3D.new(); add_child(c); rumo.bussola.hide()
-	var olha := (FAROL + Vector3(0, 9.5, 0)); var de := barco.position + (barco.position - FAROL).normalized() * 9.0 + Vector3(5.5, 2.2, 0)
+	var olha := (alvo + Vector3(0, 9.5, 0)); var de := barco.position + (barco.position - alvo).normalized() * 9.0 + Vector3(5.5, 2.2, 0)
 	c.fov = 58.0; c.global_position = de; c.look_at(olha); c.current = true
 	create_tween().tween_property(c, "global_position", de + Vector3(-2.5, 1.4, 3.0), 7.0).set_trans(Tween.TRANS_SINE)
 
@@ -123,7 +145,7 @@ func objetivo() -> void:
 	match modo:
 		"vela": tela.objetivo("Suba a vela: %s" % ("analógico para a frente" if not Input.get_connected_joypads().is_empty() else "W ou seta para cima"))
 		"rumo": tela.objetivo("Siga para onde a agulha vermelha aponta")
-		"luz": tela.objetivo("Vá até a luz")
+		"luz": tela.objetivo("Vá até o porto" if cidade else "Vá até a luz")
 		_: tela.objetivo("")
 
 
@@ -148,10 +170,10 @@ func _physics_process(dt: float) -> void:
 	if _agua: _agua.set_shader_parameter("amarra", Vector2(barco.position.x, barco.position.z)); _agua.set_shader_parameter("giro_amarra", barco.rotation.y + PI * .5)
 	_aviso -= dt; var p := barco.position; var para := REINO - p; para.y = 0
 	if modo == "vela" and barco.posicao_vela > 0: modo = "rumo"; rumo.dicas_ligadas = true; objetivo()
-	var meio := lerpf(SAIDA.x, REINO.x, clampf((p.z - SAIDA.z) / (REINO.z - SAIDA.z), 0, 1))
-	if p.z < SAIDA.z - 14.0 or absf(p.x - meio) > LARGURA or p.z > FAROL.z + 130.0:
-		var alvo := FAROL - p; barco._guinada = lerp_angle(barco._guinada, atan2(-alvo.x, -alvo.z), 1.0 - exp(-1.6 * dt))
-		if _aviso <= 0.0: _aviso = 9.0; _diz("Mico", "Por aí não! Olha a agulha." if modo != "luz" else "A luz ficou para trás!")
-	var falta := Vector2(p.x - FAROL.x, p.z - FAROL.z).length()
-	if modo == "rumo" and falta < 220.0 and not _falando: modo = "luz"; objetivo(); viu_a_luz.emit(); _diz("Mico", "Olha! Uma luz lá na frente!")
-	elif modo == "luz" and falta < 40.0: modo = "fim"; objetivo(); barco.definir_vela(0); _chega(); chegou.emit()
+	var fim_x := alvo.x if cidade else REINO.x; var fim_z := alvo.z if cidade else REINO.z; var meio := lerpf(saida.x, fim_x, clampf((p.z - saida.z) / (fim_z - saida.z), 0, 1))
+	if p.z < saida.z - 14.0 or absf(p.x - meio) > (110.0 if cidade else LARGURA) or p.z > alvo.z + (-20.0 if cidade else 130.0):
+		var la := alvo - p; barco._guinada = lerp_angle(barco._guinada, atan2(-la.x, -la.z), 1.0 - exp(-1.6 * dt))
+		if _aviso <= 0.0: _aviso = 9.0; _diz("Mico", "Por aí não! Olha a agulha." if modo != "luz" else ("A cidade é para lá!" if cidade else "A luz ficou para trás!"))
+	var falta := Vector2(p.x - alvo.x, p.z - alvo.z).length()
+	if modo == "rumo" and falta < avista and not _falando: modo = "luz"; objetivo(); viu_a_luz.emit(); _diz("Mico", "Terra à vista! Uma cidade inteira!" if cidade else "Olha! Uma luz lá na frente!")
+	elif modo == "luz" and falta < perto: modo = "fim"; objetivo(); barco.definir_vela(0); _chega(); chegou.emit()

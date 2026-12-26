@@ -29,6 +29,8 @@ var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
 var mar: Node3D  ## a travessia ate ao farol
 var ilha: Node3D  ## o barco abandonado e o farol
 var peixe: Node3D  ## o medalhao e o fundo do mar
+var porto_novo: Node3D  ## a cidade portuaria
+const Chegada := preload("res://historia/chegada.gd")
 var manha: Node3D  ## acordar, pescar e comer no barco
 var noite: Node3D  ## a escada, o livro, a fuga e o barco
 var bagunca: Node3D
@@ -232,7 +234,7 @@ func _na_taverna(nome: StringName) -> void:
 func _anoitece() -> void:
 	noite = preload("res://historia/noite.gd").new(); noite.name = "Noite"; noite.historia = self; add_child(noite)
 	mar = preload("res://historia/mar.gd").new(); mar.name = "Travessia"; mar.historia = self; add_child(mar)
-	if noite.completa() and mar.completa(): noite.partiu.connect(_zarpa); mar.chegou.connect(_avista); noite.anoitecer()
+	if noite.completa() and mar.completa(): noite.partiu.connect(_zarpa); mar.chegou.connect(_avista, CONNECT_ONE_SHOT); noite.anoitecer()
 	else: noite.queue_free(); noite = null; mar.queue_free(); mar = null
 
 
@@ -257,7 +259,19 @@ func _amanhece() -> void:
 ## Depois de comer, o medalhao brilha: a primeira transformacao
 func _mergulha() -> void:
 	peixe = preload("res://historia/transforma.gd").new(); peixe.name = "Transforma"; peixe.historia = self; peixe.mar = mar; peixe.manha = manha; add_child(peixe)
-	peixe.voltou.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; tela.diz("", "( Continua... )")); peixe.comecar()
+	peixe.voltou.connect(_segue_viagem); peixe.comecar()
+
+
+## De volta ao rumo: a agulha leva a uma cidade portuaria
+func _segue_viagem() -> void:
+	await tela.escurece(1.0, 1.6).finished
+	if not Chegada.completa(): _continua(); return
+	peixe.set_physics_process(false); peixe.set_process(false); peixe.convite.hide(); peixe._claro.hide()
+	porto_novo = Chegada.new(); porto_novo.name = "Chegada"; porto_novo.historia = self; porto_novo.mar = mar; porto_novo.manha = manha; add_child(porto_novo)
+	porto_novo.achou_ferraria.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; _continua()); porto_novo.comecar()
+
+
+func _continua() -> void: tela.diz("", "( Continua... )")
 
 
 func _depois_da_festa() -> void:
