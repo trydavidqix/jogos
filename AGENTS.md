@@ -1,6 +1,6 @@
 # Estúdio de jogos 3D para navegador
 
-Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção: o Grok faz iPhone e iPad em `jogos/ios`, no ramo `grok-ios` (`GROK.md`). Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
+Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção: o Grok faz iPhone e iPad da Bússola das Marés, no ramo `grok-ios` (`GROK.md`). Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
 
 ## Como trabalhar
 1. **Fazer só o que foi pedido.** Uma ideia ou defeito fora do pedido vira uma sugestão de uma linha no fim, não trabalho feito.
@@ -9,7 +9,8 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 4. **Mostrar, não relatar.** Em mudanças visuais, imagens do resultado e um resumo curto: o que mudou, o que foi testado e o que falta. Nunca dizer que passou um teste que não correu.
 
 ## Projetos
-- `jogos/navegador`: **o jogo em curso**, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
+- `jogos/bussola`: **o jogo atual** desde 2026-12-26, "Bússola das Marés" (Godot 4.8; PC, Android e iPhone). Ler o `README.md` dele. Ramo `bussola-das-mares`, pedido pelo David além dos cinco. O roteiro e o nome do protagonista são privados: nunca no Git.
+- `jogos/navegador`: parado desde 2026-12-26, guardar, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
 - `jogos/base3d`: modelo Godot, em pausa. Guardar.
 - `jogos/ilhas-do-sopro`: jogo Godot em pausa (`DESIGN.md`). Guardar.
 

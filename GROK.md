@@ -1,25 +1,25 @@
-# Instruções para o Grok: modo telemóvel
+# Instruções para o Grok: iPhone e iPad
 
-O David pediu que o Grok faça as atualizações do jogo para iPhone e iPad. Responder em português do Brasil. Ler também `AGENTS.md` (regras comuns) e `jogos/navegador/PLANO.md`, secção 11.
+O David pediu que o Grok faça a versão de iPhone e iPad. Responder em português do Brasil. Ler também `AGENTS.md` e `jogos/bussola/README.md`.
+
+O jogo atual é **"Bússola das Marés"** (`jogos/bussola`, Godot 4.8). O jogo de navegador e `jogos/ios` ficam guardados: não apagar nem continuar.
 
 ## Onde trabalhar
-- Ramo: `grok-ios`. Pasta: `jogos/ios`. Pull request: o que já está aberto a partir desse ramo.
-- Antes de começar: `git fetch` e `git merge origin/main`. O ramo está atrasado: faltam-lhe as fases 1 a 5 e o nome novo.
-- Não mudar `jogos/navegador`: pertence ao Claude, ao Codex e ao Antigravity. Se for preciso mudar lá alguma coisa, escrever o pedido na descrição do pull request.
-- Commits pequenos com o prefixo `ios:` e envio frequente, para nada ficar preso no computador. Nunca `push --force`, nunca apagar ramos. Quem junta em `main` é o Claude ou o David.
+- O jogo de PC está no ramo `bussola-das-mares`. É do Claude: ler dele, nunca enviar para ele.
+- O Grok trabalha no ramo `grok-ios`. Antes de cada sessão: `git fetch` e `git merge origin/bussola-das-mares`.
+- Não mudar `historia/`, `mundo/`, `personagens/` nem o visual: se for preciso, escrever o pedido na descrição do pull request. O que é só de celular fica em `jogos/bussola/celular/` (pasta nova) e nas opções `.mobile` e `.ios` de `project.godot`.
+- Commits pequenos com o prefixo `ios:`. Nunca `push --force`, nunca apagar ramos.
 
 ## O que fazer
-1. **Nome.** No que o jogador vê, o jogo chama-se "O Segredo das Oito Ilhas". "Mar de Âmbar" é só o nome do mar na história. Não acrescentar dados pessoais. Não renomear o projeto Xcode sem necessidade.
-2. **Abrir as fases.** Além de `mundo.html`, dar acesso a `fase1.html` até `fase5.html`, com um ecrã simples de escolha.
-3. **Controles de toque definitivos**, no lugar dos provisórios de `web/toque.js`. Referência de composição: https://x.com/nuvolore/status/2135807630560158092
-   - alavanca redonda em baixo à esquerda; arrastar no lado direito roda a câmera
-   - botões redondos em baixo à direita: saltar, correr, interagir e a ação da fase
-   - atalhos de itens em baixo ao centro
-   - vida e nível em cima à esquerda; minimapa redondo em cima à direita, com a missão por baixo
-   - mostrar só os botões que a fase usa; respeitar as margens seguras; alvos com pelo menos 44 pontos
-4. **Desempenho.** Medir em iPhone e iPad e baixar resolução, sombras e reflexos até ficar fluido, sem mudar o visual aprovado no PC.
+1. **Abrir e jogar** o projeto no Godot 4.8 (primeiro importar) e criar a exportação de iOS. Chaves, equipe e perfis de assinatura ficam fora do Git.
+2. **Controles de toque**: alavanca em baixo à esquerda, câmera a arrastar no lado direito, botões em baixo à direita (pular, correr, agir, trocar menino/mico) só quando a cena os usa. Enviar as mesmas ações que `jogador/entradas.gd` já lê. Alvos com pelo menos 44 pontos e margens seguras respeitadas.
+3. **Avisos de botão**: no toque, mostrar o botão da tela em vez de tecla ou controle.
+4. **Desempenho**: o PC usa Forward+ e o celular o renderizador Mobile. Medir num aparelho e baixar resolução, sombras, vegetação e malha do mar até 30 quadros por segundo no médio e 60 no bom, sem mudar o visual.
 
-A referência serve para a disposição e a sensação de jogo. Ícones, nomes, desenhos e sons são originais: nada é copiado.
+## Estado do jogo
+- Jogável do começo: abertura, vila, pesca, festa, volta para casa e oficina.
+- Pronto por partes, ainda não ligado do começo ao fim: noite, travessia, farol, barco, recife, cidade, ferraria, preparativos e baleia. Cada parte tem o seu teste em `jogos/bussola/testes/`. Faltam peças e estas partes ainda vão mudar: começar pela vila.
+- Nenhuma parte foi medida num celular.
 
 ## Como entregar
-Compilar, jogar cada fase no simulador e, se houver, num aparelho. Na descrição do pull request: imagens, o que foi testado, os números de desempenho e o que falta. Nunca dizer que passou um teste que não correu. Sem chaves, senhas nem perfis de assinatura no Git.
+Pull request de `grok-ios` com imagens, aparelho usado, quadros por segundo medidos e o que falta. Nunca dizer que passou um teste que não correu. Nada de dados pessoais, chaves ou senhas. O roteiro é privado e não está no repositório: não inventar história.

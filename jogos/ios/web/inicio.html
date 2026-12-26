@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>O Segredo das Oito Ilhas</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #10262c;
+    color: #f6e6c0;
+    font: 600 16px/1.35 system-ui, sans-serif;
+  }
+  body {
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 18px)
+      calc(env(safe-area-inset-right, 0px) + 22px)
+      calc(env(safe-area-inset-bottom, 0px) + 18px)
+      calc(env(safe-area-inset-left, 0px) + 22px);
+  }
+  header { margin-bottom: 16px; }
+  small { color: #e8a94a; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+  h1 { margin: 4px 0 0; font: italic 500 clamp(26px, 4vw, 40px)/1.1 Georgia, serif; }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 64px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #1a3c42;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid #ffe6a055;
+  }
+  a span { color: #c5d2c4; font-weight: 500; font-size: 13px; }
+  a:active { background: #245860; }
+</style>
+</head>
+<body>
+  <header>
+    <small>Escolha</small>
+    <h1>O Segredo das Oito Ilhas</h1>
+  </header>
+  <nav aria-label="Fases">
+    <a href="mundo.html?leve"><strong>Arquipélago</strong><span>Travessia livre</span></a>
+    <a href="fase1.html"><strong>Fase 1</strong><span>Porto das Velas</span></a>
+    <a href="fase2.html"><strong>Fase 2</strong><span>Bosque de Âmbar</span></a>
+    <a href="fase3.html"><strong>Fase 3</strong><span>Catedral de Nácar</span></a>
+    <a href="fase4.html"><strong>Fase 4</strong><span>Alto do Moinho</span></a>
+    <a href="fase5.html"><strong>Fase 5</strong><span>Forte da Ressaca</span></a>
+    <a href="fase6.html"><strong>Fase 6</strong><span>Reino de Valdora</span></a>
+    <a href="fase7.html"><strong>Fase 7</strong><span>Floresta dos Antigos</span></a>
+  </nav>
+</body>
+</html>
