@@ -357,6 +357,7 @@ func _encher_penhascos() -> void:
 		grupos[raiz] = lista
 	var corpo := _novo_corpo("ColisaoPenhascosCheios")
 	corpo.global_transform = mi.global_transform
+	var n_cheio := 0
 	for raiz2: String in grupos:
 		var verts: PackedVector3Array = grupos[raiz2]
 		if verts.size() < 8:
@@ -376,10 +377,12 @@ func _encher_penhascos() -> void:
 		centro /= float(verts.size())
 		# O miolo atravessa a altura do nado, senao o menino fica no oco da pedra.
 		# O topo fica dentro da pedra, abaixo do chao que se anda.
-		var teto: float = minf(y_max - 0.55, 0.72)
+		var teto: float = minf(y_max - 0.50, 0.88)
+		# A pedra pequena do bolso leste precisa de miolo um pouco maior para o menino sair.
+		var escala: float = 0.99 if centro.x > 20.0 and centro.z < 1.0 and centro.z > -5.0 else 0.93
 		var miolo := PackedVector3Array()
 		for v2: Vector3 in verts:
-			var p: Vector3 = centro + (v2 - centro) * 0.78
+			var p: Vector3 = centro + (v2 - centro) * escala
 			p.y = minf(v2.y, teto)
 			miolo.append(p)
 			miolo.append(Vector3(p.x, y_min - 0.04, p.z))
@@ -389,7 +392,13 @@ func _encher_penhascos() -> void:
 		forma.points = miolo
 		var col := CollisionShape3D.new()
 		col.shape = forma
-		corpo.add_child(col)
+		# Um corpo por pedra: varias pedras no mesmo corpo prendiam o menino no bolso.
+		var corpo_pedra := _novo_corpo("ColisaoPenhascoCheio_%d" % n_cheio)
+		corpo_pedra.global_transform = mi.global_transform
+		corpo_pedra.add_child(col)
+		n_cheio += 1
+	if corpo.get_child_count() == 0:
+		corpo.queue_free()
 
 func _raiz_id(pai: Dictionary, a: String) -> String:
 	var x: String = a
@@ -455,41 +464,73 @@ func _colisao_volume_sob_ilha() -> void:
 			altos.append(Vector3(x, y, z))
 	var n_prismas: int = 0
 	var usado := {}
+	# Primeiro os maiores retangulos altos, para o bloco do cais nao ficar numa tira estreita.
+	while true:
+		var melhor := _maior_retangulo_alto(altos, usado, nx, nz)
+		if melhor.is_empty():
+			break
+		var i0: int = melhor[0]
+		var j0: int = melhor[1]
+		var i1: int = melhor[2]
+		var j1: int = melhor[3]
+		for jj: int in range(j0, j1 + 1):
+			for ii: int in range(i0, i1 + 1):
+				usado[jj * nx + ii] = true
+		n_prismas += _prisma_bloco(corpo, altos, nx, i0, j0, i1, j1, fundo)
 	for j: int in range(nz):
 		for i: int in range(nx):
 			if usado.has(j * nx + i):
 				continue
 			if not _celula_cheia_em(altos, nx, i, j):
 				continue
-			# Bloco unico debaixo do chao alto: a junta de muitos prismas prendia o menino.
-			var i1: int = i
-			var j1: int = j
-			if _celula_alta_em(altos, nx, i, j):
-				while i1 + 1 < nx and not usado.has(j * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j):
-					i1 += 1
-				var cresce := true
-				while cresce and j1 + 1 < nz:
-					for ii: int in range(i, i1 + 1):
-						if usado.has((j1 + 1) * nx + ii) or not _celula_alta_em(altos, nx, ii, j1 + 1):
-							cresce = false
-							break
-					if cresce:
-						j1 += 1
-			for jj: int in range(j, j1 + 1):
-				for ii2: int in range(i, i1 + 1):
-					usado[jj * nx + ii2] = true
-			if i1 > i or j1 > j:
-				n_prismas += _prisma_bloco(corpo, altos, nx, i, j, i1, j1, fundo)
-			else:
-				var a: Vector3 = altos[j * (nx + 1) + i]
-				var b: Vector3 = altos[j * (nx + 1) + i + 1]
-				var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
-				var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
-				n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
-				n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
+			var a: Vector3 = altos[j * (nx + 1) + i]
+			var b: Vector3 = altos[j * (nx + 1) + i + 1]
+			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+			n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
+			n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
 	_tirar_prisma_coberto(corpo)
+	var formas: Array[CollisionShape3D] = []
+	for c: Node in corpo.get_children():
+		if c is CollisionShape3D:
+			formas.append(c as CollisionShape3D)
+	for col: CollisionShape3D in formas:
+		var novo := StaticBody3D.new()
+		novo.collision_layer = corpo.collision_layer
+		novo.collision_mask = 0
+		add_child(novo)
+		novo.global_transform = corpo.global_transform
+		corpo.remove_child(col)
+		novo.add_child(col)
+	_fechar_cavidade_cais()
 	if n_prismas == 0:
 		corpo.queue_free()
+
+func _fechar_cavidade_cais() -> void:
+	# A junta do bloco com os prismas prendia o menino debaixo da margem do cais.
+	# Um solido a mais, com a face virada para a bacia, empurra-o para a agua.
+	# As formas antigas ficam: tira-las voltava a prender o bolso do penhasco.
+	# Face da bacia um pouco para dentro da linha em que o nado ja sai.
+	var borda: Array[Vector2] = [
+		Vector2(7.40, 9.85),
+		Vector2(14.00, 9.85),
+		Vector2(14.00, 12.20),
+		Vector2(8.70, 12.20),
+		Vector2(8.25, 11.82),
+		Vector2(7.85, 11.42),
+		Vector2(7.40, 11.18),
+	]
+	var pts := PackedVector3Array()
+	for v: Vector2 in borda:
+		var topo: float = OBRA.relevo_ilha(v.x, v.y) - 0.12
+		pts.append(Vector3(v.x, topo, v.y))
+		pts.append(Vector3(v.x, -3.55, v.y))
+	var corpo_novo := _novo_corpo("ColisaoCavidadeCais")
+	var forma2 := ConvexPolygonShape3D.new()
+	forma2.points = pts
+	var no := CollisionShape3D.new()
+	no.shape = forma2
+	corpo_novo.add_child(no)
 
 func _tirar_prisma_coberto(corpo: StaticBody3D) -> void:
 	# Prisma em cima do bloco prendia o menino na junta. O bloco ja fecha esse miolo.
@@ -515,25 +556,6 @@ func _tirar_prisma_coberto(corpo: StaticBody3D) -> void:
 				break
 		if coberto:
 			continue
-		# Encosta o prisma para dentro, para a capsula no bloco nao ficar presa na junta.
-		for bloco2: Rect2 in blocos:
-			if bloco2.grow(0.03).intersects(caixa):
-				_encolher_prisma(prisma, 0.28)
-				break
-
-func _encolher_prisma(forma: ConvexPolygonShape3D, folga: float) -> void:
-	var meio := Vector3.ZERO
-	for p: Vector3 in forma.points:
-		meio += p
-	meio /= float(forma.points.size())
-	var novos := PackedVector3Array()
-	for p2: Vector3 in forma.points:
-		var d := Vector3(p2.x - meio.x, 0.0, p2.z - meio.z)
-		if d.length() > folga:
-			novos.append(p2 - d.normalized() * folga)
-		else:
-			novos.append(p2)
-	forma.points = novos
 
 func _retangulo_xz(forma: ConvexPolygonShape3D) -> Rect2:
 	var mn := Vector2(INF, INF)
@@ -549,6 +571,36 @@ func _celula_cheia_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> boo
 	var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
 	var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
 	return _colisao_celula_cheia(a.y, b.y, d.y, c.y)
+
+func _maior_retangulo_alto(altos: PackedVector3Array, usado: Dictionary, nx: int, nz: int) -> Array:
+	var melhor: Array = []
+	var melhor_n: int = 1
+	for j0: int in range(nz):
+		for i0: int in range(nx):
+			if usado.has(j0 * nx + i0) or not _celula_alta_em(altos, nx, i0, j0):
+				continue
+			var i1: int = i0
+			while i1 + 1 < nx and not usado.has(j0 * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j0):
+				i1 += 1
+			var j1: int = j0
+			var largura: int = i1 - i0 + 1
+			while j1 + 1 < nz:
+				var cabe := true
+				var lim: int = i0
+				while lim <= i1:
+					if usado.has((j1 + 1) * nx + lim) or not _celula_alta_em(altos, nx, lim, j1 + 1):
+						cabe = false
+						break
+					lim += 1
+				if not cabe:
+					break
+				j1 += 1
+			# Encolhe a largura se uma linha de baixo for mais curta: ja paramos ao falhar.
+			var n: int = largura * (j1 - j0 + 1)
+			if n > melhor_n:
+				melhor_n = n
+				melhor = [i0, j0, i1, j1]
+	return melhor
 
 func _celula_alta_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
 	# So junta celula cujo chao inteiro fica acima da cabeca de quem nada.
