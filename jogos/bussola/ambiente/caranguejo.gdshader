@@ -17,7 +17,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = pow(COLOR.rgb, vec3(2.2)) * tinta_hora;  // cores da malha estao em sRGB
+	ALBEDO = pow(clamp(COLOR.rgb, vec3(0.0), vec3(1.0)), vec3(2.2)) * tinta_hora;  // cores da malha estao em sRGB
 	ROUGHNESS = 0.85;
 }
 

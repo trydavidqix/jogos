@@ -8,6 +8,7 @@ const PALAVRAS:={"servir":"Vamos à mesa!", "panela":"Ponha o peixe aqui", "mexe
 var acao:Rect2
 var pular:Rect2
 var festa
+var palavras:=PALAVRAS.duplicate()
 var fonte:=FontVariation.new()
 var meio:="F"
 var pedido:=false
@@ -98,7 +99,7 @@ func _draw() -> void:
 	var tag:=Rect2(centro-Vector2(239,48),Vector2(478,96))
 	_fundo(tag,MAR,PAPEL)
 	_desenho(id,centro-Vector2(190,0))
-	_letra(PALAVRAS[id],Rect2(centro-Vector2(149,48),Vector2(300,96)),28,PAPEL)
+	_letra(palavras[id],Rect2(centro-Vector2(149,48),Vector2(300,96)),28,PAPEL)
 	if id!="pronto":
 		acao=tag
 		var botao:=Rect2(centro+Vector2(156,-31),Vector2(62,62))
