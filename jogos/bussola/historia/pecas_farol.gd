@@ -73,7 +73,7 @@ func rasto(pontos: Array, chao: Callable) -> Node3D:
 
 
 ## Cama de pano na popa: colchao de vela dobrada, travesseiro enrolado e a lona por cima dos dois ate ao peito.
-func cama() -> Node3D:
+func cama(vazia := false) -> Node3D:
 	var n := Node3D.new(); n.name = "Cama"; const NX := 26; const NZ := 20
 	camada = 6
 	caixa(Vector3(0, -.07, 0), Vector3(1.12, .12, 1.5), "b98f5e", .04); caixa(Vector3(0, .0, .02), Vector3(1.06, .06, 1.42), "d8bd8c", .03)
@@ -82,6 +82,17 @@ func cama() -> Node3D:
 		var x := (i / float(NX) - .5) * 1.24; var v := j / float(NZ); var z := lerpf(-.84, .2, v)
 		var menino := .30 * exp(-pow(absf(x - .24) / .25, 3.0)) * smoothstep(-.86, -.66, z); var mico := .24 * exp(-pow(absf(x + .36) / .19, 3.0)) * smoothstep(-.3, -.12, z)
 		var beira := smoothstep(.565, .62, absf(x)) * .16
-		return Vector3(x, .055 + maxf(menino, mico) - beira + .012 * sin(x * 9.0 + z * 6.0) + .01 * sin(z * 14.0 + x * 4.0), z)
+		return Vector3(x, .055 + maxf(menino, mico) * (.12 if vazia else 1.0) - beira + .012 * sin(x * 9.0 + z * 6.0) + .01 * sin(z * 14.0 + x * 4.0), z)
 	for i in NX: for j in NZ: face([ponto.call(i, j), ponto.call(i, j + 1), ponto.call(i + 1, j + 1), ponto.call(i + 1, j)], "3f6d92" if j >= NZ - 3 else "5b8bb0", Y)
 	camada = -1; juntar(n, "Peca"); return n
+
+
+## Caixote de ripas, assente no chao
+func caixote(m: Vector3) -> Node3D:
+	var n := Node3D.new(); n.name = "Caixote"
+	for i in 3:
+		var y := m.y * (i + .5) / 3.0; var h := m.y / 3.0 - .012
+		for l: float in [-1.0, 1.0]: caixa(Vector3(0, y, l * m.z * .5), Vector3(m.x, h, .022), "a8713c" if i % 2 else "96602f", .006); caixa(Vector3(l * m.x * .5, y, 0), Vector3(.022, h, m.z), "9c6733", .006)
+	for a: float in [-1.0, 1.0]: for c: float in [-1.0, 1.0]: caixa(Vector3(a * (m.x * .5 - .03), m.y * .5, c * (m.z * .5 - .03)), Vector3(.04, m.y, .04), "6d4324", .006)
+	for i in 4: caixa(Vector3(0, m.y + .011, m.z * ((i + .5) / 4.0 - .5)), Vector3(m.x + .02, .022, m.z / 4.0 - .008), "b17a42", .006)
+	juntar(n, "Peca"); return n

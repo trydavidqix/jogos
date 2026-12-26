@@ -1,6 +1,10 @@
 extends RefCounted
 ## Marcas em metros, relativas ao Marker3D pier. Para a água é +Z.
 const ALVOS := [Vector3(-.21,0,2.77),Vector3(.79,0,2.51),Vector3(-.95,0,2.72)]
+## Sem o avo (no barco) so mudam estes valores; ver palco_barco.gd
+var com_avo := true
+var lugar_cesto := Vector3(.37,.015,2.96)
+var descanso := Vector3(-.535,.035,1.39)
 var elenco: Array[CharacterBody3D] = []
 var origem: Vector3
 var vila: Node3D
@@ -20,6 +24,7 @@ var olhar: Vector3
 var centro_maos: Vector3
 var vigor := 0.0
 var pronto := false
+var _ninguem: Gesto
 var cronometro := 0.0
 var centro: Vector3
 var tempo := 0.0
@@ -34,7 +39,7 @@ func ligar(dono: Node3D, jogador: Jogador, lugar: Marker3D) -> void:
 	dono.add_child(camera)
 	camera.fov = 46
 	camera.near = .035
-	cesto = origem + Vector3(.37,.015,2.96)
+	cesto = origem + lugar_cesto
 	var o := Oficina.new()
 	o.cesto(cesto,.262,.315)
 	o.tubo(cesto+Vector3.UP*.316,cesto+Vector3.UP*.318,.217,"532c21",18)
@@ -116,6 +121,8 @@ func chegar(dt: float) -> bool:
 		cardume.visible = true
 	return todos
 
+func chao_mico() -> float: return origem.y
+
 func agua(p: Vector3) -> Vector3:
 	# A malha da enseada interpola as ondas entre amostras de 1600/201 m.
 	var passo := 1600.0/201.0
@@ -146,7 +153,7 @@ func atualizar(dt: float, l: Lance) -> void:
 	if fase == &"salto": puxa = 1.-exibir
 	vigor = lerpf(vigor,puxa,1.-exp(-dt*11))
 	var menino := poses[0]
-	var avo := poses[1]
+	var avo: Gesto = poses[1] if com_avo else _ninguem
 	for pose in poses: pose.influence = smoothstep(0,.32,cronometro)
 	menino.recuar = tras
 	menino.soltar = solavanco
@@ -159,27 +166,27 @@ func atualizar(dt: float, l: Lance) -> void:
 	avo.aceno = festa*(.68+.32*cos(t*8))
 	avo.acao = .25+avo.aceno*.56
 	elenco[0].corpo.rotation.y = PI+.04+1.09*largar
-	elenco[1].corpo.rotation.y = PI+.13-.95*festa-.37*largar
+	if com_avo: elenco[1].corpo.rotation.y = PI+.13-.95*festa-.37*largar
 	# O olhar do mico segue a boia. Dois pulinhos quando o peixe chega.
 	var mico = elenco[2]
 	var q := absf(sin(minf(t*7,2*PI))) if fase==&"mostra" else 0.0
-	mico.position.y = origem.y + .257*q
+	mico.global_position.y = chao_mico() + .257*q
 	mico.estado = Companheiro.Estado.PULANDO if q>0 else Companheiro.Estado.SENTADO
 	mico.corpo.rotation.y = lerp_angle(mico.corpo.rotation.y,PI+.093+1.24*exibir,1-exp(-dt*7))
 	if not pronto and cronometro > .04: pronto = true
 	if not pronto: return
 	for vara in varas: vara.visible = true
 	var v := varas[0]
-	var vg := varas[1]
+	var vg := varas[1] if com_avo else v
 	var base := menino.pega
 	# Ao mostrar o peixe, a vara repousa nas tábuas ao lado direito.
 	var pouso := smoothstep(.05,.54,salto) if fase == &"salto" else exibir
-	var apoio := origem + Vector3(-.535,.035,1.39)
+	var apoio := origem + descanso
 	var altura := .324+.017*sin(tempo*2.6)+1.39*tras-.38*solavanco+.85*vigor
 	var arco := .075+.05*tras+.35*solavanco+1.50*vigor
 	v.inclinar(base.lerp(apoio,pouso), lerpf(altura,.035,pouso),-.092+.077*pouso,lerpf(arco,.019,pouso))
-	vg.inclinar(avo.pega,.236+avo.puxar*.49-.37*exibir,.39+.64*exibir,.16+.15*avo.puxar)
-	vg.estender(agua(origem+Vector3(2.69,0,8.17)) + Vector3.UP*.05,0,.32)
+	if com_avo: vg.inclinar(avo.pega,.236+avo.puxar*.49-.37*exibir,.39+.64*exibir,.16+.15*avo.puxar)
+	if com_avo: vg.estender(agua(origem+Vector3(2.69,0,8.17)) + Vector3.UP*.05,0,.32)
 	mar = origem + Vector3(-.67,0,6.53+l.carga*2.53)
 	if fase==&"luta" or fase==&"salto":
 		mar.z = lerpf(mar.z,origem.z+4.49,l.progresso)
@@ -209,7 +216,7 @@ func atualizar(dt: float, l: Lance) -> void:
 			centro = peixe.position.lerp(mar,smoothstep(.03,.46,salto))
 	v.estender(centro,l.tensao if fase==&"luta" else 0.,.04 if fase in [&"luta",&"carrega",&"pronto"] else .17)
 	mico.olhar_para = peixe.position if peixe.visible else centro
-	elenco[1].olhar_para = mico.olhar_para
+	if com_avo: elenco[1].olhar_para = mico.olhar_para
 	cardume.mexer(dt,l,self,mar)
 	_enquadrar(dt,l)
 
@@ -247,7 +254,7 @@ func encerrar() -> void:
 	for b in elenco:
 		b.set_physics_process(true)
 		b.angulo_frente = b.corpo.rotation.y
-	if pronto: elenco[2].position.y = origem.y
+	if pronto: elenco[2].global_position.y = chao_mico()
 	for pose in poses: pose.active = false
 	for vara in varas: vara.visible = false
 	peixe.visible = false
