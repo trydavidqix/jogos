@@ -150,6 +150,26 @@ func _physics_process(delta: float) -> void:
 		corpo.rotation.y = angulo_frente
 
 
+var _destino_chao:=Vector3.ZERO
+var _diferenca_chao:=0.
+
+func _curva_chao(v:Vector3, destino:Vector3, passo:float)->Vector3:
+	# Curva S simétrica. A área e o tempo até o alvo continuam os mesmos
+	# da rampa linear. A derivada inicial é 68% da taxa, sem quadro morto.
+	var d:=v.distance_to(destino)
+	if d<=passo:
+		_diferenca_chao=0.
+		return destino
+	if destino.distance_squared_to(_destino_chao)>.0025 or d>_diferenca_chao:
+		_destino_chao=destino
+		_diferenca_chao=d
+	var x:=d/_diferenca_chao
+	var t:=x
+	for i in 3:
+		t-=(t-.32*sin(TAU*t)/TAU-x)/(1.-.32*cos(TAU*t))
+	t=maxf(0.,t-passo/_diferenca_chao)
+	return v.move_toward(destino,d-_diferenca_chao*(t-.32*sin(TAU*t)/TAU))
+
 func _processar_terra_e_ar(
 	delta: float,
 	dir_mundo: Vector3,
@@ -205,14 +225,19 @@ func _processar_terra_e_ar(
 		var alvo_h: Vector3 = dir_mundo * vel_alvo
 		if no_chao_antes and vel_h.dot(dir_mundo) < 0.0:
 			taxa = travagem_chao
-		vel_h = vel_h.move_toward(alvo_h, taxa * delta)
+		if no_chao_antes:
+			vel_h = _curva_chao(vel_h, alvo_h, taxa * delta)
+		else:
+			_diferenca_chao=0.
+			vel_h = vel_h.move_toward(alvo_h, taxa * delta)
 		if inversao:
 			var rumo:=atan2(-dir_mundo.x,-dir_mundo.z)
-			angulo_frente=rotate_toward(angulo_frente,rumo,velocidade_giro*delta)
+			var arco:=absf(angle_difference(angulo_frente,rumo))/PI
+			angulo_frente=rotate_toward(angulo_frente,rumo,velocidade_giro*delta*(1.-.24*cos(TAU*arco)))
 		else:
 			_virar_para(dir_mundo, delta)
 	elif no_chao_antes:
-		vel_h = vel_h.move_toward(Vector3.ZERO, travagem_chao * delta)
+		vel_h = _curva_chao(vel_h, Vector3.ZERO, travagem_chao * delta)
 
 	velocity.x = vel_h.x
 	velocity.z = vel_h.z

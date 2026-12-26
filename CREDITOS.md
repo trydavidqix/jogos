@@ -157,6 +157,8 @@ Modelos e texturas originais, gerados por código. Sons por código ou do acervo
 ## Bússola das Marés: movimentos dos personagens
 Universal Animation Library 1 e 2 (versões Standard), de Quaternius, CC0: https://quaternius.itch.io/universal-animation-library e https://quaternius.itch.io/universal-animation-library-2. Adaptadas ao esqueleto original dos nossos personagens; os modelos do pacote não são usados.
 
+A passada de andar do menino foi ajustada com o walk_fit, de syrma0001-ui, licença MIT: https://github.com/syrma0001-ui/walk_fit. O programa não vai no jogo.
+
 ## Bússola das Marés: arte do porto
 
 ### Origem e licença

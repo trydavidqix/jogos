@@ -1,11 +1,12 @@
 extends RefCounted
 ## Mistura local, sem substituir os Animation que as cenas usam diretamente.
 ## A fase 0 é o meio do apoio esquerdo, .5 é o do direito.
-const MARCHAS := [&"andar",&"trotar",&"correr",&"disparar"]
+const MARCHAS := [&"passear",&"andar",&"apressar",&"trotar",&"correr",&"disparar"]
+const MARCHAS_MICO := [&"andar",&"trotar",&"correr",&"disparar"]
 const PARADAS := [&"olhar",&"mochila",&"espreguicar"]
-const VELOCIDADES := [1.12,2.60,4.10,5.60]
-const PASSADAS := [.98,1.72,2.30,2.76]
-const APOIOS := [.44,.28,.20,.165]
+const VELOCIDADES := [.70,1.12,1.65,2.60,4.10,5.60]
+const PASSADAS := [.72,.90,1.08,1.72,2.30,2.76]
+const APOIOS := [.40,.36,.33,.28,.20,.165]
 const RITMOS_MICO := [.76,2.1,3.8,5.6]
 const PASSADAS_MICO := [.42,.97,1.43,1.83]
 const APOIOS_MICO := [.39,.16,.112,.085]
@@ -20,6 +21,8 @@ var quadril: int
 var frente: float
 var curva := 0.
 var inclinacao := 0.
+var impulso_angular := Vector2.ZERO
+var respiracao := 0.
 var anterior := Vector3.ZERO
 var velocidade := 0.
 var fase := 0.
@@ -172,21 +175,30 @@ func _passo(v:float,d:float,dt:float,giro:float):
 	var velocidades:=RITMOS_MICO if pequena else VELOCIDADES
 	var passadas:=PASSADAS_MICO if pequena else PASSADAS
 	var apoios:=APOIOS_MICO if pequena else APOIOS
-	while i<2 and v>velocidades[i+1]:i+=1
+	var marchas:=MARCHAS_MICO if pequena else MARCHAS
+	while i<velocidades.size()-2 and v>velocidades[i+1]:i+=1
 	var w:=smoothstep(velocidades[i],velocidades[i+1],v)
 	var passo:=lerpf(passadas[i],passadas[i+1],w)
 	passada=passo
 	janela=lerpf(apoios[i],apoios[i+1],w)
 	if pequena:patas=smoothstep(.76,2.1,v)
 	if v>.03:
+		if pequena and velocidade<=.03 and pausa>.10:
+			# Ao sair de pé, empurra primeiro com o par traseiro. Não
+			# reutilizar uma fase de recepção no meio da troca de postura.
+			fase=.88
+		elif not pequena and velocidade<=.03 and pausa>.10:
+			# Retoma pelo pé que sustenta o corpo durante a respiração.
+			# A rotação da raiz importada inverte X local do quadril.
+			fase=.065 if s.get_bone_global_pose(quadril).origin.x>=0. else .565
 		var delta:=d/passo
 		fase=fposmod(fase+delta,1.)
 		pausa=0.
 		# Compensa a demora do filtro para o tornozelo chegar no instante do contato.
 		var f:=fposmod(fase+2.*delta/(exp(dt*59.)-1.),1.)
-		_ler(MARCHAS[i],f)
-		_ler(MARCHAS[i+1],f,w)
-		_ler(&"base",0.,1.-smoothstep(.0,.94,v))
+		_ler(marchas[i],f)
+		_ler(marchas[i+1],f,w)
+		_ler(&"base",respiracao,1.-smoothstep(.0,.94 if pequena else .62,v))
 	else:
 		pausa+=dt
 		var espera:=1.8 if ocioso==0 else 4.2
@@ -194,8 +206,11 @@ func _passo(v:float,d:float,dt:float,giro:float):
 		var dur:float=clipes[id].length
 		# Dupla desliga a IA do companheiro enquanto o jogador o controla.
 		var livre:=corpo.is_physics_processing() or bool(corpo.get_meta("controle_ativo",false))
-		if pausa<espera or not livre:_ler(&"base",fposmod(pausa/2.8,1.))
-		else:_ler(id,(pausa-espera)/dur)
+		respiracao=fposmod(respiracao+dt/clipes[&"base"].length,1.)
+		_ler(&"base",respiracao)
+		if pausa>=espera and livre:
+			var gesto:=(pausa-espera)/dur
+			_ler(id,gesto,smoothstep(0.,.14,gesto)*(1.-smoothstep(.84,1.,gesto)))
 		if pausa>espera+dur:
 			pausa=0.
 			ocioso+=1
@@ -205,7 +220,7 @@ func _passo(v:float,d:float,dt:float,giro:float):
 			manobra="inverter"+lado
 		elif velocidade>2.1 and v<velocidade-.08 and corpo.get_meta(&"freia",false):
 			manobra="frear"+("E" if cos(fase*TAU)>0. else "D")
-		elif v<.4 and absf(giro)>1.5:
+		elif v<.4 and absf(giro)>1.5 and (v<.05 or corpo.get_meta(&"freia",false)):
 			manobra="virar"+lado
 		if manobra!="": tempo=0.
 	if manobra!="":
@@ -227,8 +242,22 @@ func _inclinar(dt:float,v:float,giro:float,anim:Node):
 	var arranque:=clampf((v-velocidade)/(dt*23.),-1.,1.)
 	var pitch:=deg_to_rad(anim.inclinacao_aceleracao_graus)*arranque+declive*.53
 	var k:=1.-exp(-dt*anim.suavizacao_inclinacao)
-	curva=lerpf(curva,rolar,k)
-	inclinacao=lerpf(inclinacao,pitch,k)
+	if pequena:
+		curva=lerpf(curva,rolar,k)
+		inclinacao=lerpf(inclinacao,pitch,k)
+	else:
+		# Mola subamortecida, solução analítica para qualquer taxa de quadros.
+		var destino:=Vector2(rolar,pitch)
+		var erro:=Vector2(curva,inclinacao)-destino
+		var a:float=anim.suavizacao_inclinacao*1.65
+		var b:=a*1.32
+		var seno:=sin(b*dt)/maxf(.001,b)
+		var c:=cos(b*dt)
+		var valor:=destino+exp(-a*dt)*(erro*c+(impulso_angular+a*erro)*seno)
+		impulso_angular=exp(-a*dt)*(impulso_angular*c-(a*impulso_angular+(a*a+b*b)*erro)*seno)
+		curva=valor.x
+		inclinacao=valor.y
+		pos.y-=.027*maxf(0.,arranque)*(1.-smoothstep(.4,3.8,v))
 	if not anim.ativar_inclinacao:return
 	# A raiz do GLB olha +Z. O corpo de colisão e a câmera ficam verticais.
 	var pai:=s.get_bone_rest(s.get_bone_parent(quadril)).basis.orthonormalized()
@@ -386,6 +415,7 @@ func soltar():
 	velocidade=0.
 	curva=0.
 	inclinacao=0.
+	impulso_angular=Vector2.ZERO
 	manobra=""
 	voo=0.
 	impulso=&""
