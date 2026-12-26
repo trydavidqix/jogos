@@ -10,6 +10,7 @@ const FAMILIA := {
 }
 var vila: Node3D
 var moradores: Array[Morador] = []
+var ambiente: AmbientePorto  ## bichos, folhas ao vento e vaga-lumes; ceu/hora.gd diz-lhe a hora
 
 
 func _ready() -> void:
@@ -22,10 +23,14 @@ func _ready() -> void:
 		m.position = m.pontos_passeio[0] + Vector3(0, 0.1, 0); add_child(m); moradores.append(m)
 		vila.camera.braco.add_excluded_object(m.get_rid())  # gente nao empurra a camera para dentro da cabeca do menino
 	vila.camera.braco.add_excluded_object(vila.mico.get_rid())
+	ambiente = AmbientePorto.new(); ambiente.name = "Ambiente"; add_child(ambiente)
+	for i in 4: await get_tree().physics_frame  # precisa das colisoes prontas para nao por bichos dentro das casas
+	if is_inside_tree(): ambiente.preparar(vila.menino, vila.altura, AABB(Vector3(-28, -5, -28), Vector3(56, 40, 56)), 0.0)
 
 
 ## Dentro de casa a rua fica sem colisao: a familia espera la fora, parada e escondida
 func _physics_process(_dt: float) -> void:
+	if ambiente: ambiente.dentro(vila.dentro)
 	for m: Morador in moradores:
 		m.visible = not vila.dentro
 		m.process_mode = Node.PROCESS_MODE_DISABLED if vila.dentro else Node.PROCESS_MODE_INHERIT

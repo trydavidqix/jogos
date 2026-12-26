@@ -87,6 +87,7 @@ func _aplicar(h:float) -> void:
 		_restaurar()
 		return
 	atual=h
+	_avisar(h)
 	var tarde:=smoothstep(0.,1.,h)
 	var noite:=smoothstep(1.,2.,h)
 	var luz:=smoothstep(.53,1.22,h)
@@ -115,8 +116,13 @@ func _aplicar(h:float) -> void:
 	for fonte in _reflexos:
 		fonte.light_energy=luz*(.415 if fonte.position.x>-4. else .295)
 
+## Os bichos e o vento seguem a mesma hora
+func _avisar(h:float) -> void:
+	if is_instance_valid(_porto) and "ambiente" in _porto and _porto.ambiente: _porto.ambiente.hora(h)
+
 func _restaurar() -> void:
 	atual=0.
+	_avisar(0.)
 	if not _dia: return
 	if is_instance_valid(_mundo): _mundo.environment=_dia
 	for o in _originais:
