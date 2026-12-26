@@ -153,7 +153,7 @@ func _roteiro() -> void:
 	_desliza(Vector3(.35, 1.75, .9), Vector3(.6, 1.65, 1.15), Vector3(2.8, .85, 2.6), 5.0); cam.fov = 48; pai.visible = false; mae.visible = false
 	await _fala("Mico", "Bolo?! Cadê o bolo?", 2.3); menino.posar(VIVA); await _fala("Você", "Oba! Bolo!", 2.0); mico.toca(&"parado")
 	# 5. Beijos e o combinado do dia
-	pai.visible = true; mae.visible = true; menino.posar(SENTADO); mae.de_pe(Vector3(1.98, 0, 2.62), Vector3(3.0, 0, 2.95)); mae.posar(BEIJO, .7); _desliza(Vector3(.2, 2.0, 3.75), Vector3(.45, 1.9, 3.6), Vector3(2.4, .85, 2.6), 6.0); cam.fov = 52
+	pai.visible = true; mae.visible = true; menino.posar(SENTADO); mae.de_pe(Vector3(1.98, 0, 2.62), Vector3(3.0, 0, 2.95)); mae.posar(BEIJO, .7); _desliza(Vector3(3.5, 1.65, .25), Vector3(3.35, 1.5, .5), Vector3(2.4, .85, 2.7), 6.0); cam.fov = 52
 	await _fala("Mamãe", "Parabéns, meu amor. Muitos beijos!", 2.8); mae.solta(.6)
 	await _fala("Papai", "Agora a gente precisa trabalhar.", 2.6); await _fala("Mamãe", "Hoje você fica com a vovó, na taverna.", 2.9)
 	mico.toca(&"acenar"); await _fala("Mico", "Comida da vovó? Eu vou!", 2.4)
