@@ -300,11 +300,13 @@ func _criar_corpo_porta() -> StaticBody3D:
 
 func _criar_colisoes() -> void:
 	_colisao_rocha()
+	_colisao_volume_sob_ilha()
 	_colisao_rampa_praia()
 	_colisao_atracadouro()
 	_colisao_caminho()
 	_colisao_torre_oca()
 	_colisao_da_malha("Penhascos", "ColisaoPenhascos")
+	_encher_penhascos()
 	_colisao_da_malha("Farol", "ColisaoFarolMalha")
 	_colisao_da_malha("Casinha", "ColisaoCasinhaMalha")
 	_colisao_barco_e_caixotes()
@@ -323,6 +325,67 @@ func _colisao_da_malha(nome_malha: String, nome_corpo: String) -> void:
 	col.shape = forma_malha
 	corpo.add_child(col)
 	corpo.global_transform = mi.global_transform
+
+func _encher_penhascos() -> void:
+	# Cada pedra e um tubo sem fundo. O casco convexo fecha o oco sem mudar o que se ve.
+	var mi := get_node_or_null("Penhascos") as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return
+	var faces: PackedVector3Array = mi.mesh.get_faces()
+	if faces.size() < 3:
+		return
+	var pai := {}
+	var pontos := {}
+	for i: int in range(0, faces.size(), 3):
+		var ids: Array[String] = []
+		for k: int in range(3):
+			var v: Vector3 = faces[i + k]
+			var id := "%d_%d_%d" % [roundi(v.x * 50.0), roundi(v.y * 50.0), roundi(v.z * 50.0)]
+			ids.append(id)
+			pontos[id] = v
+			if not pai.has(id):
+				pai[id] = id
+		_unir_id(pai, ids[0], ids[1])
+		_unir_id(pai, ids[1], ids[2])
+	var grupos := {}
+	for id: String in pai:
+		var raiz: String = _raiz_id(pai, id)
+		if not grupos.has(raiz):
+			grupos[raiz] = PackedVector3Array()
+		var lista: PackedVector3Array = grupos[raiz]
+		lista.append(pontos[id] as Vector3)
+		grupos[raiz] = lista
+	var corpo := _novo_corpo("ColisaoPenhascosCheios")
+	corpo.global_transform = mi.global_transform
+	for raiz2: String in grupos:
+		var verts: PackedVector3Array = grupos[raiz2]
+		if verts.size() < 8:
+			continue
+		var centro := Vector3.ZERO
+		for v: Vector3 in verts:
+			centro += v
+		centro /= float(verts.size())
+		var miolo := PackedVector3Array()
+		for v2: Vector3 in verts:
+			miolo.append(centro + (v2 - centro) * 0.90)
+		var forma := ConvexPolygonShape3D.new()
+		forma.points = miolo
+		var col := CollisionShape3D.new()
+		col.shape = forma
+		corpo.add_child(col)
+
+func _raiz_id(pai: Dictionary, a: String) -> String:
+	var x: String = a
+	while str(pai[x]) != x:
+		pai[x] = pai[pai[x]]
+		x = str(pai[x])
+	return x
+
+func _unir_id(pai: Dictionary, a: String, b: String) -> void:
+	var ra := _raiz_id(pai, a)
+	var rb := _raiz_id(pai, b)
+	if ra != rb:
+		pai[rb] = ra
 
 func _colisao_rocha() -> void:
 	# Mesma grelha do terreno visivel, para o pe nao ficar no ar nem enterrado.
@@ -353,6 +416,54 @@ func _colisao_rocha() -> void:
 	var forma := CollisionShape3D.new()
 	forma.shape = malha
 	rocha.add_child(forma)
+
+func _colisao_celula_cheia(y00: float, y10: float, y01: float, y11: float) -> bool:
+	# So debaixo do chao seco. A agua rasa da praia e a bacia do cais ficam livres.
+	return maxf(maxf(y00, y10), maxf(y01, y11)) > 0.08
+
+func _colisao_volume_sob_ilha() -> void:
+	# A grelha do terreno e so uma pele. Prismas convexos fecham o vao por baixo.
+	var corpo := _novo_corpo("ColisaoVolumeIlha")
+	var nx: int = 46
+	var nz: int = 36
+	var fundo: float = -3.55
+	var altos := PackedVector3Array()
+	for j: int in range(nz + 1):
+		for i: int in range(nx + 1):
+			var x: float = lerpf(-24.5, 24.5, float(i) / float(nx))
+			var z: float = lerpf(-18.5, 18.5, float(j) / float(nz))
+			var y: float = OBRA.relevo_ilha(x, z)
+			if absf(x - OBRA.ATRACADOURO_X) < 1.5 and z > 8.75 and z < 15.6:
+				y = minf(y, OBRA.ATRACADOURO_Y - 0.06)
+			altos.append(Vector3(x, y, z))
+	var n_prismas: int = 0
+	for j: int in range(nz):
+		for i: int in range(nx):
+			var a: Vector3 = altos[j * (nx + 1) + i]
+			var b: Vector3 = altos[j * (nx + 1) + i + 1]
+			var c: Vector3 = altos[(j + 1) * (nx + 1) + i + 1]
+			var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
+			if not _colisao_celula_cheia(a.y, b.y, d.y, c.y):
+				continue
+			# Topo um pouco abaixo da pele, para o pe continuar na grelha.
+			var pts := PackedVector3Array([
+				Vector3(a.x, a.y - 0.04, a.z),
+				Vector3(b.x, b.y - 0.04, b.z),
+				Vector3(c.x, c.y - 0.04, c.z),
+				Vector3(d.x, d.y - 0.04, d.z),
+				Vector3(a.x, fundo, a.z),
+				Vector3(b.x, fundo, b.z),
+				Vector3(c.x, fundo, c.z),
+				Vector3(d.x, fundo, d.z),
+			])
+			var forma := ConvexPolygonShape3D.new()
+			forma.points = pts
+			var col := CollisionShape3D.new()
+			col.shape = forma
+			corpo.add_child(col)
+			n_prismas += 1
+	if n_prismas == 0:
+		corpo.queue_free()
 
 func _linha_seca_praia(x: float) -> Vector2:
 	# z e altura do primeiro chao seco, vindo do mar para a ilha.
