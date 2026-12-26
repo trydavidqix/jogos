@@ -4,7 +4,7 @@ const PAPEL:=Color("fff0c8")
 const MAR:=Color("183645")
 const SOL:=Color("ffbf4c")
 const LINHA:=Color("9b502d")
-const PALAVRAS:={"servir":"Vamos à mesa!", "panela":"Ponha o peixe aqui", "mexer":"Mexa o açaí", "farinha":"Espalhe a farinha", "velas":"Sopre as velas!", "entrar":"Entrar", "sair":"Sair", "cozinhar":"Cozinhar com a vovó", "mesa":"Fazer a festa", "pronto":"Que delícia!"}
+const PALAVRAS:={"servir":"Vamos à mesa!", "panela":"Ponha o peixe aqui", "mexer":"Mexa o açaí", "farinha":"Espalhe a farinha", "velas":"Sopre as velas!", "entrar":"Entrar", "sair":"Sair", "cozinhar":"Cozinhar com a vovó", "mesa":"Fazer a festa", "pronto":"Que delícia!", "arrumar":"Arrumar"}
 var acao:Rect2
 var pular:Rect2
 var festa

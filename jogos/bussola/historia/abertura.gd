@@ -25,6 +25,8 @@ var _rota: Array[Vector2] = []
 var _guia: Morador
 var pesca: Node3D
 var festa: Node3D
+var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
+var bagunca: Node3D
 var _peixe := &"pescada"
 var _olhos: Tween
 
@@ -37,7 +39,7 @@ func _ready() -> void:
 	for a: Ator in [menino, mico, pai, mae]: palco.add_child(a)
 	palco.add_child(cam); cam.near = 0.04; cam.fov = 60
 	bolo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; preload("res://historia/bolo.gd").new().montar(bolo); pai.add_child(bolo); bolo.position = Vector3(0, 1.02, -.52)
-	preload("res://historia/bagunca.gd").new().montar(vila.quarto)
+	var pecas := preload("res://historia/bagunca.gd").new(); pecas.montar(vila.quarto); bagunca = pecas.tudo
 	vila.mudar(true); vila.process_mode = Node.PROCESS_MODE_DISABLED; vila.menino.visible = false; vila.mico.visible = false
 	cam.current = true; _roteiro()
 
@@ -188,6 +190,7 @@ func _pescando(fase: StringName) -> void:
 
 
 func _pescou(quantos: int) -> void:
+	if volta != null: volta.objetivo(); return
 	if quantos < 1 and festa == null: tela.objetivo("Pesque com o vovô no píer"); return
 	if festa != null:
 		if not festa.pronto: festa.peixe_da_vez = _peixe
@@ -204,10 +207,16 @@ func _na_taverna(nome: StringName) -> void:
 		var fora: bool = festa.modo == "fora"
 		pesca.process_mode = Node.PROCESS_MODE_INHERIT if fora else Node.PROCESS_MODE_DISABLED; pesca.painel.visible = fora
 		if not festa.apagou: tela.objetivo("Leve o peixe para a vovó, na taverna" if fora else "Cozinhe com a vovó no fogão")
+		elif fora and volta == null:
+			volta = preload("res://historia/volta.gd").new(); volta.name = "Volta"; volta.historia = self; add_child(volta)
+		elif volta != null: volta.objetivo() if fora else tela.objetivo("")
 	elif nome == &"panela" or nome == &"parabens": tela.objetivo("")
 
 
 func _depois_da_festa() -> void:
+	# o papai ja nao esta na vila quando anoitece
+	for m: Morador in porto.moradores.duplicate():
+		if m.name == &"Pai": porto.moradores.erase(m); festa.palco.origens.erase(m); m.visible = false; m.process_mode = Node.PROCESS_MODE_DISABLED
 	tela.objetivo("Espere a mamãe na porta da taverna"); festa_feita.emit()
 
 

@@ -62,6 +62,7 @@ var _clipe_padrao: StringName = &""
 var _timer_pousar: float = 0.0
 var _intensidade_pouso: float = 0.0
 var _timer_acenar: float = 0.0
+var _gesto: StringName = &"acenar"
 var _no_ar_antes: bool = false
 var _vel_y_antes: float = 0.0
 var _vel_plana_antes: float = 0.0
@@ -101,7 +102,17 @@ func acenar() -> void:
 	if clipe == &"" or reprodutor == null:
 		return
 	var anim: Animation = reprodutor.get_animation(clipe)
+	_gesto = &"acenar"
 	_timer_acenar = anim.length if anim != null and anim.length > 0.05 else 0.8
+
+
+## Toca um clipe por cima do estado (pegar, conversar, sim, nao); andar interrompe
+func gesto(clipe: StringName, tempo: float = 0.0) -> void:
+	var c: StringName = _buscar_no_mapa(clipe)
+	if c == &"" or reprodutor == null:
+		return
+	_gesto = clipe
+	_timer_acenar = tempo if tempo > 0.0 else reprodutor.get_animation(c).length
 
 
 func resolver_clipe(desejado: StringName) -> StringName:
@@ -146,7 +157,7 @@ func _escolher_clipe_logico() -> StringName:
 	if _timer_pousar > 0.0:
 		return &"pousar"
 	if _timer_acenar > 0.0:
-		return &"acenar"
+		return _gesto
 
 	if personagem is _Jogador:
 		var est: int = (personagem as _Jogador).estado

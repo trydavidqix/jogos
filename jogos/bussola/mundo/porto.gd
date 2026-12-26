@@ -20,6 +20,8 @@ func _ready() -> void:
 		for q: Vector2 in f[6]: m.pontos_passeio.append(Vector3(q.x, vila.altura(q.x, q.y), q.y))
 		JOGO.veste(m, "res://personagens/%s.glb" % f[0], f[3], f[4].x, f[4].y)
 		m.position = m.pontos_passeio[0] + Vector3(0, 0.1, 0); add_child(m); moradores.append(m)
+		vila.camera.braco.add_excluded_object(m.get_rid())  # gente nao empurra a camera para dentro da cabeca do menino
+	vila.camera.braco.add_excluded_object(vila.mico.get_rid())
 
 
 ## Dentro de casa a rua fica sem colisao: a familia espera la fora, parada e escondida
