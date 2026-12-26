@@ -12,6 +12,9 @@ var _fumaca_mm: MultiMesh = null
 var _chamine_topo: Vector3 = Vector3.ZERO
 var _tempo: float = 0.0
 
+const Oficina := preload("res://mundo/vila/oficina.gd")
+static var macio := false  ## formas roladas: triplica os triangulos, desligado
+
 func _ready() -> void:
 	_garantir_construido()
 
@@ -20,8 +23,10 @@ func _garantir_construido() -> void:
 		return
 	_construido = true
 
+	Oficina.redondo = macio
 	var obra: Object = ObraCidadeScript.new()
 	var refs: Dictionary = obra.montar(self)
+	Oficina.redondo = false
 
 	var colisoes: Array = refs["colisoes"] as Array
 	for m_node: Variant in colisoes:

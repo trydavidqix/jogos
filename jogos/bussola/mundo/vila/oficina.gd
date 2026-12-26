@@ -26,6 +26,10 @@ var ns:=PackedVector3Array()
 var col:=PackedColorArray()
 var ix:=PackedInt32Array()
 var mat:Material
+## Formas macias: quinas roladas, redondo sem facetas, telhado com curva e tudo um pouco torto.
+static var redondo:=false
+var torto:=1.0  ## 0 nas pecas que tem de ficar direitas
+var _lisos:=[]  ## normais por ponto da proxima face
 
 func _init() -> void:
 	rng.seed=789
@@ -55,6 +59,7 @@ func volta() -> void:
 	origem=pilha.pop_back()
 
 func malha() -> ArrayMesh:
+	if redondo and torto>0: _entorta()
 	var a:=[]
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX]=v
@@ -94,6 +99,19 @@ func lote(pai:Node3D,nome:String,m:Mesh,poses:Array[Transform3D],dist:float,somb
 	if not sombra: o.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(o)
 
+## Campo continuo e suave: pecas encostadas continuam encostadas, mas nada fica a regua
+func _entorta() -> void:
+	var a:=.05*torto
+	for i in v.size():
+		var q:=v[i]
+		v[i]=q+Vector3(
+			a*(sin(q.z*.83+q.y*1.27+.4)+.55*sin(q.y*2.3+q.z*1.9+q.x*.6)),
+			a*.6*(sin(q.x*.93+q.z*.71)+.4*sin(q.x*2.1-q.z*1.7)),
+			a*(sin(q.x*.79+q.y*1.13+1.7)+.55*sin(q.y*2.1+q.x*1.8+q.z*.5)))
+
+static func _acaso(q:Vector3) -> float:
+	return fposmod(sin(q.dot(Vector3(12.9898,78.233,37.719)))*43758.5453,1.0)*2.0-1.0
+
 ## Polígono convexo. O vetor guia aponta para fora da peça.
 func face(pts:Array,c:Variant,guia:=O) -> void:
 	var a:Vector3=pts[0]
@@ -104,10 +122,17 @@ func face(pts:Array,c:Variant,guia:=O) -> void:
 	if inv: normal=-normal
 	var ton:=cor(c)
 	var j:=v.size()
-	for p:Vector3 in pts:
-		v.append(origem*p)
-		ns.append(normal)
-		col.append(ton)
+	if _lisos.is_empty():
+		for p:Vector3 in pts:
+			v.append(origem*p)
+			ns.append(normal)
+			col.append(ton)
+	else:
+		var bn:=origem.basis.inverse().transposed()
+		for i in pts.size():
+			v.append(origem*(pts[i] as Vector3))
+			ns.append((bn*(_lisos[i] as Vector3)).normalized())
+			col.append(ton)
 	# Um costado espelhado inverte a ordem dos vértices, mas não a normal local.
 	var inverter := inv != (origem.basis.determinant() < 0)
 	for i in range(1,pts.size()-1):
@@ -131,7 +156,91 @@ func faixa(a:Array,b:Array,c:Variant) -> void:
 		var j:=(i+1)%a.size()
 		face([a[i],a[j],b[j],b[i]],c,Vector3(a[i].x,0,a[i].z)+Vector3(a[j].x,0,a[j].z))
 
+## Caixa de quinas roladas. As grandes tem divisoes para poderem entortar; a pedra sai irregular.
+func _caixa_macia(p:Vector3,t:Vector3,c:Variant,h:float) -> void:
+	var s:=t*.5
+	var m:=minf(s.x,minf(s.y,s.z))
+	var pedra:=_e_pedra(c) and m<.45
+	var r:=minf(clampf(maxf(h*1.5,m*(.5 if pedra else .3)),.004,.09 if pedra else .06),m*.82)
+	var e:=s-Vector3.ONE*r
+	var cinzel:=[]
+	if pedra:
+		var j:=minf(m*.3,.045)
+		for k in 8:
+			var q:=origem*p+Vector3(k&1,(k>>1)&1,k>>2)
+			cinzel.append(Vector3(_acaso(q),_acaso(q+X*3.1),_acaso(q+Y*5.7))*j)
+	local(p)
+	var marcas:=[]
+	for k in 3:
+		var n:=clampi(ceili(2*e[k]/.85),1,9)
+		var l:=PackedFloat32Array()
+		for i in n+1: l.append(lerpf(-e[k],e[k],float(i)/n))
+		marcas.append(l)
+	var claro:=variar(c,1.09)
+	var escuro:=variar(c,.84)
+	for k in 3:
+		var u:=(k+1)%3
+		var w:=(k+2)%3
+		var mu:PackedFloat32Array=marcas[u]
+		var mw:PackedFloat32Array=marcas[w]
+		var mk:PackedFloat32Array=marcas[k]
+		for g:float in [-1.0,1.0]:
+			var nr:=O
+			nr[k]=g
+			for i in mu.size()-1:
+				for j in mw.size()-1:
+					var pts:=[]
+					for d:Array in [[i,j],[i+1,j],[i+1,j+1],[i,j+1]]:
+						var q:=O
+						q[k]=g*s[k]
+						q[u]=mu[d[0]]
+						q[w]=mw[d[1]]
+						pts.append(_talha(q,s,cinzel))
+					_lisos=[nr,nr,nr,nr]
+					face(pts,c,nr)
+			for g2:float in [-1.0,1.0]:
+				# aresta ao longo de k, entre as faces u e w
+				var na:=O
+				na[u]=g
+				var nb:=O
+				nb[w]=g2
+				var nm:=(na+nb).normalized()
+				var passos:=[na,nm,nb] if r>.018 else [na,nb]
+				for i in mk.size()-1:
+					for z in passos.size()-1:
+						var n1:Vector3=passos[z]
+						var n2:Vector3=passos[z+1]
+						var c0:=O
+						c0[u]=g*e[u]
+						c0[w]=g2*e[w]
+						var c1:=c0
+						c0[k]=mk[i]
+						c1[k]=mk[i+1]
+						_lisos=[n1,n1,n2,n2]
+						var cima:=(n1+n2).y
+						face([_talha(c0+n1*r,s,cinzel),_talha(c1+n1*r,s,cinzel),_talha(c1+n2*r,s,cinzel),_talha(c0+n2*r,s,cinzel)],claro if cima>.5 else (escuro if cima<-.5 else c),nm)
+	for k in 8:
+		var g:=Vector3(1 if k&1 else -1,1 if k&2 else -1,1 if k&4 else -1)
+		var q:=e*g
+		_lisos=[X*g.x,Y*g.y,Z*g.z]
+		face([_talha(q+X*g.x*r,s,cinzel),_talha(q+Y*g.y*r,s,cinzel),_talha(q+Z*g.z*r,s,cinzel)],c,g)
+	_lisos=[]
+	volta()
+
+func _talha(q:Vector3,s:Vector3,cinzel:Array) -> Vector3:
+	if cinzel.is_empty(): return q
+	var u:=(q/s+Vector3.ONE)*.5
+	var a:Vector3=(cinzel[0] as Vector3).lerp(cinzel[1],u.x).lerp((cinzel[2] as Vector3).lerp(cinzel[3],u.x),u.y)
+	var b:Vector3=(cinzel[4] as Vector3).lerp(cinzel[5],u.x).lerp((cinzel[6] as Vector3).lerp(cinzel[7],u.x),u.y)
+	return q+a.lerp(b,u.z)
+
+func _e_pedra(c:Variant) -> bool:
+	return c in ROCHA
+
 func caixa(p:Vector3,t:Vector3,c:Variant,h:=0.0) -> void:
+	if redondo and t[t.max_axis_index()]>.13 and t[t.min_axis_index()]>.012:
+		_caixa_macia(p,t,c,h)
+		return
 	var s:=t*.5
 	h=minf(h,minf(s.x,minf(s.y,s.z))*.77)
 	local(p)
@@ -161,6 +270,9 @@ func viga(a:Vector3,b:Vector3,l:float,c:Variant,prof:=0.0,h:=0.0) -> void:
 
 ## Pares (altura, raio) ao longo de Y.
 func torno(p:Vector3,ar:Array,c:Variant,n:=10) -> void:
+	if redondo and n>=5 and not (n==6 and ar[1]>.04):
+		_torno_macio(p,ar,c,n)
+		return
 	local(p)
 	var a:=[]
 	for j in range(0,ar.size(),2):
@@ -174,6 +286,37 @@ func torno(p:Vector3,ar:Array,c:Variant,n:=10) -> void:
 	face(a,c,Y)
 	volta()
 
+func _torno_macio(p:Vector3,ar:Array,c:Variant,n:int) -> void:
+	local(p)
+	var gordo:=0.0
+	for j in range(1,ar.size(),2): gordo=maxf(gordo,ar[j])
+	var m:=maxi(n,20 if gordo>.35 else (14 if gordo>.1 else (10 if gordo>.045 else 6)))
+	var voltas:=PackedVector2Array()
+	for i in m+1: voltas.append(Vector2(cos(TAU*i/m),sin(TAU*i/m)))
+	var trechos:=ar.size()/2-1
+	var nt:=[]
+	for j in trechos: nt.append(Vector2(ar[j*2+2]-ar[j*2],-(ar[j*2+3]-ar[j*2+1])).normalized())
+	for j in trechos:
+		var n0:Vector2=nt[j]
+		var n1:Vector2=nt[j]
+		if j>0 and n0.dot(nt[j-1])>.5: n0=(n0+(nt[j-1] as Vector2)).normalized()
+		if j<trechos-1 and n1.dot(nt[j+1])>.5: n1=(n1+(nt[j+1] as Vector2)).normalized()
+		var y0:float=ar[j*2]
+		var r0:float=ar[j*2+1]
+		var y1:float=ar[j*2+2]
+		var r1:float=ar[j*2+3]
+		for i in m:
+			var a:=voltas[i]
+			var b:=voltas[i+1]
+			_lisos=[Vector3(a.x*n0.x,n0.y,a.y*n0.x),Vector3(b.x*n0.x,n0.y,b.y*n0.x),Vector3(b.x*n1.x,n1.y,b.y*n1.x),Vector3(a.x*n1.x,n1.y,a.y*n1.x)]
+			face([Vector3(a.x*r0,y0,a.y*r0),Vector3(b.x*r0,y0,b.y*r0),Vector3(b.x*r1,y1,b.y*r1),Vector3(a.x*r1,y1,a.y*r1)],c,Vector3((a.x+b.x)*nt[j].x,nt[j].y*2,(a.y+b.y)*nt[j].x))
+	_lisos=[]
+	for q:Array in [[ar[0],ar[1],-1],[ar[-2],ar[-1],1]]:
+		var tampa:=[]
+		for i in m: tampa.append(Vector3(voltas[i].x*q[1],q[0],voltas[i].y*q[1]))
+		if q[1]>.012: face(tampa,c,Y*q[2])
+	volta()
+
 func tubo(a:Vector3,b:Vector3,r:float,c:Variant,n:=8,r2:=-1.0) -> void:
 	if a.distance_squared_to(b)<.000001: return
 	local(a,eixo(b-a))
@@ -182,6 +325,10 @@ func tubo(a:Vector3,b:Vector3,r:float,c:Variant,n:=8,r2:=-1.0) -> void:
 
 func bola(p:Vector3,r:Vector3,c:Variant,n:=8) -> void:
 	local(p,Basis.from_scale(r))
+	if redondo:
+		torno(O,[-1,.06,-.92,.39,-.71,.71,-.38,.92,0,1,.38,.92,.71,.71,.92,.39,1,.06],c,n)
+		volta()
+		return
 	torno(O,[-.98,.16,-.63,.8,0,1,.65,.79,.98,.15],c,n)
 	volta()
 
@@ -307,7 +454,12 @@ func telha(a:Vector3,b:Vector3,r:float,c:Variant,n:=5) -> void:
 		var y:=PI*(j+1)/n
 		var p:Vector3=(u*cos(x)+w*sin(x)*.68)*r
 		var q:Vector3=(u*cos(y)+w*sin(y)*.68)*r
+		if redondo:
+			var n1:=(u*cos(x)+w*sin(x)/.68).normalized()
+			var n2:=(u*cos(y)+w*sin(y)/.68).normalized()
+			_lisos=[n1,n1,n2,n2]
 		face([a+p,b+p*.88,b+q*.88,a+q],c,p+q)
+		_lisos=[]
 		tampa.append(a+p)
 	tampa.append(a-u*r)
 	face(tampa,variar(c,.76),-d)
@@ -317,6 +469,7 @@ func telhado(p:Vector3,l:float,prof:float,h:float,passo:=.34,queda:=-1.0) -> voi
 	var rec:=minf(l,prof)*.47 if queda<0 else queda
 	var a:=l/2
 	var b:=prof/2
+	var fundo:=(.035 if queda==0 else .13) if redondo else 0.0  # o telhado velho cede no meio da agua
 	local(p)
 	for i in 4:
 		var m:=a if i%2==0 else b
@@ -331,7 +484,16 @@ func telhado(p:Vector3,l:float,prof:float,h:float,passo:=.34,queda:=-1.0) -> voi
 			var bb:=Vector3(m,0,f)
 			var cc:=Vector3(m-esq,h,f-recuo)
 			var dd:=Vector3(-m+esq,h,f-recuo)
-			dupla([aa,bb,cc,dd] if i%2==0 else [aa,bb,cc],"873621")
+			if redondo:
+				for z in 5:
+					var t0:=z/5.0
+					var t1:=(z+1)/5.0
+					var q0:=-Y*(h*fundo*sin(PI*t0)+.03)
+					var q1:=-Y*(h*fundo*sin(PI*t1)+.03)
+					var pts:=[aa.lerp(dd,t0)+q0,bb.lerp(cc,t0)+q0,bb.lerp(cc,t1)+q1,aa.lerp(dd,t1)+q1]
+					if pts[2].distance_to(pts[3])<.01: pts.pop_back()
+					dupla(pts,"873621")
+			else: dupla([aa,bb,cc,dd] if i%2==0 else [aa,bb,cc],"873621")
 			var n:=ceili(2*m/passo)
 			var r:=m/n
 			var vezes:=ceili(Vector2(recuo,h).length()/.55)
@@ -346,8 +508,13 @@ func telhado(p:Vector3,l:float,prof:float,h:float,passo:=.34,queda:=-1.0) -> voi
 					var q:=minf(fim,(j+1.12)/vezes)
 					var ini:=Vector3(x,h*t+.044,f-recuo*t+.057)
 					var ate:=Vector3(x,h*q+.014,f-recuo*q)
-					telha(ini,ate,r*1.04,variar(cor_base,rng.randf_range(.8,1.14)),4)
-			if rec>0: cumeeira(aa+Y*.1,dd+Y*.10,.16)
+					if fundo>0:
+						ini.y-=h*fundo*sin(PI*t)
+						ate.y-=h*fundo*sin(PI*q)
+					telha(ini,ate,r*(1.12 if redondo else 1.04),variar(cor_base,rng.randf_range(.8,1.14)),4)
+			if rec>0 and redondo:
+				for z in 5: cumeeira(aa.lerp(dd,z/5.0)+Y*(.1-h*fundo*sin(PI*z/5.0)),aa.lerp(dd,(z+1)/5.0)+Y*(.1-h*fundo*sin(PI*(z+1)/5.0)),.17)
+			elif rec>0: cumeeira(aa+Y*.1,dd+Y*.10,.16)
 		volta()
 	if l>rec*2: cumeeira(Vector3(-a+rec,h+.1,0),Vector3(a-rec,h+.1,0),.16)
 	volta()

@@ -76,10 +76,10 @@ func _construir_casario_e_socalcos(pai: Node3D) -> void:
 			else:
 				poses3.append(tr)
 
-	lote(pai, "CasarioEncosta0", m0, poses0, 270.0)
-	lote(pai, "CasarioEncosta1", m1, poses1, 270.0)
-	lote(pai, "CasarioEncosta2", m2, poses2, 270.0)
-	lote(pai, "CasarioEncosta3", m3, poses3, 270.0)
+	lote(pai, "CasarioEncosta0", m0, poses0, 450.0)
+	lote(pai, "CasarioEncosta1", m1, poses1, 450.0)
+	lote(pai, "CasarioEncosta2", m2, poses2, 450.0)
+	lote(pai, "CasarioEncosta3", m3, poses3, 450.0)
 
 	# Muros de socalco em pedra (camada = 1) e caminhos em laje (camada = 4) entre o casario.
 	_construir_socalcos_e_caminhos(pai)
@@ -304,7 +304,7 @@ func _construir_socalcos_e_caminhos(pai: Node3D) -> void:
 			camada = -1
 			volta()
 
-	juntar(pai, "SocalcosEncosta", 250.0, false)
+	juntar(pai, "SocalcosEncosta", 450.0, false)
 
 ## Muralha fortificada em pedra (camada = 1) coroando a encosta com ameias, 4 torres e portao.
 func _construir_muralha_encosta(pai: Node3D) -> void:
@@ -360,7 +360,7 @@ func _construir_muralha_encosta(pai: Node3D) -> void:
 		camada = -1
 		volta()
 
-	juntar(pai, "MuralhaEncosta", 280.0)
+	juntar(pai, "MuralhaEncosta", 450.0)
 
 func _portao_muralha(p: Vector3, ang: float) -> void:
 	local(p, ang)
@@ -403,7 +403,7 @@ func _construir_moinho(pai: Node3D, p: Vector3) -> Node3D:
 	var hub_mundo := origem * Vector3(0.0, 7.15, 2.65)
 	var bas_moinho := origem.basis
 	volta()
-	juntar(pai, "Moinho", 300.0)
+	juntar(pai, "Moinho", 450.0)
 
 	var no_velas := Node3D.new()
 	no_velas.name = "VelasMoinhoEixo"
@@ -428,7 +428,7 @@ func _construir_moinho(pai: Node3D, p: Vector3) -> Node3D:
 		], PANO)
 		camada = -1
 		volta()
-	juntar(no_velas, "VelasMoinho", 300.0)
+	juntar(no_velas, "VelasMoinho", 450.0)
 	return no_velas
 
 ## Farol pequeno de riscas vermelhas e creme (camada = 0) com base e galeria em pedra (camada = 1/8).
@@ -474,7 +474,7 @@ func _construir_farol(pai: Node3D, p: Vector3) -> void:
 	tubo(Vector3(0.0, y_gal + 3.30, 0.0), Vector3(0.0, y_gal + 4.10, 0.0), 0.045, OURO, 6, 0.015)
 	camada = -1
 	volta()
-	juntar(pai, "Farol", 320.0)
+	juntar(pai, "Farol", 450.0)
 
 ## Malha curva de vela enfunada com barriga ao vento e esteira arqueada (camada = 6).
 func _vela_curva(larg_topo: float, larg_base: float, alt: float, barriga: float, z_off: float, y_topo: float) -> void:
@@ -655,7 +655,7 @@ func _construir_veleiro(pai: Node3D, nome: String, p: Vector3, ang: float, cor_f
 	_vela_triangular_curva(Vector3(0.0, 10.3, -4.2), Vector3(0.0, 3.55, -5.9), Vector3(0.0, 3.45, -0.3), 0.92)
 	_vela_triangular_curva(Vector3(0.0, 8.85, -0.15), Vector3(0.0, 10.3, -4.2), Vector3(0.0, 3.45, -0.3), 0.78)
 	volta()
-	juntar(pai, nome, 340.0)
+	juntar(pai, nome, 450.0)
 
 ## Arvores costeiras na encosta usando tronco + folhagem de bosque.gd (copa.gdshader, sem cones de madeira).
 func _construir_arvores_encosta(pai: Node3D) -> void:
@@ -716,4 +716,4 @@ func _construir_arvores_encosta(pai: Node3D) -> void:
 		var esc := 0.78 + 0.50 * absf(sin(float(i) * 2.31))
 		poses.append(Transform3D(Basis(Y, float(i) * 1.1).scaled(Vector3(esc, esc * 1.08, esc)), Vector3(px, py - 0.25, pz)))
 
-	lote(pai, "ArvoresEncosta", m_arvore, poses, 250.0, false)
+	lote(pai, "ArvoresEncosta", m_arvore, poses, 450.0, false)
