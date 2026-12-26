@@ -485,8 +485,44 @@ func _colisao_volume_sob_ilha() -> void:
 				var d: Vector3 = altos[(j + 1) * (nx + 1) + i]
 				n_prismas += _prisma_triangulo(corpo, a, b, d, fundo)
 				n_prismas += _prisma_triangulo(corpo, b, c, d, fundo)
+	_tirar_prisma_na_junta(corpo)
 	if n_prismas == 0:
 		corpo.queue_free()
+
+func _tirar_prisma_na_junta(corpo: StaticBody3D) -> void:
+	# Prisma em cima do bloco prendia o menino na junta. O bloco ja cobre essa beira.
+	var blocos: Array = []
+	for c: Node in corpo.get_children():
+		var forma := (c as CollisionShape3D).shape as ConvexPolygonShape3D
+		if forma != null and forma.points.size() == 8:
+			blocos.append(_caixa_da_forma(forma))
+	for c2: Node in corpo.get_children():
+		var col := c2 as CollisionShape3D
+		var prisma := col.shape as ConvexPolygonShape3D
+		if prisma == null or prisma.points.size() == 8:
+			continue
+		var caixa: Array = _caixa_da_forma(prisma)
+		for bloco: Array in blocos:
+			if _caixas_cruzam(caixa, bloco):
+				col.disabled = true
+				corpo.remove_child(col)
+				col.free()
+				break
+
+func _caixa_da_forma(forma: ConvexPolygonShape3D) -> Array:
+	var mn := Vector3(INF, INF, INF)
+	var mx := Vector3(-INF, -INF, -INF)
+	for p: Vector3 in forma.points:
+		mn = mn.min(p)
+		mx = mx.max(p)
+	return [mn, mx]
+
+func _caixas_cruzam(a: Array, b: Array) -> bool:
+	var amn: Vector3 = a[0]
+	var amx: Vector3 = a[1]
+	var bmn: Vector3 = b[0]
+	var bmx: Vector3 = b[1]
+	return amn.x < bmx.x - 0.02 and amx.x > bmn.x + 0.02 and amn.z < bmx.z - 0.02 and amx.z > bmn.z + 0.02
 
 func _celula_cheia_em(altos: PackedVector3Array, nx: int, i: int, j: int) -> bool:
 	var a: Vector3 = altos[j * (nx + 1) + i]
@@ -513,7 +549,7 @@ func _prisma_bloco(corpo: StaticBody3D, altos: PackedVector3Array, nx: int, i0: 
 		for i: int in range(i0, i1 + 2):
 			ymin = minf(ymin, altos[j * (nx + 1) + i].y)
 	var topo: float = ymin - 0.08
-	var folga: float = 0.06
+	var folga: float = 0.28
 	var pts := PackedVector3Array([
 		Vector3(a.x - folga, topo, a.z - folga),
 		Vector3(b.x + folga, topo, b.z - folga),
