@@ -380,6 +380,9 @@ func _encher_penhascos() -> void:
 		var teto: float = minf(y_max - 0.50, 0.88)
 		# A pedra pequena do bolso leste precisa de miolo um pouco maior para o menino sair.
 		var escala: float = 0.99 if centro.x > 20.0 and centro.z < 1.0 and centro.z > -5.0 else 0.93
+		# O bolso oeste prende o menino na junta da malha com o miolo. Um miolo maior tira-o dessa junta.
+		if centro.x < -16.0 and centro.z > 1.0 and centro.z < 6.5:
+			escala = 1.0
 		var miolo := PackedVector3Array()
 		for v2: Vector3 in verts:
 			var p: Vector3 = centro + (v2 - centro) * escala
