@@ -2,6 +2,8 @@ extends Control
 ## Faixa de ação do Porto. O desenho é o mesmo no controle e na tela de toque.
 var pedido:=false
 var voltar:=false
+var pelo_b:=false  # o B também corre: dentro da sala não serve para sair
+var calado:=false  # enquanto alguém fala, some o botão mas não o escurecer
 var area:Rect2
 var acao:=""
 var meio:="F"
@@ -21,10 +23,15 @@ func _input(e:InputEvent) -> void:
 	var antes:=meio
 	if e is InputEventKey and e.pressed and not e.echo:
 		meio="F"
-		if e.keycode==KEY_ESCAPE: voltar=true
+		if e.keycode==KEY_ESCAPE:
+			voltar=true
+			pelo_b=false
 	elif e is InputEventJoypadButton and e.pressed:
-		meio="□"
-		if e.button_index==JOY_BUTTON_B: voltar=true
+		meio=Entradas.rotulo("X")
+		if e.button_index==JOY_BUTTON_B:
+			voltar=true
+			pelo_b=true
+	elif e is InputEventJoypadMotion and absf(e.axis_value)>.4: meio=Entradas.rotulo("X")
 	elif (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)) and e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
 		meio="●" if e is InputEventScreenTouch else "F"
 		if area.has_point(e.position) and not acao.is_empty():
@@ -41,7 +48,7 @@ func mostrar(nova:String,fundo:=0.) -> void:
 func _draw() -> void:
 	area=Rect2()
 	if escuro>0.: draw_rect(Rect2(Vector2.ZERO,size),Color(.061,.039,.084,escuro))
-	if acao.is_empty(): return
+	if acao.is_empty() or calado: return
 	var escala:=minf(size.x/1000.,size.y/650.)
 	var a:=Vector2(size.x*.5,size.y*.894)
 	draw_set_transform(a,0.,Vector2.ONE*escala)

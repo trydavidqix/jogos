@@ -174,6 +174,7 @@ func afastar() -> void:
 
 func sair() -> void:
 	if modo==&"fora": return
+	if modo==&"porta": aberta=false
 	dupla.devolver()
 	sala.hide()
 	sala.process_mode=PROCESS_MODE_DISABLED
@@ -200,7 +201,9 @@ func _physics_process(dt:float) -> void:
 	_segurava=segura
 	gesto.pedido=false
 	gesto.voltar=false
-	gesto.visible=not ocupada
+	if gesto.calado!=ocupada:
+		gesto.calado=ocupada
+		gesto.queue_redraw()
 	if ocupada:
 		acao=false
 		voltar=false
@@ -219,7 +222,7 @@ func _physics_process(dt:float) -> void:
 			var porta_perto:=p.z>1.91 and absf(p.x-Sala.PORTA.x)<1.04
 			var marca:=_proxima()
 			gesto.mostrar("Sair" if porta_perto else ("Olhar" if marca!=&"" else ""),1.-smoothstep(.0,.47,tempo) if _clarear else 0.)
-			if voltar or (acao and porta_perto):
+			if (voltar and not gesto.pelo_b) or (acao and porta_perto):
 				sair()
 				return
 			if acao and marca!=&"": aproximar(marca)

@@ -8,7 +8,7 @@ signal hora_de_dormir
 const CESTO := Vector3(1.75, .5, -.03)  ## cesto de roupa do quarto
 const LUGAR_MAE := Vector3(1.3, 0, 1.1)
 const CASA: Array[Vector2] = [Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6), Vector2(-8.6, -11.4), Vector2(-9.0, -12.6)]
-const FORJA: Array[Vector2] = [Vector2(-8.6, -11.4), Vector2(-7, -9.6), Vector2(-7, .8), Vector2(-3.4, 3.2), Vector2(3.0, 3.4), Vector2(9.4, 2.4), Vector2(12.6, 2.4)]
+const FORJA: Array[Vector2] = [Vector2(-8.6, -11.4), Vector2(-7, -9.6), Vector2(-7, .8), Vector2(-3.4, 3.2), Vector2(3.0, 3.4), Vector2(9.4, 2.4), Vector2(12.4, 3.35)]  ## para ao lado, sem tapar a porta
 const REGRESSO: Array[Vector2] = [Vector2(9.4, 2.4), Vector2(3.0, 3.4), Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6), Vector2(-8.6, -11.4), Vector2(-9.0, -12.6)]
 const NA_FORJA := Vector3(-.5, 0, -.95)
 var historia: Node3D
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_na_sala = Ator.criar("mae", Color(.90, .62, .48), .58); vila.quarto.add_child(_na_sala); _na_sala.hide()
 	var f := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .26; c.height = 1.6; f.shape = c; f.position.y = .8; f.disabled = true; _corpo.add_child(f); _corpo.position = LUGAR_MAE; vila.quarto.add_child(_corpo)
 	oficina = historia.oficina; _na_forja = Ator.criar("mae", Color(.90, .62, .48), .58); oficina.sala.add_child(_na_forja); _na_forja.hide()
+	var na_forja := _corpo.duplicate() as StaticBody3D; (na_forja.get_child(0) as CollisionShape3D).disabled = false; na_forja.position = NA_FORJA; oficina.sala.add_child(na_forja)
 	var pecas := preload("res://historia/pistas.gd").new(); oficina.get_node("achado_menino").add_child(pecas.mapa()); oficina.get_node("achado_mico").add_child(pecas.bussola()); oficina.sala.brilho_alto = .32
 	oficina.entrou.connect(_na_oficina); oficina.saiu.connect(_saiu); oficina.efeito.connect(func(e: StringName) -> void: if e == &"achado": _achou(oficina.marca_atual))
 	mae.position = Vector3(-8.5, vila.altura(-8.5, 3.0) + .05, 3.0); mae.velocity = Vector3.ZERO; mae.pontos_passeio.clear(); mae.pausa_min = 0.0; mae.pausa_max = 0.0; mae.velocidade_andar = 2.0; mae.distancia_acenar = 3.0; mae.distancia_olhar = 3.0; mae.reset_physics_interpolation()
@@ -216,7 +217,7 @@ func _forja() -> void:
 func _na_oficina() -> void:
 	_mostra()
 	if modo != "forja": objetivo(); return
-	modo = "busca"; _falando = true; tela.objetivo(""); historia.relogio.hora(historia.porto, 2.0, 12.0)
+	modo = "busca"; _falando = true; tela.objetivo(""); historia.relogio.hora(historia.porto, 1.45, 12.0)
 	await _fala("Mamãe", "Está tudo quebrado..."); await _fala("Você", "Papai? Papai!", 2.2); await _fala("Mamãe", "Ele não está aqui. Fica calmo, filho."); await _fala("Mico", "Vamos procurar pistas!", 2.4)
 	_falando = false; objetivo()
 
@@ -229,17 +230,22 @@ func _achou(marca: StringName) -> void:
 	else: await _fala("Mico", "Olha! Uma bússola quebrada.", 2.8); await _fala("Mico", "A agulha não mexe. Só aponta para um lado!", 3.2)
 	pistas += 1; oficina.recolher(marca); oficina.afastar()
 	if pistas == 2:
+		oficina.dupla.parar(); historia.relogio.hora(historia.porto, 2.0, 8.0)
 		await _fala("Mico", "Shhh... vamos guardar isso com a gente."); await _fala("Mamãe", "Não achei nada, filho. Já é noite."); await _fala("Mamãe", "Vamos esperar o papai em casa.")
-		modo = "noite"; _leva(REGRESSO); pistas_achadas.emit()
+		oficina.dupla.andar(); modo = "noite"; _leva(REGRESSO); pistas_achadas.emit()
 	_falando = false; objetivo()
 
 
 func _saiu() -> void:
+	if modo == "forja": objetivo(); return  # desistiu com a chave na porta: ninguem entrou
 	mae.position = Vector3(15.7, vila.altura(15.7, 2.7) + .05, 2.7); mae.velocity = Vector3.ZERO; mae.pontos_passeio.clear(); mae.reset_physics_interpolation(); _mostra()
 	if not _falando: objetivo()
 
 
 func _boa_noite() -> void:
-	modo = "fim"; _falando = true; tela.objetivo(""); _mostra()
+	_falando = true; tela.objetivo("")
+	if mae.position.distance_to(Vector3(-9, vila.altura(-9, -12.6), -12.6)) > 5.0:  # ele chegou primeiro
+		modo = "espera"; await _fala("Mico", "Ganhamos da mamãe de novo!", 2.6)
+	modo = "fim"; _mostra()
 	await _fala("Mamãe", "Vai tomar banho e dormir, filho."); await _fala("Mamãe", "Daqui a pouco o papai chega.")
 	_falando = false; hora_de_dormir.emit()
