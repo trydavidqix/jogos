@@ -188,9 +188,10 @@ func _pescando(fase: StringName) -> void:
 
 
 func _pescou(quantos: int) -> void:
-	if quantos < 1: tela.objetivo("Pesque com o vovô no píer"); return
+	if quantos < 1 and festa == null: tela.objetivo("Pesque com o vovô no píer"); return
 	if festa != null:
-		if festa.modo == "fora" and not festa.pronto: festa.peixe_da_vez = _peixe
+		if not festa.pronto: festa.peixe_da_vez = _peixe
+		if festa.porto != null: tela.objetivo("Espere a mamãe na porta da taverna" if festa.apagou else "Leve o peixe para a vovó, na taverna")
 		return
 	festa = Festa.new(); festa.name = "Festa"; festa.peixe_da_vez = _peixe; porto.add_child(festa); festa.efeito.connect(_na_taverna); festa.festa_acabou.connect(_depois_da_festa)
 	await _dito("Vovô", "Que peixão! A vovó vai adorar.")

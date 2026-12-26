@@ -44,6 +44,7 @@ signal mudou_estado(novo: Estado)
 
 @export_group("Nadar")
 @export var nivel_agua: float = -1000.0
+const ALTURA_MARGEM := 2.4  ## ate onde se sobe da agua, acima do nivel
 @export var profundidade_nado: float = 0.9
 @export var velocidade_nadar: float = 4.2
 @export var velocidade_nadar_rapido: float = 6.0
@@ -76,6 +77,10 @@ var _timer_pedido_salto: float = 0.0
 var _timer_degrau: float = 0.0
 var _timer_planar: float = 0.0
 var _cooldown_escalar: float = 0.0
+var _empurra_borda: float = 0.0  ## ha quanto tempo nada contra uma margem
+var _saida_t: float = -1.0  ## a subir da agua para a margem, de 0 a 1
+var _saida_de: Vector3
+var _saida_para: Vector3
 var _cortou_salto: bool = false
 var _esgotado: bool = false
 var _normal_parede: Vector3 = Vector3.BACK
@@ -121,7 +126,9 @@ func _physics_process(delta: float) -> void:
 
 	var dir_mundo: Vector3 = _entrada_para_mundo(entrada)
 
-	if estado == Estado.ESCALANDO:
+	if _saida_t >= 0.0:
+		_subir_margem(delta)
+	elif estado == Estado.ESCALANDO:
 		_processar_escalada(delta, entrada, saltou_agora, agiu_agora)
 	elif estado == Estado.NADANDO:
 		_processar_nado(delta, dir_mundo, correndo_btn, saltou_agora, agiu_agora)
@@ -253,6 +260,8 @@ func _processar_nado(
 ) -> void:
 	if _tentar_iniciar_escalada(dir_mundo, agiu_agora):
 		return
+	if _tentar_sair_da_agua(delta, dir_mundo, saltou_agora):
+		return
 
 	var profundidade: float = nivel_agua - global_position.y
 	if profundidade < profundidade_nado - 0.15:
@@ -286,7 +295,51 @@ func _processar_nado(
 		_definir_estado(Estado.PULANDO)
 		saltou.emit()
 
+	# Escadas e rampas que entram na agua: sobe degrau a degrau
+	if dir_mundo.length() > 0.2 and _timer_degrau <= 0.0:
+		_tentar_subir_degrau(delta, vel_h if vel_h.length() > 0.3 else dir_mundo)
 	move_and_slide()
+
+
+## Cais, pier e pedras: quem nada contra a margem (ou salta junto dela) sobe sozinho. Ninguem fica preso na agua.
+func _tentar_sair_da_agua(delta: float, dir_mundo: Vector3, saltou_agora: bool) -> bool:
+	if dir_mundo.length() < 0.2 and not saltou_agora:
+		_empurra_borda = 0.0
+		return false
+	var dir: Vector3 = dir_mundo.normalized() if dir_mundo.length() >= 0.2 else direcao_frente()
+	_empurra_borda += delta
+	if _empurra_borda < 0.25 and not saltou_agora:
+		return false
+	var espaco: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for longe: float in [0.55, 0.85, 1.2]:
+		var p: Vector3 = global_position + dir * longe
+		var rq := PhysicsRayQueryParameters3D.create(Vector3(p.x, nivel_agua + ALTURA_MARGEM, p.z), Vector3(p.x, nivel_agua + 0.05, p.z), collision_mask, [get_rid()])
+		var hit: Dictionary = espaco.intersect_ray(rq)
+		if hit.is_empty() or (hit["normal"] as Vector3).y < cos(floor_max_angle):
+			continue
+		var topo: Vector3 = hit["position"] + Vector3.UP * 0.04
+		var subida := Vector3.UP * (topo.y - global_position.y)
+		if test_move(global_transform, subida) or test_move(global_transform.translated(subida), dir * longe):
+			continue
+		_empurra_borda = 0.0
+		_saida_t = 0.0
+		_saida_de = global_position
+		_saida_para = topo
+		velocity = Vector3.ZERO
+		_definir_estado(Estado.PULANDO)
+		saltou.emit()
+		return true
+	return false
+
+
+func _subir_margem(delta: float) -> void:
+	_saida_t = minf(_saida_t + delta / 0.55, 1.0)
+	var sobe: float = smoothstep(0.0, 0.7, _saida_t)
+	var anda: float = smoothstep(0.55, 1.0, _saida_t)
+	global_position = Vector3(lerpf(_saida_de.x, _saida_para.x, anda), lerpf(_saida_de.y, _saida_para.y, sobe), lerpf(_saida_de.z, _saida_para.z, anda))
+	if _saida_t >= 1.0:
+		_saida_t = -1.0
+		_definir_estado(Estado.CAINDO)
 
 
 func _tentar_iniciar_escalada(dir_mundo: Vector3, agiu_agora: bool) -> bool:

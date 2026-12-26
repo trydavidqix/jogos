@@ -67,6 +67,10 @@ func iniciar() -> void:
 	for b in elenco:
 		b.set_physics_process(false)
 		b.velocity = Vector3.ZERO
+		# Quem ainda vem longe aparece no comeco do pier, atras da camera: a pesca nunca fica a espera.
+		if b != elenco[0] and (b.global_position-origem-ALVOS[elenco.find(b)]).length() > 9.0:
+			b.global_position = Vector3(origem.x+ALVOS[elenco.find(b)].x,origem.y,origem.z-5.8)
+			b.reset_physics_interpolation()
 	tempo = 0
 	pronto = false
 	vigor = 0
