@@ -29,6 +29,8 @@ const _Jogador := preload("res://jogador/jogador.gd")
 @export var velocidade_alinhar: float = 1.8
 ## Descanso um pouco de lado, para a vela nao tapar quem vai ao leme
 @export var angulo_extra: float = 0.0
+## Alvo sem corpo de fisica (um barco): volta para tras dele sempre que ninguem mexe
+@export var acompanha: bool = false
 
 @export_group("Colisao")
 @export var margem_parede: float = 0.12
@@ -149,7 +151,7 @@ func _physics_process(delta: float) -> void:
 
 	# Volta devagar para tras das costas quando ninguem mexe e o jogador se move
 	var angulo_costas: float = _obter_angulo_costas()
-	var movendo: bool = _velocidade_alvo() > 0.5
+	var movendo: bool = acompanha or _velocidade_alvo() > 0.5
 	if _alinhando_manual:
 		_guinada = lerp_angle(_guinada, angulo_costas, 1.0 - exp(-velocidade_alinhar * 4.0 * delta))
 		if absf(angle_difference(_guinada, angulo_costas)) < 0.03:

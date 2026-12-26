@@ -35,7 +35,7 @@ static func completa() -> bool: return ResourceLoader.exists("res://mundo/baleia
 
 
 func _ready() -> void:
-	super(); convite.palavras["vela"] = "Segure para baixar a vela"; convite.palavras["icar"] = "Segure para subir a vela"
+	super(); convite.palavras["vela"] = "Segure: baixar"; convite.palavras["icar"] = "Segure: subir"
 
 
 ## Ecra ja escuro. "antes" e a cena dos preparativos: traz o barco, os sacos e quem vai a bordo
@@ -48,7 +48,7 @@ func comeca_de(antes: Node3D) -> void:
 	_bordo = {vila.menino: Transform3D(Basis.IDENTITY, _no_navio("leme")), vila.mico: Transform3D(Basis.IDENTITY, _no_navio("mico_vela"))}
 	for q: CharacterBody3D in _bordo: q.set_physics_process(false); q.collision_layer = 0; q.collision_mask = 0; _poe(q, q.global_position); q.show()
 	_posa_leme = _pose(vila.menino, LEME); _posa_mico = PoseAlvo.new(); _posa_mico.alvo = PUXA; _corpo(vila.mico).esqueleto.add_child(_posa_mico)
-	leva.add_child(_olho); camera.alvo = _olho; camera.deslocamento_alvo = Vector3(0, 3.2, 0); camera.distancia_base = 12.5; camera.distancia_min = 9.0; camera.distancia_max = 20.0; camera.inclinacao_padrao_graus = -10.0; camera.mascara_colisao = 0; add_child(camera); camera._guinada = PI; camera.camera.fov = 62.0; camera.teletransportar(); camera.camera.current = true
+	leva.add_child(_olho); camera.alvo = _olho; camera.deslocamento_alvo = Vector3(0, 3.2, 0); camera.distancia_base = 12.5; camera.acompanha = true; camera.distancia_min = 9.0; camera.distancia_max = 20.0; camera.inclinacao_padrao_graus = -10.0; camera.mascara_colisao = 0; add_child(camera); camera._guinada = PI; camera.camera.fov = 62.0; camera.teletransportar(); camera.camera.current = true
 	bicho = (baleia_molde if baleia_molde else load("res://mundo/baleia/baleia.gd") as Script).new(); add_child(bicho); bicho.hide()
 	modo = "calma"; _falando = false; objetivo(); _navega(); tela.escurece(0.0, 1.4); await get_tree().create_timer(2.5).timeout
 	await _fala("Mico", "Só água, para todo lado!", 2.4); await _fala("Você", "A agulha aponta sempre em frente.", 2.6); await get_tree().create_timer(4.0).timeout; _sobe_a_baleia()
@@ -141,7 +141,7 @@ func _troca_modo() -> void: _navega(); leva.controle_direto = quem == &"menino" 
 
 func _muda() -> void:
 	quem = &"mico" if quem == &"menino" else &"menino"; var m := quem == &"mico"; var w := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	w.tween_property(_olho, "position", _no_navio("mico_vela") if m else Vector3.ZERO, .8); w.tween_property(camera, "deslocamento_alvo", Vector3(0, .7, 0) if m else Vector3(0, 3.2, 0), .8); w.tween_property(camera, "angulo_extra", -2.2 if m else 0.0, .8); w.tween_property(camera, "distancia_min", 2.6 if m else 9.0, .8); w.tween_property(camera, "distancia_base", 4.2 if m else 12.5, .8); _troca_modo()
+	w.tween_property(_olho, "position", _no_navio("mico_vela") if m else Vector3.ZERO, .8); w.tween_property(camera, "deslocamento_alvo", Vector3(0, .7, 0) if m else Vector3(0, 3.2, 0), .8); w.tween_property(camera, "angulo_extra", 1.9 if m else 0.0, .8); w.tween_property(camera, "_inclinacao", deg_to_rad(-30.0 if m else -10.0), .8); camera._alinhando_manual = true; w.tween_property(camera, "distancia_min", 2.6 if m else 9.0, .8); w.tween_property(camera, "distancia_base", 3.9 if m else 12.5, .8); _troca_modo()
 
 
 ## O mico puxa a corda enquanto se segura o botao; largar nao desfaz
@@ -181,6 +181,6 @@ func _acalma() -> void:
 
 
 func _despede() -> void:
-	_conversa(true); var f := leva.direcao_frente(); var l := Vector3(-f.z, 0, f.x); bicho.global_basis = Basis(Vector3.UP, leva._guinada - .5); bicho.position = leva.position + f * 40 + l * 26 + Vector3.DOWN * 12; bicho.nada(1.0); create_tween().tween_property(bicho, "position", leva.position + f * 62 + l * 40 + Vector3.DOWN * 2.6, 9.0).set_trans(Tween.TRANS_SINE)
+	_conversa(true); var f := leva.direcao_frente(); var l := Vector3(-f.z, 0, f.x); bicho.global_basis = Basis(Vector3.UP, leva._guinada - .5); bicho.position = leva.position + f * 30 + l * 20 + Vector3.DOWN * 7; bicho.nada(1.0); var w := create_tween().set_parallel(); w.tween_property(bicho, "position:x", (leva.position + f * 58 + l * 34).x, 11.0); w.tween_property(bicho, "position:z", (leva.position + f * 58 + l * 34).z, 11.0); w.tween_property(bicho, "position:y", -1.0, 2.6).set_trans(Tween.TRANS_SINE)
 	var p := leva.position; _mostra(p - f * 9 - l * 5 + Vector3.UP * 5.4, p + f * 30 + l * 16 + Vector3.UP * 2.5, 1.6, 58.0); await get_tree().create_timer(3.0).timeout; bicho.sopra(); await _fala("Mico", "Tchau, baleia!", 2.2); var tchau := _pose(vila.menino, VIVA)
 	await _fala("Você", "Boa viagem, grandona!", 2.6); _tira(tchau); await _fala("Você", "E a gente segue para a Ilha dos Sonhos.", 3.0); modo = "fim"; zarpou.emit()
