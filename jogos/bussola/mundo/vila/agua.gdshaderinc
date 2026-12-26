@@ -9,12 +9,35 @@ uniform float lado = 220.0;
 uniform vec2 amarra;
 uniform float giro_amarra = 0.;
 uniform float mar_alto = 0.; // 1 na travessia: fora do mapa da enseada a agua e funda
+uniform int vagas = 0; // ondas grandes do mar aberto; 0 deixa a agua como sempre foi
+uniform vec4 vaga[4]; // distancia ao centro, altura, largura, rumo
+uniform vec2 vaga_centro;
+uniform vec4 vulto = vec4(0.); // silhueta enorme debaixo de agua: x, z, rumo, forca
 varying vec3 mundo;
+varying vec3 encosta; // inclinacao em x e z, altura
 
 void vertex() {
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	encosta = vec3(0.);
+	for(int i=0;i<vagas;i++) {
+		vec2 d = vec2(sin(vaga[i].w),cos(vaga[i].w));
+		float u = (dot(mundo.xz-vaga_centro,d)-vaga[i].x)/vaga[i].z;
+		float h = vaga[i].y*exp(-u*u);
+		encosta += vec3(d*(-2.*u/vaga[i].z)*h,h);
+	}
+	VERTEX.y += encosta.z;
 	VERTEX.y += .10*sin(mundo.x*.25+TIME*.9)+.07*sin(mundo.z*.4-TIME*1.2);
 	mundo.y = (MODEL_MATRIX * vec4(VERTEX, 1.)).y;
+}
+
+// Baleia vista de cima, 46 m de comprimento: corpo, barbatanas e cauda, tudo macio
+float silhueta(vec2 q) {
+	float corpo = length(vec2(q.x/(4.6*(1.-.55*smoothstep(-6.,20.,q.y))),(q.y+3.)/17.5));
+	vec2 b = vec2(abs(q.x)-6.8,q.y+4.5-.55*abs(q.x));
+	float asa = length(b/vec2(5.2,1.7));
+	vec2 c = vec2(abs(q.x)-3.6,q.y-19.5-.35*abs(q.x));
+	float rabo = length(c/vec2(4.4,1.8));
+	return 1.-smoothstep(.62,1.28,min(corpo,min(asa,rabo)));
 }
 
 float profundidade(vec2 uv, mat4 inv) {
@@ -70,7 +93,7 @@ void fragment() {
 	vec2 dobra = vec2(ondula,tinta) - .5;
 	dobra += perto*(vec2(espuma_fina,crista)-.5)*vec2(.43,.81);
 	dobra += vec2(sin(p.x*.95+p.y*.41+TIME),cos(p.y*1.62-p.x*.27-TIME*1.4+tinta*3.47))*.115*(1.-smoothstep(.23,1.05,pixel));
-	vec3 normal = normalize(vec3(dobra.x*.216,1.,dobra.y*.336));
+	vec3 normal = normalize(vec3(dobra.x*.216-encosta.x,1.,dobra.y*.336-encosta.y));
 	vec3 raio = reflect(-olho,normal);
 	float rasante = 1.-clamp(dot(olho,normal),0.,1.);
 	float fresnel = .052+.77*pow(rasante,4.2);
@@ -102,6 +125,16 @@ void fragment() {
 	areia = mix(areia,max(areia*.6,cor*.62),alto);
 	cor = mix(cor,areia,visivel);
 
+	// Onda grande: a luz atravessa a crista e a base fica mais funda
+	if(vulto.w>0.) {
+		vec2 k = p-vulto.xy+dobra*2.4;
+		k = vec2(k.x*cos(vulto.z)-k.y*sin(vulto.z),k.x*sin(vulto.z)+k.y*cos(vulto.z));
+		cor = mix(cor,cor*vec3(.2,.3,.38),silhueta(k)*vulto.w);
+	}
+	float cume = smoothstep(.35,4.6,encosta.z);
+	cor = mix(cor,vec3(.09,.46,.47)*(.8+.4*ondula),cume*.62*float(vagas>0));
+	cor *= 1.-.28*clamp(length(encosta.xy)*1.6,0.,1.)*(1.-cume);
+
 	// Oclusão de contato da pedra e do casco, em coordenadas da enseada.
 	vec2 q = p-amarra+dobra*.33;
 	q = vec2(q.x*cos(giro_amarra)-q.y*sin(giro_amarra),q.x*sin(giro_amarra)+q.y*cos(giro_amarra));
@@ -125,6 +158,7 @@ void fragment() {
 	float filete = 1.-smoothstep(.013,.072+.066*tinta,espessura+.095*(crista-.5));
 	float gotas = smoothstep(.49,.74,espuma_fina)*smoothstep(.31,.67,ondula)*(1.-smoothstep(.1,.77,espessura))*(1.-.9*alto);
 	float espuma = max(max(.81*filete,.76*quebra),gotas)*(.32+.68*smoothstep(.13,.74,espuma_fina));
+	espuma = max(espuma,smoothstep(2.6,5.6,encosta.z+3.4*(crista-.5)+2.2*(espuma_fina-.5)+1.6*(ondula-.5))*.9);
 	vec3 sal = mix(mix(vec3(.78,.875,.80),vec3(.61,.427,.277),tarde),vec3(.096,.159,.188),noite);
 	ALBEDO = mix(cor,sal,espuma);
 }

@@ -32,6 +32,8 @@ var peixe: Node3D  ## o medalhao e o fundo do mar
 var porto_novo: Node3D  ## a cidade portuaria
 var ferraria: Node3D
 var preparativos: Node3D
+var baleia: Node3D
+const Baleia := preload("res://historia/baleia.gd")
 const Preparativos := preload("res://historia/preparativos.gd")
 const Chegada := preload("res://historia/chegada.gd")
 const Ferraria := preload("res://historia/ferraria.gd")
@@ -285,7 +287,14 @@ func _prepara() -> void:
 	await tela.escurece(1.0, 1.2).finished
 	if not Preparativos.completa(): _continua(); return
 	preparativos = Preparativos.new(); preparativos.name = "Preparativos"; preparativos.historia = self; preparativos.mar = mar; preparativos.chegada = porto_novo; add_child(preparativos)
-	ferraria.convite.hide(); preparativos.zarpou.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; _continua()); preparativos.comecar()
+	ferraria.convite.hide(); preparativos.zarpou.connect(_mar_alto); preparativos.comecar()
+
+
+func _mar_alto() -> void:
+	await tela.escurece(1.0, 1.6).finished
+	if not Baleia.completa(): _continua(); return
+	baleia = Baleia.new(); baleia.name = "Baleia"; baleia.historia = self; baleia.mar = mar; add_child(baleia)
+	baleia.zarpou.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; _continua()); baleia.comeca_de(preparativos)
 
 
 func _continua() -> void: tela.diz("", "( Continua... )")
