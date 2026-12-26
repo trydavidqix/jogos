@@ -18,11 +18,13 @@ func _ready() -> void:
 	for n: Node in m.find_children("*", "MeshInstance3D", true, false):
 		var malha := n as MeshInstance3D
 		var base := malha.get_active_material(0) as BaseMaterial3D
-		material = ShaderMaterial.new()
-		material.shader = SOMBREADO
-		material.set_shader_parameter(&"mapa", base.albedo_texture)
-		material.set_shader_parameter(&"palpebra", cor_palpebra)
-		malha.material_override = material
+		var novo := ShaderMaterial.new()
+		novo.shader = SOMBREADO
+		novo.set_shader_parameter(&"mapa", base.albedo_texture)
+		novo.set_shader_parameter(&"palpebra", cor_palpebra)
+		malha.material_override = novo
+		if material == null or not String(malha.name).begins_with("acessorio"):
+			material = novo  # so o corpo pisca
 	for n: Node in m.find_children("*", "AnimationPlayer", true, false):
 		var ap := n as AnimationPlayer
 		for nome: StringName in ap.get_animation_list():
