@@ -197,3 +197,7 @@ Quaternius, Ultimate Stylized Nature, [CC0 1.0 Universal](https://creativecommon
 A trama do tecido, as manchas e pinceladas adicionais, o relevo da costa, o céu, o mar, o vento, as samambaias, as trepadeiras, as conchas e a iluminação foram desenvolvidos em código para esta vila. As referências de direção de arte ficam fora dos recursos do jogo. As imagens comparativas são material de análise interna.
 
 Mapas e etapas de conversão documentados em `prova/pintura.md`, `prova/flora.md` e `prova/seixos.md`, na pasta de trabalho.
+
+### Objetos da feira e da ferraria da cidade
+
+Quaternius, Fantasy Props MegaKit (edição Standard), [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/): https://quaternius.com. Dezoito peças em `jogos/bussola/mundo/kit/objetos/`, adaptadas em escala, apoio, cores e textura compartilhada.

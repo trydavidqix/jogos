@@ -82,7 +82,10 @@ func _pessoa(modelo: String, lugar: String) -> Morador:
 
 
 func _senta(m: Morador) -> void:
-	var banco := pecas.caixote(Vector3(.62, .4, .5)); m.add_child(banco); banco.position = Vector3(0, .34, .12); m.set_physics_process(false); m.position.y -= .4; banco.rotation.y = m.angulo_frente
+	# A banqueta tem o mesmo topo do caixote anterior, incluindo as tábuas da tampa.
+	m.set_physics_process(false)
+	m.position.y -= .4
+	preload("res://mundo/kit/objetos.gd").peca(m, "banqueta", Vector3(0, .34, .12), .422, m.angulo_frente)
 	var p := PoseAlvo.new(); p.alvo = mar.SENTADO.merged({&"bracoE": Vector3(.2, -.75, .7), &"antebracoE": Vector3(-.25, -.05, 1), &"bracoD": Vector3(-.2, -.75, .7), &"antebracoD": Vector3(.25, -.05, 1)}, true); p.peso = 1.0; _corpo(m).esqueleto.add_child(p)
 
 

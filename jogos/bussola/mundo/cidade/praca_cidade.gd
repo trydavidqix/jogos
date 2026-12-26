@@ -4,6 +4,7 @@ extends "res://mundo/vila/pintor.gd"
 ## falesia rochosa esculpida (tecnica de encosta.gd com planos partidos, fendas e
 ## tufos de relva) e fachada completa da ferraria.
 
+const Objetos := preload("res://mundo/kit/objetos.gd")
 const ObraScript = preload("obra_cidade.gd")
 const BosqueScript = preload("res://mundo/vila/bosque.gd")
 
@@ -109,9 +110,7 @@ func _construir_enquadramento(pai: Node3D) -> MeshInstance3D:
 	caixa(Vector3(0.0, 2.30, -0.36), Vector3(20.8, 0.20, 0.86), "e0c8a8", 0.022)
 	camada = -1
 	fundacao(Vector3(0.0, 0.0, 0.04), 20.6, 0.95, 3)
-	caixa(Vector3(1.5, 0.48, 0.42), Vector3(2.4, 0.12, 0.48), MEL, 0.016)
-	for sx: float in [-0.95, 0.95]:
-		caixa(Vector3(1.5 + sx, 0.24, 0.42), Vector3(0.18, 0.46, 0.44), P, 0.015)
+	Objetos.solido(pai, "banco", origem * Vector3(1.5, 0, .49), .435, PI * .5)
 	volta()
 
 	return juntar(pai, "PracaMuros")
@@ -244,21 +243,14 @@ func _construir_ferraria(pai: Node3D, p: Vector3) -> Dictionary:
 	camada = -1
 	volta()
 
-	_bigorna_cepo(Vector3(-3.35, 0.0, 1.85))
-	local(Vector3(3.40, 0.0, 1.72))
-	barril(O, 0.94)
+	Objetos.solido(pai, "bigorna", p + Vector3(-3.35, 0, 1.85), .71, .35)
+	Objetos.solido(pai, "barril", p + Vector3(4.32, 0, 1.92), .68, -.25)
+	Objetos.solido(pai, "barril", p + Vector3(3.85, 0, .88), .74, .41)
+	Objetos.solido(pai, "balde", p + Vector3(3.57, 0, 1.85), .38)
 	camada = 5
-	tubo(Y * 0.90, Y * 0.92, 0.28, "3e7f96", 12)
+	tubo(Vector3(3.57, .278, 1.85), Vector3(3.57, .28, 1.85), .179, "3e7f96", 16)
 	camada = -1
-	volta()
-	barril(Vector3(4.32, 0.0, 1.92), 0.88)
-	barril(Vector3(3.85, 0.0, 0.88), 0.96)
-	for i: int in 3:
-		var mp := Vector3(2.35 + i * 0.22, 0.0, 2.52)
-		tubo(mp, mp + Vector3(0.04, 0.88, -0.08), 0.028, MEL, 6)
-		camada = 5
-		caixa(mp + Vector3(0.04, 0.86, -0.08), Vector3(0.24, 0.10, 0.10), FERRO, 0.015)
-		camada = -1
+	Objetos.solido(pai, "rebolo", p + Vector3(2.74, 0, 1.53), .86, -.34)
 	lampiao(Vector3(-1.35, 2.45, 0.10))
 	lampiao(Vector3(1.35, 2.45, 0.10))
 	volta()
@@ -280,21 +272,6 @@ func _construir_ferraria(pai: Node3D, p: Vector3) -> Dictionary:
 		"fumaca_mm": mmi_f.multimesh if mmi_f != null else null,
 		"chamine_topo": topo_cham,
 	}
-
-func _bigorna_cepo(pos: Vector3) -> void:
-	local(pos, 0.35)
-	torno(O, [0.0, 0.46, 0.56, 0.39, 0.62, 0.40], MEL, 12)
-	for i: int in 10:
-		var d := Vector3(cos(i * TAU / 10.0), 0.0, sin(i * TAU / 10.0))
-		tubo(d * 0.44, d * 0.38 + Y * 0.58, 0.024, P, 4)
-	camada = 5
-	caixa(Y * 0.68, Vector3(0.66, 0.12, 0.40), FERRO, 0.022)
-	faixa(anel(0.28, 0.17, 0.73, 0.026), anel(0.15, 0.11, 0.88, 0.018), FERRO)
-	faixa(anel(0.15, 0.11, 0.88, 0.018), anel(0.36, 0.16, 1.03, 0.02), "504757")
-	caixa(Y * 1.08, Vector3(0.86, 0.13, 0.36), "736770", 0.024)
-	tubo(Vector3(-0.42, 1.04, 0.0), Vector3(-0.92, 1.11, 0.0), 0.125, "605764", 8, 0.016)
-	camada = -1
-	volta()
 
 func _chamine_pedra(pos: Vector3, alt: float) -> void:
 	local(pos)
