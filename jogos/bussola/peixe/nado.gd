@@ -7,6 +7,8 @@ signal arrancou
 @export var arranco := 9.0
 @export var superficie := -.45   ## o dorso nunca sai da agua
 var camera: CameraOrbital
+var centro := Vector3.ZERO
+var bacia := Vector2.ZERO  ## meias medidas da zona onde se nada; zero = sem limite
 var corpo := Node3D.new()        ## o modelo entra aqui, a olhar para -Z
 var correntes: Array = []        ## {centro, meia, direcao, forca}
 var vontade := Vector3.ZERO
@@ -41,8 +43,12 @@ func ler_vontade() -> Vector3:
 	return v.limit_length(1.0)
 
 
+## Perto da borda a mare empurra de volta, cada vez mais: nao ha parede nem saida
 func corrente() -> Vector3:
 	var r := Vector3.ZERO
+	if bacia != Vector2.ZERO:
+		var fora := Vector3(global_position.x - centro.x, 0, global_position.z - centro.z); var k := Vector2(fora.x / bacia.x, fora.z / bacia.y).length()
+		if k > .86: r -= fora.normalized() * smoothstep(.86, 1.0, k) * arranco * 1.25
 	for c: Dictionary in correntes:
 		var d := ((global_position - (c.centro as Vector3)) / (c.meia as Vector3)).abs(); var k := maxf(d.x, maxf(d.y, d.z))
 		if k < 1.0: r += (c.direcao as Vector3).normalized() * float(c.forca) * smoothstep(1.0, .6, k)

@@ -261,17 +261,23 @@ func _construir_brasa_e_fumo() -> void:
 	grad.set_color(grad.get_point_count() - 1, Color(0.78, 0.78, 0.78, 0.0))
 	_fumo.color_ramp = grad
 
-	var esfera_fumo := SphereMesh.new()
-	esfera_fumo.radius = 0.026
-	esfera_fumo.height = 0.052
-	esfera_fumo.radial_segments = 6
-	esfera_fumo.rings = 3
+	# Nuvem macia sempre virada para a camara, sem borda
+	var esfera_fumo := QuadMesh.new()
+	esfera_fumo.size = Vector2(0.13, 0.13)
+	var nevoa := GradientTexture2D.new()
+	nevoa.gradient = Gradient.new()
+	nevoa.gradient.set_color(0, Color(1, 1, 1, 0.5))
+	nevoa.gradient.set_color(1, Color(1, 1, 1, 0.0))
+	nevoa.fill = GradientTexture2D.FILL_RADIAL
+	nevoa.fill_from = Vector2(0.5, 0.5)
+	nevoa.fill_to = Vector2(0.5, 0.0)
 	var mat_fumo := StandardMaterial3D.new()
 	mat_fumo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat_fumo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat_fumo.vertex_color_use_as_albedo = true
 	mat_fumo.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	mat_fumo.cull_mode = BaseMaterial3D.CULL_BACK
+	mat_fumo.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat_fumo.albedo_texture = nevoa
 	esfera_fumo.material = mat_fumo
 	_fumo.mesh = esfera_fumo
 	_fumo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

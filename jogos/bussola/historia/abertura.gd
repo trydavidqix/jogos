@@ -28,6 +28,7 @@ var festa: Node3D
 var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
 var mar: Node3D  ## a travessia ate ao farol
 var ilha: Node3D  ## o barco abandonado e o farol
+var peixe: Node3D  ## o medalhao e o fundo do mar
 var manha: Node3D  ## acordar, pescar e comer no barco
 var noite: Node3D  ## a escada, o livro, a fuga e o barco
 var bagunca: Node3D
@@ -250,7 +251,13 @@ func _avista() -> void:
 func _amanhece() -> void:
 	ilha.dupla.process_mode = Node.PROCESS_MODE_DISABLED; ilha.convite.hide(); ilha.set_physics_process(false); if ilha._braco: ilha._braco.peso = 0.0
 	manha = preload("res://historia/manha.gd").new(); manha.name = "Manha"; manha.historia = self; manha.mar = mar; add_child(manha)
-	manha.comeram.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; tela.diz("", "( Continua no fundo do mar... )")); manha.comecar()
+	manha.comeram.connect(_mergulha); manha.comecar()
+
+
+## Depois de comer, o medalhao brilha: a primeira transformacao
+func _mergulha() -> void:
+	peixe = preload("res://historia/transforma.gd").new(); peixe.name = "Transforma"; peixe.historia = self; peixe.mar = mar; peixe.manha = manha; add_child(peixe)
+	peixe.voltou.connect(func() -> void: await tela.escurece(1.0, 1.6).finished; tela.diz("", "( Continua... )")); peixe.comecar()
 
 
 func _depois_da_festa() -> void:
