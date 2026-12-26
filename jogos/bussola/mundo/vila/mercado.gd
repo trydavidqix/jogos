@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 func montar(pai:Node3D) -> void:
 	local(Vector3(-12.844,1.62,1.55),-.168)

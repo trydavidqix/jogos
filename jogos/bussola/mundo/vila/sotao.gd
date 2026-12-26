@@ -1,9 +1,7 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 func montar(pai:Node3D) -> void:
-	var luz_janela:=ShaderMaterial.new()
-	luz_janela.shader=preload("janela.gdshader")
-	mat=luz_janela
+	mat=pintar(preload("janela.gdshader"))
 	# Piso de réguas e tábuas do forro, saída a norte.
 	for i in 34:
 		for j in 3:
@@ -153,6 +151,7 @@ func escrivaninha() -> void:
 	volta()
 
 func miudezas() -> void:
+	camada=6
 	# Orlas tecidas do tapete e soleira do quarto.
 	for j in [-1,1]:
 		for k in [0,.082,.135]:
@@ -164,6 +163,7 @@ func miudezas() -> void:
 		var x:=i*.131-1.024
 		caixa(Vector3(x,.017,-.19),Vector3(.13,.027,2.6),[PANO,AZ,AZ,ANIL,PANO][i%5])
 		for j in [-1,1]: tubo(Vector3(x,.017,j*1.3-.19),Vector3(x+.023,.025,j*1.442-.19),.021,PANO,5)
+	camada=-1
 	cesto(Vector3(1.751,0,-.033),.34,.426)
 	for i in 9:
 		bola(Vector3(1.75+cos(i*4)*.18,.444+.085*sin(i),.17*sin(i*4)),Vector3(.137,.101,.092),PANO if i%2 else "fb9771",6)
@@ -192,6 +192,8 @@ func tecido(u:float,w:float,tam:Vector3) -> Vector3:
 	return tam*Vector3(a,curva(sin(w),.65)*(1+sulco),b)
 
 func enchimento(p:Vector3,tam:Vector3,tom:String) -> void:
+	var fibra_antes:=camada
+	camada=6
 	var costura:=[]
 	for i in 40:
 		var u:=i*PI/20
@@ -209,6 +211,7 @@ func enchimento(p:Vector3,tam:Vector3,tom:String) -> void:
 			b=e
 	costura.append(costura[0])
 	fio(costura,.012,variar(tom,.81))
+	camada=fibra_antes
 
 func dobra(i:int,j:int) -> Vector3:
 	var z:=j/21.0
@@ -221,6 +224,7 @@ func dobra(i:int,j:int) -> Vector3:
 	return Vector3(x,y,-.235-z*1.196+.04*sin(10*u+z))
 
 func roupa_cama(p:Vector3) -> void:
+	camada=6
 	enchimento(p+Y*.647,Vector3(.899,.217,1.665),"dda672")
 	enchimento(p+Y*.805,Vector3(.935,.166,1.643),"fff3d5")
 	local(p+Vector3(-.06,.998,1.121),Basis(Y,-.16)*Basis(X,-.52))
@@ -242,6 +246,7 @@ func roupa_cama(p:Vector3) -> void:
 		var a:=dobra(32,j)
 		tubo(a,a-Y*(.079+.024*sin(j))-.018*X,.017,PANO,5)
 	volta()
+	camada=-1
 
 func bota(p:Vector3,g:Basis) -> void:
 	local(p,g)
@@ -257,6 +262,7 @@ func bota(p:Vector3,g:Basis) -> void:
 	volta()
 
 func bussola() -> void:
+	camada=5
 	local(Vector3(-2.089,1.07,1.203),Basis(Y,-.212)*Basis(X,-.32))
 	torno(Y*.038,[0,.224,.042,.237,.104,.23,.139,.217],"b06219",24)
 	tubo(Y*.172,Y*.179,.198,"ffdf88",24)
@@ -280,8 +286,10 @@ func bussola() -> void:
 	argola(-Z*.036,.191,.013,"ffd973",24)
 	volta()
 	volta()
+	camada=-1
 
 func candeeiro() -> void:
+	camada=5
 	local(Vector3(-3.144,1.031,1.725))
 	torno(O,[0,.193,.054,.21,.084,.173,.277,.145,.32,.084,.36,.107,.391,.099],"ac621f",14)
 	for h in [.077,.266,.39]: tubo(Y*h,Y*(h+.029),.181 if h<.26 else .15,OURO,16)
@@ -292,8 +300,10 @@ func candeeiro() -> void:
 	bola(Vector3(0,.542,-.123),Vector3(.053,.108,.043),"fff7c0",9)
 	fio([Vector3(.111,.418,0),Vector3(.191,.529,0),Vector3(.145,.71,0),Vector3(.089,.9,0)],.011,OURO)
 	volta()
+	camada=-1
 
 func carta(p:Vector3,angulo:float,escala:float) -> void:
+	camada=6
 	local(p,Basis(Y,angulo).scaled(Vector3.ONE*escala))
 	caixa(O,Vector3(1.45,.013,.838),"ffe8ac")
 	for lado in [-1,1]:
@@ -317,3 +327,4 @@ func carta(p:Vector3,angulo:float,escala:float) -> void:
 		var b:=Vector3(.491,.034,.131)
 		tubo(b-d,b+d,.012,"b32f1a")
 	volta()
+	camada=-1

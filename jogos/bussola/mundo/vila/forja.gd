@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 func construir(pai:Node3D,p:Vector3) -> void:
 	local(p)
@@ -64,7 +64,7 @@ func fornalha(pai:Node3D) -> void:
 	var luz:=OmniLight3D.new()
 	luz.light_color=Color("ff7522")
 	luz.position=origem*Vector3(0,1.2,.275)
-	luz.light_energy=2.18
+	luz.light_energy=1.86
 	luz.omni_attenuation=.66
 	luz.omni_range=3.98
 	pai.add_child(luz)
@@ -74,9 +74,8 @@ func fornalha(pai:Node3D) -> void:
 	pai.add_child(fogo)
 	volta()
 	volta()
-	var ardor:=StandardMaterial3D.new()
-	ardor.vertex_color_use_as_albedo=true
-	ardor.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ardor:=ShaderMaterial.new()
+	ardor.shader=preload("brasas.gdshader")
 	for i in 56:
 		bola(Vector3(rng.randf_range(-.82,.82),.019,rng.randf_range(-.32,.483)),Vector3(.108,.077,.077),sorte(["ff5104","ffad12","ff3812"]),5)
 	for i in 19:
@@ -92,7 +91,7 @@ func fornalha(pai:Node3D) -> void:
 	var t:=fogo.create_tween().set_loops()
 	for k in [1.095,.755,1.28,.985]:
 		t.tween_property(chama,"scale:y",k,.242)
-		t.parallel().tween_property(luz,"light_energy",1.3+k*.766,.242)
+		t.parallel().tween_property(luz,"light_energy",1.055+k*.634,.242)
 		t.parallel().tween_property(brasa,"position:y",(k-.8)*.49,.242)
 	local(base.origin,base.basis)
 
@@ -154,6 +153,7 @@ func ferramentas() -> void:
 
 # Fiadas de alvenaria com espessura e juntas recuadas.
 func alvenaria(y:float,h:float,ri:float,rf:float,fileiras:int,paleta:Array) -> void:
+	camada=1
 	faixa(anel(ri-.054,ri-.054,y,.057),anel(rf-.054,rf-.054,y+h,.057),paleta[0])
 	for j in fileiras:
 		var r0:=lerpf(ri,rf,float(j)/fileiras)
@@ -179,6 +179,7 @@ func alvenaria(y:float,h:float,ri:float,rf:float,fileiras:int,paleta:Array) -> v
 					face([centro+Z*.012,q,r],tom,Z)
 				x0=x1
 			volta()
+	camada=-1
 
 func contraforte(x:float) -> void:
 	local(Vector3(x,0,-.093))

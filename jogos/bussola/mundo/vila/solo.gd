@@ -73,7 +73,7 @@ func terreno() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = s.commit()
 	m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.material_override = _mat("chao")
+	m.material_override = preload("pintor.gd").pintar(preload("restinga.gdshader"))
 	add_child(m)
 	var mapa := HeightMapShape3D.new()
 	mapa.map_width = 221

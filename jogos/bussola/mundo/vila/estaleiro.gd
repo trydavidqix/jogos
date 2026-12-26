@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 static func casco(t:float,k:float) -> Vector3:
 	# Quilha, bojo e amurada levantada nas extremidades.
@@ -10,6 +10,7 @@ static func casco(t:float,k:float) -> Vector3:
 
 func equipar(pai:Node3D,longe:bool) -> void:
 	var n:=10 if longe else 22
+	fibra=13
 	for lado in [-1,1]:
 		local(O,Basis.from_scale(Vector3(1,1,lado)))
 		for i in n:
@@ -34,6 +35,7 @@ func equipar(pai:Node3D,longe:bool) -> void:
 			tubo(ini-Y*.067,fim-Y*.067,.046,ESC,5)
 			if not longe and i%2==1: viga(casco(u,.396)-Z*.045,ini-Z*.049,.072,MEL)
 		volta()
+	fibra=2
 	for i in [0,1]:
 		viga(casco(i,.12),casco(i,1)+Y*.122,.148,P,.215,.025)
 		tubo(casco(i,1)+Y*.069,casco(i,1)+Y*.148,.126,MEL)
@@ -73,8 +75,7 @@ func equipar(pai:Node3D,longe:bool) -> void:
 	juntar(pai,"Caravela",155,not longe)
 	pano(a,b,c,d,false)
 	pano(f,e,g,e,true)
-	var material:=ShaderMaterial.new()
-	material.shader=preload("vela.gdshader")
+	var material:=pintar(preload("vela.gdshader"))
 	var vela:=juntar(pai,"Velame",155,not longe)
 	vela.material_override=material
 

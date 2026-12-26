@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 func construir(pai:Node3D,p:Vector3) -> void:
 	local(p)
@@ -45,7 +45,15 @@ func construir(pai:Node3D,p:Vector3) -> void:
 	toldo(Vector3(0,2.602,.106),3.12)
 	juntar(pai,"Taverna")
 	sala()
-	juntar(pai,"Balcao",58)
+	juntar(pai,"Balcao",81)
+	# Luz rebatida na madeira atrás do balcão.
+	var reflexo:=OmniLight3D.new()
+	reflexo.position=p+Vector3(-.57,2.1,-2.62)
+	reflexo.light_color=Color("ffcc8f")
+	reflexo.light_energy=.78
+	reflexo.omni_range=4.62
+	reflexo.omni_attenuation=.66
+	pai.add_child(reflexo)
 	volta()
 
 func sala() -> void:

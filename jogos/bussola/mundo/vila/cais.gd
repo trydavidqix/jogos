@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 const LAJES:=["dcbb98","f1d4ae","eac59d","d7b093","d1b195","e2be97","f3cd9c"]
 
@@ -8,6 +8,7 @@ func construir(pai:Node3D) -> void:
 	caixa(Vector3(0,-1.69,-2.576),Vector3(36,3.291,12.827),"8b7371")
 	caixa(Vector3(0,-.191,4.27),Vector3(36,.31,1.379),"aa8e78")
 	piso(-18,18,-9,4.65,.501)
+	folhas_caidas()
 	for a in [-17.96,-14.85,-11.74,-8.63,-5.52,-2.41,3.4,6.32,9.24,12.16,15.08]:
 		arco_cais(a,3.11 if a<0 else 2.92)
 	for i in 12:
@@ -50,6 +51,8 @@ func construir(pai:Node3D) -> void:
 
 func piso(x0:float,x1:float,z0:float,z1:float,pas:float,y:=0.0) -> void:
 	var linhas:=ceili((z1-z0)/pas)
+	# Leito nas fendas entre peças. Não muda a altura de contato.
+	face([Vector3(x0,y-.021,z0),Vector3(x1,y-.021,z0),Vector3(x1,y-.021,z1),Vector3(x0,y-.021,z1)],"67563a",Y)
 	var d:=(z1-z0)/linhas
 	for i in linhas:
 		var z:=z0+d*i+d*.5
@@ -60,10 +63,20 @@ func piso(x0:float,x1:float,z0:float,z1:float,pas:float,y:=0.0) -> void:
 			var p:=Vector3(x+l*.5,y,z)
 			var c:=sorte(LAJES)
 			local(p)
-			var h:=rng.randf_range(.019,.063)
-			var t:=anel(l*.5-.011,d*.5-.011,0,h)
+			var h:=rng.randf_range(.024,.096)
+			var t:=anel(l*.5-.008,d*.5-.009,0,h)
+			metade=Vector3(l*.5,.025,d*.5)
+			for k in t.size():
+				var peca:Vector3=t[k]
+				peca.x+=.009*sin(x*137+z*79+k*1.3)
+				peca.z+=.008*cos(x*38+z*287-k*2.7)
+				peca.z+=.041*sin((peca.x+x+l*.5)*2.1+floor((z+peca.z-z0)/d+.5)*7.2)
+				t[k]=peca
 			face(t,c,Y)
-			faixa(anel(l*.5,d*.5,-.024,h),t,variar(c,.81))
+			var fundo:=t.duplicate()
+			for k in fundo.size(): fundo[k]=fundo[k]*Vector3(1.031,1,1.037)-Y*.024
+			faixa(fundo,t,variar(c,.46))
+			metade=O
 			volta()
 			x+=l
 
@@ -111,3 +124,30 @@ func pier(pai:Node3D) -> void:
 	corda(Vector3(-10.97,1.243,14.4),.242,4)
 	cesto(Vector3(-11.01,1.091,8.52),.371,.668)
 	juntar(pai,"Pier")
+
+
+## Folhas de amendoeira enroladas. A nervura sobe alguns milímetros do piso.
+func folhas_caidas() -> void:
+	var r:=RandomNumberGenerator.new()
+	r.seed=9337
+	var tons:=["a78238","957034","ba7333","87962d","737a22","bac046","c88e3e"]
+	for i in 235:
+		var b:=Vector3(-5.61,.004,.35)
+		if i<78: b=Vector3(-8.14,.004,3.54)
+		elif i<116: b=Vector3(3.887,.004,1.74)
+		elif i<177: b=Vector3(-10.74,.004,.211)
+		b.x+=r.randfn(.0,1.43)
+		b.z+=absf(r.randfn(.0,1.18))
+		if b.z>4.49: continue
+		var d:=r.randf_range(.046,.133)
+		var lado:=Z*r.randf_range(.016,.039)
+		var cor_f:String=tons[r.randi_range(0,6)]
+		local(b,r.randf()*TAU)
+		var dobra:=X*d*.46+Y*d*.067
+		var fim:=X*d+Y*r.randf_range(.003,.022)
+		for j in [-1,1]:
+			var ponta:Vector3=X*d*.42+lado*j
+			var tinta:=variar(cor_f,.87 if j<0 else 1.14)
+			face([O,ponta,dobra],tinta,Y)
+			face([dobra,ponta,fim],tinta,Y)
+		volta()

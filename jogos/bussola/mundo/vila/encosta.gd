@@ -1,24 +1,11 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 
 var vla
-var recorte:Shader
 
-func recorte_folhas() -> Shader:
-	var base:Shader=preload("res://arte/shaders/folhas.gdshader")
-	# O mínimo de 1 e da distância à folha nunca é maior que 1.
-	# Corrige a máscara só na vila, sem modificar o material da praia.
-	if not base.code.contains("float d = 1.0;"): return base
-	var local_folhas:=Shader.new()
-	local_folhas.code=base.code.replace("float d = 1.0;", "float d = 2.0;").replace('"toon.gdshaderinc"', '"res://arte/shaders/toon.gdshaderinc"').replace('"ruido.gdshaderinc"', '"res://arte/shaders/ruido.gdshaderinc"')
-	return local_folhas
-
-const FOLHA:=["305828","49842a","97bf25","79a127","4a7b27"]
 const MATA:=["245a37","387444","438840","729833","567235"]
-const BASALTO:=["69617b","776b88","a07e78","65617c","625b74","857588"]
 
 func montar(cena) -> void:
 	vla=cena
-	recorte=recorte_folhas()
 	rng.seed=417
 	var topo:=Vector3(24,vla.relevo(24,-28),-28)
 	local(topo,Basis.from_scale(Vector3(.941,.96,.941)))
@@ -42,6 +29,10 @@ func montar(cena) -> void:
 	vegetacao()
 	relva()
 	costa()
+	preload("seixos.gd").new().montar(self)
+	preload("serras.gd").new().montar(self)
+	if not relva_pedra.is_empty():
+		lote(vla,"CampinasDePedra",bosque.tufo(true),relva_pedra,83,false)
 
 func farol(p:Vector3) -> void:
 	local(p)
@@ -91,6 +82,39 @@ func casinha() -> void:
 	caixa(Vector3(1.293,3.302,-.817),Vector3(.444,1.553,.444),CAL)
 	caixa(Vector3(1.293,4.084,-.817),Vector3(.554,.173,.554),BARRO[1])
 
+var relva_pedra:Array[Transform3D]=[]
+const MINERAL:=["9d9981","858978","828880","95937f","737970","898778"]
+func estrato(baixo:Array,alto:Array,cores_face:Array,grau:float,estante:bool) -> void:
+	var ultima:=baixo
+	# A primeira parte do paredão é a mais comprida. Talhar dois veios quase horizontais.
+	var niveis:=[.23,.31,.34,.72,.81,.85,1.] if grau==.62 and estante else ([.57,.79,1.] if estante else [1.])
+	for k:float in niveis:
+		var linha:=[]
+		for i in 8:
+			var v0:Vector3=baixo[i]
+			var v1:Vector3=alto[i]
+			var q:Vector3=v0.lerp(v1,k)
+			if k<1.:
+				var fase:=sin(v0.x*1.63+v0.z*.82+q.y*.37)
+				q.y+=.21*fase
+				var friso:=1.16 if k in [.31,.81,.57] else (.93 if k in [.34,.85,.79] else 1.074)
+				q*=Vector3(friso+.074*fase,1.,friso+.087*cos(q.y+i))
+			linha.append(q)
+		for i in 8:
+			var j:=(i+1)%8
+			var guia:=Vector3(cos((i+.5)*PI/4),0,sin((i+.5)*PI/4))
+			var brilho:=1.0
+			if k in [.34,.85,.79]: brilho=1.27
+			elif k in [.31,.81,.57]: brilho=.69
+			var tom:=variar(cores_face[i],brilho)
+			face([ultima[i],ultima[j],linha[i]],tom,guia)
+			face([linha[i],ultima[j],linha[j]],variar(tom,1.03),guia)
+			if k in [.34,.85,.79] and (i+int(linha[i].y*6))%3!=1:
+				var raiz:Vector3=origem*(ultima[i].lerp(linha[i],.44))
+				if raiz.y>1.3:
+					relva_pedra.append(Transform3D(Basis(Y,raiz.y).scaled(Vector3.ONE*1.39),raiz-Y*.045))
+		ultima=linha
+
 func pedra(p:Vector3,l:float,h:float,verde:=false,escarpa:=false) -> void:
 	local(p,rng.randf()*TAU)
 	var d:=Vector3(rng.randf_range(-.24,.24),0,rng.randf_range(-.28,.28))
@@ -105,12 +129,19 @@ func pedra(p:Vector3,l:float,h:float,verde:=false,escarpa:=false) -> void:
 		if k!=.86 and absf(p.x)<50 and absf(p.z)<47:
 			for vertice in b: pts.append(origem*vertice)
 		if not a.is_empty():
-			for i in 8:
-				var j:=(i+1)%8
-				face([a[i],a[j],b[j],b[i]],sorte(MATA if verde and k==1 and not escarpa else BASALTO),Vector3(cos(i*PI/4),0,sin(i*PI/4)))
+			# O contorno de colisão e o número de sorteios originais ficam intactos.
+			var tintas_rocha:=[]
+			for i in 8: tintas_rocha.append(sorte(MINERAL))
+			camada=8
+			estrato(a,b,tintas_rocha,k,escarpa or h>4.5)
 		a=b
 	if not pts.is_empty(): vla.convexo(pts)
-	face(a,sorte(MATA if verde else ROCHA),Y)
+	face(a,sorte(MATA if verde else MINERAL),Y)
+	if verde:
+		for i in 8:
+			var raiz:Vector3=origem*(a[i]*.81+a[(i+4)%8]*.19)
+			relva_pedra.append(Transform3D(Basis(Y,raiz.x*7.4),raiz-Y*.053))
+	camada=-1
 	volta()
 
 func pedreiras() -> void:
@@ -142,9 +173,11 @@ func pedreiras() -> void:
 
 func jardim() -> void:
 	var arbustos:Array[Transform3D]=[]
-	for i in 6:
-		flor(Vector3(.242*cos(i*1.6),.21*sin(i*.88),.234*sin(i*1.6)),.34)
-	var moita:=malha()
+	# A distribuição antiga partilha a semente com as colisões da costa.
+	# Cada um dos 6 cachos tinha 14 pontas com 3 coordenadas e uma cor.
+	for i in 6*14:
+		for eixo in 3: rng.randf()
+		rng.randi_range(0,3)
 	for i in 72:
 		var x:=rng.randf_range(-19,-8.77)
 		var y:=rng.randf_range(1.9,6.38)
@@ -156,16 +189,12 @@ func jardim() -> void:
 		if i%7 in [1,2,3]: continue
 		var b:=Vector3(-9+rng.randf_range(-.42,.09),1.713-.468*z+rng.randf_range(-.3,.12),z)
 		arbustos.append(Transform3D(Basis(Y,i*.3).scaled(Vector3.ONE*rng.randf_range(.66,1.35)),b))
-	lote(vla,"Primaveras",moita,arbustos,46,false)
 	var plantas:Array[Transform3D]=[]
 	for i in 21:
-		var d:=X*cos(i*2.176)+Z*sin(i*2.176)
-		var u:=d.cross(Y)
-		var a:=d*rng.randf_range(.65,1.026)+Y*rng.randf_range(.23,1.04)
-		var b:=a*.542+Y*.321
-		dupla([O,b-u*.165,a],sorte(FOLHA))
-		dupla([O,a,b+u*.165],sorte(FOLHA))
-	var planta:=malha()
+		rng.randf()
+		rng.randf()
+		rng.randi_range(0,4)
+		rng.randi_range(0,4)
 	for i in 132:
 		var b:=Vector3(rng.randf_range(-17.72,-9),1.52,rng.randf_range(-9.8,-2.1))
 		if i<34:
@@ -173,7 +202,9 @@ func jardim() -> void:
 			b=Vector3(-5.056,1.44+.143*i,-.308*i)
 		if i>104: b=Vector3(rng.randf_range(-20,-14),6.254,-10.65)
 		plantas.append(Transform3D(Basis(Y,rng.randf()*6).scaled(Vector3.ONE*rng.randf_range(.38,.786 if i<34 else 1.24)),b))
-	lote(vla,"Bromelias",planta,plantas,51)
+	preload("jardim.gd").new().montar(self,arbustos,plantas)
+
+var bosque:=preload("bosque.gd").new()
 
 func vegetacao() -> void:
 	var palmas:Array[Transform3D]=[]
@@ -200,7 +231,7 @@ func vegetacao() -> void:
 		var x:=rng.randf_range(-32.8,-7.3)
 		var z:=rng.randf_range(-41.0,-29.3)
 		if vla.relevo(x,z)>3.6: palmas.append(Transform3D(Basis(Y,j).scaled(Vector3.ONE*.866),Vector3(x,vla.relevo(x,z)-.1,z)))
-	lote(vla,"Coqueiros",vla._palmeira(),palmas,100)
+	bosque.palmeiras(self,palmas)
 	var matas:Array[Transform3D]=[]
 	for i in 39:
 		var x:=rng.randf_range(-39,38)
@@ -217,23 +248,12 @@ func vegetacao() -> void:
 		var y:float=vla.relevo(x,z)
 		if x<14 and y>2:
 			matas.append(Transform3D(Basis(Y,k*.83).scaled(Vector3.ONE*rng.randf_range(.52,.9)),Vector3(x,y-.8,z)))
-	var arvore:ArrayMesh=vla._arvore()
-	arvore.surface_get_material(1).shader=recorte
-	lote(vla,"Mata",arvore,matas,106,false)
+	var arvore:=bosque.arvore(preload("arvore.res"),false)
+	lote(vla,"Mata",arvore,matas,126,false)
 
 func relva() -> void:
-	var s:=SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:
-		var rot:=Basis(Y,1.71*i)
-		var largura:=rng.randf_range(.028,.057)
-		var h:=rng.randf_range(.188,.415)
-		for p:Vector3 in [Vector3(-largura,0,.052),Vector3(largura,0,.052),Vector3(0,h,.166)]:
-			s.set_normal(Y)
-			s.set_uv(Vector2(.5,1.0-p.y/h))
-			s.add_vertex(rot*p)
-	var capim:=s.commit()
-	capim.surface_set_material(0,vla._mat("erva"))
+	# Quatro lâminas antigas, dois sorteios por lâmina.
+	for i in 8: rng.randf()
 	var tufos:Array[Transform3D]=[]
 	for i in 26005:
 		var x:=rng.randf_range(-32.8,31.2)
@@ -244,7 +264,7 @@ func relva() -> void:
 		if h<1.84 or vla.normal(x,z).y<.784: continue
 		var k:=rng.randf_range(.55,1.44)
 		tufos.append(Transform3D(Basis(Y,k*22).scaled(Vector3.ONE*k),Vector3(x,h-.061,z)))
-	lote(vla,"Relva",capim,tufos,71,false)
+	bosque.campo(self,tufos)
 
 func costa() -> void:
 	# Maciços de folhagem nos cabeços; volumes de fundo em camadas.
@@ -274,10 +294,16 @@ func costa() -> void:
 	for i in 18:
 		var x:=rng.randf_range(-18.2,-14.5)
 		pedra(Vector3(x,-1.03,rng.randf_range(5.68,13.21)),1.71,rng.randf_range(2,3.7),true)
+	var flores:Array[Transform3D]=[]
 	for i in 38:
 		var b:=Vector3(rng.randf_range(-14.76,-12.49),rng.randf_range(1.54,3.456),rng.randf_range(8.5,12.41))
 		moita(b,.887,.751,true)
-		for j in 3: flor(b+Vector3(.42,.27,.54)*sin(.68*j+.31),.543)
+		flores.append(Transform3D(Basis(Y,2.4*i).scaled(Vector3.ONE*(.93+.26*sin(i*3.1))),b+Vector3(.32,.33,.32)))
+		# Preservar os 14 sorteios de cor e 42 coordenadas por cacho antigo.
+		for j in 3*14:
+			for eixo in 3: rng.randf()
+			rng.randi_range(0,3)
+	bosque.mangue(self,flores)
 	falesia()
 	lote(vla,"Mangue",folhagem(122,true),tufos_costa,57,false)
 	lote(vla,"Capoeira",folhagem(73,false),tufos_morro,149,false)
@@ -325,10 +351,7 @@ func folhagem(n:int,perto:bool) -> ArrayMesh:
 				s.set_uv(uv)
 				s.add_vertex(p+(u*(2*uv.x-1)+w*(2*uv.y-1))*l)
 	var m:=s.commit()
-	m.surface_set_material(0,vla._mat("folhas",{
-		"escura":Color("154d47") if not perto else Color("23592c"),
-		"clara":Color("80b848") if not perto else Color("b8da42")}))
-	m.surface_get_material(0).shader=recorte
+	m.surface_set_material(0,bosque.copa(false,true))
 	return m
 
 func falesia() -> void:
@@ -341,16 +364,32 @@ func falesia() -> void:
 		var largura:=rng.randf_range(1.63,2.52)
 		var b:=Vector3(x,-3,z)
 		pedra(b,largura,3+h,true,true)
-		var tom:=sorte(["535378","686081","575577","645977"])
+		var tom:=sorte(["656e6b","858a79","7f8578","888571"])
 		for lado in [-1,1]:
 			var pe:=Vector3(x+lado*.66,-.3,z+largura)
 			var alto:=Vector3(x+lado*.497,h-rng.randf_range(.56,2.19),z+largura*.76)
 			var dobra:=pe.lerp(alto,rng.randf_range(.47,.67))+Z*.56+X*.373*sin(i*.735)
 			var pontos:=[pe-X*.718,pe+Z*.66,pe+X*.578,dobra-X*.52,dobra+Z*.42,dobra+X*.424,alto-X*.35,alto+Z*.141,alto+X*.47]
+			for k in 9:
+				var angulo:float=1.44*i+lado*.376+k*1.38
+				pontos[k]+=Vector3(.39*cos(angulo),.68*sin(angulo),.35*sin(angulo*.74))
+			camada=8
 			for j in [0,3]:
 				for k in 2:
 					var f:int=j+k
-					face([pontos[f],pontos[f+1],pontos[f+4],pontos[f+3]],tom if k==0 else "b18a80",Z)
+					var p0:Vector3=pontos[f]
+					var p1:Vector3=pontos[f+1]
+					var p2:Vector3=pontos[f+4]
+					var p3:Vector3=pontos[f+3]
+					var t:float=.36+.14*sin(x*.553+j)
+					var a:=p0.lerp(p3,t)+Z*.18
+					var b0:=p1.lerp(p2,t)+Z*.18
+					var vinco:=Vector3(.097,.181,-.163)
+					var mineral:String=tom if k==0 else "989581"
+					face([p0,p1,b0,a],mineral,Z)
+					face([a,b0,b0+vinco,a+vinco],"aca78d",Y+Z)
+					face([a+vinco,b0+vinco,p2,p3],variar(mineral,.88),Z)
+			camada=-1
 			moita(Vector3(alto.x,h-.464,z+.423),largura+.181,.968)
 		if i%3!=0:
 			var nivel:=h*rng.randf_range(.49,.72)

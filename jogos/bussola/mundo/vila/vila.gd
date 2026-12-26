@@ -25,7 +25,38 @@ func _ready() -> void:
 	_luz()
 	# A fachada do porto olha para o sul. Mesmo sol da praia, girado com a costa.
 	var sol:=get_child(primeiro) as DirectionalLight3D
-	sol.rotation_degrees.y = -27
+	sol.rotation_degrees=Vector3(-37,-57,0)
+	sol.light_energy=.94
+	sol.light_color=Color("fff0cd")
+	sol.shadow_blur=.98
+	sol.shadow_bias=.046
+	sol.shadow_normal_bias=.85
+	sol.directional_shadow_blend_splits=true
+	var ar:Environment=get_child(primeiro+1).environment
+	ar.sky.sky_material.shader=preload("res://ceu/horizonte.gdshader")
+	ar.ambient_light_color=Color("a1b9c9")
+	ar.ambient_light_energy=.50
+	ar.fog_light_color=Color("a8c9c4")
+	ar.fog_depth_begin=6.0
+	ar.fog_depth_end=185.0
+	ar.fog_density=.93
+	ar.fog_depth_curve=1.36
+	ar.glow_intensity=.39
+	ar.glow_bloom=.04
+	ar.adjustment_enabled=true
+	ar.adjustment_saturation=1.15
+	ar.adjustment_contrast=1.034
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		ar.ssao_enabled=true
+		ar.ssao_radius=.72
+		ar.ssao_intensity=2.3
+		ar.ssao_power=1.54
+		ar.ssao_light_affect=.46
+		ar.volumetric_fog_enabled=true
+		ar.volumetric_fog_density=.0012
+		ar.volumetric_fog_length=65
+		ar.volumetric_fog_albedo=Color("bbd9cc")
+		ar.volumetric_fog_sky_affect=.0
 	bases()
 	_mar()
 	var agua:ShaderMaterial=$Mar.material_override

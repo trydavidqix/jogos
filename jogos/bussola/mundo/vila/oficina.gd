@@ -40,6 +40,9 @@ func variar(c:Variant,k:float) -> Color:
 	var a:=cor(c)
 	return Color(a.r*k,a.g*k,a.b*k)
 
+func _canais_extras(_a:Array) -> void:
+	pass
+
 func sorte(a:Array) -> String:
 	return a[rng.randi_range(0,a.size()-1)]
 
@@ -57,6 +60,7 @@ func malha() -> ArrayMesh:
 	a[Mesh.ARRAY_VERTEX]=v
 	a[Mesh.ARRAY_NORMAL]=ns
 	a[Mesh.ARRAY_COLOR]=col
+	_canais_extras(a)
 	a[Mesh.ARRAY_INDEX]=ix
 	var m:=ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)

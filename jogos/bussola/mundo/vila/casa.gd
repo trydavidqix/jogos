@@ -1,4 +1,4 @@
-extends "res://mundo/vila/oficina.gd"
+extends "res://mundo/vila/pintor.gd"
 ## Fachada de cal azulada, beiral corrido e água-furtada.
 func construir(pai:Node3D,p:Vector3) -> Node3D:
 	local(p)
