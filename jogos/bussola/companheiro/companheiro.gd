@@ -20,6 +20,7 @@ signal mudou_estado(novo: Estado)
 @export_group("Referencias")
 @export var jogador: Node3D
 @export var encaixe_costas: Node3D
+@export var altura_quadril: float = 0.0 ## com o encaixe preso a um osso, e o quadril que fica no encaixe
 @export var camera: Camera3D
 @export var no_barco: bool = false
 
@@ -63,6 +64,7 @@ var corpo: Node3D
 
 var _lado_preferido: float = 1.0
 var _tempo_jogador_parado: float = 0.0
+var _tempo_costas: float = 0.0
 var _tempo_preso: float = 0.0
 var _cooldown_salto: float = 0.0
 var _timer_degrau: float = 0.0
@@ -220,6 +222,7 @@ func _subir_nas_costas() -> void:
 	velocity = Vector3.ZERO
 	velocidade_plana = 0.0
 	_tempo_preso = 0.0
+	_tempo_costas = 0.0
 	_definir_estado(Estado.NAS_COSTAS)
 	subiu.emit()
 
@@ -227,18 +230,24 @@ func _subir_nas_costas() -> void:
 func _atualizar_nas_costas(delta: float) -> void:
 	var destino: Vector3 = _posicao_encaixe()
 	var dist: float = global_position.distance_to(destino)
-	if dist < 0.05 or dist > 6.0:
+	_tempo_costas += delta
+	if _tempo_costas > 0.35 or dist < 0.05 or dist > 6.0:
 		global_position = destino
 	else:
 		global_position = global_position.lerp(destino, 1.0 - exp(-18.0 * delta))
 	angulo_frente = _angulo_jogador()
 	if corpo != null:
-		corpo.rotation.y = angulo_frente
+		if encaixe_costas != null and encaixe_costas.get_parent() is BoneAttachment3D:
+			corpo.global_basis = _base_nas_costas()
+		else:
+			corpo.rotation.y = angulo_frente
 	olhar_para = global_position + _frente_jogador() * 4.0
 	velocidade_plana = 0.0
 
 
 func _descer_das_costas() -> void:
+	if corpo != null:
+		corpo.rotation = Vector3(0.0, angulo_frente, 0.0)
 	collision_layer = camada_companheiro
 	collision_mask = mascara_mundo
 	if jogador is PhysicsBody3D:
@@ -276,8 +285,16 @@ func _pode_descer() -> bool:
 	return true
 
 
+## Acompanha as costas, mas sem deitar por completo
+func _base_nas_costas() -> Basis:
+	var direito := Basis(Vector3.UP, _angulo_jogador())
+	return direito.slerp(encaixe_costas.global_basis.orthonormalized(), 0.6)
+
+
 func _posicao_encaixe() -> Vector3:
 	if encaixe_costas != null:
+		if encaixe_costas.get_parent() is BoneAttachment3D:
+			return encaixe_costas.global_position - _base_nas_costas().y * altura_quadril
 		return encaixe_costas.global_position
 	return jogador.global_position + Vector3(0.0, 1.15, 0.0) - _frente_jogador() * 0.22
 

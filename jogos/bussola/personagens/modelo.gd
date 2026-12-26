@@ -1,0 +1,36 @@
+class_name ModeloPersonagem
+extends Node3D
+## Corpo visual: põe o material do jogo no GLB e pisca os olhos. Fica como filho "Corpo" de um personagem.
+const SOMBREADO := preload("res://arte/shaders/personagem.gdshader")
+@export var modelo: PackedScene
+@export var cor_palpebra := Color(0.9, 0.6, 0.45)
+@export var altura := 0.0
+var material: ShaderMaterial
+var esqueleto: Skeleton3D
+var _falta := 2.0
+
+
+func _ready() -> void:
+	var m: Node3D = modelo.instantiate()
+	m.rotation.y = PI  # os modelos olham para +Z; o jogo anda para -Z
+	add_child(m)
+	esqueleto = m.find_children("*", "Skeleton3D", true, false)[0]
+	for n: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var malha := n as MeshInstance3D
+		var base := malha.get_active_material(0) as BaseMaterial3D
+		material = ShaderMaterial.new()
+		material.shader = SOMBREADO
+		material.set_shader_parameter(&"mapa", base.albedo_texture)
+		material.set_shader_parameter(&"palpebra", cor_palpebra)
+		malha.material_override = material
+	for n: Node in m.find_children("*", "AnimationPlayer", true, false):
+		var ap := n as AnimationPlayer
+		for nome: StringName in ap.get_animation_list():
+			ap.get_animation(nome).loop_mode = Animation.LOOP_NONE if nome in [&"saltar", &"pousar"] else Animation.LOOP_LINEAR
+
+
+func _process(delta: float) -> void:
+	_falta -= delta
+	if _falta < -0.16:
+		_falta = randf_range(1.6, 5.0) if randf() > 0.15 else 0.12
+	material.set_shader_parameter(&"piscar", clampf(1.3 - absf(_falta + 0.08) / 0.055, 0.0, 1.0) if _falta < 0.0 else 0.0)

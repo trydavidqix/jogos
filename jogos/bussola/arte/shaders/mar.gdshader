@@ -6,10 +6,13 @@ uniform sampler2D prof : hint_depth_texture, filter_nearest;
 uniform vec3 raso : source_color = vec3(0.36, 0.86, 0.80);
 uniform vec3 medio : source_color = vec3(0.10, 0.60, 0.72);
 uniform vec3 fundo_mar : source_color = vec3(0.05, 0.32, 0.56);
+uniform sampler2D relevo : filter_linear, repeat_disable; // altura do chao, para a espuma nao pintar quem esta na agua
+uniform float lado = 220.0;
 varying vec3 mundo;
 void vertex() {
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX.y += 0.10 * sin(mundo.x * 0.25 + TIME * 0.9) + 0.07 * sin(mundo.z * 0.4 - TIME * 1.2);
+	mundo.y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 void fragment() {
 	float z = texture(prof, SCREEN_UV).r;
@@ -21,10 +24,11 @@ void fragment() {
 	vec3 c = mix(raso, medio, smoothstep(0.4, 3.0, d)); c = mix(c, fundo_mar, smoothstep(2.5, 11.0, d));
 	c = mix(ver * mix(vec3(1.0), raso, 0.45), c, smoothstep(0.0, 1.5, d) * 0.86);
 	// espuma da borda e duas faixas que vêm e vão
-	float n = fbm(mundo.xz * 0.8 + TIME * 0.12), onda = d + (n - 0.5) * 0.35;
+	float n = fbm(mundo.xz * 0.8 + TIME * 0.12), dc = max(0.0, mundo.y - texture(relevo, mundo.xz / lado + 0.5).r), onda = dc + (n - 0.5) * 0.35;
 	float esp = 1.0 - smoothstep(0.10, 0.14, onda);
-	float f = fract(d * 0.85 + TIME * 0.16 + (n - 0.5) * 0.5);
-	esp = max(esp, smoothstep(0.90, 0.92, f) * (1.0 - smoothstep(0.96, 0.98, f)) * (1.0 - smoothstep(0.7, 2.0, d)) * smoothstep(0.35, 0.5, n));
+	esp = max(esp, 0.7 * (1.0 - smoothstep(0.012, 0.03, d))); // risco fino a volta do que toca na agua
+	float f = fract(dc * 0.85 + TIME * 0.16 + (n - 0.5) * 0.5);
+	esp = max(esp, smoothstep(0.90, 0.92, f) * (1.0 - smoothstep(0.96, 0.98, f)) * (1.0 - smoothstep(0.7, 2.0, dc)) * smoothstep(0.35, 0.5, n));
 	// riscos de luz no mar aberto
 	float cr = ruido(mundo.xz * vec2(0.28, 1.1) + vec2(TIME * 0.35, TIME * 0.1)) * ruido(mundo.xz * vec2(0.5, 1.9) - TIME * 0.22);
 	c += vec3(0.20, 0.24, 0.22) * smoothstep(0.50, 0.56, cr) * smoothstep(0.8, 4.0, d) * (1.0 - smoothstep(60.0, 220.0, longe));

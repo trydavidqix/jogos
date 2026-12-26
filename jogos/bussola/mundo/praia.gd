@@ -66,9 +66,15 @@ func _chao() -> void:
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
 	var o := MeshInstance3D.new(); o.name = "Chao"; o.mesh = m; o.material_override = _mat("chao"); add_child(o); o.create_trimesh_collision()
 
+func _relevo() -> ImageTexture:
+	var n := 256; var im := Image.create(n, n, false, Image.FORMAT_RH)
+	for j in n:
+		for i in n: im.set_pixel(i, j, Color(altura(((i + 0.5) / n - 0.5) * LADO, ((j + 0.5) / n - 0.5) * LADO), 0, 0))
+	return ImageTexture.create_from_image(im)
+
 func _mar() -> void:
 	var p := PlaneMesh.new(); p.size = Vector2(1600, 1600); p.subdivide_width = 200; p.subdivide_depth = 200
-	var o := MeshInstance3D.new(); o.name = "Mar"; o.mesh = p; o.material_override = _mat("mar"); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(o)
+	var o := MeshInstance3D.new(); o.name = "Mar"; o.mesh = p; o.material_override = _mat("mar", {"relevo": _relevo(), "lado": float(LADO)}); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(o)
 
 func _montanhas() -> void:
 	var m := _mat("chao")
@@ -158,17 +164,20 @@ func _palmeira() -> ArrayMesh:
 	m.surface_set_material(1, _mat("palma"))
 	return m
 
-func _espalha(m: ArrayMesh, quantos: int, ok: Callable, esc: Vector2) -> void:
+func _espalha(m: ArrayMesh, quantos: int, ok: Callable, esc: Vector2, solido := 0.0) -> void: # solido: raio do tronco; negativo = a propria forma
 	var feitos := 0
 	for i in 900:
 		if feitos >= quantos: return
 		var x := _acaso.randf_range(-85, 85); var z := _acaso.randf_range(-95, 45); var y := altura(x, z)
 		if not ok.call(x, y, z): continue
 		var o := MeshInstance3D.new(); o.mesh = m; o.position = Vector3(x, y - .1, z); o.rotation.y = _acaso.randf() * TAU; o.scale = Vector3.ONE * _acaso.randf_range(esc.x, esc.y); add_child(o); feitos += 1
+		if solido < 0.0: o.create_convex_collision(true, true)
+		elif solido > 0.0:
+			var c := CylinderShape3D.new(); c.radius = solido; c.height = 5.0; var f := CollisionShape3D.new(); f.shape = c; f.position.y = 2.5; var b := StaticBody3D.new(); b.add_child(f); o.add_child(b)
 
 func _arvores() -> void:
-	for i in 4: _espalha(_arvore(), 9, func(x, y, z): return y > 2.9 and normal(x, z).y > .9 and Vector2(x + 6, z - 2).length() > 17, Vector2(.9, 1.7))
-	for i in 3: _espalha(_palmeira(), 5, func(x, y, z): return y > 1.0 and y < 2.2 and normal(x, z).y > .9 and absf(x + 3) > 6, Vector2(.85, 1.2))
+	for i in 4: _espalha(_arvore(), 9, func(x, y, z): return y > 2.9 and normal(x, z).y > .9 and Vector2(x + 6, z - 2).length() > 17, Vector2(.9, 1.7), .32)
+	for i in 3: _espalha(_palmeira(), 5, func(x, y, z): return y > 1.0 and y < 2.2 and normal(x, z).y > .9 and absf(x + 3) > 6, Vector2(.85, 1.2), .22)
 
 func _pedras() -> void:
 	for i in 5:
@@ -177,4 +186,4 @@ func _pedras() -> void:
 		for k in v.size(): var p := v[k] * 2.0; v[k] = p * (1.0 + .5 * _d.get_noise_3d(p.x * 45 + i * 90, p.y * 45, p.z * 45)) * Vector3(1.0, .75, 1.15)
 		ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_TANGENT] = null; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
 		st = SurfaceTool.new(); st.create_from(m, 0); st.generate_normals(); m = st.commit(); m.surface_set_material(0, _mat("chao", {"erva": Color(.5, .52, .34), "areia": Color(.62, .57, .5)}))
-		_espalha(m, 7, func(_x, y, _z): return y > -1.2 and y < 6.0, Vector2(.35, 1.7))
+		_espalha(m, 7, func(_x, y, _z): return y > -1.2 and y < 6.0, Vector2(.35, 1.7), -1.0)
