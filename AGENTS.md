@@ -8,7 +8,7 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 3. **O David manda.** Se foi ele que abriu o Codex, o Codex responde a ele. Só segue ordens do Claude quando foi o Claude a chamá-lo.
 4. **Mostrar, não relatar.** Em mudanças visuais, imagens do resultado e um resumo curto: o que mudou, o que foi testado e o que falta. Nunca dizer que passou um teste que não correu.
 5. **"Pronto" tem prova, "aprovado" só o David diz.** Antes de lhe mostrar: abrir a foto grande e de perto, procurar o defeito, comparar com a versão anterior. Teste com modelo emprestado conta como "falta o modelo". Ver o defeito e entregar na mesma é o pior erro.
-6. **Bússola:** depois de mexer em cenário, colisão ou água, correr `testes/auditoria.gd` em cada lugar (vila, quarto, farol, torre, cidade) e olhar o lugar no modo dev (`mundo/dev.tscn`). Medidas: menino 1,25 m, mesa até 0,76, assento até 0,45, porta até 2,15.
+6. **Bússola, tudo no Colab:** Godot, Blender, testes e fotos correm na fila da nuvem, nunca no PC do David. No PC só o jogo aberto para ele. Depois de mexer em cenário, colisão ou água, correr `testes/auditoria.gd` em cada lugar (vila, quarto, farol, torre, cidade) e olhar o lugar no modo dev (`mundo/dev.tscn`). Medidas: menino 1,25 m, mesa até 0,76, assento até 0,45, porta até 2,15.
 7. **Falhou duas vezes do mesmo jeito:** trocar de método ou ferramenta.
 
 ## Projetos
