@@ -44,7 +44,7 @@ func comecar() -> void:
 	mar.viu_a_luz.connect(func() -> void: viu_a_cidade.emit()); mar.chegou.connect(_atraca)
 	_dia_claro()
 	mar.retoma(PARTIDA, _la("atracar")); await get_tree().create_timer(.5).timeout; tela.escurece(0.0, 1.4)
-	await _fala("Mico", "E agora, para onde a gente vai?", 2.4); await _fala("Você", "A agulha do vovô ainda aponta para lá.", 2.8); await _fala("Mico", "Então vamos atrás do seu pai!", 2.4)
+	await _fala("Mico", "E agora, para onde a gente vai?", 2.4); await _fala("Você", "A agulha do papai ainda aponta para lá.", 2.8); await _fala("Mico", "Então vamos atrás do seu pai!", 2.4)
 	_falando = false; mar.rumo.dicas_ligadas = true; mar.objetivo()
 
 
