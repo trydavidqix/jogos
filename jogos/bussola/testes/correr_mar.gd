@@ -55,7 +55,7 @@ func _initialize() -> void:
 		else: Input.action_release(&"mover_direita"); Input.action_release(&"mover_esquerda")
 		await physics_frame; k += 1
 		if k % 600 == 0 and k <= 1800: await foto("6-viagem%d" % (k / 600))
-	Input.action_release(&"mover_direita"); Input.action_release(&"mover_esquerda"); await foto("7-chegada")
+	Input.action_release(&"mover_direita"); Input.action_release(&"mover_esquerda"); await quadros(90); await foto("7-chegada")
 	ver(visto == [1, 1], "viu a luz e chegou %s" % [visto]); print("viagem %.0f s" % (k / 60.0)); ver(b.posicao_vela == 0, "a vela recolhe")
 	p.queue_free(); await quadros(3); var cruz := false
 	for e: InputEvent in InputMap.action_get_events(&"mover_tras"): if e is InputEventJoypadButton: cruz = true

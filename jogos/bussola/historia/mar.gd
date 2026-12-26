@@ -54,8 +54,16 @@ func comecar() -> void:
 	_solta_direcional(); add_child(rumo); rumo.preparar(barco, camera.camera, REINO); rumo.dicas_ligadas = false; rumo.lanterna.reparent(_avo, false); rumo.lanterna.acender()
 	rumo.carta.ilhas = [{"pos": Vector2(0, 0), "raio": 34.0, "tipo": &"vila", "nome": "Nossa vila"}, {"pos": Vector2(FAROL.x, FAROL.z), "raio": 24.0, "tipo": &"farol", "nome": "Farol"}, {"pos": Vector2(150, 250), "raio": 14.0, "tipo": &"rocha", "nome": "Pedras"}, {"pos": Vector2(REINO.x, REINO.z), "raio": 44.0, "tipo": &"destino", "nome": "Reino da Torre"}]
 	rumo.dica.connect(func(texto: String) -> void: _diz("Mico", texto, 3.0))
-	if completa(): farol = load(FAROL_GD).new(); farol.position = FAROL; add_child(farol); farol.luz_acesa = true
+	if completa(): farol = load(FAROL_GD).new(); farol.position = FAROL; farol.rotation.y = PI; add_child(farol); farol.luz_acesa = true
 	modo = "vela"; _posa(); objetivo()
+
+
+## Um plano calmo da ilha, com o barco a deslizar para o atracadouro
+func _chega() -> void:
+	var c := Camera3D.new(); add_child(c); rumo.bussola.hide()
+	var olha := (FAROL + Vector3(0, 9.5, 0)); var de := barco.position + (barco.position - FAROL).normalized() * 9.0 + Vector3(5.5, 2.2, 0)
+	c.fov = 58.0; c.global_position = de; c.look_at(olha); c.current = true
+	create_tween().tween_property(c, "global_position", de + Vector3(-2.5, 1.4, 3.0), 7.0).set_trans(Tween.TRANS_SINE)
 
 
 ## A baia deixa de ter paredes; o casco amarrado deixa de existir como obstaculo
@@ -139,4 +147,4 @@ func _physics_process(dt: float) -> void:
 		if _aviso <= 0.0: _aviso = 9.0; _diz("Mico", "Por aí não! Olha a agulha." if modo != "luz" else "A luz ficou para trás!")
 	var falta := Vector2(p.x - FAROL.x, p.z - FAROL.z).length()
 	if modo == "rumo" and falta < 220.0 and not _falando: modo = "luz"; objetivo(); viu_a_luz.emit(); _diz("Mico", "Olha! Uma luz lá na frente!")
-	elif modo == "luz" and falta < 40.0: modo = "fim"; objetivo(); barco.definir_vela(0); chegou.emit()
+	elif modo == "luz" and falta < 40.0: modo = "fim"; objetivo(); barco.definir_vela(0); _chega(); chegou.emit()

@@ -1,0 +1,426 @@
+class_name IlhaFarol
+extends Node3D
+## Ilhota rochosa com farol antigo, atracadouro, caminho em degraus, casinha e feixe rotativo.
+
+const OBRA := preload("obra_farol.gd")
+const SHADER_FEIXE := preload("feixe.gdshader")
+
+const PERIODO_FEIXE := 9.0
+const INCLINACAO_FEIXE := -0.087  # ~ -5 graus para varrer o mar ao redor
+
+@export var longe: bool = false
+
+var _luz_acesa: bool = true
+@export var luz_acesa: bool:
+	get:
+		return _luz_acesa
+	set(valor):
+		_luz_acesa = valor
+		_atualizar_estado_luz()
+
+var feixe_pivo: Node3D = null
+var _feixe_interno: MeshInstance3D = null
+var _feixe_externo: MeshInstance3D = null
+var _optica_malha: MeshInstance3D = null
+var _vidro_malha: MeshInstance3D = null
+var _spot_luz: SpotLight3D = null
+var _halo: MeshInstance3D = null
+var _omni_lanterna: OmniLight3D = null
+var _angulo_feixe: float = 0.0
+
+func _ready() -> void:
+	var porta_corpo := _criar_corpo_porta()
+	var obra := OBRA.new()
+	var refs: Dictionary = obra.montar(self, porta_corpo, longe)
+	if refs.has("vidro"):
+		_vidro_malha = refs["vidro"] as MeshInstance3D
+	_criar_marcadores()
+	_criar_luz_e_feixe()
+	_criar_colisoes()
+	_atualizar_estado_luz()
+
+func _process(delta: float) -> void:
+	if feixe_pivo == null:
+		return
+	if _luz_acesa:
+		_angulo_feixe = fmod(_angulo_feixe + delta * (TAU / PERIODO_FEIXE), TAU)
+		feixe_pivo.rotation.y = _angulo_feixe
+	var vista: Camera3D = get_viewport().get_camera_3d()
+	if _halo != null and vista != null:
+		_halo.set_instance_shader_parameter(&"pulso", brilho_para(vista.global_position))
+
+func definir_angulo_feixe(rad: float) -> void:
+	_angulo_feixe = fposmod(rad, TAU)
+	if feixe_pivo != null:
+		feixe_pivo.rotation.y = _angulo_feixe
+
+func brilho_para(pos: Vector3) -> float:
+	if not _luz_acesa or feixe_pivo == null:
+		return 0.0
+	var origem_luz: Vector3 = feixe_pivo.global_position
+	var delta: Vector3 = pos - origem_luz
+	var dist_sq: float = delta.length_squared()
+	if dist_sq < 1e-4:
+		return 1.0
+	var dir_h := Vector2(delta.x, delta.z)
+	var dist_h: float = dir_h.length()
+	if dist_h < 1e-4:
+		return 0.0
+	var frente_3d: Vector3 = -feixe_pivo.global_basis.z
+	var feixe_h := Vector2(frente_3d.x, frente_3d.z)
+	if feixe_h.length_squared() < 1e-6:
+		return 0.0
+	var alin_h: float = feixe_h.normalized().dot(dir_h / dist_h)
+	var cone_h: float = smoothstep(0.76, 0.998, alin_h)
+	var elev: float = absf(atan2(delta.y, dist_h) - INCLINACAO_FEIXE)
+	var cone_v: float = 1.0 - smoothstep(0.36, 0.96, elev)
+	return clampf(cone_h * cone_v, 0.0, 1.0)
+
+func _atualizar_estado_luz() -> void:
+	if _feixe_interno != null:
+		_feixe_interno.visible = _luz_acesa
+	if _feixe_externo != null:
+		_feixe_externo.visible = _luz_acesa
+	if _spot_luz != null:
+		_spot_luz.visible = _luz_acesa
+	if _halo != null:
+		_halo.visible = _luz_acesa
+	if _omni_lanterna != null:
+		_omni_lanterna.visible = _luz_acesa
+	if _optica_malha != null and _optica_malha.material_override is StandardMaterial3D:
+		var m_opt := _optica_malha.material_override as StandardMaterial3D
+		m_opt.emission_enabled = _luz_acesa
+		m_opt.emission_energy_multiplier = 4.2 if _luz_acesa else 0.0
+	if _vidro_malha != null and _vidro_malha.material_override is StandardMaterial3D:
+		var m_vid := _vidro_malha.material_override as StandardMaterial3D
+		m_vid.emission_enabled = _luz_acesa
+		m_vid.emission_energy_multiplier = (0.70 if not longe else 1.0) if _luz_acesa else 0.0
+
+func _criar_marcadores() -> void:
+	var mapa_marcas: Dictionary = {
+		"atracar": Vector3(OBRA.ATRACADOURO_X, OBRA.ATRACADOURO_Y, 14.6),
+		"praia": Vector3(OBRA.PRAIA_XZ.x, OBRA.relevo_ilha(OBRA.PRAIA_XZ.x, OBRA.PRAIA_XZ.y), OBRA.PRAIA_XZ.y),
+		"porta": Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y + 1.0, OBRA.TORRE_POS.z + 3.85),
+		"topo": Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y + OBRA.TORRE_ALT_VARANDA, OBRA.TORRE_POS.z),
+		"centro": Vector3(0.0, OBRA.relevo_ilha(0.0, 0.0), 0.0),
+	}
+	for nome: String in mapa_marcas:
+		var m := Marker3D.new()
+		m.name = nome
+		m.position = mapa_marcas[nome] as Vector3
+		add_child(m)
+
+func _criar_luz_e_feixe() -> void:
+	feixe_pivo = Node3D.new()
+	feixe_pivo.name = "FeixePivo"
+	feixe_pivo.position = OBRA.TORRE_POS + Vector3(0.0, OBRA.TORRE_ALT_LANTERNA, 0.0)
+	feixe_pivo.rotation.y = _angulo_feixe
+	add_child(feixe_pivo)
+
+	# Nucleo luminoso / lente de Fresnel dentro da lanterna.
+	if not longe:
+		_optica_malha = MeshInstance3D.new()
+		_optica_malha.name = "OpticaFarol"
+		_optica_malha.mesh = _criar_optica_malha()
+		var mat_opt := StandardMaterial3D.new()
+		mat_opt.albedo_color = Color("f2ca77")
+		mat_opt.roughness = 0.25
+		mat_opt.metallic = 0.45
+		mat_opt.emission_enabled = true
+		mat_opt.emission = Color("ffda85")
+		mat_opt.emission_energy_multiplier = 4.2
+		_optica_malha.material_override = mat_opt
+		_optica_malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		feixe_pivo.add_child(_optica_malha)
+
+	# Dois cones de malha com shader aditivo suave (nucleo + halo externo, inclinados para o mar).
+	var segs_r: int = 10 if longe else 26
+	var segs_c: int = 2 if longe else 9
+
+	var mat_interno := ShaderMaterial.new()
+	mat_interno.shader = SHADER_FEIXE
+	mat_interno.set_shader_parameter("cor_feixe", Color("ffe39c"))
+	mat_interno.set_shader_parameter("intensidade", 0.38)
+	mat_interno.set_shader_parameter("suavidade_borda", 2.7)
+	mat_interno.set_shader_parameter("decaimento_dist", 1.55)
+
+	_feixe_interno = MeshInstance3D.new()
+	_feixe_interno.name = "FeixeInterno"
+	_feixe_interno.mesh = _criar_cone_feixe(0.38, 8.4, 130.0, segs_r, segs_c)
+	_feixe_interno.material_override = mat_interno
+	_feixe_interno.rotation.x = INCLINACAO_FEIXE
+	_feixe_interno.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	feixe_pivo.add_child(_feixe_interno)
+
+	var mat_externo := ShaderMaterial.new()
+	mat_externo.shader = SHADER_FEIXE
+	mat_externo.set_shader_parameter("cor_feixe", Color("ffd47a"))
+	mat_externo.set_shader_parameter("intensidade", 0.17)
+	mat_externo.set_shader_parameter("suavidade_borda", 3.3)
+	mat_externo.set_shader_parameter("decaimento_dist", 1.75)
+
+	_feixe_externo = MeshInstance3D.new()
+	_feixe_externo.name = "FeixeExterno"
+	_feixe_externo.mesh = _criar_cone_feixe(0.56, 17.0, 150.0, segs_r, segs_c)
+	_feixe_externo.material_override = mat_externo
+	_feixe_externo.rotation.x = INCLINACAO_FEIXE
+	_feixe_externo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	feixe_pivo.add_child(_feixe_externo)
+
+	# SpotLight3D sem sombra alinhado com o feixe.
+	_spot_luz = SpotLight3D.new()
+	_spot_luz.name = "LuzFeixe"
+	_spot_luz.shadow_enabled = false
+	_spot_luz.light_color = Color("ffd98a")
+	_spot_luz.light_energy = 8.0
+	_spot_luz.spot_range = 115.0
+	_spot_luz.spot_angle = 20.0
+	_spot_luz.spot_angle_attenuation = 1.6
+	_spot_luz.spot_attenuation = 1.05
+	_spot_luz.rotation.x = INCLINACAO_FEIXE
+	feixe_pivo.add_child(_spot_luz)
+
+	# Brilho quente suave dentro da lanterna para iluminar a varanda e a cupula a noite.
+	_omni_lanterna = OmniLight3D.new()
+	_omni_lanterna.name = "BrilhoLanterna"
+	_omni_lanterna.shadow_enabled = false
+	_omni_lanterna.light_color = Color("ffc86b")
+	_omni_lanterna.light_energy = 2.6
+	_omni_lanterna.omni_range = 10.5
+	_omni_lanterna.omni_attenuation = 1.2
+	feixe_pivo.add_child(_omni_lanterna)
+
+	_halo = MeshInstance3D.new()
+	_halo.name = "Halo"
+	var q := QuadMesh.new()
+	q.size = Vector2(5.0, 5.0)
+	_halo.mesh = q
+	var m := ShaderMaterial.new()
+	m.shader = preload("halo.gdshader")
+	_halo.material_override = m
+	_halo.custom_aabb = AABB(Vector3.ONE * -20.0, Vector3.ONE * 40.0)
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_halo.visible = _luz_acesa
+	feixe_pivo.add_child(_halo)
+
+func _criar_cone_feixe(r_inicio: float, r_fim: float, comp: float, segs_rad: int, segs_comp: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dr: float = (r_fim - r_inicio) / maxf(comp, 0.01)
+	for j: int in range(segs_comp):
+		var u0: float = float(j) / float(segs_comp)
+		var u1: float = float(j + 1) / float(segs_comp)
+		var r0: float = lerpf(r_inicio, r_fim, u0)
+		var r1: float = lerpf(r_inicio, r_fim, u1)
+		var z0: float = -u0 * comp
+		var z1: float = -u1 * comp
+		for i: int in range(segs_rad):
+			var a0: float = TAU * float(i) / float(segs_rad)
+			var a1: float = TAU * float(i + 1) / float(segs_rad)
+			var am: float = (a0 + a1) * 0.5
+			var n0 := Vector3(cos(a0), sin(a0), dr).normalized()
+			var n1 := Vector3(cos(a1), sin(a1), dr).normalized()
+			var n_guia := Vector3(cos(am), sin(am), dr).normalized()
+			var p00 := Vector3(cos(a0) * r0, sin(a0) * r0, z0)
+			var p10 := Vector3(cos(a1) * r0, sin(a1) * r0, z0)
+			var p01 := Vector3(cos(a0) * r1, sin(a0) * r1, z1)
+			var p11 := Vector3(cos(a1) * r1, sin(a1) * r1, z1)
+			var uv00 := Vector2(float(i) / float(segs_rad), u0)
+			var uv10 := Vector2(float(i + 1) / float(segs_rad), u0)
+			var uv01 := Vector2(float(i) / float(segs_rad), u1)
+			var uv11 := Vector2(float(i + 1) / float(segs_rad), u1)
+			OBRA._tri(st, p00, p10, p11, n_guia, n0, n1, n1, Color.WHITE, Color.WHITE, Color.WHITE, uv00, uv10, uv11)
+			OBRA._tri(st, p00, p11, p01, n_guia, n0, n1, n0, Color.WHITE, Color.WHITE, Color.WHITE, uv00, uv11, uv01)
+	return st.commit()
+
+func _criar_optica_malha() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var perf: Array[Vector2] = [
+		Vector2(0.18, -0.52),
+		Vector2(0.56, -0.36),
+		Vector2(0.68, 0.0),
+		Vector2(0.56, 0.36),
+		Vector2(0.18, 0.52),
+	]
+	var segs: int = 12
+	for j: int in range(perf.size() - 1):
+		var r0: float = perf[j].x
+		var y0: float = perf[j].y
+		var r1: float = perf[j + 1].x
+		var y1: float = perf[j + 1].y
+		for i: int in range(segs):
+			var a0: float = TAU * float(i) / float(segs)
+			var a1: float = TAU * float(i + 1) / float(segs)
+			var am: float = (a0 + a1) * 0.5
+			var n_g := Vector3(cos(am), 0.2 * (y0 + y1), sin(am)).normalized()
+			var p00 := Vector3(cos(a0) * r0, y0, sin(a0) * r0)
+			var p10 := Vector3(cos(a1) * r0, y0, sin(a1) * r0)
+			var p01 := Vector3(cos(a0) * r1, y1, sin(a0) * r1)
+			var p11 := Vector3(cos(a1) * r1, y1, sin(a1) * r1)
+			OBRA._tri(st, p00, p10, p11, n_g, n_g, n_g, n_g, Color.WHITE, Color.WHITE, Color.WHITE, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+			OBRA._tri(st, p00, p11, p01, n_g, n_g, n_g, n_g, Color.WHITE, Color.WHITE, Color.WHITE, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	return st.commit()
+
+func _novo_corpo(nome: String) -> StaticBody3D:
+	var corpo := StaticBody3D.new()
+	corpo.name = nome
+	corpo.collision_layer = 1
+	corpo.collision_mask = 0
+	add_child(corpo)
+	return corpo
+
+func _add_caixa(corpo: StaticBody3D, pos: Vector3, tam: Vector3, rot_y: float = 0.0) -> void:
+	var col := CollisionShape3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = tam
+	col.shape = forma
+	col.position = pos
+	col.rotation.y = rot_y
+	corpo.add_child(col)
+
+func _add_convexo(corpo: StaticBody3D, pts: PackedVector3Array) -> void:
+	if pts.size() < 4:
+		return
+	var col := CollisionShape3D.new()
+	var forma := ConvexPolygonShape3D.new()
+	forma.points = pts
+	col.shape = forma
+	corpo.add_child(col)
+
+func _criar_corpo_porta() -> StaticBody3D:
+	var porta_corpo := _novo_corpo("CorpoPorta")
+	porta_corpo.position = OBRA.TORRE_POS + Vector3(0.0, 2.02, 3.42)
+	var col := CollisionShape3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(1.18, 2.08, 0.24)
+	col.shape = forma
+	porta_corpo.add_child(col)
+	return porta_corpo
+
+func _criar_colisoes() -> void:
+	_colisao_rocha()
+	_colisao_atracadouro()
+	_colisao_caminho()
+	_colisao_torre_oca()
+	_colisao_casinha()
+
+func _colisao_rocha() -> void:
+	var rocha := _novo_corpo("ColisaoRocha")
+	# Grade de prismas convexos cobrindo a ilha, mantidos abaixo da fita de rampas do caminho.
+	var cel_x: int = 12
+	var cel_z: int = 9
+	var x0: float = -22.5
+	var x1: float = 22.5
+	var z0: float = -16.8
+	var z1: float = 16.8
+	for j: int in range(cel_z):
+		var za: float = lerpf(z0, z1, float(j) / float(cel_z))
+		var zb: float = lerpf(z0, z1, float(j + 1) / float(cel_z))
+		for i: int in range(cel_x):
+			var xa: float = lerpf(x0, x1, float(i) / float(cel_x))
+			var xb: float = lerpf(x0, x1, float(i + 1) / float(cel_x))
+			var cantos: Array[Vector2] = [
+				Vector2(xa, za), Vector2(xb, za), Vector2(xb, zb), Vector2(xa, zb)
+			]
+			var max_y: float = -10.0
+			var pts := PackedVector3Array()
+			for c: Vector2 in cantos:
+				var y_c: float = OBRA.relevo_ilha(c.x, c.y)
+				var cam_c: Vector2 = OBRA._ponto_mais_proximo_caminho(c.x, c.y, 7)
+				if cam_c.x < 5.2:
+					y_c = minf(y_c, cam_c.y - 0.28)
+				if absf(c.x - OBRA.ATRACADOURO_X) < 2.2 and c.y > 8.2 and c.y < 15.8:
+					y_c = minf(y_c, OBRA.ATRACADOURO_Y - 0.35)
+				max_y = maxf(max_y, y_c)
+				pts.append(Vector3(c.x, y_c, c.y))
+				pts.append(Vector3(c.x, -3.6, c.y))
+			if max_y > -0.6:
+				_add_convexo(rocha, pts)
+
+func _colisao_atracadouro() -> void:
+	var doca := _novo_corpo("ColisaoAtracadouro")
+	# Deque continuo (estende ate z = 8,75 para encontrar suavemente a rampa do caminho).
+	_add_caixa(doca, Vector3(OBRA.ATRACADOURO_X, OBRA.ATRACADOURO_Y - 0.20, 11.95), Vector3(OBRA.ATRACADOURO_LARG, 0.40, 6.40))
+	# Dois postes tortos fora do corredor livre de 1,4 m.
+	_add_caixa(doca, Vector3(OBRA.ATRACADOURO_X - 1.32, OBRA.ATRACADOURO_Y + 0.65, 14.90), Vector3(0.36, 1.50, 0.36))
+	_add_caixa(doca, Vector3(OBRA.ATRACADOURO_X + 1.32, OBRA.ATRACADOURO_Y + 0.55, 11.34), Vector3(0.34, 1.30, 0.34))
+
+func _colisao_caminho() -> void:
+	var caminho := _novo_corpo("ColisaoCaminho")
+	# Fita continua de rampas convexas compartilhando arestas entre segmentos P0..P6 (largura 2,1 m).
+	var meia_larg: float = 1.05
+	var n_pts: int = 7  # indices 0..6 (P6 e o pe da escada da torre)
+	var laterais: Array[Vector3] = []
+	for i: int in range(n_pts):
+		var d := Vector3.ZERO
+		if i > 0:
+			var prev: Vector3 = OBRA.CAMINHO_PONTOS[i] - OBRA.CAMINHO_PONTOS[i - 1]
+			d += Vector3(prev.x, 0.0, prev.z).normalized()
+		if i < n_pts - 1:
+			var prox: Vector3 = OBRA.CAMINHO_PONTOS[i + 1] - OBRA.CAMINHO_PONTOS[i]
+			d += Vector3(prox.x, 0.0, prox.z).normalized()
+		d = d.normalized()
+		laterais.append(Vector3(-d.z, 0.0, d.x).normalized() * meia_larg)
+
+	# Superficie unica: convexos em curva faziam uma quina de 37 cm
+	var fita := PackedVector3Array()
+	for i: int in range(n_pts - 1):
+		var a: Vector3 = OBRA.CAMINHO_PONTOS[i]
+		var b: Vector3 = OBRA.CAMINHO_PONTOS[i + 1]
+		var la: Vector3 = laterais[i]
+		var lb: Vector3 = laterais[i + 1]
+		fita.append_array([a - la, b - lb, b + lb, a - la, b + lb, a + la])
+
+	var malha := ConcavePolygonShape3D.new()
+	malha.backface_collision = true
+	malha.set_faces(fita)
+	var col_fita := CollisionShape3D.new()
+	col_fita.shape = malha
+	caminho.add_child(col_fita)
+
+	# Patamar plano no pe da escada da torre (z = 1,55 .. 2,75, topo em y = 7,80).
+	_add_caixa(caminho, Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y - 0.35, 2.15), Vector3(2.80, 0.70, 1.25))
+	# Rampa da escada de entrada do farol (z = 1,65, y = 7,80 ate patamar em z = -0,15, y = 8,80).
+	var e0 := Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y, 1.65)
+	var e1 := Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y + 1.0, -0.15)
+	var le := Vector3(1.05, 0.0, 0.0)
+	var pts_esc := PackedVector3Array([
+		e0 - le, e0 + le, e1 + le, e1 - le,
+		e0 - le - Vector3.UP * 0.70, e0 + le - Vector3.UP * 0.70,
+		e1 + le - Vector3.UP * 1.40, e1 - le - Vector3.UP * 1.40,
+	])
+	_add_convexo(caminho, pts_esc)
+	# Patamar diante da porta (z = -0,87 .. -0,13, topo em y = 8,80).
+	_add_caixa(caminho, Vector3(OBRA.TORRE_POS.x, OBRA.TORRE_POS.y + 0.50, -0.50), Vector3(2.24, 1.00, 0.74))
+
+func _colisao_torre_oca() -> void:
+	var torre := _novo_corpo("ColisaoTorre")
+	# Piso interior da torre oca e patamar da varanda superior.
+	_add_caixa(torre, OBRA.TORRE_POS + Vector3(0.0, -0.25, 0.0), Vector3(6.6, 0.50, 6.6))
+	_add_caixa(torre, OBRA.TORRE_POS + Vector3(0.0, OBRA.TORRE_ALT_VARANDA - 0.25, 0.0), Vector3(5.6, 0.50, 5.6))
+	# Anel oco de 8 paredes (o lado sul i = 0 deixa aberto o vao da porta h = 1,0 .. 3,15).
+	var r_med: float = 2.86
+	var larg_seg: float = 2.35
+	var esp_par: float = 0.68
+	for i: int in range(8):
+		var ang: float = TAU * float(i) / 8.0
+		var dir := Vector3(sin(ang), 0.0, cos(ang))
+		if i == 0:
+			# Lado sul (+Z): base sob a porta (h = 0..1,0), ombreiras laterais e corpo superior (h = 3,15..16,5).
+			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 0.50, 0.0), Vector3(larg_seg, 1.00, esp_par), ang)
+			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 9.85, 0.0), Vector3(larg_seg, 13.40, esp_par), ang)
+			for lado: int in [-1, 1]:
+				_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(float(lado) * 0.88, 2.08, 0.0), Vector3(0.58, 2.15, esp_par), ang)
+		else:
+			_add_caixa(torre, OBRA.TORRE_POS + dir * r_med + Vector3(0.0, 8.25, 0.0), Vector3(larg_seg, 16.50, esp_par), ang)
+
+func _colisao_casinha() -> void:
+	var casa := _novo_corpo("ColisaoCasinha")
+	casa.position = OBRA.CASINHA_POS
+	casa.rotation.y = OBRA.CASINHA_ANG
+	_add_caixa(casa, Vector3(0.0, 1.45, 0.0), Vector3(5.55, 2.90, 4.30))
+	_add_caixa(casa, Vector3(-1.30, 3.45, 0.0), Vector3(3.30, 1.35, 4.40))
+	# Muro baixo de pedra.
+	var muro := _novo_corpo("ColisaoMuro")
+	_add_caixa(muro, Vector3(0.85, OBRA.relevo_ilha(0.85, -5.2) + 0.45, -5.2), Vector3(4.6, 1.0, 0.62), -0.08)
