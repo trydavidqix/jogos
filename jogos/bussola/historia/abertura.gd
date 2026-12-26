@@ -27,12 +27,15 @@ var pesca: Node3D
 var festa: Node3D
 var volta: Node3D  ## a mamae busca o menino: casa, quarto e forja
 var bagunca: Node3D
+var oficina := preload("res://oficina_pai/oficina.gd").new()
+var relogio := preload("res://ceu/hora.gd").new()
 var _peixe := &"pescada"
 var _olhos: Tween
 
 
 func _ready() -> void:
 	porto = preload("res://mundo/porto.tscn").instantiate(); add_child(porto); vila = porto.vila; add_child(tela)
+	oficina.name = "Oficina"; porto.add_child(oficina); oficina.ligar(porto); porto.add_child(relogio)
 	tela.preto.color.a = 1.0; tela.abertura = 0.0; tela.pular.text = "Segure Esc para pular"
 	palco.position = vila.origem_quarto; palco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(palco)
 	menino = Ator.criar("menino", Color(.87, .55, .40), .65); mico = Ator.criar("mico", Color(.42, .28, .27), .21); pai = Ator.criar("pai", PELE, .751); mae = Ator.criar("mae", Color(.90, .62, .48), .58)
@@ -52,8 +55,8 @@ func _process(delta: float) -> void:
 		if _pressao > 0.6: pulou = true
 	else:
 		if _guia != null: _guiar()
-		if pesca != null and (festa == null or festa.modo == "fora"):  # em casa nao ha pesca nem caderno
-			var ligada: bool = not vila.dentro
+		if pesca != null and (festa == null or festa.modo == "fora"):  # em casa e na oficina nao ha pesca nem caderno
+			var ligada: bool = not vila.dentro and oficina.modo == &"fora"
 			pesca.process_mode = Node.PROCESS_MODE_INHERIT if ligada else Node.PROCESS_MODE_DISABLED; pesca.painel.visible = ligada
 
 

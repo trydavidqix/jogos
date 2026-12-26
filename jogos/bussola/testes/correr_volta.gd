@@ -69,6 +69,9 @@ func _initialize() -> void:
 	ver(p.volta == null and "mam" in p.tela.alvo.text, "la dentro ainda espera a mamae"); f.sair(); await quadros(5)
 	var v: Node3D = p.volta; ver(v != null and v.modo == "encontro" and v.mae.visible, "a mamae chega")
 	ver(not p.porto.get_node("Pai").visible, "o papai nao esta na vila")
+	if OS.get_cmdline_user_args().has("forja"):  # so a parte da forja, para as fotos
+		v._hora(1.0); v._falando = false; v.modo = "caminho"; v._leva(v.FORJA); v._rota.assign([v.FORJA[-1]]); v.mae.position = Vector3(11.0, 1.7, 2.4); m.position = Vector3(9.6, 1.7, 2.6); p.vila.camera.teletransportar(); await quadros(620); await _forja(v)
+		print("TESTES FORJA %d, falhas %d" % [contas, falhas]); quit(1 if falhas else 0); return
 	var k := 0
 	while not v._falando and k < 900: await physics_frame; k += 1
 	ver(k < 900, "a mamae chega ao menino sozinha (%.1f s)" % (k / 60.0)); await quadros(500); await foto("1-encontro")
@@ -100,4 +103,24 @@ func _initialize() -> void:
 	ver(not p.vila.dentro and v.mae.visible, "a mamae espera la fora"); var foi := [0]; v.chegou_forja.connect(func() -> void: foi[0] += 1)
 	ver(await segue(func() -> bool: return v.modo == "forja", 60 * 50, "7-saida"), "chegaram a forja %s mamae %s" % [m.position, v.mae.position]); await quadros(100); await foto("8-forja"); await quadros(320)
 	ver(foi[0] == 1, "chegou_forja uma vez")
+	await _forja(v)
 	print("TESTES VOLTA %d, falhas %d" % [contas, falhas]); quit(1 if falhas else 0)
+
+
+## Da chave ao regresso, ja de noite
+func _forja(v: Node3D) -> void:
+	var f: Node3D = p.oficina; ver("Abra" in p.tela.alvo.text and f.com_chave, "a mamae da a chave: " + p.tela.alvo.text); ver(p.relogio.atual > .95, "ja entardeceu (%.2f)" % p.relogio.atual)
+	await ate(Vector2(14.03, 2.0), .4, 900); await quadros(5); ver(f._pode_abrir, "pode abrir a porta %s" % m.position); await aperta(); ver(f.modo == &"porta", "a porta abre"); await quadros(90); await foto("9-chave")
+	await quadros(240); ver(f.modo == &"sala" and v.modo == "busca" and v._na_forja.visible and not v.mae.visible, "dentro da oficina, com a mamae"); await foto("a-destruida")
+	await aperta(); ver(f.modo == &"sala", "nada acontece durante a fala"); await quadros(660); ver("0 de 2" in p.tela.alvo.text, "procurar: " + p.tela.alvo.text)
+	ver(not p.pesca.can_process(), "sem caderno na oficina")
+	# sair a meio e voltar
+	f.sair(); await quadros(10); ver("faltam" in p.tela.alvo.text and v.mae.visible, "fora, lembra as pistas: " + p.tela.alvo.text); f.entrar(p.porto); await quadros(30); ver("0 de 2" in p.tela.alvo.text, "de volta a busca")
+	for id: StringName in [&"achado_mico", &"achado_menino"]:
+		var alvo: Vector3 = f.get_node(NodePath(id)).global_position
+		await ate(Vector2(alvo.x, alvo.z), 1.6, 500); await quadros(4); ver(f._proxima() == id, "perto da pista %s" % id); await aperta(); await quadros(110); ver(f.modo == &"olhar", "olha a pista"); await foto("b-" + id); await quadros(480)
+		ver(f.feitas.has(id) and not f.get_node(NodePath(id)).visible, "pista guardada")
+	await quadros(500); ver(v.modo == "noite" and v.pistas == 2, "as duas pistas: " + p.tela.alvo.text); f.sair(); await quadros(30); ver(p.relogio.atual > 1.95, "ja e noite (%.2f)" % p.relogio.atual); await foto("c-noite")
+	ver(await segue(func() -> bool: return v._rota.is_empty(), 60 * 45, "d-regresso"), "de volta a casa %s" % m.position)
+	await ate(Vector2(p.vila.PORTA, -12.6), .4, 600); await ate(Vector2(p.vila.PORTA, -15.6), .3, 600, func() -> bool: return p.vila.dentro); await quadros(60); await foto("e-boa-noite"); await quadros(420)
+	ver(p.vila.dentro and v.modo == "fim", "em casa, hora de dormir")
