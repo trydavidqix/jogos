@@ -461,10 +461,11 @@ func _colisao_volume_sob_ilha() -> void:
 				continue
 			# Junta celulas altas num bloco so: muitas juntas pequenas prendiam o menino.
 			var i1: int = i
-			while i1 + 1 < nx and not usado.has(j * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j):
-				i1 += 1
+			if _celula_alta_em(altos, nx, i, j):
+				while i1 + 1 < nx and not usado.has(j * nx + i1 + 1) and _celula_alta_em(altos, nx, i1 + 1, j):
+					i1 += 1
 			var j1: int = j
-			var cresce := true
+			var cresce := _celula_alta_em(altos, nx, i, j)
 			while cresce and j1 + 1 < nz:
 				for ii: int in range(i, i1 + 1):
 					if usado.has((j1 + 1) * nx + ii) or not _celula_alta_em(altos, nx, ii, j1 + 1):
