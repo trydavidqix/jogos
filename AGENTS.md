@@ -9,7 +9,8 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 4. **Mostrar, não relatar.** Em mudanças visuais, imagens do resultado e um resumo curto: o que mudou, o que foi testado e o que falta. Nunca dizer que passou um teste que não correu.
 
 ## Projetos
-- `jogos/navegador`: **o jogo em curso**, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
+- `jogos/bussola`: **o jogo atual** desde 2026-12-26, "Bússola das Marés" (Godot 4.8; PC, Android e iPhone). Ler o `README.md` dele. Ramo `bussola-das-mares`, pedido pelo David além dos cinco. O roteiro e o nome do protagonista são privados: nunca no Git.
+- `jogos/navegador`: parado desde 2026-12-26, guardar, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
 - `jogos/base3d`: modelo Godot, em pausa. Guardar.
 - `jogos/ilhas-do-sopro`: jogo Godot em pausa (`DESIGN.md`). Guardar.
 
