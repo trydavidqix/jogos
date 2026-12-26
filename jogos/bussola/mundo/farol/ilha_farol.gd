@@ -361,17 +361,26 @@ func _encher_penhascos() -> void:
 		var verts: PackedVector3Array = grupos[raiz2]
 		if verts.size() < 8:
 			continue
-		# Miolo ate pouco acima da agua: fecha o oco do nado e nao muda o chao alto.
+		var y_min := INF
+		var y_max := -INF
+		for v0: Vector3 in verts:
+			y_min = minf(y_min, v0.y)
+			y_max = maxf(y_max, v0.y)
+		# So a pedra que desce abaixo do nado. O fundo aberto e a entrada do bolso.
+		if y_min > -1.8 or y_max < -0.35:
+			continue
+		# Miolo dentro da pedra, do fundo ate abaixo do topo visivel. Sem tampo na linha d'agua.
 		var centro := Vector3.ZERO
 		for v: Vector3 in verts:
 			centro += v
 		centro /= float(verts.size())
+		var teto: float = y_max - 0.18
 		var miolo := PackedVector3Array()
 		for v2: Vector3 in verts:
-			var p: Vector3 = centro + (v2 - centro) * 0.90
-			p.y = minf(p.y, -0.08)
+			var p: Vector3 = centro + (v2 - centro) * 0.82
+			p.y = minf(v2.y, teto)
 			miolo.append(p)
-			miolo.append(Vector3(p.x, minf(v2.y, -2.55), p.z))
+			miolo.append(Vector3(p.x, y_min - 0.04, p.z))
 		if miolo.size() < 8:
 			continue
 		var forma := ConvexPolygonShape3D.new()
