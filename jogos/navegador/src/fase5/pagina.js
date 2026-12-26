@@ -14,11 +14,15 @@ import { criarMar } from './mar.js'
 import { criarHud } from './hud.js'
 import { JogoFase5 } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { criarPoseAgil } from '../heroi/pose-agil.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
+import { preferencias, ler } from '../conforto/regras.js'
+import { ligarGuia } from '../conforto/ligar.js'
+import { Passeio, retomar, SAVE } from './ritmo.js'
 
 const { min, max, abs, exp, atan2, sin, cos, sqrt, PI } = Math, IDADE = 2
 const abre = document.getElementById('abre'), corte = document.getElementById('corte'), passoTexto = document.getElementById('passo'), diz = (t, p) => { passoTexto.textContent = t; abre.style.setProperty('--p', p + '%') }, folga = () => new Promise((r) => setTimeout(r))
@@ -58,9 +62,10 @@ function protegerMenino(obj) {
 tenaz.grupo.traverse(protegerMenino)
 protegerMenino(corrente.malha)
 protegerMenino(polvo.bracos)
-const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase5({ colisores }), hud = criarHud(document.getElementById('hud'))
+const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase5({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const chaoCam = (x, z) => z < -60 ? Math.hypot(x - P.TORRE.x, z - P.TORRE.z) < P.TORRE.r + 1 ? P.TORRE.y : P.altura(x, z) : max(P.altura(x, z), abs(x) < 3.2 && z < 42 && z > 24 ? P.ILHOTA.y : -9)
-const vista = criarCamera(tela, colisores, chaoCam, null, 2.4), { cam } = vista, corre = criarCameraFuga(cam), imagem = criarImagem(renderer, cena, cam)
+const vista = criarCamera(tela, colisores, chaoCam, null, 2.4), { cam } = vista, corre = criarCameraFuga(cam), treme = (q) => { if (!pref.calmo) corre.tremer(q) }, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true }); const corpo = criarArticulacao(heroi), agil = criarPoseAgil(heroi)
 const NL = 6, pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffa04a, 0, 9, 1.8); cena.add(l); return l }), acesas = lugares.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z), alc: l.alcance ?? 11 }))
 
@@ -168,10 +173,12 @@ function voarGotas(dt) {
   if(k) locais.needsUpdate=dados.needsUpdate=true
 }
 
-const entradas = ligarEntradas(window), teclas = new Set(); let voltar = false
-addEventListener('keydown', (e) => { teclas.add(e.code); if (e.repeat) return; if (e.code === 'KeyR') voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear()); vista.por(P.INICIO.rumo + PI, .02)
+const mochila = await ligarMochila({ fase: 5, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
+let entradas = ligarEntradas(window), voltar = false, congelado = false; const teclas = new Set()
+addEventListener('keydown', (e) => { teclas.add(e.code); if (e.repeat) return; if (e.code === 'KeyR') voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear()); vista.por(jogo.mov.angulo + PI, .02)
+const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); teclas.clear(); voltar = false }, () => vista.por(P.INICIO.rumo + PI, .02))
 let escala = 1, larg = 0, alt = 0
-function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h) }
+function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h); if (congelado) imagem.desenhar(tempo, jogo.modo === 'pe' && !combate ? vista.dist : corre.dist) }
 addEventListener('resize', medir); medir()
 
 const olhoRaposa = { get pos() { return jogo.mov.pos }, get angulo() { return jogo.mov.angulo }, get noChao() { return jogo.mov.noChao }, get velocidade() { return jogo.mov.velocidade }, get vy() { return jogo.mov.vy }, get vx() { return jogo.mov.vx }, get vz() { return jogo.mov.vz }, nadando: false, galeria: { bloqueado: (x, z) => jogo.mov.bloqueado(x, z, jogo.mov.pos.y) }, piso: (x, z) => jogo.mov.piso(x, z, jogo.mov.pos.y + .4), get estado() { return jogo.mov.estado }, get agil() { return null } }
@@ -192,19 +199,22 @@ function raposaFoge(dt) {
 const fingido = { agil: { modo: null, correndo: false, progresso: 0, lado: 1, impulso: null }, noChao: true, tempo: 0, vy: 0, velocidade: 0, angulo: 0 }
 
 let combate = false
+const tinta = new T.Vector3()
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0, modoAntes = 'pe', veu = 0, tontura = 0, pego = 0, bracoSolto = false
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }, foco = new T.Vector3(), a0 = new T.Vector3(), a1 = new T.Vector3(), boia = new T.Vector3()
 function quadro(dt, desenhar = true) {
-  dt = min(dt, .05); tempo += dt; const e = entradas.ler(), m = jogo.mov, p = m.pos; e.agir = teclas.has('KeyF'); e.deslizar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || teclas.has('KeyC') || !!e.deslizar; if (voltar) { e.voltar = true; voltar = false }
-  jogo.passo(dt, e, combate ? corre.az : vista.az); const { modo } = jogo, fuga = modo === 'fuga', apanhado = modo === 'apanhado', cenaP = modo === 'cena', mexe = e.x || e.z || fuga
-  if (modo !== modoAntes) { if (fuga) { corre.novo(); if (modoAntes !== 'cena') veu = 1 } if (cenaP) corre.novo(); if (modo === 'pe') { vista.por(modoAntes === 'fuga' ? m.angulo + PI : vista.az, .24); veu = 1 } modoAntes = modo; antes.angulo = m.angulo }
+  if (mochila.passo(dt)) return
+  dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
+  tempo += dt; const e = entradas.ler(), m = jogo.mov, p = m.pos; e.agir = teclas.has('KeyF'); e.deslizar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || teclas.has('KeyC') || !!e.deslizar; if (voltar) { e.voltar = true; voltar = false }
+  jogo.passo(dt, e, combate ? corre.az : vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, fuga = modo === 'fuga', apanhado = modo === 'apanhado', cenaP = modo === 'cena', mexe = e.x || e.z || fuga
+  if (modo !== modoAntes) { if (fuga) { corre.novo(); if (modoAntes !== 'cena' && tempo > .1) veu = 1 } if (cenaP) corre.novo(); if (modo === 'pe') { vista.por(modoAntes === 'fuga' ? m.angulo + PI : vista.az, .24); veu = 1 } modoAntes = modo; antes.angulo = m.angulo }
   veu = max(0, veu - dt * 1.5); corte.style.opacity = min(1, veu * 1.5)
   for (const v of jogo.eventos) {
     polvo.evento?.(v, jogo); tenaz.evento(v, jogo); mar.evento?.(v, jogo)
-    if (v.tipo === 'golpe') { const g = P.GOLPES[v.indice], q = P.fuga(g.s, g.lado); solta('lasca', q, 12, 5); solta('agua', q, 20, 6); corre.tremer(1) }
+    if (v.tipo === 'golpe') { const g = P.GOLPES[v.indice], q = P.fuga(g.s, g.lado); solta('lasca', q, 12, 5); solta('agua', q, 20, 6); treme(1) }
     if (v.tipo === 'partiu') { const q = P.fuga(v.s, 0); solta(v.s > 309 ? 'po' : 'lasca', q, 22, 5) }
-    if (v.tipo === 'tropeca') { tontura = .9; corre.tremer(.8) } if (v.tipo === 'agarra') { corre.tremer(1.3); solta('agua', p, 26, 6) }
-    if (v.tipo === 'tesouro' || v.tipo === 'conchinha') solta('ouro', { x: p.x, y: p.y + .8, z: p.z }, 7, 3); if (v.tipo === 'pisada') { solta('ouro', p, 26, 6); corre.tremer(1) }
+    if (v.tipo === 'tropeca') { tontura = .9; treme(.8) } if (v.tipo === 'agarra') { treme(1.3); solta('agua', p, 26, 6) }
+    if (v.tipo === 'tesouro' || v.tipo === 'conchinha') solta('ouro', { x: p.x, y: p.y + .8, z: p.z }, 7, 3); if (v.tipo === 'pisada') { solta('ouro', p, 26, 6); treme(1) }
     if (['torre', 'pisada', 'solta', 'arco'].includes(v.tipo)) { heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2400) } if (v.tipo === 'agarra' || v.tipo === 'acorda') { heroi.expressao('surpresa'); setTimeout(() => heroi.expressao(null), 2000) } if (v.tipo === 'fim') fazer('festejar')
   }
   jogo.eventos.length = 0
@@ -232,7 +242,7 @@ function quadro(dt, desenhar = true) {
   const b = jogo.polvo, livre = jogo.solta ?? 0; a1.copy(polvo.linha[4][14]); const puxa = jogo.feitos.has('molinete')
   if (naTorre) { tenaz.presilha(a0); corrente.malha.visible = livre < .98; boia.copy(a1).lerp(a0, .0); boia.y -= livre * 14; a0.y -= livre * 4; corrente.por(a0, boia, 1.5 + livre * 5) } else { corrente.malha.visible = p.z > -120 && !jogo.feitos.has('torre'); a0.set(P.MOLINETE.x, P.ILHOTA.y + 1.0, P.MOLINETE.z - .9); if (!puxa) a1.set(-3, -1.5, 8); corrente.por(a0, a1, puxa ? .8 : .25) }
   presa.malha.visible = livre < .5 && !naTorre && puxa; if (presa.malha.visible) { const c = P.fuga(P.FIM); a0.set(c.x, c.y - 1, c.z); a0.sub(a1).setLength(min(38, a0.length())).add(a1); a0.y = -1.4; presa.por(a1, a0, -.4) }
-  avisos.forEach((x, i) => { let q = jogo.tentaculos[i], r = 1.45; if (i === 3) { q = jogo.pinca; r = 1.75; if (q?.fase !== 'aviso' || !jogo.feitos.has('lanterna') || jogo.pisadas === 3) q = null } x.visible = !!q && q.fase === 'aviso'; if (!x.visible) return; const y = (i === 3 ? P.TORRE.y : q.y) + .045; x.position.set(q.x, y, q.z); const f = i === 3 ? null : P.fuga(q.s); x.rotation.set(-PI / 2 + (f ? -f.inclina * -1 : 0), f ? f.rumo + PI : 0, 0); x.scale.setScalar(r); x.material.uniforms.u.value = q.t; x.material.uniforms.t.value = tempo })
+  avisos.forEach((x, i) => { let q = jogo.tentaculos[i], r = 1.45; if (i === 3) { q = jogo.pinca; r = 1.75; if (q?.fase !== 'aviso' || !jogo.feitos.has('lanterna') || jogo.pisadas === 3) q = null } x.visible = !!q && q.fase === 'aviso'; if (!x.visible) return; const y = (i === 3 ? P.TORRE.y : q.y) + .045; x.position.set(q.x, y, q.z); const f = i === 3 ? null : P.fuga(q.s); x.rotation.set(-PI / 2 + (f ? -f.inclina * -1 : 0), f ? f.rumo + PI : 0, 0); x.scale.setScalar(r); x.material.uniforms.u.value = q.t; x.material.uniforms.t.value = pref.calmo ? 0 : tempo })
   voarGotas(dt)
 
   // câmera, luz e cenário
@@ -242,18 +252,19 @@ function quadro(dt, desenhar = true) {
   if (combate && !torre) corre.sair()
   combate = torre
   hud.atualizar(jogo,dt,combate ? corre.az : vista.az,cam)
+  if (passeio.som) { hud.tocar(passeio.som); passeio.som = '' }
   // No resgate a volta do tentáculo deve continuar visível na cintura.
   if (apanhado) protecao.value.set(0,0,-1)
   else protecao.value.set(p.x,p.y+.74,p.z).applyMatrix4(cam.matrixWorldInverse).negate()
-  const sol = jogo.sol ?? 0; uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, dt, heroi.modelo.position, cam, sol); imagem.fim.tinta.value.lerp(luz.at.tinta, 1 - exp(-dt * 4)); imagem.fim.forca.value = fuga ? .55 : .9
+  const sol = jogo.sol ?? 0; uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, dt, heroi.modelo.position, cam, sol); imagem.fim.tinta.value.lerp(tinta.copy(luz.at.tinta).multiplyScalar(.78 + .22 * pref.brilho / 100), 1 - exp(-dt * 4)); imagem.fim.forca.value = pref.calmo ? 0 : (fuga ? .55 : .9) * pref.desfoque / 100
   mata.atualizar(tempo, cam, alt, sol); lugares.atualizar(tempo, dt, jogo); mar.atualizar(tempo, dt, jogo, cam)
   for (const l of acesas) l.d = l.ligada && !l.ligada(jogo) ? 1e9 : l.p.distanceToSquared(heroi.modelo.position) / (l.alc * l.alc); acesas.sort((x, y) => x.d - y.d)
-  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e6) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a); l.distance = a.alc } const q = 7 * min(3, a.forca ?? 1) * (.9 + .1 * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(2.6 - sqrt(a.d), 0, .8) - l.intensity) * (1 - exp(-dt * 6)) })
+  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e6) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a); l.distance = a.alc } const q = 7 * min(3, a.forca ?? 1) * (.9 + (pref.calmo ? 0 : .1) * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(2.6 - sqrt(a.d), 0, .8) - l.intensity) * (1 - exp(-dt * 6)) })
   if (desenhar) { renderer.info.reset(); imagem.desenhar(tempo, modo === 'pe' && !combate ? vista.dist : corre.dist); triangulos = renderer.info.render.triangles; chamadas = renderer.info.render.calls }
 }
 diz('Pronto', 100); quadro(1 / 60); tenaz.grupo.visible = true; await renderer.compileAsync(cena, cam); quadro(1 / 60)
-abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); tela.focus()
+abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); if (!passeio.tela) tela.focus()
 
 let ant = performance.now(), media = 14, conta = 0
-renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
-if (import.meta.env.DEV) window.jogo = { quadro, jogo, vista, corre, cam, cena, renderer, luz, imagem, mata, lugares, mar, polvo, tenaz, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }
+renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (congelado) return; if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
+if (import.meta.env.DEV) window.jogo = { quadro, jogo, passeio, vista, corre, cam, cena, renderer, luz, imagem, mata, lugares, mar, polvo, tenaz, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }

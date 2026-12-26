@@ -115,7 +115,7 @@ O menino e a raposa atravessam salas juntos. Cada forma abre um caminho que as o
 ## 8. Fase 1 no novo nível visual
 Pedido do David em 2026-12-24: chegar ao nível de imagem do CRITTERZ com arte nossa ou CC0. Página própria, `fase1.html`.
 - [x] Do Porto ao Jardim das Marés: aldeia, pedras do riacho, raízes, cristal, mirante e voo pelas argolas até à praça. Aprovada pelo David em 2026-12-24. É o padrão visual a repetir.
-- [ ] Ouvir os sons da fase na página montada.
+- [x] Ouvir os sons da fase na página montada.
 - [ ] Mais folhagem nas paredes das cabanas e mais objetos perto da câmera.
 
 ## 9. O jogo todo no nível da fase 1
@@ -123,12 +123,15 @@ Decisão do David em 2026-12-24: fazer o jogo inteiro assim, **fase por fase**. 
 Ordem proposta, pela `HISTORIA.md`:
 - [x] 1. Porto das Velas e Jardim das Marés.
 - [x] 2. Bosque de Âmbar e Gruta das Correntes. Aprovada pelo David em 2026-12-24.
-- [x] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 4. Alto do Moinho, cozinha do moinho (avião de corda) e Enseada da Lua (canais, farol): `fase4.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 5. Forte da Ressaca (vila do cais, fuga do polvo gigante, torre do Tenaz): `fase5.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons na página.
-- [x] 6. Reino de Valdora (feira, tabuleiro vivo, gatos da Mira, cavaleiro de bronze): `fase6.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons e fazer a luta de legumes (secção 11).
-- [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. Falta ouvir os sons e ligar o conforto às fases 3 a 6 (nas fases 1 e 2 já está, aprovado em 2026-12-24).
-- [ ] 8 em diante. As rotas dos guardiões que faltam, do Coração Vulcânico ao Abismo Esquecido, e o final no Porto.
+- [x] 3. Catedral de Nácar, Fenda das Medusas e Santuário da Guardiã (debaixo de água). Aprovada pelo David em 2026-12-24.
+- [x] 4. Alto do Moinho, cozinha do moinho (avião de corda) e Enseada da Lua (canais, farol): `fase4.html`. Aprovada pelo David em 2026-12-24.
+- [x] 5. Forte da Ressaca (vila do cais, fuga do polvo gigante, torre do Tenaz): `fase5.html`. Aprovada pelo David em 2026-12-24.
+- [x] 6. Reino de Valdora (feira, tabuleiro vivo, gatos da Mira, cavaleiro de bronze): `fase6.html`. Aprovada pelo David em 2026-12-24. A luta de legumes (`luta.html`) foi aprovada em 2026-12-25.
+- [x] 7. Floresta dos Antigos (furgão de corda, olhos de formiga, modo batalha, enigmas, conforto e ritmo): `fase7.html`. Aprovada pelo David em 2026-12-24. O conforto já está nas fases 1 a 9 (o da fase 6 aprovado em 2026-12-24).
+- [x] 8. Coração Vulcânico (válvula, corrida de carrinhos, enigmas, besouros, Brasa): `fase8.html`. Aprovada pelo David em 2026-12-24.
+- [x] 9. Cordilheira de Cristal (trotinete em miniatura, helicóptero, sinos e braseiro, ponte de gelo, flocos, Lobo da geada): `fase9.html`. Aprovada pelo David em 2026-12-24.
+- [x] 10 a 12. Arquipélago Celestial, Deserto dos Ecos e Abismo Esquecido: `fase10.html`, `fase11.html` e `fase12.html`. Aprovadas pelo David em 2026-12-24 e 2026-12-25.
+- [x] Final no Porto (oito lanternas, ondas do cais, farol, linhas dos guardiões, convite à raposa e festa): `final.html`. Aprovado pelo David em 2026-12-25.
 
 ## 10. As 14 brincadeiras que o David escolheu
 Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. Cada fase ganha uma brincadeira forte, com regra, arte, sons e nomes nossos. Os posts são inspiração: nenhum ficheiro, personagem, marca ou código deles entra sem licença que o permita.
@@ -147,8 +150,8 @@ Pedido de 2026-12-24: todo este material dentro do jogo, dividido pelas fases. C
 | 8. Coração Vulcânico | Corrida de carrinhos na bancada da forja, com rampas de ferramentas | [corrida de miniaturas](https://x.com/threejs/status/2135894179083587661) |
 | 9. Cordilheira de Cristal | O menino minúsculo numa trotinete, da cabana do batedor ao quintal com neve; o helicóptero de brinquedo vem buscar | [uma polegada de altura](https://x.com/j_h_h_3/status/2135912569659621801) |
 | 10. Arquipélago Celestial | Equilibrar-se numa roda por pontes estreitas acima das nuvens, contra o relógio | [roda nas nuvens](https://x.com/offxaii/status/2136036908019147244) |
-| 11. Deserto dos Ecos | Caça à tempestade: ganha quem chega mais perto do tornado sem ser levado | [caça ao tornado](https://x.com/Pixel369/status/2135591660533002438) |
-| 12. Abismo Esquecido | O menino vira desenho a giz na parede; o apagador gigante tenta apagar tudo | [corrida a giz](https://x.com/devteamdrew/status/2135798342521430476) |
+| 11. Deserto dos Ecos (**feita e aprovada em 2026-12-24**) | Caça à tempestade: ganha quem chega mais perto do tornado sem ser levado | [caça ao tornado](https://x.com/Pixel369/status/2135591660533002438) |
+| 12. Abismo Esquecido (**feita e aprovada em 2026-12-25**) | O menino vira desenho a giz na parede; o apagador gigante tenta apagar tudo | [corrida a giz](https://x.com/devteamdrew/status/2135798342521430476) |
 
 A corrida, o tornado e o tabuleiro pedem dois jogadores: primeiro contra rivais do computador e depois a dois no mesmo PC. Jogar pela internet precisa de servidor e fica para decidir com o David.
 
@@ -159,10 +162,26 @@ Escolhidas a dedo: a sensação de jogo, a câmera e a composição do ecrã dev
 
 | Onde entra | O que tem de ficar parecido | Referência |
 |---|---|---|
-| **Fase extra: A Minha Ilha** (minijogo com opção de criar o próprio mapa) | Vista de cima inclinada sobre uma ilha verde em peças, com mar à volta. Apanhar recursos, erguer casinhas, chamar ajudantes pequenos e redondos, árvore de melhorias em quadrados e comprar terrenos novos, cada um com o seu bioma | [reino de recolectores](https://x.com/nichegamer/status/2135803137004834911) |
-| **A Minha Ilha: criador de mapas** | Mar turquesa transparente com ilhotas. Pôr ilha, ponte, caminho, palmeiras, casas de palafita, bancas e bichos, com uma lista do que já foi construído. Depois descer e jogar logo nesse mapa a pé, com conversa e missão curta | [construir e jogar](https://x.com/hakimel/status/2135742981277729253) |
+| **Fase extra: A Minha Ilha** (feita: o criador em `ilha.html` e o reino em `reino.html`, aprovado em 2026-12-25) | Vista de cima inclinada sobre uma ilha verde em peças, com mar à volta. Apanhar recursos, erguer casinhas, chamar ajudantes pequenos e redondos, árvore de melhorias em quadrados e comprar terrenos novos, cada um com o seu bioma | [reino de recolectores](https://x.com/nichegamer/status/2135803137004834911) |
+| **A Minha Ilha: criador de mapas** (feito em `ilha.html`, aprovado em 2026-12-25) | Mar turquesa transparente com ilhotas. Pôr ilha, ponte, caminho, palmeiras, casas de palafita, bancas e bichos, com uma lista do que já foi construído. Depois descer e jogar logo nesse mapa a pé, com conversa e missão curta | [construir e jogar](https://x.com/hakimel/status/2135742981277729253) |
 | **Fase 10, Arquipélago Celestial: voo nos desfiladeiros** (pedida como fase) | Montaria alada vista por trás, muito rápida, sobre um mar de nuvens douradas entre penhascos com cascatas. Argolas de luz contadas, luzes para apanhar, impulso no rasto de um gigante, velocímetro à direita, minimapa redondo à esquerda e bússola em cima. A roda nas pontes estreitas fica como segunda parte | [voo nos desfiladeiros](https://x.com/qatnology/status/2135739201282834706) |
 | **Fase 6, Valdora: luta de legumes** (minijogo da feira, depois de a fase base estar aprovada) | Luta de lado, um contra um, numa bancada de cozinha realista com luz quente. Lutadores de legume com cara. Andar, três socos seguidos, defender, aparar no momento certo, rondas com tempo. Um braço ou perna de legume solta-se, serve de arma e volta a crescer. Cómico, sem sangue. Dois jogadores no mesmo teclado; pela internet só com novo pedido | [luta de batatas](https://x.com/argofowl/status/2135783406533525662) |
-| **Mapa e fase 10: voo rasante** | Sair a pé da ponte da vila, saltar para uma vara voadora, subir ao sol, mergulhar e passar rente ao rio com rasto na água, até pousar a andar | [voo de vassoura](https://x.com/oddava/status/2136079088989221249) |
+| **Mapa e fase 10: voo rasante** (no mapa feito como falcão, aprovado em 2026-12-25) | Sair a pé da ponte da vila, saltar para uma vara voadora, subir ao sol, mergulhar e passar rente ao rio com rasto na água, até pousar a andar | [voo de vassoura](https://x.com/oddava/status/2136079088989221249) |
 | **Modo batalha** (jogabilidade de combate, a estrear na fase 7) | Campo de relva aberto com multidões de bichinhos redondos. Golpes largos que varrem dezenas, contador de sequência grande à direita, aviso a cada cem, quatro golpes em losango no canto, golpe especial com plano curto da cara e flores a rebentar. Medir o peso: multidão por instâncias | [batalha contra multidões](https://x.com/Dr_okome_like/status/2135896066621161792) |
 | **Modo telemóvel** (feito pelo Grok, ver `GROK.md`) | Alavanca redonda em baixo à esquerda, atalhos de itens ao centro, botões redondos à direita, vida e nível em cima à esquerda, minimapa redondo em cima à direita com a missão por baixo, nomes por cima dos bichos | [aventura com cascatas](https://x.com/nuvolore/status/2135807630560158092) |
+
+## 12. Casa, animais e cenários que mudam (2026-12-24)
+Pedidos do David. Percentagens e ordem no `ROADMAP.md`. Tal como na secção 11, a sensação e a composição seguem a referência; desenhos, nomes, sons e código são nossos.
+
+| O que entra | O que tem de ficar parecido | Referência |
+|---|---|---|
+| **Casa em cada ilha**: checkpoint, baú, cozinha e bancada de melhorias. A do Porto das Velas (`casa.html`) foi aprovada em 2026-12-24 e as das outras sete ilhas (`casa.html?ilha=<id>`) em 2026-12-25 | Casinha de madeira sobre estacas no mar, gasta e cheia de vida: vasos, árvore no telhado, luzes, escada, ondas a bater | [casa no mar](https://x.com/thebuggeddev/status/2135974865534681542) |
+| **A Minha Ilha: criador de mapas** (feito em `ilha.html`, aprovado em 2026-12-25) | Clicar põe uma casa, segurar faz uma torre, fechar um vão cria uma peça especial; estilos por cor, noite com luzes, segredos por descobrir. Sem o globo nem as capitais | [cidade na maré](https://x.com/chirovisuals/status/2136167495530840419) |
+| **Movimento mais humano** (andar, correr, parar e quieto aprovados em 2026-12-25; de lado, para trás e agachar por fazer) | Andar, correr, andar de lado e para trás, agachar e ficar quieto, estudados pose a pose | [estudo de movimentos](https://x.com/mauriciouser/status/2135897406587707559) |
+| **Ilha-maquete para escolher a fase** (feita: `jogo.html`, aprovada em 2026-12-25) | Ilha flutuante em miniatura entre nuvens: comboio à volta, aldeia, rio, farol e luz que muda com a hora | [ilha com comboio](https://x.com/askKlaus/status/2136027183525113959) |
+| **Animais para montar** | **Feito e aprovado pelo David em 2026-12-24:** Vale das Montarias, 18 bichos (`montarias.html`). Ideia de partida: dragão vivo: rola na relva, abre as asas, descansa e olha. Também peixes e arraia | [dragão a rolar](https://x.com/Heirwyrm/status/2136180292184641856) |
+| **Mar Aberto: barco à vela e pesca** | **Feito e aprovado pelo David em 2026-12-24** (`mar.html`): ondas que levam o barco, baleia que emerge ao lado, 12 peixes, 4 tesouros e quatro maneiras de pescar (vara, rede, corso e gancho) | [mar pintado](https://x.com/berna7224/status/2135639046005174544) |
+| **Olhos de bicho em várias fases** (feito: `olhos.html`, aprovado em 2026-12-25) | Ver as patas à frente, sair da toca, correr pelos ramos e agarrar a bolota. É um filme feito no Blender; no jogo tem de correr ao vivo | [olhos de esquilo](https://x.com/adamdived1/status/2136039500673351883) |
+| **Olhos de abelha** (feito: `olhos.html?bicho=abelha`) | Antenas à vista, voar entre girassóis e lavanda, pousar e entrar na colmeia. Já é Three.js | [abelha](https://x.com/Octoberry/status/2136118386258047263) |
+| **Quadros que mudam o mundo** (fase 12) | Atravessar uma moldura e continuar o mesmo caminho noutro estilo de pintura, com o companheiro ao lado | [passeio pelos quadros](https://x.com/kuroqnt/status/2136181391956009438) |
+| **O mundo muda enquanto se avança** (feito em `brinquedo.html`, entre as fases 6 e 7, aprovado em 2026-12-25) | A câmera sobe e o caminho vira um mapa de brinquedo visto de cima: rio, pontes, árvores de outono, um bando de pedras vivas atrás do menino, que as atrai para a ponte e as derruba com um golpe em círculo. Depois a câmera desce e o jogo volta ao normal, já noutro cenário | [mapa visto de cima](https://x.com/netherglaive/status/2135895598255538605) |

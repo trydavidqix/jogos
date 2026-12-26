@@ -14,6 +14,9 @@ fase = {
   desafio(jogo), errou(guia, jogo),      está a tentar um desafio? acabou de falhar?
   achados: [[nome, pergunta, desenho, som, (jogo, pos) => bool]], oito, o último é o peixe do lago
   estado(jogo), repor(jogo, dados) => bool
+  quieto(jogo), cabe(jogo, pos)            opcionais: onde se pode parar (a nado, por exemplo) e onde se pode retomar
+  parte(jogo)                              opcional: pergunta a fazer antes de retomar uma parte que não espera
+  andou(jogo)                              opcional: está a correr bem sem se aproximar do objetivo
 }
 */
 export class Guia {
@@ -44,7 +47,7 @@ export class Guia {
     this.pedido = 0; this.tela = ''; this.dica = Math.min(3, this.dica + 1); this.rodada.ajudas++
     this.dizer(this.dica === 1 ? f.pistas[id] ?? 'O que você ainda não olhou?' : this.dica === 2 ? f.direcoes[id] ?? '' : f.juntos?.[id] ?? 'Pule que eu ajudo!'); this.aplicar()
   }
-  get seguro() { const m = this.jogo.mov; return !this.tela && !this.jogo.terminada && m.noChao && !m.subida && m.velocidade < .1 }
+  get seguro() { const j = this.jogo, m = j.mov; return !this.tela && !j.terminada && (this.fase.quieto ? this.fase.quieto(j) : m.noChao && !m.subida) && m.velocidade < .1 }
   tempo(dt) {
     this.relogio += dt; if (this.tela) return
     this.duracao -= dt
@@ -59,10 +62,11 @@ export class Guia {
     const d = Math.hypot(o.x - p.x, o.z - p.z)
     if (o.id !== this.alvo) { this.alvo = o.id; this.menor = d; this.parado = 0; this.sinal = false }
     // passear não conta como erro: só mostra o caminho, sem abrir nada
-    if (d < this.menor - 1) { this.menor = d; this.parado = 0; this.sinal = false } else if ((this.parado += dt) > 30) this.sinal = true
+    if (d < this.menor - 1 || f.andou?.(j)) { this.menor = d; this.parado = 0; this.sinal = false } else if ((this.parado += dt) > 30) this.sinal = true
     if (f.desafio(j)) this.rodada.tempo += dt
     if (f.errou(this, j)) { this.caidas++; falhar(this.rodada); if (this.caidas % 2 === 0) this.pedido = .5 }
-    for (const { tipo } of j.eventos) {
+    for (const e of j.eventos) {
+      const tipo = e.tipo ?? e // a fase 6 usa só o nome
       if (tipo === 'inicio') { this.zerar(); this.aplicar(); this.salvar() }
       if (tipo === 'fim') this.salvar()
       if (!f.elogios[tipo] || f.cala?.(tipo, j)) continue
@@ -75,8 +79,8 @@ export class Guia {
   recomecar() { this.confirma = false; this.tela = ''; this.jogo.reiniciar(); this.zerar(); this.aplicar(); this.salvar() }
   salvar() {
     if (!this.p.iniciado) return false
-    const j = this.jogo; gravar(CHAVE, this.p)
-    return gravar(this.fase.save, { segredos: this.segredos, ...(j.terminada ? { feitos: [], pos: null } : { feitos: [...j.feitos], ...this.fase.estado(j), pos: { ...j.seguro } }) })
+    const j = this.jogo, s = j.seguro; gravar(CHAVE, this.p)
+    return gravar(this.fase.save, { segredos: this.segredos, ...(j.terminada ? { feitos: [], pos: null } : { feitos: [...j.feitos], ...this.fase.estado(j), pos: { ...s, y: s.y ?? j.mov.piso(s.x, s.z) } }) })
   }
 }
 
@@ -88,8 +92,9 @@ export function retomar(v, d) {
   const j = v.jogo, f = v.fase, p = d.pos
   if (indices(d.segredos, f.achados.length)) v.segredos = [...new Set(d.segredos)]
   if (!p || ![p.x, p.y, p.z, p.rumo].every(Number.isFinite) || !lista(d.feitos, (x) => typeof x === 'string')) return false
-  if (j.mov.bloqueado(p.x, p.z, p.y) || Math.abs(j.mov.piso(p.x, p.z, p.y) - p.y) > .3 || !f.repor(j, d)) return false
-  j.seguro = { ...p }; j.mov.colocar(p); j.eventos.length = 0; v.dizer('Ficamos aqui!')
+  const cabe = f.cabe ? f.cabe(j, p) : !j.mov.bloqueado(p.x, p.z, p.y) && Math.abs(j.mov.piso(p.x, p.z, p.y) - p.y) <= .3
+  if (!cabe || !f.repor(j, d)) return false
+  j.seguro = { ...p }; j.mov.colocar(p); j.eventos.length = 0; v.dizer('Ficamos aqui!'); if (f.parte?.(j)) v.tela = 'retomada'
   return true
 }
 export function missao(v) {
@@ -97,6 +102,7 @@ export function missao(v) {
   return { passos: f.desenhos, i: id === 'fim' ? f.desenhos.length : f.passoDe(id, v.jogo), titulo: f.titulo, direcao: f.direcoes[id] ?? '' }
 }
 export const especial = {
+  retomada: (v) => `${svg('raposa')}<h2>${v.fase.parte(v.jogo)}</h2><footer><button data-acao="voltar" class="principal">Vamos!　↵</button></footer>`,
   caderno: (v) => `<h2>Caderno de descobertas</h2><div class="achados">${v.fase.achados.map(([nome, pergunta, desenho], i) => { const sim = v.segredos.includes(i); return `<button data-uso="${i}" ${sim ? '' : 'disabled'}>${svg(desenho)}<strong>${sim ? nome : '?'}</strong>${sim ? 'Você achou!' : pergunta}</button>` }).join('')}</div>
     <footer><button data-recomecar>${v.confirma ? 'Certeza? Começar de novo' : 'Começar a fase de novo'}</button></footer>`,
 }

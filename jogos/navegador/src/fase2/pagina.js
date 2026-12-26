@@ -11,6 +11,7 @@ import { criarAgua } from './agua.js'
 import { criarHud } from './hud.js'
 import { JogoFase2 } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
@@ -34,8 +35,10 @@ const lugares = criarLugares(T, M, mata.pecas); cena.add(lugares.grupo)
 const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 desfaz(mata.grupo); desfaz(lugares.grupo)
+// Folhas, chão e céu por último: o que fica tapado já não se pinta.
+cena.traverse((o) => { const m = o.isMesh && [o.material].flat()[0]; if (m && !m.transparent && !o.renderOrder && m.alphaTest > 0) o.renderOrder = 10 }); chao.renderOrder = 20; luz.ceu.renderOrder = 30
 const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase2({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
-if (pref.iniciado) retomar(passeio, ler(SAVE))
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 })), { ...P.TOCO, y0: -5, y1: P.TOCO.y }], P.altura, (x, z) => P.coberto(x, z) ? P.GRUTA.chao + 4.2 : null, 3.2), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
 const corpo = criarArticulacao(heroi); let forca = 0
@@ -44,6 +47,7 @@ const corpo = criarArticulacao(heroi); let forca = 0
 const NL = 6, pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffa04a, 0, 9, 1.8); cena.add(l); return l })
 const acesas = lugares.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z) }))
 
+const mochila = await ligarMochila({ fase: 2, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
 let entradas = ligarEntradas(window), voltar = false, congelado = false; const teclas = new Set()
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.code === 'KeyR' && !e.repeat) voltar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
 vista.por(jogo.mov.angulo + PI, .16)
@@ -59,6 +63,7 @@ const olhoRaposa = { get pos() { return jogo.mov.pos }, get angulo() { return jo
 let tempo = 0, dentro = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }
 function quadro(dt, desenhar = true) {
+  if (mochila.passo(dt)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; const e = entradas.ler(), m = jogo.mov; e.agir = e.agir || teclas.has('KeyF'); if (voltar) { e.voltar = true; voltar = false }
   jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, p = m.pos, mexe = e.x || e.z, roda = modo === 'agir'

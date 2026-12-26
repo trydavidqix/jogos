@@ -2,11 +2,11 @@
 export const INICIO = { x: 0, y: 0, z: 24, rumo: Math.PI }
 export const ENTRADA = { x: 0, z: 27 }
 export const MIRA = { x: -1.85, z: 16 }
-export const SINO = { x: 0, z: 8 }
-export const BANCA = { x: -2.35, z: -9 }
+export const SINO = { id: 'sino', x: 0, z: 8 }
+export const BANCA = { id: 'banca', x: -2.35, z: -9 }
 export const GRADE = { x: 0, z: -13 }
-export const ARENA = { x: 0, z: -22 }
-export const ARCO = { x: 0, z: -31 }
+export const ARENA = { id: 'cavaleiro', x: 0, z: -22 }
+export const ARCO = { id: 'arco', x: 0, z: -31 }
 export const BOTAS = { x: 1.65, z: -26 }
 export const CASAS = [-1,1].flatMap(l => [23,15,7,-1,-9,-18,-26].map((z,i) =>
   ({ x:l*(i<2?9.8:13.6), z, rumo:-l*Math.PI/2, lado:l })))

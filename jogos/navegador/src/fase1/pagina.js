@@ -13,6 +13,7 @@ import { criarCamera } from './camera.js'
 import { criarHud } from './hud.js'
 import { JogoFase1 } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
@@ -34,7 +35,8 @@ const aldeia = criarAldeia(T, M, mata.pecas); cena.add(aldeia.grupo); performanc
 performance.mark('f1 verde'); const agua = criarAgua(T, { sol: SOL, corSol: COR_SOL, corSombra: COR_SOMBRA }); cena.add(agua.grupo)
 const cristal = criarCristal(cena, mata.pedras); const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Chamando a raposa', 85)
 const colisores = [...mata.colisores, ...aldeia.colisores], jogo = new JogoFase1({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
-if (pref.iniciado && retomar(passeio, ler(SAVE)) && jogo.feitos.has('cristal')) cristal.acordar()
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
+if (retomou && jogo.feitos.has('cristal')) cristal.acordar()
 const vista = criarCamera(tela, [...colisores, ...P.GIGANTES.map((g) => ({ ...g, y0: -5, y1: 60 }))]), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); const escalada = criarEscalada(heroi), asa = criarAsa(); asa.visible = false; cena.add(asa)
 heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true })
@@ -46,6 +48,7 @@ const acesas = aldeia.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z) 
 const argolas = P.ARGOLAS.map((a, i, l) => { const s = l[i + 1] ?? P.PALCO, m = new T.Mesh(new T.TorusGeometry(1.5, .035, 8, 64), new T.MeshBasicMaterial({ color: new T.Color(3.2, 1.9, .7), transparent: true, fog: true })); m.position.set(a.x, a.y, a.z); m.lookAt(s.x, a.y - .3, s.z); cena.add(m); return m })
 const vento = P.VENTO.map((v) => { const g = new T.CylinderGeometry(v.r * .7, v.r * .5, v.topo - 1, 40, 1, true), m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: uni.t }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; void main(){ float r=fract(u.x*9.+sin(u.y*3.+t*.6)*.25), l=smoothstep(.06,.0,abs(r-.5))*smoothstep(.55,1.,sin(u.y*9.-t*4.2+floor(u.x*9.+sin(u.y*3.+t*.6)*.25)*2.1)); gl_FragColor=vec4(vec3(1.,.93,.75)*l*.35*smoothstep(0.,.2,u.y)*smoothstep(1.,.6,u.y),1.); }' })); m.position.set(v.x, 1 + (v.topo - 1) / 2, v.z); m.visible = false; cena.add(m); return m })
 
+const mochila = await ligarMochila({ fase: 1, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
 let entradas = ligarEntradas(window), voltar = false, congelado = false
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) voltar = true })
 vista.por(jogo.mov.angulo + PI, .16)
@@ -62,6 +65,7 @@ const olhoRaposa = { get pos() { return jogo.mov.pos }, get angulo() { return jo
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, banco = 0, triangulos = 0, chamadas = 0
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }, tmp = new T.Vector3()
 function quadro(dt, desenhar = true) {
+  if (mochila.passo(dt)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; const e = entradas.ler(), m = jogo.mov; if (voltar) { e.voltar = true; voltar = false }
   jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, p = m.pos, voa = modo === 'planar', sobe = modo === 'escalar', mexe = e.x || e.z

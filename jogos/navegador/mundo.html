@@ -115,6 +115,9 @@ body.templo.limpo #guia-templo{display:none}
 #atlas span.submarino{color:#8dfbde;font:600 13px system-ui}
 #atlas span.submarino:not(.destino)::before{content:'◇';margin-right:7px}
 body.limpo #atlas{display:none}
+#voltar-ilha{position:fixed;top:21px;right:184px;z-index:3;padding:10px 16px;border:1px solid #fff8df65;border-radius:22px;background:#1527279c;color:#fff8e9;font:650 15px/1.2 system-ui,sans-serif;text-decoration:none}
+#voltar-ilha:is(:hover,:focus-visible){background:#e08a2e;color:white;outline:2px solid #ffe6b4}
+body:is(.limpo,.em-rota) #voltar-ilha,#rotas:not([hidden])~#voltar-ilha{display:none}
 #pulso{left:50%;bottom:132px;transform:translateX(-50%);height:9px;width:290px;background:#042234df;border-radius:8px;contain:layout style}
 #pulso::before{content:"";position:absolute;inset:0 29%;background:#ffcc6d}
 #agulha{position:absolute;background:white;width:4px;height:23px;top:-7px;margin-left:-2px;outline:1px solid #082632}
@@ -209,7 +212,7 @@ body.em-rota #bilhete{top:160px}
       <button>Início</button><button>Travessia</button><button>Arena do chefe</button>
     </div>
     <div id="escolha"></div>
-    <footer><button id="voltar-rotas">Continuar no arquipélago</button><a id="trocar-modo" href="?livre">Modo livre</a><span>1 – 8 &nbsp; Escolher fase &nbsp; · &nbsp; Esc &nbsp; Fechar</span></footer>
+    <footer><button id="voltar-rotas">Continuar no arquipélago</button><a id="trocar-modo" href="?livre">Modo livre</a><a href="jogo.html">Voltar à ilha</a><span>1 – 8 &nbsp; Escolher fase &nbsp; · &nbsp; Esc &nbsp; Fechar</span></footer>
   </div>
 </section>
 <section id="expedicao" hidden>
@@ -271,9 +274,10 @@ body.em-rota #bilhete{top:160px}
 <aside id="lembrancas" hidden aria-label="Lembranças"></aside>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
-<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Usar <kbd>Arrastar</kbd> Câmera <kbd>Roda</kbd> Zoom <kbd>O</kbd> Centralizar <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Hora <kbd>M</kbd> Mapa <kbd>B</kbd> Rotas <kbd>H</kbd> Ocultar</p>
+<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>Tab</kbd> Virar bicho <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Usar <kbd>Arrastar</kbd> Câmera <kbd>Roda</kbd> Zoom <kbd>O</kbd> Centralizar <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Hora <kbd>M</kbd> Mapa <kbd>B</kbd> Rotas <kbd>H</kbd> Ocultar</p>
 <p id="guia" hidden><kbd>A D</kbd> Virar <kbd>W S</kbd> Subir e descer <kbd>Espaço</kbd> Impulso <kbd>Shift</kbd> Frear e pousar <kbd>M</kbd> Mapa</p>
 <div id="painel"></div>
+<a id="voltar-ilha" href="jogo.html"><span aria-hidden="true">←</span> Voltar à ilha</a>
 <p id="guia-templo"><kbd>WASD</kbd> Andar <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Saltar <kbd>F</kbd> Interagir <kbd>H</kbd> Ocultar</p>
 <script type="module" src="/src/mundo.js"></script>
 </body></html>

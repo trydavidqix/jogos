@@ -76,7 +76,7 @@ function caminhada(jogo) {
     const p=this.fisica,antes=p.y
     atualizarSalto.call(this,dt)
     const q=jogo.pinca
-    if (q.fase==='presa' && this.vy<0 && antes>=TORRE.y+.55 && p.y<TORRE.y+.55 && dist(p,q)<1.32) {
+    if (q.fase==='presa' && this.vy<0 && antes>=TORRE.y+.55 && p.y<TORRE.y+.55 && dist(p,q)<jogo.ritmo.pisa) {
       jogo.pisar()
       this.vy=4.8
       this.fracaoSalto=.14
@@ -116,10 +116,12 @@ function novaCorrida(volta) {
 }
 
 const fases=['descansa','aviso','bate','presa','sobe']
-const duracoes=[1.05,1.3,.24,3.2,.72]
+const duracoes=[1.05,1.3,.24,3.2,.72] // a da pinça presa vem do ritmo
 const alvo=(id,texto,p)=>({id,texto,x:p.x,z:p.z,y:p.y??solo(p.x,p.z)})
 
 export class JogoFase5 extends JogoFase4 {
+  // ritmo.js troca estes valores conforme o ritmo escolhido; estes são os originais
+  constructor(opcoes) { super(opcoes); this.ritmo={corre:1,aviso:1.1,tropeco:4,presa:3.2,pisa:1.32} }
   reiniciar() {
     this.eventos=[];this.feitos=new Set();this.terminada=false
     this.tempo=this.retorno=this.cena=this.lanterna=this.solta=this.sol=this.arco=0
@@ -236,7 +238,7 @@ export class JogoFase5 extends JogoFase4 {
 
   golpear(dt) {
     const c=this.corrida,lista=this.tentaculos
-    const aviso=this.ajuda?1.52:1.1
+    const aviso=this.ajuda?max(1.52,this.ritmo.aviso):this.ritmo.aviso
     for (const [id,g] of GOLPES.entries()) {
       const falta=g.s-c.s
       if (falta<0 || falta>aviso*max(c.velocidade,c.ritmo) || lista.some(a=>a.id===id)) continue
@@ -292,7 +294,7 @@ export class JogoFase5 extends JogoFase4 {
 
   correr(dt,e) {
     const c=this.corrida,m=this.mov,anterior=c.s
-    c.ritmo=(6+1.2*suave(310,380,c.s))*(this.ajuda ? .78 : 1)
+    c.ritmo=(6+1.2*suave(310,380,c.s))*(this.ajuda ? min(.78,this.ritmo.corre) : this.ritmo.corre)
     // Um golpe perto do ponto de retorno também precisa do aviso inteiro.
     const partida=c.s-VOLTAS[c.volta]
     const alvo=c.ritmo*(c.largada ? mistura(.43,1,suave(0,5,partida)) : 1)
@@ -329,7 +331,7 @@ export class JogoFase5 extends JogoFase4 {
       if (!bate) continue
       this.partidos.add(o.s);this.emitir('partiu',{s:o.s})
       c.tropeca=1;this.emitir('tropeca')
-      if (this.tempo-c.ultimo<=4) { this.agarrar();return }
+      if (this.tempo-c.ultimo<=this.ritmo.tropeco) { this.agarrar();return }
       c.ultimo=this.tempo
     }
     // A tábua atrás do pé cede, sem tirar o apoio do próximo salto.
@@ -386,7 +388,7 @@ export class JogoFase5 extends JogoFase4 {
       if (!m.bloqueado(x,z,p.y)) { p.x=x;p.z=z }
     }
     const i=fases.indexOf(q.fase)
-    q.t+=dt/duracoes[i]
+    q.t+=dt/(q.fase==='presa'?this.ritmo.presa:duracoes[i])
     if (q.t<1-1e-9) return
     q.t=0
     q.fase=fases[(i+1)%fases.length]

@@ -1,6 +1,6 @@
 // Ecrã e sons da fase 3. Mesma linguagem das fases 1 e 2.
 import '../fase1/hud.css'
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 import { MIUDAS, PEROLA_NACAR, SALA, suave } from './plano.js'
 
 const { PI, sin, cos, min, max, hypot, atan2, ceil } = Math
@@ -17,19 +17,20 @@ function dica(j, o, d) {
   if (j.juntoBomba) return 'F  Pegar a mangueira'
   if (j.modo === 'altar') return j.altar.voltas < 3 ? 'F na faixa dourada. Espere a próxima volta.' : ''
   if (j.tempo < 10) return 'WASD  Nadar   ·   Espaço  Subir   ·   Q  Descer   ·   Shift  Rápido'
-  if (o.id === 'nacar' && hypot(PEROLA_NACAR.x - m.pos.x, PEROLA_NACAR.z - m.pos.z) < 5 && j.concha < .5) return 'Espere a concha abrir'
+  if (o.id === 'nacar' && hypot(PEROLA_NACAR.x - m.pos.x, PEROLA_NACAR.z - m.pos.z) < 5 && j.concha < j.ritmo.concha) return 'Espere a concha abrir'
   if (m.nadando && d < 5 && o.ny - m.pos.y > 1.2) return 'Espaço  Subir'
   if (m.nadando && d < 5 && m.pos.y - o.ny > 1.2) return 'Q  Descer'
   return ''
 }
 const arco = (a, b, r) => { const p = (t) => `${50 + r * sin(t)} ${50 - r * cos(t)}`; return `M${p(a)}A${r} ${r} 0 ${b - a > PI ? 1 : 0} 1 ${p(b)}` }
 
-export function criarHud(raiz) {
+/** conforto: preferências de src/conforto (volumes e limite de som), ou nada para o som original. */
+export function criarHud(raiz, conforto = null) {
   const el = document.createElement('div'); el.className = 'f1-guia f1-mordida'
   el.innerHTML = `<style>
     .f3-quadros{position:absolute;right:26px;top:24px;display:flex;gap:10px} .f3-quadros i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:conic-gradient(#f0bd52 var(--q),#18262ab8 0);box-shadow:0 2px 8px #0006} .f3-quadros i::after{content:attr(data-n);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#18323a;color:#ffe3a4;font:600 13px system-ui} .f3-quadros i.ok::after{background:#f0bd52;color:#3a2410}
     .f3-mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff3cfcc;border-radius:50%;box-shadow:0 0 0 1px #0005,inset 0 0 0 1px #0005} .f3-mira::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#ffd27a}
-    .f3-anel{position:absolute;right:7%;bottom:12%;width:230px;height:230px;filter:drop-shadow(0 3px 10px #0007)} .f3-perolas{position:absolute;left:26px;top:24px;display:flex;gap:9px} .f3-perolas b{width:26px;height:26px;border-radius:50%;background:#18262a99;border:2px solid #ffffff3a} .f3-perolas b.n{background:radial-gradient(circle at 35% 30%,#fff,#d9e6f2 45%,#a9b8dd)} .f3-perolas b.f{background:radial-gradient(circle at 35% 30%,#ffe2a0,#ff8a3a 50%,#a8300f)}</style>
+    .f3-anel{position:absolute;right:7%;bottom:12%;width:230px;height:230px;filter:drop-shadow(0 3px 10px #0007)} .f3-perolas{position:absolute;left:2.2%;top:15.5%;display:flex;gap:9px} .f3-perolas b{width:26px;height:26px;border-radius:50%;background:#18262a99;border:2px solid #ffffff3a} .f3-perolas b.n{background:radial-gradient(circle at 35% 30%,#fff,#d9e6f2 45%,#a9b8dd)} .f3-perolas b.f{background:radial-gradient(circle at 35% 30%,#ffe2a0,#ff8a3a 50%,#a8300f)}</style>
     <div class="f1-rosa"><div class="f1-missao"><strong></strong><span></span></div><div class="f1-fio"><i></i><b></b></div></div>
     <div class="f3-perolas"><b></b><b></b></div><div class="f3-quadros" hidden><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i></div><div class="f3-mira" hidden></div>
     <svg class="f3-anel" viewBox="0 0 100 100" hidden fill="none"><circle cx="50" cy="50" r="38" stroke="#13262ccc" stroke-width="13"/><circle cx="50" cy="50" r="38" stroke="#ffffff30" stroke-width="1"/><path class="faixa" stroke="#f0bd52" stroke-width="9"/><path class="agulha" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M50 20V4"/><g class="tres" stroke="#ffe3a4" stroke-width="1.6"><circle cx="38" cy="50" r="4"/><circle cx="50" cy="50" r="4"/><circle cx="62" cy="50" r="4"/></g></svg>
@@ -37,7 +38,7 @@ export function criarHud(raiz) {
     <section class="f1-fim" hidden>${boia}<small>Santuário da Guardiã</small><h2>Três. A água abre caminho.</h2><p>A raia leva você para cima… até a Enseada da Lua.</p><p></p><button type="button">Jogar de novo</button></section>
     <div aria-hidden="true" style="position:absolute;inset:0;background:#0b3440;opacity:0"></div>`
   raiz.append(el); const $ = (s) => el.querySelector(s), escrever = (n, t) => { if (n.textContent !== t) n.textContent = t }
-  const fim = $('.f1-fim'), rosa = $('.f1-rosa'), papel = $('.f1-papel'), teclas = $('.f1-teclas'), meta = $('strong'), metros = $('.f1-missao span'), agulha = $('.f1-fio b'), linha = $('.f1-fio i'), quadros = $('.f3-quadros'), mira = $('.f3-mira'), anel = $('.f3-anel'), bolas = [...el.querySelectorAll('.f3-perolas b')], tres = [...anel.querySelectorAll('.tres circle')], cortina = el.lastElementChild, sons = audioDaPagina()
+  const fim = $('.f1-fim'), rosa = $('.f1-rosa'), papel = $('.f1-papel'), teclas = $('.f1-teclas'), meta = $('strong'), metros = $('.f1-missao span'), agulha = $('.f1-fio b'), linha = $('.f1-fio i'), quadros = $('.f3-quadros'), mira = $('.f3-mira'), anel = $('.f3-anel'), bolas = [...el.querySelectorAll('.f3-perolas b')], tres = [...anel.querySelectorAll('.tres circle')], cortina = el.lastElementChild, sons = audioDaPagina(conforto, criarSonsFase3, preparar, acoes)
   let atual, desligar, resta = 0, parado = 0; $('button').onclick = () => atual.reiniciar()
   function mostrar({ tipo, indice, certo }) { let f = falas[tipo]; if (tipo === 'mosaico') f = ['O mosaico', mosaicos[indice]]; if (tipo === 'pulso') f = certo && indice < 3 ? ['Inscrição', pulsos[indice]] : null; if (!f) return; escrever(papel.querySelector('small'), f[0]); escrever(papel.querySelector('p'), f[1]); resta = tipo === 'voltar' ? 2.8 : 6 }
   return {
@@ -52,6 +53,8 @@ export function criarHud(raiz) {
       if (j.modo === 'altar') { anel.querySelector('.faixa').setAttribute('d', arco(al.faixa[0], al.faixa[1], 38)); anel.querySelector('.agulha').setAttribute('transform', `rotate(${al.angulo * 180 / PI} 50 50)`); anel.querySelector('.agulha').setAttribute('stroke', al.trava ? '#e8664a' : '#fff'); tres.forEach((c, i) => c.setAttribute('fill', i < al.voltas ? '#f0bd52' : 'none')) }
       parado = j.mov.velocidade < .08 && !j.jato && j.modo !== 'altar' ? parado + dt : 0; const t = dica(j, o, hypot(o.x - p.x, o.z - p.z)) || (parado > 9 ? 'R  Voltar à margem segura' : ''); teclas.hidden = j.terminada || !t; escrever(teclas, t)
     },
+    congelar(nome, lago) { sons.congelar(nome, lago) },
+    tocar(nome) { sons.tocar(nome) },
     desligar() { desligar?.(); sons.desligar(); el.remove() },
   }
 }
@@ -141,11 +144,4 @@ export function criarSonsFase3(mistura) {
     },
     desligar() { desligar?.(); mistura.ajustar({}) },
   }
-}
-function audioDaPagina() {
-  let ctx, som, ultimo
-  const ativar = () => { if (!window.AudioContext || document.hidden) return; if (!ctx) { try { ctx = new AudioContext() } catch { return } const mistura = criarMistura(ctx, (url) => { const n = url.split('/').pop().slice(0, -4); return fetch(acoes.includes(n) ? '/mapa/acoes/' + n + '.mp3' : url) }); som = criarSonsFase3(mistura); if (ultimo) som.atualizar(ultimo, 0); for (const n of preparar) mistura.carregar(n) } if (ctx.state === 'suspended') ctx.resume().catch(() => {}) }
-  const ver = () => { if (ctx) document.hidden ? ctx.suspend().catch(() => {}) : ativar() }
-  addEventListener('keydown', ativar); addEventListener('pointerdown', ativar); document.addEventListener('visibilitychange', ver)
-  return { atualizar(j, dt) { ultimo = j; som?.atualizar(j, dt) }, desligar() { removeEventListener('keydown', ativar); removeEventListener('pointerdown', ativar); document.removeEventListener('visibilitychange', ver); som?.desligar(); ctx?.close().catch(() => {}) } }
 }

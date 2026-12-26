@@ -1,0 +1,53 @@
+.ecos11 [hidden]{display:none!important}
+.ecos11 .f1-missao{display:inline-flex;background:#4a2413ea;padding:.52em 1.2em;border-radius:2em}
+.ecos11 .f1-rosa{padding:.87em 0;background:none}
+.ecos11 .f1-papel{bottom:14%;width:min(24vw,350px)}
+.ecos11 .f1-teclas{bottom:3%;background:#3a1c10e8}
+.ecos11 .f1-fim{pointer-events:auto;bottom:8%;left:auto;right:5%;transform:none}
+.ecos11:has(.cacada:not([hidden])) .f1-papel{bottom:27%}
+.cacada{position:fixed;inset:0;color:#fff0cf;font-weight:700;text-shadow:0 2px 5px #2a100880}
+.cacada .placa{position:absolute;right:2%;top:4%;width:clamp(170px,14vw,250px);display:grid;gap:3px}
+.ecos11 .cacada .placa small{color:#fff0cf;justify-self:end;font-size:1em;padding:0 .3em 3px}
+.cacada .placa div,.ceuzinho div{display:flex;justify-content:space-between;align-items:center;background:#33190feb;border-left:7px solid var(--c);padding:.32em .8em;border-radius:4px}
+.cacada .placa .eu{background:var(--c);color:#3a1a08;text-shadow:none}
+.cacada em{font-style:normal;letter-spacing:.1em}
+.cacada .tempo{position:absolute;top:4%;left:50%;transform:translateX(-50%);font:700 clamp(24px,2.3vw,42px)/1 Georgia,serif}
+.cacada .grito{position:absolute;top:21%;left:50%;transform:translateX(-50%);font:italic 700 clamp(26px,2.9vw,54px)/1.1 Georgia,serif;white-space:nowrap}
+.cacada .grito.sai{animation:grito11 .32s ease-out}
+@keyframes grito11{from{transform:translateX(-50%) scale(1.35);opacity:0}}
+.cacada .regua{position:absolute;left:50%;bottom:11%;width:min(44vw,760px);transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px}
+.cacada .lugar{grid-column:1/3;font:700 clamp(18px,1.75vw,32px)/1.1 Georgia,serif;justify-self:start;grid-row:1;padding:.12em .5em;border-radius:.25em}
+.cacada .l1{background:#ffb52e;color:#43200a;text-shadow:none}
+.cacada .metros{justify-self:end;font:700 clamp(30px,3.2vw,60px)/1 Georgia,serif;white-space:nowrap;grid-column:1/4;grid-row:1}
+.cacada .funil{width:34px;height:38px}
+.cacada .fita{position:relative;height:12px;border-radius:6px;background:#3a1c10d0;box-shadow:0 0 0 2px #fff0cf55}
+.cacada .perigo{position:absolute;inset:0 auto 0 0;width:10%;border-radius:6px 0 0 6px;background:repeating-linear-gradient(115deg,#e2472a 0 7px,#7d1f12 7px 13px)}
+.cacada .bom{position:absolute;left:10%;top:0;bottom:0;width:36%;background:linear-gradient(90deg,#ffb52e,#ffb52e22)}
+.cacada .fita b{position:absolute;top:-6px;width:13px;height:24px;margin-left:-7px;border-radius:3px;background:var(--c);box-shadow:0 0 0 2px #3a1c10;transition:left .1s linear}
+.cacada .fita .eu{width:19px;height:34px;top:-11px;margin-left:-10px;z-index:2;box-shadow:0 0 0 3px #fff0cf}
+.cacada .fita .fixa{border-radius:50%}
+.cacada .vento{width:clamp(44px,3.6vw,68px);aspect-ratio:1;border-radius:50%;background:#33190fe0;box-shadow:0 0 0 2px #fff0cf66;justify-self:end}
+.cacada .risco .metros{color:#ff8458;animation:risco11 .5s infinite alternate}
+.conforto[data-calmo] ~ * .risco .metros{animation:none}
+@keyframes risco11{to{transform:scale(1.06)}}
+.ceuzinho{position:absolute;left:50%;top:29%;transform:translateX(-50%);width:min(88vw,430px);display:grid;gap:6px;background:#2c140bee;border:3px double #e0a45c;border-radius:18px;padding:18px 24px}
+.ceuzinho h2{margin:0 0 6px;font:italic 700 1.7em Georgia,serif;text-align:center}
+.ceuzinho div{font-size:1.15em;gap:14px}.ceuzinho span{flex:1}
+.bilhete11{position:fixed;right:4%;bottom:12%;padding:16px 28px 12px;border:4px double #b18854;background:linear-gradient(115deg,#e1ab64,#ffe8b7 18%,#ffebc3 68%,#eac58b);color:#583221;box-shadow:0 7px 23px #20153466;transform:rotate(-3deg);text-align:center}
+.bilhete11 p{margin:0;font:italic 700 clamp(30px,3vw,54px)/1.05 Georgia,serif}
+.bilhete11 .torto{transform:scaleX(-1);opacity:.42;border-top:1px dashed #7e602f;padding-top:6px}
+.bilhete11 small{display:block;font:italic 600 1.05em Georgia,serif;margin-top:6px}
+.conforto .tabua.ecos{position:relative;background:linear-gradient(140deg,#7b3f22,#4c2413);border:3px double #e0a45c;color:#fff0cf;border-radius:20px;padding:12px}
+.ecos .mostrador{height:clamp(190px,36vh,340px);width:100%;font:bold 17px system-ui;fill:#4a2410}
+.ecos .vidro{display:flex;align-items:center;justify-content:center;gap:22px}
+.ecos .vidro i{width:7px;flex:none;align-self:stretch;border-radius:4px;background:linear-gradient(#fff2c4,#e9a94d,#fff2c4);box-shadow:0 0 14px #ffd98a}
+.ecos .vidro b{width:clamp(120px,25vh,270px);aspect-ratio:1;display:grid;place-items:center;font:italic 700 4em Georgia,serif;border:3px dashed #ffdc9a88;border-radius:14px}
+.ecos .horas{display:block;text-align:center}
+.conforto .figura.figura{display:block;width:clamp(60px,10.5vh,112px);height:auto;aspect-ratio:1;fill:#8a3e1c}
+.conforto .figura circle{fill:#b98a5a}
+.conforto .figura.figura.mestre{width:clamp(120px,25vh,270px);fill:#ffc65c}
+.conforto .figura.mestre circle{fill:#ffe9bd88}
+.conforto .peca.eco{padding:8px;width:auto;height:auto}
+.conforto .peca:disabled{opacity:.42}
+.conforto[data-modo=caca] .fala,.conforto[data-modo=mandibula] .fala,.conforto[data-modo=arco] .fala{left:2%;top:19%;transform:none}
+.conforto h2{text-wrap:balance}

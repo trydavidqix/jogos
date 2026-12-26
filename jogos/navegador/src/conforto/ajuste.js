@@ -8,7 +8,16 @@ export function tentativa(ritmo,t){
 export function falhar(a){
   a.falhas++
   a.pico=Math.max(a.pico,++a.seguidas)
-  return a.seguidas===2
+  return a.seguidas%2===0
+}
+// Uma peça já experimentada descansa até a próxima casa. Toques nela
+// não fazem novas tentativas. A primeira repetição ainda chama a raposa.
+export function descansando(m,i){
+  return m.erros>=2 && !!m.tentadas?.includes(i)
+}
+export function devolver(m,i){
+  m.erros++
+  ;(m.tentadas??=[]).push(i)
 }
 export function fechar(t,a,referencia){
   if(a.ritmo!=='aventura')return

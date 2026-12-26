@@ -94,7 +94,17 @@ function construirAltar(ctx) {
   const faixaGrupo = new T.Group()
   faixaGrupo.name = 'altar-faixa-dourada'
   faixaGrupo.position.set(ax, ay + 0.315, az)
-  faixaGrupo.add(bFaixa.finalizar(T, matFaixa, 'altar-faixa-mesh', { sombra: false, recebeSombra: false }))
+  const meshFaixa = bFaixa.finalizar(T, matFaixa, 'altar-faixa-mesh', { sombra: false, recebeSombra: false })
+  faixaGrupo.add(meshFaixa)
+  // a largura acompanha o ritmo: abre ou fecha o arco a partir do desenho de 70°
+  const posFaixa = meshFaixa.geometry.attributes.position, arcoOriginal = Array.from({ length: posFaixa.count }, (_, i) => [Math.atan2(posFaixa.getX(i), posFaixa.getZ(i)), Math.hypot(posFaixa.getX(i), posFaixa.getZ(i))])
+  let abertura = arcoPadrao
+  function abrir(l) {
+    if (Math.abs(l - abertura) < 1e-4) return
+    abertura = l
+    arcoOriginal.forEach(([a, d], i) => { const b = a * l / arcoPadrao; posFaixa.setX(i, sin(b) * d); posFaixa.setZ(i, cos(b) * d) })
+    posFaixa.needsUpdate = true; meshFaixa.geometry.computeBoundingSphere()
+  }
   grupo.add(faixaGrupo)
 
   // 4. Ponteiro giratório (segue jogo.altar.angulo: 0 = +z, gira em Y)
@@ -140,6 +150,7 @@ function construirAltar(ctx) {
     // Alinha a faixa dourada ao intervalo [faixa[0], faixa[1]]
     const fa = alt?.faixa?.[0] ?? 0
     faixaGrupo.rotation.y = fa
+    if (alt?.faixa) abrir(alt.faixa[1] - fa)
     ponteiroGrupo.rotation.y = ang
 
     const pulso = 0.5 + 0.5 * sin(t * 3.0)

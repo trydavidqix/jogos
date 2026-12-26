@@ -12,10 +12,14 @@ import { criarAreia } from './areia.js'
 import { criarHud } from './hud.js'
 import { JogoFase4, pontoTrilho } from './jogo.js'
 import * as P from './plano.js'
+import { ligarMochila } from '../mochila/ligar.js'
 import { ligarEntradas } from '../heroi/controlo.js'
 import { criarArticulacao } from '../heroi/articula.js'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
+import { preferencias, ler } from '../conforto/regras.js'
+import { ligarGuia } from '../conforto/ligar.js'
+import { Passeio, retomar, SAVE } from './ritmo.js'
 
 const { min, max, abs, exp, atan2, sin, cos, sqrt, PI } = Math, IDADE = 2
 const abre = document.getElementById('abre'), corte = document.getElementById('corte'), passoTexto = document.getElementById('passo'), diz = (t, p) => { passoTexto.textContent = t; abre.style.setProperty('--p', p + '%') }, folga = () => new Promise((r) => setTimeout(r))
@@ -28,7 +32,8 @@ const mata = await criarMata4(cena, M); diz('Pondo a mesa', 60); await folga()
 const lugares = criarLugares(T, M, mata.pecas); cena.add(lugares.grupo, lugares.cozinha); diz('Alisando a areia', 75); await folga()
 const areia = criarAreia(T, M); cena.add(areia.grupo); const brinq = criarBrinquedos(pontoTrilho); cena.add(brinq.grupo)
 const heroi = await chegaHeroi, raposa = await chegaRaposa; diz('Dando corda', 88); desfaz(mata.grupo); desfaz(lugares.grupo)
-const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase4({ colisores }), hud = criarHud(document.getElementById('hud'))
+const colisores = [...mata.colisores, ...lugares.colisores], jogo = new JogoFase4({ colisores }), pref = preferencias(), hud = criarHud(document.getElementById('hud'), pref), passeio = new Passeio(jogo, pref)
+const retomou = pref.iniciado && retomar(passeio, ler(SAVE))
 const chaoCam = (x, z) => P.altura(x, z), vista = criarCamera(tela, colisores, chaoCam, null, 2.4), { cam } = vista, imagem = criarImagem(renderer, cena, cam)
 cena.add(heroi.modelo); heroi.cana(false); heroi.modelo.traverse((o) => { if (o.isMesh) o.castShadow = true }); const corpo = criarArticulacao(heroi); let braco1 = 0
 
@@ -37,12 +42,14 @@ const pa = lugares.pa?.clone?.() ?? null; if (pa) { pa.visible = false; cena.add
 
 const NL = 6, pontos = Array.from({ length: NL }, () => { const l = new T.PointLight(0xffa04a, 0, 9, 1.8); cena.add(l); return l })
 const acesas = lugares.luzes.map((l) => ({ ...l, p: new T.Vector3(l.x, l.y, l.z), alc: l.alcance ?? (P.naCozinha(l.x) ? 34 : 10) }))
-const entradas = ligarEntradas(window), teclas = new Set(); let voltar = false, rato = false, planar = false
+const mochila = await ligarMochila({ fase: 4, cena, jogo, plano: P, guia: passeio, tela, save: SAVE, retomou })
+let entradas = ligarEntradas(window), voltar = false, rato = false, planar = false, congelado = false; const teclas = new Set()
 addEventListener('keydown', (e) => { teclas.add(e.code); if (e.repeat) return; if (e.code === 'KeyR') voltar = true; if (e.code === 'KeyG') planar = true }); addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', () => { teclas.clear(); rato = false })
-tela.addEventListener('pointerdown', (e) => { if (e.button === 0) rato = true }); addEventListener('pointerup', () => { rato = false }); vista.por(P.INICIO.rumo + PI, -.06)
+tela.addEventListener('pointerdown', (e) => { if (e.button === 0) rato = true }); addEventListener('pointerup', () => { rato = false }); vista.por(jogo.mov.angulo + PI, -.06)
+const conforto = ligarGuia(passeio, tela, () => { entradas.desligar(); entradas = ligarEntradas(window); teclas.clear(); voltar = rato = planar = false }, () => vista.por(P.INICIO.rumo + PI, -.06))
 
 let escala = 1, larg = 0, alt = 0
-function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h) }
+function medir() { const r = min(devicePixelRatio, 1.5) * escala, w = max(320, innerWidth * r | 0) & ~1, h = max(200, innerHeight * r | 0) & ~1; if (w === larg && h === alt) return; larg = w; alt = h; renderer.setSize(w, h, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); imagem.tamanho(w, h); if (congelado) imagem.desenhar(tempo, jogo.modo === 'aviao' ? longe : vista.dist) }
 addEventListener('resize', medir); medir()
 
 // ---- câmera do avião: atrás e por cima, sem entrar nos móveis
@@ -58,20 +65,22 @@ function seguirAviao(dt, a) {
 
 const solto = { pos: new T.Vector3(), angulo: 0, noChao: true, velocidade: 0, vy: 0, vx: 0, vz: 0, nadando: false, galeria: { bloqueado: () => false }, piso: (x, z) => solto.pos.y, estado: 'parado', agil: null }
 const olhoRaposa = { get pos() { return jogo.mov.pos }, get angulo() { return jogo.mov.angulo }, get noChao() { return jogo.mov.noChao }, get velocidade() { return jogo.mov.velocidade }, get vy() { return jogo.mov.vy }, get vx() { return jogo.mov.vx }, get vz() { return jogo.mov.vz }, nadando: false, galeria: { bloqueado: (x, z) => jogo.mov.bloqueado(x, z, jogo.mov.pos.y) }, piso: (x, z) => jogo.mov.piso(x, z, jogo.mov.pos.y + .4), get estado() { return jogo.mov.estado }, get agil() { return null } }
-const banco = new T.Vector3(), eu = new T.Vector3()
+const tinta = new T.Vector3(), banco = new T.Vector3(), eu = new T.Vector3()
 
 let tempo = 0, antes = { chao: true, vy: 0, saltos: 0, angulo: jogo.mov.angulo }, gesto = null, resta = 0, derrapava = false, quieto = 0, triangulos = 0, chamadas = 0, eraDentro = false, veu = 0, cavou = 0
 const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }
 function quadro(dt, desenhar = true) {
-  dt = min(dt, .05); tempo += dt; const e = entradas.ler(), m = jogo.mov, usa = jogo.modo === 'aviao' || jogo.feitos.has('pa')
+  if (mochila.passo(dt)) return
+  dt = min(dt, .05); passeio.tempo(dt); conforto(); congelado = !!passeio.tela && triangulos > 0; if (congelado) { hud.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
+  tempo += dt; const e = entradas.ler(), m = jogo.mov, usa = jogo.modo === 'aviao' || jogo.feitos.has('pa')
   e.agir = teclas.has('KeyF') || rato && usa; e.subir = teclas.has('Space') || !!e.segurarSalto; e.planar = planar; planar = false; if (voltar) { e.voltar = true; voltar = false }
   cam.getWorldDirection(frente); e.mira = { x: cam.position.x, y: cam.position.y, z: cam.position.z, dx: frente.x, dy: frente.y, dz: frente.z }
   if (jogo.feitos.has('pa') && !jogo.feitos.has('roda')) e.inclina = .40 // de cima vê-se o canal
-  jogo.passo(dt, e, vista.az); const { modo } = jogo, voando = modo === 'aviao', p = m.pos, mexe = e.x || e.z, dentro = voando
+  jogo.passo(dt, e, vista.az); passeio.observar(dt); if (passeio.festa) { passeio.festa = false; heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } const { modo } = jogo, voando = modo === 'aviao', p = m.pos, mexe = e.x || e.z, dentro = voando
   if (dentro !== eraDentro) { eraDentro = dentro; veu = 1; novoVoo = true; antes.angulo = m.angulo; cam.up.set(0, 1, 0); if (!dentro) vista.por(m.angulo + PI, .16) }
   veu = max(0, veu - dt * 1.1); corte.style.opacity = min(1, veu * 1.6)
   for (const v of jogo.eventos) { brinq.evento(v, jogo); areia.evento?.(v, jogo); if (['entrega', 'cozinha', 'concha', 'farol', 'roda'].includes(v.tipo)) { heroi.expressao('feliz'); setTimeout(() => heroi.expressao(null), 2600) } if (v.tipo === 'fim') fazer('festejar'); if (v.tipo === 'cava') cavou = .3 }
-  hud.atualizar(jogo, dt, voando ? jogo.aviao.rumo + PI : vista.az, cam); jogo.eventos.length = 0; cavou = max(0, cavou - dt); if (modo === 'cavar') cavou = max(cavou, .15)
+  hud.atualizar(jogo, dt, voando ? jogo.aviao.rumo + PI : vista.az, cam); if (passeio.som) { hud.tocar(passeio.som); passeio.som = '' } jogo.eventos.length = 0; cavou = max(0, cavou - dt); if (modo === 'cavar') cavou = max(cavou, .15)
 
   // corpo do menino
   const pisa = voando || m.noChao, aterrou = m.noChao && !antes.chao && !voando ? max(0, -antes.vy) : 0
@@ -100,16 +109,16 @@ function quadro(dt, desenhar = true) {
   // câmera, luz e cenário
   if (voando) seguirAviao(dt, jogo.aviao); else vista.atualizar(dt, m, modo, e)
   lugares.cozinha.visible = brinq.grupo.visible = dentro; lugares.grupo.visible = areia.grupo.visible = !dentro
-  uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, dt, heroi.modelo.position, cam, jogo.noite, dentro, jogo); imagem.fim.tinta.value.lerp(luz.at.tinta, 1 - exp(-dt * 4)); imagem.fim.forca.value = voando ? .55 : 1
+  uni.t.value = tempo; uni.eu.value.copy(heroi.modelo.position); luz.atualizar(tempo, dt, heroi.modelo.position, cam, jogo.noite, dentro, jogo); imagem.fim.tinta.value.lerp(tinta.copy(luz.at.tinta).multiplyScalar(.78 + .22 * pref.brilho / 100), 1 - exp(-dt * 4)); imagem.fim.forca.value = pref.calmo ? 0 : (voando ? .55 : 1) * pref.desfoque / 100
   mata.atualizar(tempo, cam, alt, jogo.noite, dentro, jogo); lugares.atualizar(tempo, dt, jogo); if (!dentro) areia.atualizar(tempo, dt, jogo, cam)
   const foco = voando ? cam.position : heroi.modelo.position; for (const l of acesas) l.d = l.ligada && !l.ligada() ? 1e9 : l.p.distanceToSquared(foco) / (l.alc * l.alc); acesas.sort((a, b) => a.d - b.d)
-  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e6) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a); l.distance = a.alc } const q = (dentro ? 60 : mistura(3, 8, jogo.noite)) * min(3, a.forca ?? 1) * (.9 + .1 * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(2.6 - sqrt(a.d), 0, .8) - l.intensity) * (1 - exp(-dt * 5)) })
+  pontos.forEach((l, i) => { const a = acesas[i]; if (!a || a.d > 1e6) { l.intensity *= .9; return } if (!l.position.equals(a.p)) { l.position.copy(a.p); l.intensity = 0; l.color.set(a.cor ?? 0xffa04a); l.distance = a.alc } const q = (dentro ? 60 : mistura(3, 8, jogo.noite)) * min(3, a.forca ?? 1) * (.9 + (pref.calmo ? 0 : .1) * sin(tempo * 7 + i * 3) * sin(tempo * 3.1 + i)); l.intensity += (q * T.MathUtils.smoothstep(2.6 - sqrt(a.d), 0, .8) - l.intensity) * (1 - exp(-dt * 5)) })
   if (desenhar) { renderer.info.reset(); imagem.desenhar(tempo, voando ? longe : vista.dist); triangulos = renderer.info.render.triangles; chamadas = renderer.info.render.calls }
 }
 const mistura = P.mistura
 diz('Pronto', 100); quadro(1 / 60); lugares.cozinha.visible = brinq.grupo.visible = true; await renderer.compileAsync(cena, cam); quadro(1 / 60)
-abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); tela.focus()
+abre.classList.add('sai'); setTimeout(() => abre.remove(), 1300); if (!passeio.tela) tela.focus()
 
 let ant = performance.now(), media = 14, conta = 0
-renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
-if (import.meta.env.DEV) window.jogo = { quadro, jogo, vista, cam, cena, renderer, luz, imagem, mata, lugares, areia, brinq, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }
+renderer.setAnimationLoop((agora) => { const d = agora - ant; ant = agora; if (window.jogo?.pausa) return; quadro(d / 1000); if (congelado) return; if (d < 200) media += (d - media) * .03; if (++conta > 90) { if (media > 17.8 && escala > .62) { escala = max(.62, escala * .92); conta = 0; medir() } else if (media < 12.5 && escala < 1) { escala = min(1, escala * 1.05); conta = 0; medir() } } })
+if (import.meta.env.DEV) window.jogo = { quadro, jogo, passeio, vista, cam, cena, renderer, luz, imagem, mata, lugares, areia, brinq, heroi, raposa, P, T, pausa: false, get medida() { return { fps: 1000 / media, escala, larg, alt, triangulos, chamadas } } }

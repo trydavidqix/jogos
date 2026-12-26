@@ -10,6 +10,8 @@ export function criarMascara() {
   let soma=0
   return {
     dados, versao:0, limpa:false, progresso:0,
+    /** Já lavada: para retomar uma partida guardada. */
+    encher() { dose.fill(1);dados.fill(255);soma=dose.length;this.limpa=true;this.progresso=1;this.versao++ },
     lavar(u,v,dt) {
       if(this.limpa || dt<=0 || !Number.isFinite(u+v)) return this.progresso
       const x=u*nx-.5,y=v*ny-.5,r=17

@@ -1,5 +1,5 @@
 import { criarSonsFase3 } from '../fase3/hud.js'
-import { criarMistura } from '../sistemas/mistura.js'
+import { audioDaPagina } from '../conforto/audio.js'
 import { ARGOLAS, CATAVENTOS, MOINHO, NASCENTE, PORTA_SUL, TORROES, suave } from './plano.js'
 
 const { abs, atan2, cos, sin, hypot, min, max, PI } = Math
@@ -56,7 +56,10 @@ function apontar(seta,j,camera) {
   seta.style.transform = 'translate(-50%,-50%) rotate('+atan2(x,v)+'rad)'
 }
 
-export function criarHud(raiz) {
+const acoes = ['fall-return','expedition-complete']
+const preparar = ['bronze','aro','concha','canal','rolha','traca','cava','farol','pulo','areia','asa','madeira','roda-corrente','grama','poca',...acoes]
+/** conforto: preferências de src/conforto (volumes e limite de som), ou nada para o som original. */
+export function criarHud(raiz,conforto=null) {
   const el = document.createElement('div')
   el.className = 'f1-guia f1-mordida'
   el.innerHTML = `<style>
@@ -83,8 +86,8 @@ export function criarHud(raiz) {
   const $ = s => el.querySelector(s), texto = (el,t) => { if (el.textContent!==t) el.textContent = t }
   const papel = $('.f1-papel'), rosa = $('.f1-rosa'), seta = $('.f4-seta'), fim = $('.f1-fim'), mira = $('.f4-mira')
   const [engrenagens,conchas] = el.querySelectorAll('.f4-pecas'), teclas = $('.f1-teclas'), meta = $('strong')
-  const metros = $('.f1-missao span'), agulha = $('.f1-fio b'), linha = $('.f1-fio i'), sons = audioDaPagina()
-  let atual, desligar, resta = 0, voo = 0, leu = false
+  const metros = $('.f1-missao span'), agulha = $('.f1-fio b'), linha = $('.f1-fio i'), sons = audioDaPagina(conforto,(m,s) => criarSonsFase4(m,criarMotores(s,m)),preparar,acoes)
+  let atual, desligar, resta = 0, voo = 0, vala = 0, leu = false
   $('button').onclick = () => atual.reiniciar()
   function mostrar({tipo}) {
     if (tipo==='inicio') { leu = false; voo = 0 }
@@ -122,17 +125,20 @@ export function criarHud(raiz) {
         if (!conchas.hidden) preencher(conchas.children[i],j.conchas[i])
       }
       resta -= dt; papel.hidden = resta<=0 || j.terminada
-      const t = dica(j,voo); teclas.hidden = !t; texto(teclas,t)
+      vala = !voa && j.mov.noChao && hypot(p.x-.16,p.z+42.58)<1.9 ? vala+dt : 0
+      const t = vala>3 && vala<9 ? 'Segure Shift, corra e pule na diagonal!' : dica(j,voo); teclas.hidden = !t; texto(teclas,t)
       el.lastElementChild.style.opacity = suave(0,.19,min(j.retorno,.46-j.retorno))
       if (j.terminada && fim.hidden) texto(fim.querySelector('p'),
         `Cata-ventos ${j.cataventos.size}/${CATAVENTOS.length}  ·  Torrões ${j.torroes.size}/${TORROES.length}  ·  Argolas ${j.argolas.size}/${ARGOLAS.length}`)
       fim.hidden = !j.terminada
     },
+    congelar(nome,lago) { sons.congelar(nome,lago) },
+    tocar(nome) { sons.tocar(nome) },
     desligar() { desligar?.(); sons.desligar(); el.remove() }
   }
 }
 // A hélice e as rodas acompanham a velocidade sem reiniciar a amostra a cada quadro.
-function criarMotores(ctx, mistura) {
+function criarMotores({ctx,nivel}, mistura) {
   const buffers = new Map(), ativos = new Map()
   for (const nome of ['helice','trem']) {
     mistura.carregar(nome).then(b => { if (b) buffers.set(nome,b) })
@@ -140,6 +146,7 @@ function criarMotores(ctx, mistura) {
   return {
     tocar(nome,volume,ritmo=1,loop=false) {
       if (!loop) return mistura.tocar(nome,volume,ritmo)
+      volume *= nivel('ambiente')
       const buffer = buffers.get(nome)
       if (!buffer) return
       let canal = ativos.get(nome)
@@ -235,32 +242,8 @@ export function criarSonsFase4(mistura,fx) {
         canal:.46*aguaPerto(j,p)
       })
     },
+    // com um cartão aberto a hélice e o trem calam-se
+    congelar() { fx?.tocar('helice',0,1,true); fx?.tocar('trem',0,1,true); cada = 0 },
     desligar() { desligar?.(); passos.desligar(); fx?.desligar() }
-  }
-}
-
-function audioDaPagina() {
-  let ctx, sons, jogo
-  const ativar = () => {
-    if (!window.AudioContext || document.hidden) return
-    if (!ctx) {
-      try { ctx = new window.AudioContext() } catch { return }
-      const mistura = criarMistura(ctx,url => fetch(/(fall-return|expedition-complete)\.mp3$/.test(url) ? url.replace('/sons/','/acoes/') : url))
-      sons = criarSonsFase4(mistura,criarMotores(ctx,mistura))
-      if (jogo) sons.atualizar(jogo,0)
-      for (const nome of ['bronze','aro','concha','canal','rolha','traca','cava','farol','pulo','areia','asa','madeira','roda-corrente','grama','poca','fall-return','expedition-complete']) mistura.carregar(nome)
-    }
-    if (ctx.state==='suspended') ctx.resume().catch(()=>{})
-  }
-  const visibilidade = () => { if (ctx) document.hidden ? ctx.suspend().catch(()=>{}) : ativar() }
-  window.addEventListener('keydown',ativar); window.addEventListener('pointerdown',ativar)
-  document.addEventListener('visibilitychange',visibilidade)
-  return {
-    atualizar(j,dt) { jogo = j; sons?.atualizar(j,dt) },
-    desligar() {
-      window.removeEventListener('keydown',ativar); window.removeEventListener('pointerdown',ativar)
-      document.removeEventListener('visibilitychange',visibilidade)
-      sons?.desligar(); ctx?.close().catch(()=>{})
-    }
   }
 }

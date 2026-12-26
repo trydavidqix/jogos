@@ -10,6 +10,7 @@ const notas={
   duelo:['Cavaleiro','Ordem da guarda! Ninguém passa enquanto faltar um passageiro.'],
   solta:['Cavaleiro','Registrei duas botas no cais. Não conferi se tinha menino dentro.'],
   esbarrou:['Opa!','De volta à largada. As cenouras continuam com você.'],
+  perto:['Opa!','O rival chegou primeiro. Tente outra casa.'],
   escudo:['Amuleto de Mira','Aguentou a pancada!'],
   recuo:['Tente de novo','Saia do círculo vermelho antes do ataque.'],
   desfazer:['Mira','Assim não cabe. Clique num gato para tirar ou use R.'],
@@ -37,10 +38,10 @@ function instrucao(j){
   const ajuda='WASD · Andar     Shift · Correr     Espaço · Pular     R · Voltar'
   let dica=ajuda
   if(j.juntoMira)dica=j.feitos.has('mira')?'F · Ver recibo de Mira':'F · Falar com Mira, a feirante'
-  else if(j.objetivo===SINO&&perto(p,SINO,3.3))dica='F · Jogar na feira'
-  else if(j.objetivo===BANCA&&perto(p,BANCA,3.5))dica='F · Abrir a caixa dos gatos'
+  else if(j.destino===SINO&&perto(p,SINO,3.3))dica='F · Jogar na feira'
+  else if(j.destino===BANCA&&perto(p,BANCA,3.5))dica='F · Abrir a caixa dos gatos'
   else if(j.arco===1&&perto(p,ARCO))dica='F · Atravessar o arco'
-  return [j.objetivo===SINO?'Vá ao sino da feira':j.objetivo===BANCA?'Visite a banca dos gatos':j.pisadas<3?'Atravesse a grade':'Siga até o arco da floresta',j.amuleto?'◆ Amuleto':'Valdora',dica]
+  return [j.destino===SINO?'Vá ao sino da feira':j.destino===BANCA?'Visite a banca dos gatos':j.pisadas<3?'Atravesse a grade':'Siga até o arco da floresta',j.amuleto?'◆ Amuleto':'Valdora',dica]
 }
 export function criarHud(el,enviar){
   el.className='f1-guia feira'
@@ -75,12 +76,12 @@ export function criarHud(el,enviar){
     $('small').textContent=nome
     $('.f1-papel p').textContent=frase
   }
-  contar(notas.chegada)
   return {atualizar(j,dt){
+    if(!velha&&!j.feitos.has('sino'))contar(notas.chegada)
     tempo-=dt
     const gatos=j.modo==='gatos',cheia=j.modo==='cheia',mesa=j.modo==='mesa'
     for(const ev of j.eventos){
-      if(notas[ev])contar(notas[ev],ev==='solta'?6:4)
+      if(notas[ev])contar(ev==='esbarrou'&&j.ritmo.perto?notas.perto:notas[ev],ev==='solta'?6:4)
       if(['mesa','banca','encaixou','grade','aviso'].includes(ev))tempo=0
       if(ev==='arco'&&j.feitos.has('mira'))recibo=true
       if(ev==='recibo'&&!j.eventos.includes('mira'))contar(['Recibo de Mira',

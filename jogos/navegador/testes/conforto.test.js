@@ -119,6 +119,7 @@ function simular(perfil){
 }
 it('os quatro percursos resolvem as sete mesas e o acaso não é o mais rápido',()=>{
   const perfis=['acerta','repete','acaso','retoma'].map(simular)
+  expect(perfis[2].pico).toBeLessThanOrEqual(6)
   expect(perfis.map(r=>r.dados.length)).toEqual([7,7,7,7])
   expect(perfis[0].degrau).toBe(5)
   expect(perfis[1].degrau).toBe(1)

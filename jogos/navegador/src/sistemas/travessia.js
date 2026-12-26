@@ -22,6 +22,8 @@ export class Travessia extends Movimento {
     this.nadando=false
     this.imersao=0
     this.faseNado=0
+    // O golfinho nada mais depressa e salta mais alto. No menino valem 1.
+    this.nadoVezes=this.saltoMar=1
     this.tabuleiros=new Tabuleiros()
     this.agil=new Agil()
     this.carga=0
@@ -131,7 +133,7 @@ export class Travessia extends Movimento {
     const frequencia=2.35+Math.min(3.9,Math.hypot(this.velocidade,this.vy))*1.36
     this.faseNado=(this.faseNado+dt*frequencia)%(2*Math.PI)
     const impulso=1+.14*Math.sin(this.faseNado*2)
-    const v=esforco*(forte||(rapido?3.76:2.16))*impulso*(1+.05*profundo)
+    const v=esforco*this.nadoVezes*(forte||(rapido?3.76:2.16))*impulso*(1+.05*profundo)
     const arrasto=v?4.7:2.35+.73*this.velocidade-.45*profundo
     const k=1-Math.exp(-dt*arrasto)
     if(v){
