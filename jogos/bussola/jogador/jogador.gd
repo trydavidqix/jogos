@@ -103,11 +103,11 @@ func _physics_process(delta: float) -> void:
 		&"mover_esquerda", &"mover_direita", &"mover_frente", &"mover_tras"
 	)
 	var saltar_segurado: bool = Input.is_action_pressed(&"saltar")
-	var saltou_agora: bool = (saltar_segurado and not _saltar_antes) or Input.is_action_just_pressed(&"saltar")
+	var saltou_agora: bool = not _saltar_antes and (saltar_segurado or Input.is_action_just_pressed(&"saltar"))
 	_saltar_antes = saltar_segurado
 
 	var agir_segurado: bool = Input.is_action_pressed(&"agir")
-	var agiu_agora: bool = (agir_segurado and not _agir_antes) or Input.is_action_just_pressed(&"agir")
+	var agiu_agora: bool = not _agir_antes and (agir_segurado or Input.is_action_just_pressed(&"agir"))
 	_agir_antes = agir_segurado
 
 	var correndo_btn: bool = Input.is_action_pressed(&"correr")
