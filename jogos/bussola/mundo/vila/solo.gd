@@ -37,8 +37,8 @@ func altura(x:float,z:float) -> float:
 		return maxf(DEQUE, CAIS-(z-5)*.54/1.35)
 	if absf(x-2)<=1.4 and z>=5 and z<=9:
 		return CAIS-(z-5)*.54
-	if z<=-13.58 and z>=-20.20 and x>=-16.25 and x<=-7.70: return ALTO+.36
-	if z<=-13.48 and z>-13.58 and ((x>=-16.25 and x<=-11.55) or (x>=-9.15 and x<=-7.70)): return ALTO+.36
+	if z<=-13.58 and z>=-20.20 and x>=-16.25 and x<=-7.70: return _piso_casa(x,z)
+	if z<=-13.48 and z>-13.58 and ((x>=-16.25 and x<=-11.55) or (x>=-9.15 and x<=-7.70)): return _piso_casa(x,z)
 	if x>=-11.40 and x<=-9.20 and z<=-13.20 and z>=-13.58: return ALTO+.36
 	if x>=-22 and x<=-5 and z<=-10 and z>=-24:
 		if absf(x-PORTA)<1.02 and z<=-12.8:
@@ -49,6 +49,12 @@ func altura(x:float,z:float) -> float:
 	if x>=-18 and x<=18 and z>=-9 and z<=5:
 		return CAIS
 	return relevo(x,z)
+
+## Plinto, degrau do canto e o baixo junto a porta, na altura da malha.
+func _piso_casa(x:float,z:float) -> float:
+	if x<=-15.40 and z<=-13.70 and z>=-14.28: return 7.05
+	if absf(x+11.5)<.28 and absf(z+13.5)<.28: return 6.40
+	return ALTO+.36
 
 func _relevo() -> ImageTexture:
 	var im := Image.create(256,256,false,Image.FORMAT_RH)
@@ -89,6 +95,29 @@ func terreno() -> void:
 
 var solido := StaticBody3D.new()
 
+## Um mapa so, para o piso seguir o plinto sem uma pilha de caixas.
+func _mapa_do_piso() -> void:
+	var passo := .25
+	var larg := 37
+	var fundo := 29
+	var mapa := HeightMapShape3D.new()
+	mapa.map_width = larg
+	mapa.map_depth = fundo
+	var dados := PackedFloat32Array()
+	dados.resize(larg*fundo)
+	var origem := Vector3(-11.975, 0, -16.84)
+	for j in fundo:
+		for i in larg:
+			var x := origem.x + (float(i) - float(larg-1)*.5) * passo
+			var z := origem.z + (float(j) - float(fundo-1)*.5) * passo
+			dados[j*larg+i] = _piso_casa(x, z)
+	mapa.map_data = dados
+	var f := CollisionShape3D.new()
+	f.shape = mapa
+	f.position = origem
+	f.scale = Vector3(passo, 1, passo)
+	solido.add_child(f)
+
 func caixa(p:Vector3,tam:Vector3) -> void:
 	var f := CollisionShape3D.new()
 	var b := BoxShape3D.new()
@@ -120,18 +149,13 @@ func bases() -> void:
 	caixa(Vector3(-13.5,ALTO-2.7,-17), Vector3(17,5.4,14))
 	rampa(-7,3.4,0,CAIS,-10,ALTO)
 	rampa(PORTA,2.04,-12.8,ALTO,-13.6,ALTO+.36)
-	caixa(Vector3(-11.975,ALTO+.18,-16.89),Vector3(8.55,.36,6.62))
-	caixa(Vector3(-13.90,ALTO+.18,-13.53),Vector3(4.70,.36,.10))
-	caixa(Vector3(-8.425,ALTO+.18,-13.53),Vector3(1.45,.36,.10))
-	caixa(Vector3(-10.30,ALTO+.18,-13.39),Vector3(2.20,.36,.38))
-	caixa(Vector3(-16.00,ALTO+.555,-13.90),Vector3(.30,.39,.30))
-	caixa(Vector3(-15.62,ALTO+1.6,-13.88),Vector3(1.05,3.2,.70))
-	caixa(Vector3(-8.20,ALTO+.555,-14.10),Vector3(.30,.39,.30))
+	_mapa_do_piso()
+	caixa(Vector3(-15.62,ALTO+1.6,-14.05),Vector3(1.05,3.2,.36))
 	rampa(2,2.8,5,CAIS,9,-.54)
 	rampa(-10,2.9,5,CAIS,6.35,DEQUE)
 	caixa(Vector3(-10,DEQUE-.14,12.975),Vector3(2.90,.28,13.25))
 	# Fachada da casa e corredor da porta (1,44 x 2,10), no plano da malha visível.
-	caixa(Vector3(-15.02,ALTO+1.6,-16.80),Vector3(.24,3.2,6.60))
+	caixa(Vector3(-15.02,ALTO+1.6,-16.96),Vector3(.24,3.2,6.28))
 	caixa(Vector3(-7.98,ALTO+1.6,-16.955),Vector3(.24,3.2,6.27))
 	caixa(Vector3(-13.155,ALTO+1.6,-13.93),Vector3(3.97,3.2,.22))
 	caixa(Vector3(-8.795,ALTO+1.6,-13.93),Vector3(1.87,3.2,.22))
