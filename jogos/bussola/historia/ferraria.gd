@@ -47,7 +47,7 @@ func comecar() -> void:
 	mestre = _ator("mestre", Color(.86, .56, .42)); mestre.de_pe(_marca(forja, "mestre"), _marca(forja, "menino"))
 	aprendiz = _ator("aprendiz", Color(.9, .64, .5)); aprendiz.de_pe(_marca(forja, "aprendiz"), _marca(forja, "aprendiz") + Vector3.FORWARD)
 	dupla.set_physics_process(true); dupla.ativa = false; cidade.hide(); _gente(false)
-	_poe(vila.menino, _marca(forja, "entrada"), PI); _poe(vila.mico, _marca(forja, "entrada") + Vector3(.75, 0, .2), PI); vila.camera._guinada = 0.0; vila.camera._inclinacao = -.16; vila.camera.teletransportar(); _solta_camera()
+	_poe(vila.menino, _marca(forja, "entrada"), 0.0); _poe(vila.mico, _marca(forja, "entrada") + Vector3(.75, 0, .2), 0.0); vila.camera._guinada = 0.0; vila.camera._inclinacao = -.16; vila.camera.teletransportar(); _solta_camera()
 	modo = "fala"; dupla.ativa = true; tela.escurece(0.0, .9); _conversa(true); await _fala("Mico", "Que quentinho aqui dentro!", 2.0); _conversa(false)
 
 
@@ -95,7 +95,7 @@ func _diz(quem: Ator, nome: String, texto: String, t := 2.8) -> void:
 	tela.diz(nome, texto); await get_tree().create_timer(t).timeout; tela.diz("", ""); await get_tree().create_timer(.18).timeout
 
 
-func _vira(q: CharacterBody3D, para: Vector3) -> void: var d := para - q.global_position; _poe(q, q.global_position, atan2(d.x, d.z))
+func _vira(q: CharacterBody3D, para: Vector3) -> void: var d := para - q.global_position; _poe(q, q.global_position, atan2(-d.x, -d.z))
 
 
 ## --- a marca do pai ---

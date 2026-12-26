@@ -279,7 +279,7 @@ func _conversa(sim: bool) -> void:
 
 
 func _poe(quem: CharacterBody3D, onde: Vector3, frente := 0.0) -> void:
-	quem.global_position = onde; quem.velocity = Vector3.ZERO; quem.angulo_frente = frente; quem.corpo.rotation = Vector3(0, frente, 0); quem.reset_physics_interpolation()
+	quem.global_transform = Transform3D(Basis.IDENTITY, onde); quem.velocity = Vector3.ZERO; quem.angulo_frente = frente; quem.corpo.rotation = Vector3(0, frente, 0); quem.reset_physics_interpolation()
 
 
 func _fala(nome: String, texto: String, t := 2.6) -> void:

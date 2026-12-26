@@ -111,7 +111,7 @@ func _amarra() -> void:
 	await _fala("Você", "Pronto. Daqui o barco não foge.", 2.4); await tela.escurece(1.0, .5).finished; p.queue_free()
 	vila.menino.collision_layer = 2 if b._piloto_camada == 0 else b._piloto_camada; vila.menino.collision_mask = b._piloto_mascara; vila.mico.collision_layer = vila.mico.camada_companheiro; vila.mico.collision_mask = vila.mico.mascara_mundo
 	add_child(dupla); dupla.preparar(vila.menino, vila.mico, vila.camera); dupla.trocou.connect(func(_q: StringName) -> void: objetivo())
-	_poe(vila.menino, _ilha(Vector3(0, 1.24, 8.6)), 0.0); _poe(vila.mico, _ilha(Vector3(-.7, 1.24, 9.4)), 0.0); _firme = vila.menino.global_position
+	_poe(vila.menino, _ilha(Vector3(0, 1.24, 8.6)), PI); _poe(vila.mico, _ilha(Vector3(-.7, 1.24, 9.4)), PI); _firme = vila.menino.global_position
 	vila.menino.set_physics_process(true); vila.mico.set_physics_process(true); vila.mico.estado = Companheiro.Estado.PARADO; vila.camera._guinada = PI; vila.camera._inclinacao = -.16; vila.camera.teletransportar(); _solta_camera(); vila.mico.camera = vila.camera.camera
 	dupla.ativa = true; modo = "procura"; desembarcou.emit(); tela.escurece(0.0, .8); _conversa(true)
 	await _fala("Mico", "Quanta gente! Alguém deve ter visto o seu pai.", 3.0); await _fala("Você", "Vamos perguntar.", 1.8); _conversa(false)
@@ -183,7 +183,7 @@ func _solto(nome: String, texto: String) -> void:
 
 func _conversa_com(m: Morador) -> void:
 	_conversa(true); var eu: Vector3 = vila.menino.global_position; var d := m.global_position - eu; d.y = 0; d = d.normalized()
-	vila.menino.angulo_frente = atan2(d.x, d.z); vila.menino.corpo.rotation.y = vila.menino.angulo_frente
+	vila.menino.angulo_frente = atan2(-d.x, -d.z); vila.menino.corpo.rotation.y = vila.menino.angulo_frente
 	if m == pescador: await _pescador(d)
 	else:
 		_enquadra(m, d)

@@ -33,7 +33,7 @@ func foto(nome: String) -> void:
 
 ## Anda em linha reta ate ao ponto; salta quando pedido ou quando fica preso
 func vai(para: Vector3, texto: String, perto := .5, salta := false, limite := 1800) -> bool:
-	var k := 0; var preso := 0; var saltos := 0; var ate := 0; var desvio := 0.0; var antes: Vector3 = n._quem().global_position
+	var costas := 0; var k := 0; var preso := 0; var saltos := 0; var ate := 0; var desvio := 0.0; var antes: Vector3 = n._quem().global_position
 	while k < limite:
 		var q: Vector3 = n._quem().global_position; var d := Vector2(para.x - q.x, para.z - q.z)
 		if d.length() < perto and absf(q.y - para.y) < .9 and n._quem().is_on_floor(): break
@@ -45,6 +45,9 @@ func vai(para: Vector3, texto: String, perto := .5, salta := false, limite := 18
 		if (salta and k == 6) or preso > 14: Input.action_press(&"saltar"); preso = 0; saltos += 1
 		elif k % 24 == 23: Input.action_release(&"saltar")
 		await physics_frame; k += 1
+		if k > 30 and d.length() > 1.2 and preso == 0:
+			var c: Node3D = n._corpo(n._quem()); if c.global_basis.z.dot(Vector3(d.x, 0, d.y).normalized()) > .7: costas += 1
+	if costas > 20: ver(false, "%s: andou de costas %d quadros" % [texto, costas])
 	Input.action_release(&"mover_frente"); Input.action_release(&"saltar"); await quadros(6)
 	ver(k < limite, "%s: ficou em %s, falta chegar a %s" % [texto, n._quem().global_position, para])
 	if saltos > 2: print("nota: %s pediu %d saltos" % [texto, saltos])
