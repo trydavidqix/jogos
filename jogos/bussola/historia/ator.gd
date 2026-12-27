@@ -14,7 +14,8 @@ static func criar(glb: String, palpebra: Color, passo: float) -> Ator:
 
 func _ready() -> void:
 	corpo.esqueleto.add_child(pose); anim = corpo.find_children("*", "AnimationPlayer", true, false)[0]; toca(&"parado")
-	var e: Skeleton3D = corpo.esqueleto; passada = Animador.PASSOS[&"andar"] * e.get_bone_global_rest(e.find_bone(&"coxaE")).origin.y / Animador.PERNA_MOLDE
+	var e: Skeleton3D = corpo.esqueleto; passada = Animador.PASSOS[&"andar"] * e.get_bone_global_rest(OssosBussola.id(e,&"coxaE")).origin.y / Animador.PERNA_MOLDE
+	if OssosBussola.ual(e): passada = Animador.PASSOS_UAL[&"andar"]
 
 
 func toca(clipe: StringName, ritmo := 1.0, mistura := 0.3) -> void:
@@ -42,7 +43,7 @@ func posar(p: Dictionary, tempo := 0.0) -> void:
 
 ## Com as pernas dobradas o corpo desce ate os pes tocarem outra vez no chao
 func assenta() -> void:
-	var e: Skeleton3D = corpo.esqueleto; var o := func(n: StringName) -> Vector3: return e.get_bone_global_rest(e.find_bone(n)).origin
+	var e: Skeleton3D = corpo.esqueleto; var o := func(n: StringName) -> Vector3: return e.get_bone_global_rest(OssosBussola.id(e,n)).origin
 	var quadril: Vector3 = o.call(&"coxaE"); var joelho: Vector3 = o.call(&"canelaE"); var pe: Vector3 = o.call(&"peE")
 	var alto: float = -((pose.alvo[&"coxaE"] as Vector3).normalized().y * quadril.distance_to(joelho) + (pose.alvo[&"canelaE"] as Vector3).normalized().y * joelho.distance_to(pe))
 	corpo.position.y = -(quadril.y - pe.y - alto)

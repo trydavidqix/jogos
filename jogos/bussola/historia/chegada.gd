@@ -77,7 +77,10 @@ func _pessoa(modelo: String, lugar: String) -> Morador:
 	var f: Array = GENTE[modelo]; var m := Morador.new(); m.name = "Pessoa_" + lugar; var forma := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = f[0]; c.height = f[1]; forma.shape = c; forma.position.y = f[1] * .5; m.add_child(forma)
 	preload("res://mundo/jogo.gd").veste(m, glb, f[2], .7, 1.85); var no := cidade.get_node(lugar) as Node3D
 	m.transform = Transform3D(Basis.IDENTITY, no.global_position + Vector3.UP * .06); add_child(m)
-	var e := _corpo(m).esqueleto; var perna: float = e.get_bone_global_rest(e.find_bone(&"coxaE")).origin.y / Animador.PERNA_MOLDE; var a: Node = m.get_node("Animador"); a.passada_andar = Animador.PASSOS[&"andar"] * perna; a.passada_correr = Animador.PASSOS[&"correr"] * perna
+	var e := _corpo(m).esqueleto; var perna: float = e.get_bone_global_rest(OssosBussola.id(e,&"coxaE")).origin.y / Animador.PERNA_MOLDE; var a: Node = m.get_node("Animador"); a.passada_andar = Animador.PASSOS[&"andar"] * perna; a.passada_correr = Animador.PASSOS[&"correr"] * perna
+	if OssosBussola.ual(e):
+		a.passada_andar = Animador.PASSOS_UAL[&"andar"]
+		a.passada_correr = Animador.PASSOS_UAL[&"correr"]
 	var olha := -no.global_basis.z; m.angulo_frente = atan2(-olha.x, -olha.z); m.corpo.rotation.y = m.angulo_frente; m.distancia_olhar = 3.4; m.distancia_acenar = 0.0; vila.camera.braco.add_excluded_object(m.get_rid()); return m
 
 

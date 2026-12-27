@@ -6,6 +6,7 @@ const NOMES := [&"escalar", &"escalar_parado", &"subir_borda"]
 const AMOSTRAS := 64
 static var _cache := {}
 var pequeno: bool
+var ual: bool
 var passo: float
 var janela: float
 var fase := 0.
@@ -23,6 +24,7 @@ var _deslocamento := Vector3.ZERO
 
 func _init(s: Skeleton3D, ap: AnimationPlayer):
 	_esqueleto = s
+	ual = OssosBussola.ual(s)
 	pequeno = s.find_bone("cauda1") >= 0
 	passo = .84 if pequeno else 1.12
 	janela = .13 if pequeno else .20
@@ -31,8 +33,9 @@ func _init(s: Skeleton3D, ap: AnimationPlayer):
 		_parente.append(s.get_bone_parent(i))
 		_resto.append(s.get_bone_global_rest(i).orthonormalized())
 		_local.append(s.get_bone_rest(i).orthonormalized())
+	if ual: _indices = OssosBussola.indices(s)
 	var caminho := ap.get_node(ap.root_node).get_path_to(s)
-	var chave := str(pequeno) + str(caminho)
+	var chave := str(s.get_bone_count()) + str(caminho)
 	if not _cache.has(chave):
 		var clipes := {}
 		for nome in NOMES:
@@ -56,12 +59,13 @@ func _gravar(nome: StringName, caminho: NodePath) -> Animation:
 	anim.length = BORDA if nome == &"subir_borda" else (2.8 if nome == &"escalar_parado" else 1.)
 	if nome != &"subir_borda": anim.loop_mode = Animation.LOOP_LINEAR
 	var base := anim.add_track(Animation.TYPE_POSITION_3D)
-	anim.track_set_path(base,NodePath(str(caminho)+":raiz"))
+	anim.track_set_path(base,NodePath(str(caminho)+":"+String(OssosBussola.nome(_esqueleto,"raiz"))))
 	anim.position_track_insert_key(base,0.,_local[_indices.raiz].origin)
 	var pos := anim.add_track(Animation.TYPE_POSITION_3D)
-	anim.track_set_path(pos,NodePath(str(caminho)+":quadril"))
+	anim.track_set_path(pos,NodePath(str(caminho)+":"+String(OssosBussola.nome(_esqueleto,"quadril"))))
 	var pistas := {}
-	for osso in _indices:
+	for i in _esqueleto.get_bone_count():
+		var osso := String(_esqueleto.get_bone_name(i))
 		var k := anim.add_track(Animation.TYPE_ROTATION_3D)
 		anim.track_set_path(k,NodePath(str(caminho)+":"+osso))
 		pistas[_indices[osso]] = k
@@ -150,6 +154,7 @@ func _pose(nome: StringName, f: float, direcao: Vector2):
 	var tronco := Basis(Vector3.RIGHT,inclina+(.11+.71*transfere)*dobra+.18*sai)*Basis(Vector3.UP,-.085*giro)
 	_osso("quadril",Basis(Vector3.UP,giro*.13)*Basis(Vector3.RIGHT,.15*dobra))
 	_osso("coluna",tronco)
+	if ual: _osso("costas",tronco)
 	_osso("peito",tronco*Basis(Vector3.BACK,.065*giro))
 	_osso("pescoco",Basis(Vector3.RIGHT,-.085+dobra*.12))
 	_osso("cabeca",Basis(Vector3.UP,-giro*.09)*Basis(Vector3.RIGHT,-.13+.036*peso+.20*dobra+.1*sai))
@@ -172,8 +177,14 @@ func _pose(nome: StringName, f: float, direcao: Vector2):
 		_osso("ombro"+letra,ombro*Basis(Vector3.BACK, (.21 if pequeno else .16)*lado))
 		var palma := Basis(Vector3.BACK,deg_to_rad((-12. if pequeno else -1.)*lado))*Basis(Vector3.RIGHT,deg_to_rad(17. if pequeno else 8.))*Basis(Vector3.BACK,PI)
 		var sola := Basis(Vector3.BACK,deg_to_rad(-17.*lado))*Basis(Vector3.RIGHT,deg_to_rad(-62. if pequeno else -76.))
+		if ual:
+			palma = Basis(Vector3.BACK,PI*.5*lado)*Basis(Vector3.RIGHT,-PI*.5)
+			sola = Basis(Vector3.RIGHT,deg_to_rad(-76.))
 		var punho := Vector3(.136*lado,.415,.122) if pequeno else Vector3(.198*lado,.949,.184)
 		var tornozelo := Vector3(.096*lado,.106,.083) if pequeno else Vector3(.152*lado,.247,.125)
+		if ual:
+			punho = Vector3(.195*lado,.968,.209)
+			tornozelo = Vector3(.151*lado,.247,.126)
 		punho += Vector3(mao.x*direcao.x,mao.x*direcao.y,0.)+Vector3(.017*lado,0.,-.036)*mao.y
 		tornozelo += Vector3(pe.x*direcao.x,pe.x*direcao.y,0.)+Vector3(.016*lado,.015,-.04)*pe.y
 		if not borda:
@@ -201,6 +212,12 @@ func _pose(nome: StringName, f: float, direcao: Vector2):
 			tornozelo.y += .034*smoothstep(.57,.81,f)*(1.-pousa)
 			sola = sola.slerp(Basis.IDENTITY,smoothstep(.32,.68,f))
 		_dobrar("braco"+letra,"antebraco"+letra,"mao"+letra,punho,Vector3(lado,-1.2,-.9),palma)
+		if ual:
+			for dedo: String in OssosBussola.DEDOS:
+				var angulo := 0.
+				for k in 3:
+					angulo += (Vector3(-14,-8,6) if dedo=="polegar" else Vector3(1,20,13))[k]
+					_osso(dedo+str(k+1)+letra,palma*Basis(Vector3.BACK,deg_to_rad(-lado*angulo)))
 		# Ao recolher os pés o polo exterior fica quase paralelo à canela.
 		# Ergue-se o joelho antes de avançar, mantendo o calcanhar atrás.
 		var joelho := Vector3(lado,.6,.09).lerp(Vector3(lado*.35,1.,.04),dobra)

@@ -100,6 +100,11 @@ func _segura_medalhao() -> void:
 
 ## O corpo olha para -Z; `onde` conta com +Z para a frente dele
 func _leva_medalhao(q: Node3D, onde: Vector3) -> void:
+	var postura: PoseAlvo = manha._poses[q]
+	if OssosBussola.ual(postura.get_skeleton()):
+		postura.segurar(medalhao,.068)
+		_luz.global_position = medalhao.global_position
+		return
 	medalhao.global_transform = q.global_transform * Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -.45).scaled(Vector3.ONE * .068), Vector3(-onde.x, onde.y, -onde.z)); _luz.global_position = medalhao.global_position
 
 

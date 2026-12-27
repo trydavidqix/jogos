@@ -214,7 +214,7 @@ func _cara(qual: StringName) -> void:
 func _pose(q: CharacterBody3D, nova: Dictionary, t := .5) -> void:
 	var p: PoseAlvo = _poses[q]; var velha := p.alvo.duplicate(); var e := _corpo(q).esqueleto
 	for osso: StringName in nova:
-		if not velha.has(osso): var i := e.find_bone(osso); var f := e.find_bone(PoseAlvo.FILHO[osso]); velha[osso] = (e.get_bone_global_pose(f).origin - e.get_bone_global_pose(i).origin).normalized()
+		if not velha.has(osso): var i := OssosBussola.id(e,osso); var f := OssosBussola.id(e,PoseAlvo.FILHO[osso]); velha[osso] = (e.get_bone_global_pose(f).origin - e.get_bone_global_pose(i).origin).normalized()
 	create_tween().set_trans(Tween.TRANS_SINE).tween_method(func(k: float) -> void:
 		var a := {}
 		for osso: StringName in nova: a[osso] = (velha[osso] as Vector3).normalized().slerp((nova[osso] as Vector3).normalized(), k)

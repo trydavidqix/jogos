@@ -27,9 +27,9 @@ static func veste(corpo: CharacterBody3D, glb: String, palpebra: Color, andar: f
 ## Ponto preso a um osso: o mico inclina-se com as costas do menino
 static func _encaixe(corpo: Node3D, osso: StringName, onde: Vector3) -> Node3D:
 	var e: Skeleton3D = corpo.esqueleto
-	var b := BoneAttachment3D.new(); b.bone_name = osso; e.add_child(b)
+	var b := BoneAttachment3D.new(); b.bone_name = OssosBussola.nome(e,osso); e.add_child(b)
 	var n := Node3D.new(); n.name = "EncaixeCostas"; b.add_child(n)
-	n.transform = (corpo.global_transform.affine_inverse() * e.global_transform * e.get_bone_global_rest(e.find_bone(osso))).affine_inverse() * Transform3D(Basis.IDENTITY, onde)
+	n.transform = (corpo.global_transform.affine_inverse() * e.global_transform * e.get_bone_global_rest(OssosBussola.id(e,osso))).affine_inverse() * Transform3D(Basis.IDENTITY, onde)
 	return n
 
 

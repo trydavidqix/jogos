@@ -120,7 +120,7 @@ func _dormem() -> void:
 ## Onde um osso fica ja com a pose aplicada (o esqueleto so a mostra durante a modificacao)
 func _osso(a: Ator, nome: StringName) -> Vector3:
 	await a.pose.modification_processed
-	var e := a.corpo.esqueleto; return palco.to_local(e.to_global(e.get_bone_global_pose(e.find_bone(nome)).origin))
+	var e := a.corpo.esqueleto; return palco.to_local(e.to_global(e.get_bone_global_pose(OssosBussola.id(e,nome)).origin))
 
 
 ## Encosta a sola do mico na bochecha do menino, seja qual for a pose

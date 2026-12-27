@@ -23,6 +23,7 @@ const RESERVAS: Dictionary = {
 }
 ## Metros por ciclo no molde das animacoes (perna de 0,932 m): com a perna de cada um, o pe nao escorrega
 const PASSOS: Dictionary = {&"andar": 1.3, &"trotar": 5.0, &"correr": 5.5, &"levar": 1.3}
+const PASSOS_UAL := {&"andar":.80, &"levar":.80, &"trotar":2.10, &"correr":2.54}
 const PERNA_MOLDE: float = 0.932
 const MARCHAS: Array[StringName] = [&"andar", &"trotar", &"correr"]
 ## Troca de marcha em m/s, para uma perna de 0,55 m: a primeira ao acelerar, a segunda ao abrandar
@@ -78,6 +79,14 @@ const Escalada = preload("res://personagens/escalada.gd")
 var _escalada: Escalada
 const Mistura = preload("res://personagens/movimentos/mistura.gd")
 var _mistura: Mistura
+var _ual := false
+var _asa: Node3D
+var _folhas: AnimationPlayer
+var _abertura := 0.
+var antecipacao_ual := Vector3.ZERO
+const TEMPO_ROLAR := .4
+var impacto_ual := 0.
+var _rolar_em_marcha := false
 
 
 func _ready() -> void:
@@ -102,6 +111,7 @@ func vincular() -> void:
 	_medir_perna()
 	if corpo is ModeloPersonagem and corpo.cara:
 		var s: Skeleton3D = corpo.esqueleto
+		_ual = OssosBussola.ual(s)
 		var menino:=personagem is _Jogador and s.get_bone_count()==44
 		var mico:=personagem is _Companheiro and s.get_bone_count()==54
 		if not s.has_node("Apoio") and (menino or mico):
@@ -111,6 +121,12 @@ func vincular() -> void:
 			solas.name="Apoio"
 			s.add_child(solas)
 			solas.ligar(_mistura)
+		elif _ual and not s.has_node("Apoio"):
+			var apoio_ual := preload("res://personagens/apoio_ual.gd").new()
+			apoio_ual.name = "Apoio"
+			s.add_child(apoio_ual)
+			apoio_ual.ligar(self)
+			reprodutor.mixer_applied.connect(_encaixar_asa)
 		elif not s.has_node("Apoio"):
 			var apoio := preload("res://personagens/apoio.gd").new()
 			apoio.name = "Apoio"
@@ -138,6 +154,9 @@ func gesto(clipe: StringName, tempo: float = 0.0) -> void:
 		return
 	_gesto = clipe
 	_timer_acenar = tempo if tempo > 0.0 else reprodutor.get_animation(c).length
+	if _ual and clipe == &"rolar":
+		_rolar_em_marcha = _obter_velocidade_plana() > 1.
+		_timer_acenar = TEMPO_ROLAR + .00001
 
 
 func resolver_clipe(desejado: StringName) -> StringName:
@@ -168,12 +187,38 @@ func _process(delta: float) -> void:
 	_timer_acenar = maxf(_timer_acenar - delta, 0.0)
 
 	var vel_plana: float = _obter_velocidade_plana()
-	if vel_plana > 1.0:
+	if vel_plana > 1.0 and not (_ual and _gesto == &"rolar"):
 		_timer_acenar = 0.0
 
+	if _ual:
+		impacto_ual=maxf(0.,impacto_ual-delta)
+		if _timer_pousar>0. and vel_plana>.75:
+			# Em movimento o tórax absorve o impacto enquanto as pernas
+			# entram no primeiro passo. Em repouso usa-se pousar por inteiro.
+			impacto_ual=.23
+			_timer_pousar=0.
 	var desejado: StringName = _marcha_certa(_escolher_clipe_logico(), vel_plana)
 	if desejado == &"nadar" and vel_plana < 0.7 and _buscar_no_mapa(&"boiar") != &"":
 		desejado = &"boiar"
+	if _ual:
+		# Antecipar o giro com o tórax. O apoio fica no espaço do mundo.
+		var angulo := _obter_angulo()
+		var giro := clampf(angle_difference(_angulo_antes,angulo)/delta/12.,-1.,1.)
+		var ganho := clampf((vel_plana-_vel_plana_antes)/delta/28.,-1.,1.)
+		var alvo := Vector3.ZERO
+		if desejado in MARCHAS:
+			alvo = Vector3(ganho*.137,giro*.334,-giro*.156)
+		antecipacao_ual = antecipacao_ual.lerp(alvo,1.-exp(-delta*19.))
+		_angulo_antes = angulo
+		_vel_plana_antes = vel_plana
+		_abertura = move_toward(_abertura,1. if desejado==&"planar" else 0.,delta/.24)
+		if _asa: _asa.visible = _abertura > .001
+		if desejado==&"transpor":
+			if _escalada: _escalada.soltar()
+			_atualizar_reproducao(desejado,0.)
+			reprodutor.speed_scale = 0.
+			reprodutor.seek(maxf(personagem._topo_t,personagem._saida_t)*reprodutor.current_animation_length,true)
+			return
 	if _escalada and desejado in Escalada.NOMES:
 		if _mistura:_mistura.soltar()
 		clipe_atual = desejado
@@ -195,7 +240,16 @@ func _process(delta: float) -> void:
 	if _mistura and _mistura.tocar(self,desejado,vel_plana,delta):
 		return
 	_atualizar_reproducao(desejado, vel_plana)
-	_atualizar_corpo(delta, vel_plana)
+	if _ual:
+		# O jogador e as cenas dirigem a guinada. A pesca gira o corpo até o cesto.
+		corpo.rotation = Vector3(0.,corpo.rotation.y,0.)
+		corpo.scale = _escala_base
+		if desejado in [&"nadar",&"boiar"] and personagem is _Jogador:
+			corpo.position.y = clampf(personagem.nivel_agua-personagem.global_position.y-.72,-.3,.3)
+		else:
+			corpo.position.y = 0.
+	else:
+		_atualizar_corpo(delta, vel_plana)
 
 
 func _modo_escalada() -> StringName:
@@ -220,6 +274,8 @@ func _velocidade_parede() -> Vector2:
 
 
 func _escolher_clipe_logico() -> StringName:
+	if _ual and personagem is _Jogador:
+		if personagem._topo_t>=0. or personagem._saida_t>=0.: return &"transpor"
 	if _mistura and personagem is _Companheiro:
 		var meio:StringName=personagem.get_meta("meio",&"")
 		if meio!=&"":return meio
@@ -304,11 +360,17 @@ func _atualizar_reproducao(desejado: StringName, vel_plana: float) -> void:
 
 	var trocou: bool = clipe != clipe_atual or not reprodutor.is_playing()
 	if trocou:
-		var mistura: float = tempo_mistura
+		var mistura: float = .085 if _ual else tempo_mistura
 		if desejado == &"saltar" or desejado == &"pousar":
 			mistura = minf(tempo_mistura, 0.08)
+		if _ual and (desejado==&"rolar" or clipe_logico==&"rolar"): mistura=.048
+		var volta:bool=_ual and eh_locomocao and clipe_logico in [&"rolar",&"cair",&"planar",&"saltar"]
+		if volta: mistura=.072 if clipe_logico==&"rolar" else .053
 		reprodutor.play(clipe, mistura)
-		if era_locomocao and eh_locomocao:
+		if volta:
+			var toque:float={&"andar":.1,&"trotar":.04,&"correr":.05}[desejado]
+			reprodutor.seek(toque*reprodutor.get_animation(clipe).length,false)
+		elif era_locomocao and eh_locomocao:
 			var anim_nova: Animation = reprodutor.get_animation(clipe)
 			if anim_nova != null and anim_nova.length > 0.001:
 				reprodutor.seek(fase_locomocao * anim_nova.length, true)
@@ -321,9 +383,12 @@ func _atualizar_reproducao(desejado: StringName, vel_plana: float) -> void:
 		var dur: float = anim.length if anim != null and anim.length > 0.001 else 1.0
 		var passada: float = passo_de(desejado)
 		var escala_vel: float = (vel_plana / maxf(passada, 0.1)) * dur
-		reprodutor.speed_scale = clampf(escala_vel, velocidade_clipe_min, velocidade_clipe_max)
+		reprodutor.speed_scale = escala_vel if _ual else clampf(escala_vel, velocidade_clipe_min, velocidade_clipe_max)
 		if dur > 0.001:
 			fase_locomocao = fposmod(reprodutor.current_animation_position / dur, 1.0)
+	elif _ual and desejado == &"rolar":
+		# A recuperação parada da UAL começa em 57% do ciclo.
+		reprodutor.speed_scale = reprodutor.get_animation(clipe).length*(.565 if _rolar_em_marcha else 1.)/TEMPO_ROLAR
 	elif desejado == &"pousar":
 		reprodutor.speed_scale = lerpf(1.35, 0.85, _intensidade_pouso)
 	else:
@@ -425,13 +490,14 @@ func _medir_perna() -> void:
 		return
 	for n: Node in corpo.find_children("*", "Skeleton3D", true, false):
 		var e := n as Skeleton3D
-		var i: int = e.find_bone("coxaE")
+		var i: int = OssosBussola.id(e,"coxaE")
 		if i >= 0:
 			_perna = e.get_bone_global_rest(i).origin.y
 
 
 ## Metros que o corpo avanca em cada ciclo do clipe
 func passo_de(clipe: StringName) -> float:
+	if _ual and PASSOS_UAL.has(clipe): return PASSOS_UAL[clipe]
 	if _perna > 0.0 and PASSOS.has(clipe):
 		return float(PASSOS[clipe]) * _perna / PERNA_MOLDE
 	return passada_correr if clipe == &"correr" else passada_andar
@@ -519,3 +585,44 @@ func _obter_angulo() -> float:
 func estado_corpo_livre() -> bool:
 	var pai := get_parent()
 	return pai is _Companheiro and pai.estado == _Companheiro.Estado.NAS_COSTAS
+
+## Os três terminais saem do meio da empunhadura. Prender no aro externo
+## apenas na instância do menino. O GLB compartilhado não é alterado.
+func _encaixe_das_hastes(asa: Node3D) -> void:
+	for parte: MeshInstance3D in asa.find_children("*","MeshInstance3D",true,false):
+		var original := parte.mesh
+		var copia := ArrayMesh.new()
+		var mudou := false
+		for k in original.get_surface_count():
+			var dados := original.surface_get_arrays(k)
+			var pos: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]
+			for i in pos.size():
+				var p := pos[i]
+				var terminal := Vector3(.223*signf(p.x),0.,.09)
+				if p.distance_to(terminal)<.009:
+					p.x += .095*signf(p.x)
+					pos[i] = p
+					mudou = true
+			dados[Mesh.ARRAY_VERTEX] = pos
+			copia.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,dados)
+			copia.surface_set_material(k,original.surface_get_material(k))
+		if mudou: parte.mesh = copia
+
+## O planador acompanha as duas palmas, mesmo durante a transição da queda.
+func _encaixar_asa() -> void:
+	if _abertura <= .001: return
+	var s: Skeleton3D = corpo.esqueleto
+	if not _asa:
+		_asa = preload("res://jogador/planador.glb").instantiate()
+		_encaixe_das_hastes(_asa)
+		s.add_child(_asa)
+		_folhas = _asa.find_children("*","AnimationPlayer",true,false)[0]
+		_folhas.play(_folhas.get_animation_list()[0])
+		_folhas.speed_scale = 0.
+	_folhas.seek(_abertura*_folhas.current_animation_length,true)
+	var e := s.get_bone_global_pose(OssosBussola.id(s,"maoE")) * OssosBussola.palma(s,"E",.050,.041)
+	var d := s.get_bone_global_pose(OssosBussola.id(s,"maoD")) * OssosBussola.palma(s,"D",.050,.041)
+	var x := d.direction_to(e)
+	var y := Vector3.UP.slide(x).normalized()
+	var base := Basis(x,y,x.cross(y))
+	_asa.transform = Transform3D(base,(e+d)*.5-base.z*.09)
