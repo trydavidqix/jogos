@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import {limitar,suave,GUARDIAO,ARCO,noVao} from './plano.js'
 import {alturaVista} from './chao.js'
@@ -48,6 +49,7 @@ export function criarCamera(){
       }
       const k=corte||modo==='fim'&&anterior!=='fim'?1:1-Math.exp(-dt*rapidez)
       anterior=modo
+      orbitar(o,a,p,j,modo)
       cam.position.lerp(o,k);olha.lerp(a,k)
       cam.fov+=(fov-cam.fov)*Math.min(1,k*.6)
       cam.updateProjectionMatrix();cam.lookAt(olha);cam.rotateZ(bank);cam.updateMatrixWorld()

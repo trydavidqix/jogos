@@ -69,7 +69,11 @@ export function criarTextos(aoAlternarInterface){
   let exibido = null
   addEventListener('keydown',e=>{
     if(e.code!=='KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !document.querySelector('#rotas').hidden)return
-    document.body.classList.toggle('limpo')
+    const corpo=document.body.classList
+    if(e.shiftKey||ajuda.hidden||corpo.contains('limpo')||corpo.contains('templo')||corpo.contains('em-rota')){
+      corpo.remove('mais-teclas')
+      corpo.toggle('limpo')
+    }else corpo.toggle('mais-teclas')
     aoAlternarInterface?.()
   })
   const situacao={puxar:'F agora!',lancar:'Aguarde a fisgada…',esperar:'Aguarde a fisgada…'}

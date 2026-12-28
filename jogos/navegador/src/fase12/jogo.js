@@ -5,7 +5,7 @@ import { INICIO, centro, meia, estiloEm, GIZES, QUADROS, MUROS, GIZ, FERRAMENTA,
 
 class Passos extends Movimento {
   constructor(){
-    super({raio:Infinity,andar:2.35,correr:5.35,altura:1.29})
+    super({raio:Infinity,altura:1.29}); this.limiteAereo=5.35
     this.colocar(INICIO)
   }
   colocar({x,z,y=0}){

@@ -1,5 +1,5 @@
 import { Movimento } from '../heroi/controlo.js'
-import { ACORDAM, APOIOS, FIM, LADO, PASSADICO, PLACA, PONTES, PORTAO, RIOS, TROCA, altura } from './plano.js'
+import { ACORDAM, APOIOS, FIM, LADO, PASSADICO, PLACA, PONTES, PORTAO, RIOS, altura } from './plano.js'
 
 const { min, max, hypot, sin, cos, atan2, PI } = Math
 const limitar = (n, a, b) => max(a, min(n, b))
@@ -323,8 +323,6 @@ export class JogoBrinquedo {
     this.golpe=max(0,this.golpe-dt)
     if (this.apoio>0) this.portao=min(1,this.portao+dt*1.2)
     if (!this.golpe && (e.golpe===0 || e.golpe===true)) this.atacar()
-    // No tabuleiro a passada acompanha o bando. Shift mantém a corrida livre.
-    this.mov.andar=this.mov.pos.z<TROCA.sobe && this.mov.pos.z>TROCA.desce ? 1.02 : 1.3
     const antes={...this.mov.pos}
     this.mov.passo(dt,e)
     this.deslizar(this.mov.pos,antes.x,antes.z)

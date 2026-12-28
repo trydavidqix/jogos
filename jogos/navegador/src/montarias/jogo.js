@@ -14,7 +14,7 @@ const ponto = p => [p?.x, p?.y, p?.z, p?.rumo].every(Number.isFinite) && abs(p.r
 const lista = (a, ok) => Array.isArray(a) && a.every(ok) && new Set(a).size === a.length
 
 class Menino extends Movimento {
-  constructor() { super({ raio: Infinity, andar: 1.7, correr: 4.2, altura: 1.16 }) }
+  constructor() { super({ raio: Infinity, altura: 1.16 }) }
   piso(x, z) { return piso(x, z) }
   bloqueado(x, z) { return !this.livre(x, z) }
   livre(x, z) { return cabe(x, z) && !this.outros?.(x, z, .28, this.fisica) }

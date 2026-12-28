@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Vale das Montarias: junta cenário, bichos, menino, regras e painéis num só ciclo.
 import * as T from 'three'
 import { criarLuz, criarImagem } from '../fase1/luz.js'
@@ -107,6 +108,7 @@ function bichos(dt) {
 }
 
 function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, passeio, paineis.aberto)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); document.body.classList.toggle('com-ecra', paineis.aberto); document.body.classList.toggle('calmo', !!pref.calmo)
   if (passeio.tela && paineis.aberto) paineis.fechar(); $('hud').hidden = seta.hidden = !!passeio.tela; if (passeio.tela) dica.hidden = oferta.hidden = true
   congelado = !!passeio.tela && triangulos > 0; if (congelado) { sons.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }

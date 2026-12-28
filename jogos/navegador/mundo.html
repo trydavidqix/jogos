@@ -196,6 +196,17 @@ body.em-rota #bilhete{top:160px}
   #bilhete.solto .corda span{width:46px}
 }
 @media(max-height:560px){#bilhete article{padding-block:10px}#bilhete p{font-size:16px}}
+
+body:not(.em-rota,.templo) :is(#rumo,#placar){display:none}
+body:not(.em-rota,.templo) #local{left:50%;transform:translateX(-50%);padding:19px 24px;background:none;text-align:center}
+body:not(.em-rota,.templo) #local strong{font-size:clamp(20px,1.35vw,25px)}
+body:not(.em-rota,.templo) #painel .painel-heroi{top:84px;max-height:calc(100dvh - 105px)}
+body:not(.em-rota,.templo) #voltar-ilha{top:85px}
+#ajuda>span{display:none}
+.mais-teclas #ajuda>span{display:block;border-radius:20px;padding:12px 16px;margin:6px auto 0;width:fit-content;background:#092d3aed}
+.mais-teclas :is(#armas,#formas){visibility:hidden}
+.mais-teclas #dica{bottom:212px}
+body:has(.heroi-titulo[aria-expanded=true]) :is(.pi-raiz,#voltar-ilha,#armas){display:none}
 </style>
 </head>
 <body>
@@ -274,10 +285,14 @@ body.em-rota #bilhete{top:160px}
 <aside id="lembrancas" hidden aria-label="Lembranças"></aside>
 <div id="conquista" role="status" hidden><small>FASE 1 CONCLUÍDA</small>O farol da Enseada voltou a brilhar</div>
 <div id="local"><strong></strong><span id="placar"></span></div><div id="dica"></div><div id="velocidade"></div>
-<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Arrancar <kbd>C</kbd> Deslizar <kbd>Espaço</kbd> Saltar / subir <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Voar <kbd>Tab</kbd> Virar bicho <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas <kbd>F</kbd> Usar <kbd>Arrastar</kbd> Câmera <kbd>Roda</kbd> Zoom <kbd>O</kbd> Centralizar <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Hora <kbd>M</kbd> Mapa <kbd>B</kbd> Rotas <kbd>H</kbd> Ocultar</p>
+<p id="ajuda"><kbd>WASD</kbd> Mover <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Saltar <kbd>F</kbd> Usar <kbd>H</kbd> Teclas
+  <span><kbd>C</kbd> Deslizar <kbd>Q</kbd> Mergulhar <kbd>G</kbd> Asa na queda <kbd>Tab</kbd> Virar bicho <kbd>J</kbd> Atacar <kbd>1 2 3</kbd> Armas<br>
+  <kbd>Arrastar</kbd> Câmera <kbd>Roda</kbd> Zoom <kbd>O</kbd> Centralizar <kbd>+</kbd> Minimapa <kbd>T</kbd> Estação <kbd>V</kbd> Clima <kbd>N</kbd> Hora<br>
+  <kbd>M</kbd> Mapa <kbd>B</kbd> Rotas <kbd>Shift</kbd> + <kbd>H</kbd> Ocultar</span></p>
 <p id="guia" hidden><kbd>A D</kbd> Virar <kbd>W S</kbd> Subir e descer <kbd>Espaço</kbd> Impulso <kbd>Shift</kbd> Frear e pousar <kbd>M</kbd> Mapa</p>
 <div id="painel"></div>
 <a id="voltar-ilha" href="jogo.html"><span aria-hidden="true">←</span> Voltar à ilha</a>
 <p id="guia-templo"><kbd>WASD</kbd> Andar <kbd>Shift</kbd> Correr <kbd>Espaço</kbd> Saltar <kbd>F</kbd> Interagir <kbd>H</kbd> Ocultar</p>
 <script type="module" src="/src/mundo.js"></script>
+<script type="module" src="/src/trilha/ligar.js"></script>
 </body></html>

@@ -1,0 +1,400 @@
+/* Painel da ilha (mundo.html): minimapa, objetivo, moedas, bolsa e nível.
+   Estilo dos cartões de O Segredo das Oito Ilhas: mar-jade, pergaminho e ouro. */
+
+.pi-raiz {
+  --pi-jade: #123e44;
+  --pi-jade-escuro: #0b2930;
+  --pi-jade-claro: #1f7b75;
+  --pi-ouro: #ffd476;
+  --pi-ouro-escuro: #c98c35;
+  --pi-papel: #fff5d8;
+  --pi-tinta: #17363d;
+  --pi-coral: #e86b42;
+  --pi-borda: rgba(255, 224, 152, 0.52);
+  --pi-sombra: 0 8px 24px rgba(5, 24, 32, 0.34);
+  --pi-raio: 16px;
+  --pi-mapa: clamp(132px, 11.5vw, 174px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: var(--pi-papel);
+  font: 650 clamp(14px, 1.02vw, 17px) / 1.25 system-ui, -apple-system, sans-serif;
+  user-select: none;
+  contain: layout style;
+}
+
+.pi-raiz *,
+.pi-raiz *::before,
+.pi-raiz *::after {
+  box-sizing: border-box;
+}
+
+.pi-raiz[hidden],
+.pi-raiz [hidden] {
+  display: none !important;
+}
+
+/* ---------- Canto superior esquerdo: minimapa redondo + faixa do objetivo ---------- */
+.pi-esq {
+  position: absolute;
+  top: clamp(14px, 1.8vh, 24px);
+  left: clamp(14px, 1.5vw, 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pi-mapa-caixa {
+  position: relative;
+  width: var(--pi-mapa);
+  height: var(--pi-mapa);
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(145deg, #f3cd7a, #b87b32 55%, #7c4d1f);
+  box-shadow: var(--pi-sombra), inset 0 1px 2px rgba(255, 250, 224, 0.7);
+  transition: width 0.22s ease, height 0.22s ease;
+}
+
+.pi-raiz.pi-grande {
+  --pi-mapa: clamp(220px, 21vw, 300px);
+}
+
+.pi-mapa-visor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #185168;
+  box-shadow: inset 0 0 0 2px rgba(10, 36, 44, 0.65), inset 0 4px 12px rgba(4, 22, 30, 0.45);
+}
+
+.pi-mapa-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pi-norte {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #fff5d4, #f4c66b);
+  color: #7c3515;
+  border: 2px solid #7c4d1f;
+  font: 800 12px / 1 Georgia, serif;
+  box-shadow: 0 2px 6px rgba(8, 25, 32, 0.45);
+  will-change: transform;
+}
+
+.pi-btn-mapa {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--pi-ouro);
+  background: var(--pi-jade);
+  color: var(--pi-papel);
+  font: 800 17px / 1 system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 3px 10px rgba(4, 20, 28, 0.45);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.pi-btn-mapa:hover {
+  background: var(--pi-jade-claro);
+  transform: scale(1.07);
+}
+
+.pi-btn-mapa:focus-visible {
+  outline: 3px solid #ffd476;
+  outline-offset: 2px;
+}
+
+.pi-btn-mapa:active {
+  transform: scale(0.95);
+}
+
+/* Faixa do objetivo abaixo do minimapa */
+.pi-objetivo {
+  width: clamp(210px, 19vw, 290px);
+  padding: 10px 13px 11px;
+  border-radius: 14px 16px 14px 18px;
+  background: linear-gradient(150deg, rgba(16, 56, 62, 0.92), rgba(11, 38, 44, 0.94));
+  border: 1.5px solid var(--pi-borda);
+  box-shadow: var(--pi-sombra), inset 0 1px 0 rgba(255, 244, 212, 0.18);
+}
+
+.pi-obj-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-obj-texto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pi-papel);
+  font-weight: 700;
+  font-size: 0.95em;
+  text-shadow: 0 1px 3px rgba(3, 18, 24, 0.7);
+}
+
+.pi-obj-texto::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: var(--pi-ouro);
+  border: 1.5px solid #fff7dc;
+  box-shadow: 0 0 6px rgba(255, 212, 118, 0.55);
+}
+
+.pi-obj-conta {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88em;
+  font-weight: 800;
+  color: var(--pi-ouro);
+}
+
+.pi-trilho {
+  margin-top: 7px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(5, 22, 28, 0.72);
+  border: 1px solid rgba(255, 228, 165, 0.22);
+  overflow: hidden;
+}
+
+.pi-barra {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e59937, #ffd978);
+  transition: width 0.24s ease-out;
+}
+
+/* ---------- Canto superior direito: moedas, bolsa e nível ---------- */
+.pi-dir {
+  position: absolute;
+  top: clamp(14px, 1.8vh, 24px);
+  right: clamp(14px, 1.5vw, 26px);
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.pi-cartao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 10px;
+  border-radius: 99px;
+  background: linear-gradient(155deg, rgba(17, 58, 64, 0.92), rgba(11, 38, 44, 0.94));
+  border: 1.5px solid var(--pi-borda);
+  box-shadow: var(--pi-sombra), inset 0 1px 0 rgba(255, 244, 212, 0.18);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pi-cartao.pi-pulso {
+  animation: pi-salto 0.28s ease-out;
+}
+
+.pi-icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.pi-valor {
+  font-weight: 800;
+  font-size: 1.02em;
+  color: #fff9e5;
+  text-shadow: 0 1px 3px rgba(3, 18, 24, 0.7);
+}
+
+.pi-bolsa.pi-cheia {
+  border-color: #ff9c6e;
+  background: linear-gradient(155deg, rgba(84, 42, 30, 0.93), rgba(50, 24, 19, 0.95));
+}
+
+.pi-bolsa.pi-cheia .pi-valor {
+  color: #ffd09b;
+}
+
+.pi-nivel {
+  border-radius: 18px;
+  padding: 6px 13px 7px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  min-width: 118px;
+}
+
+.pi-nivel-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-nivel-rotulo {
+  font-weight: 800;
+  color: var(--pi-ouro);
+  font-size: 0.96em;
+  text-shadow: 0 1px 3px rgba(3, 18, 24, 0.7);
+}
+
+.pi-nivel-nome {
+  font-size: 0.78em;
+  color: #d8ece8;
+  font-weight: 600;
+}
+
+.pi-nivel .pi-trilho {
+  margin-top: 0;
+  height: 7px;
+}
+
+.pi-nivel .pi-barra {
+  background: linear-gradient(90deg, #35b49b, #98f3d2);
+}
+
+/* ---------- Ganhos flutuantes (+66) ---------- */
+.pi-flutuantes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pi-flutua {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(14, 46, 52, 0.9);
+  border: 1.5px solid var(--pi-ouro);
+  color: #ffe391;
+  font: 800 1.05em / 1.15 system-ui, sans-serif;
+  text-shadow: 0 1px 4px rgba(3, 16, 22, 0.8);
+  box-shadow: 0 4px 12px rgba(4, 20, 26, 0.35);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.pi-flutua[data-tipo="xp"] {
+  border-color: #7ee9ca;
+  color: #c6fff0;
+}
+
+.pi-flutua[data-tipo="item"] {
+  border-color: #ffc585;
+  color: #fff2d6;
+}
+
+/* ---------- Cartão curto de subir de nível ---------- */
+.pi-subiu {
+  position: absolute;
+  top: clamp(72px, 9.5vh, 104px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px 13px;
+  border-radius: 18px 22px 18px 22px;
+  background: radial-gradient(ellipse at 25% 0%, #fffbe8, #ffefc7 68%, #f4d38b);
+  color: var(--pi-tinta);
+  border: 3px solid #fff7de;
+  box-shadow: 0 10px 28px rgba(7, 25, 34, 0.42), inset 0 0 0 1.5px rgba(182, 128, 52, 0.45);
+  text-align: center;
+  min-width: 220px;
+  animation: pi-entrar 0.28s ease-out;
+}
+
+.pi-subiu small {
+  display: block;
+  font: 800 0.72em / 1.2 system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9b481b;
+}
+
+.pi-subiu strong {
+  display: block;
+  margin-top: 2px;
+  font: italic 700 1.38em / 1.15 Georgia, serif;
+  color: #134a45;
+}
+
+@keyframes pi-salto {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pi-entrar {
+  0% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* ---------- Modo calmo e redução de movimento ---------- */
+.pi-raiz.pi-calmo *,
+body.calmo .pi-raiz * {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-raiz * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- 1280x720 e telas menores ---------- */
+@media (max-width: 1360px) {
+  .pi-raiz {
+    font-size: 14px;
+  }
+  .pi-cartao {
+    padding: 6px 11px 6px 8px;
+    gap: 6px;
+  }
+  .pi-nivel {
+    min-width: 108px;
+  }
+  .pi-objetivo {
+    width: 224px;
+    padding: 8px 11px 9px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pi-dir {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+}

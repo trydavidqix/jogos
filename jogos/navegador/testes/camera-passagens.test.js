@@ -27,7 +27,7 @@ it('ao girar com W, segue a vista sem salto no azimute nem na posição',()=>{
     m.passo(1/60,{z:1,correr:true},a)
     passo()
     expect(Math.abs(az()-a)).toBeLessThan(.09)
-    expect(Math.hypot(m.pos.x-x,m.pos.z-z)).toBeLessThan(.06)
+    expect(Math.hypot(m.pos.x-x,m.pos.z-z)).toBeLessThan(m.correr/60+.001)
   }
   expect(az()).toBeCloseTo(-Math.PI/2)
   expect(m.pos.x).toBeGreaterThan(2)

@@ -23,7 +23,7 @@ const passos = ['raposa', 'pedras', 'raizes', 'cristal'], naTravessia = (j) => j
 const FASE = {
   save: SAVE, titulo: 'Jardim das Marés', ajudas: AJUDA, achados,
   desenhos: ['raposa', 'gota', 'folha', 'sol', 'arco'], passoDe: (id) => { const i = passos.indexOf(id); return i < 0 ? 4 : i },
-  direcoes: { raposa: 'Pare no meio da praça', pedras: 'Espaço • Uma pedra de cada vez', raizes: '↑ Contra as raízes', cristal: 'Perto do cristal', mirante: 'Espaço, e outra vez no ar', planar: 'Siga as argolas', volta: 'De volta à praça' },
+  direcoes: { raposa: 'Pare no meio da praça', pedras: 'Espaço • Uma pedra de cada vez', raizes: '↑ Contra as raízes', cristal: 'Perto do cristal', mirante: 'Espaço de novo na queda', planar: 'Siga as argolas', volta: 'De volta à praça' },
   pistas: { raposa: 'E se você ficar bem quietinho?', pedras: 'E se você parar em cada pedra antes de pular?', raizes: 'O que será que dá para escalar?', cristal: 'Viu alguma coisa brilhando?', mirante: 'O que a asa faz no ar?', planar: 'Para onde apontam as argolas?', volta: 'Lembra onde a raposa sentou?' },
   elogios: { raposa: 'Ela confiou em você!', pedras: 'Você atravessou o riacho!', raizes: 'Você chegou lá em cima!', cristal: 'Você acordou o cristal!', pouso: 'Que voo!' },
   cala: (tipo, j) => tipo === 'pouso' && !j.voou, fecha: { pedras: 25 }, desafio: naTravessia,
