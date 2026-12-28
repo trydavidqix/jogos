@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import {limitar,suave,ESTACAS,RAPOSA,FAROL} from './plano.js'
 export const posicao=j=>j.mov.pos
@@ -27,6 +28,7 @@ export function criarCamera(){
       const t=j.etapa,u=suave((t-5)/16),mx=(p.x+j.raposa.x)/2,mz=(p.z+j.raposa.z)/2;a.set(mx+(-1-mx)*u,.95+13*u,mz-3-30*u);o.set(mx+.5+(-3.4-mx)*u,1.35+4.6*u,mz+3.9+(4-mz-3.9)*u);fov=46+12*u;rapidez=2.4
     }
     const k=corte?1:1-Math.exp(-dt*rapidez);anterior=plano
+    orbitar(o,a,p,j,m)
     cam.position.lerp(o,k);olha.lerp(a,k);cam.fov+=(fov-cam.fov)*(corte?1:Math.min(1,k*.6))
     cam.updateProjectionMatrix();cam.lookAt(olha);cam.updateMatrixWorld();dist=limitar(cam.position.distanceTo(olha),3,20)
   }}

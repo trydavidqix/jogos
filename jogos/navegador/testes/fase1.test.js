@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { A_PE } from '../src/heroi/controlo.js'
 import * as T from 'three'
 import { JogoFase1 } from '../src/fase1/jogo.js'
 import { criarSonsFase1 } from '../src/fase1/hud.js'
@@ -6,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { criarAgua } from '../src/fase1/agua.js'
 import { altura, TRILHA, MIRANTE, CRISTAL, PEDRAS, ARGOLAS, INICIO, PALCO, VENTO } from '../src/fase1/plano.js'
 
-function partida(opcoes) {
+function partida(opcoes, ritmo=1) {
   const j=new JogoFase1(opcoes),m=j.mov,p=m.pos
   const toques=[], niveis={}
   const sons=criarSonsFase1({
@@ -25,15 +26,16 @@ function partida(opcoes) {
     for(let i=0;i<720;i++) {
       const dx=x-p.x,dz=p.z-z,d=Math.hypot(dx,dz)
       if (d<.17) { esperar(.25);return }
-      passo({x:dx/d,z:dz/d,saltar:i===0 && saltar})
+      passo({x:ritmo*dx/d,z:ritmo*dz/d,saltar:i===0 && saltar})
     }
     throw Error(`Travou em ${p.x}, ${p.z} a caminho de ${x}, ${z}`)
   }
   return {j,m,p,passo,esperar,ir,sons,toques,niveis}
 }
 
-test.each([true,false])('do início ao fim só por entradas, praça primeiro = %s',praca=>{
-  const {j,m,p,passo,esperar,ir,toques,niveis}=partida()
+// Guarda a referência cronometrada de 3 m/s pelo analógico e testa também o trote pleno.
+test.each([[true,3],[true,null],[false,null]])('do início ao fim só por entradas, praça primeiro = %s, referência = %s',(praca,vel)=>{
+  const {j,m,p,passo,esperar,ir,toques,niveis}=partida(undefined,vel?vel/A_PE.andar:1)
   expect(j.objetivo.id).toBe('raposa')
   if (praca) {
     // Desvio para olhar o mar.
@@ -64,8 +66,10 @@ test.each([true,false])('do início ao fim só por entradas, praça primeiro = %
   expect(j.feitos.has('cristal')).toBe(true)
   ir(MIRANTE.x,MIRANTE.z)
   passo({saltar:true,z:-1})
-  esperar(.23)
+  for(let i=0;i<48&&!m.podePlanar;i++) passo({z:-1,segurarSalto:true})
+  expect(m.vy).toBeLessThan(0)
   passo({saltar:true,z:-1})
+  expect(m.vy).toBeLessThanOrEqual(0)
   expect(j.modo).toBe('planar')
   const correntes=new Set()
   for(let i=0;i<1200&&!m.noChao;i++) {
@@ -76,7 +80,8 @@ test.each([true,false])('do início ao fim só por entradas, praça primeiro = %
   expect(correntes.size).toBe(VENTO.length)
   expect(j.argolas.size).toBe(ARGOLAS.length)
   expect(j.terminada).toBe(praca)
-  if (praca) expect(j.tempo).toBeGreaterThan(180)
+  if (vel) expect(j.tempo).toBeGreaterThan(110)
+  else if(praca) expect(j.tempo).toBeLessThan(110)
   esperar(4)
   expect(j.terminada).toBe(true)
   expect(j.eventos.filter(e=>e.tipo==='fim')).toHaveLength(1)
@@ -113,10 +118,11 @@ test('cilindro e caixa fina girada bloqueiam inclusive correndo e pulando',()=>{
 test('sobe no palco com salto, sem atravessar a lateral',()=>{
   const {m,p,esperar}=partida()
   m.colocar({x:0,z:40})
-  esperar(2,{z:1})
+  esperar(3.4/m.andar,{z:1})
   expect(Math.hypot(p.x,p.z-PALCO.z)).toBeGreaterThan(PALCO.r+.209)
   esperar(1/60,{saltar:true,z:1})
-  esperar(1,{z:1})
+  esperar(.64,{z:1})
+  esperar(.36)
   expect(p.z).toBeLessThan(PALCO.z+PALCO.r)
   expect(p.y).toBeCloseTo(altura(0,PALCO.z)+PALCO.h)
 })
@@ -130,6 +136,11 @@ test('o paredão fora das raízes bloqueia e a asa fecha no ar',()=>{
   passo({saltar:true})
   esperar(.16)
   passo({saltar:true})
+  expect(m.asa).toBe(false)
+  m.colocar(MIRANTE)
+  passo({saltar:true,z:-1})
+  esperar(.46,{z:-1,segurarSalto:true})
+  passo({planar:true})
   expect(m.asa).toBe(true)
   passo({saltar:true})
   expect(m.asa).toBe(false)
@@ -190,7 +201,7 @@ test('terra, folhas, água rasa e madeira mudam com o chão e param junto com o 
   for (const [x,z,nome] of [[0,55,'terra'],[30,30,'folhas'],[-17,7.5,'poca'],[0,35,'madeira']]) {
     m.colocar({x,z,y:m.piso(x,z)})
     toques.length=0
-    esperar(.9,{x:1})
+    esperar(2.7/m.andar,{x:1}) // mesma faixa de piso, antes de entrar nas folhas
     expect(toques.at(-1)?.nome).toBe(nome)
     esperar(.5)
     toques.length=0

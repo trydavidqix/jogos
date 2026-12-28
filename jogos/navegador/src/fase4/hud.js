@@ -24,7 +24,7 @@ function dica(j,voo) {
   if (j.juntoPa) return 'F  Pegar a pá'
   if (j.juntoVigilia) return 'F  Acender o farol'
   if (j.feitos.has('pa') && !j.feitos.has('roda')) return j.cavando ? '' : 'Ande segurando F ou o botão do mouse para cavar'
-  if (j.objetivo.id==='mirante' || !j.mov.noChao) return j.mov.asa ? 'A D  Virar    ·    G  Fechar a asa' : 'Espaço  Saltar    ·    G ou Espaço no ar  Planar'
+  if (j.objetivo.id==='mirante' || !j.mov.noChao) return j.mov.asa ? 'A D  Virar    ·    G  Fechar a asa' : j.mov.podePlanar ? 'Espaço  Abrir a asa' : j.mov.noChao ? 'Corra e salte da borda' : ''
   if (j.tempo<9) return 'WASD  Andar    ·    Shift  Correr    ·    R  Voltar'
   return ''
 }

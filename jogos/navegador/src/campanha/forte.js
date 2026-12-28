@@ -40,11 +40,11 @@ export class MovimentoForte{
     if(disparou)rumo=this.direcao
     if(alvo||disparou){
       const erro=atan2(sin(rumo-m.angulo),cos(rumo-m.angulo))
-      const giro=(noChao?27:21)*dt
+      const giro=(noChao?11:9)*dt
       m.angulo+=max(-giro,min(giro,erro))
     }
     // Ajuste vetorial: uma curva muda a direção sem somar velocidade na diagonal.
-    const velocidade=alvo*(this.correndo?1.22:1.48)
+    const velocidade=noChao?alvo:min(alvo,3.90)
     const dx=sin(rumo)*velocidade-vx,dz=cos(rumo)*velocidade-vz
     const oposto=alvo>0&&vx*sin(rumo)+vz*cos(rumo)<0
     const aceleracao=noChao?(oposto?16:alvo?9:13):(oposto?7:alvo?5.8:4.4)

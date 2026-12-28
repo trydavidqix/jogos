@@ -28,7 +28,7 @@ export function criarAssentar(modelo) {
   const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion()
   const pes = ['E', 'D'].map((l) => {
     const [coxa, perna, pe] = ['coxa', 'perna', 'pe'].map((n) => modelo.getObjectByName(n + l))
-    return { coxa, perna, pe, limpas: [coxa, perna, pe].map((o) => o.quaternion.clone()), casa: null, casaQ: Q(), de: V(), deQ: Q(), agora: V(), agoraQ: Q(), ordem: 0 }
+    return { coxa, perna, pe, ponta: modelo.getObjectByName('ponta'+l), apoio: V(), preso: false, desvio: V(), limpas: [coxa, perna, pe].map((o) => o.quaternion.clone()), casa: null, casaQ: Q(), de: V(), deQ: Q(), agora: V(), agoraQ: Q(), ordem: 0 }
   })
   const h = V(), k = V(), t = V(), k2 = V(), u = V(), w = V(), rumo = V(), q = Q(), g = Q(), mq = Q(), invM = new THREE.Matrix4(), c = V()
   let tempo = -1, peso = 0, mexido = false
@@ -54,6 +54,38 @@ export function criarAssentar(modelo) {
       const primeiro = pes[0].de.y > pes[1].de.y ? 0 : 1
       pes[primeiro].ordem = 0; pes[1 - primeiro].ordem = 1
       tempo = 0; peso = 1
+    },
+    // Prende a ponta do tênis no mundo apenas durante o apoio. A sola
+    // acompanha o declive e o tornozelo conserva a orientação do clipe.
+    apoiar(dt, andando, escala) {
+      for (const p of pes) {
+        if (!andando || tempo >= 0 || !p.ponta) {
+          p.preso = false; p.desvio.setScalar(0)
+          continue
+        }
+        p.ponta.getWorldPosition(c)
+        const baixo = c.y - modelo.position.y < .069 * escala
+        if (baixo && p.preso && p.apoio.distanceTo(c) < .24 * escala) {
+          p.desvio.subVectors(p.apoio, c); p.desvio.y = 0
+          p.desvio.clampLength(0, .15 * escala)
+        } else {
+          p.apoio.copy(c)
+          p.desvio.multiplyScalar(Math.exp(-dt * 38))
+        }
+        p.preso = baixo
+        p.limpas[0].copy(p.coxa.quaternion); p.limpas[1].copy(p.perna.quaternion); p.limpas[2].copy(p.pe.quaternion)
+        if (p.desvio.lengthSq() < 1e-7) continue
+        p.coxa.getWorldPosition(h); p.perna.getWorldPosition(k); p.pe.getWorldPosition(w)
+        p.pe.getWorldQuaternion(p.agoraQ)
+        t.copy(w).add(p.desvio)
+        rumo.set(0, 0, 1).applyQuaternion(modelo.quaternion)
+        dobrar(h, k, t, h.distanceTo(k), k.distanceTo(w), k2, rumo)
+        virar(p.coxa, u.subVectors(k, h), c.subVectors(k2, h), 1)
+        p.perna.getWorldPosition(k); p.pe.getWorldPosition(w)
+        virar(p.perna, u.subVectors(w, k), c.subVectors(t, k), 1)
+        por(p.pe, p.agoraQ, 1)
+        mexido = true
+      }
     },
     /** Depois do mixer. `quieto`: a animação atual é a de parado, com os pés no chão; `cheio`: só ela conta. */
     atualizar(dt, quieto, cheio) {

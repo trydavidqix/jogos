@@ -1,4 +1,4 @@
-import { Movimento } from '../heroi/controlo.js'
+import { Movimento, QUEDA_PERIGOSA } from '../heroi/controlo.js'
 import { Agil } from '../heroi/agil.js'
 import { piso, apoio, centro, Tabuleiros, terreno, ponteEm, bloqueioMar,rochaMarinha } from '../mapa/relevo.js'
 import { paredeGruta, gruta, mar, saltos, lanternas, aros, lancamento } from '../mapa/lugares.js'
@@ -37,8 +37,30 @@ export class Travessia extends Movimento {
   piso(x,z){
     return this.galeria ? this.galeria.piso(x,z) : this.solo(x,z,this.tabuleiros)
   }
+  apoioQueda(x,z,t){
+    const p=apoio(x,z,this.tempo+t)
+    return p && p.y<=this.pos.y ? p.y : this.piso(x,z)
+  }
+  // No arquipélago a energia de queda se renova ao voltar à trilha.
+  vidaQueda=100
+  cair(altura){
+    if(!this.ritmoQueda || this.galeria || altura<QUEDA_PERIGOSA)return false
+    if(this.ritmoQueda==='aventura'){
+      this.vidaQueda=Math.max(0,this.vidaQueda-Math.max(30,Math.floor(30*altura/QUEDA_PERIGOSA)))
+      this.danoQueda=true
+      if(this.vidaQueda)return
+      this.vidaQueda=100
+    }else if(this.ritmoQueda!=='passeio')return
+    this.quedas++
+    this.voltar()
+    return true
+  }
   passo(dt,e,az){
+    this.danoQueda=false
+    const pista=saltos.some(fila=>fila.some(p=>Math.abs(p.x-this.pos.x)<2.5&&Math.abs(p.z-this.pos.z)<3.8))
+    this.limiteAereo=this.galeria||pista ? 3.2 : e.aPe ? 4.8 : 0
     // Pousar de asa ou desembarcar também devolve o apoio.
+    if(this.noChao||this.nadando)this.apice=0
     if(this.noChao&&this.agil.impulso)this.agil.limparParede()
     if(this.galeria?.forte){
       this.galeria.forte.correndo=!!e.correr
@@ -234,6 +256,10 @@ export class Travessia extends Movimento {
   }
   voltar(){
     this.galeria?.forte?.reiniciar()
+    this.vidaQueda=100
+    // Se o retorno ocorreu no meio do quadro, descartar os subpassos
+    // da entrada antiga para não sair correndo do novo apoio.
+    this.acumulador=0
     this.agil.reiniciar()
     this.emRecuo=false
     this.quique=null
@@ -322,7 +348,7 @@ export class Travessia extends Movimento {
       const {x,y,z}=this.fisica
       const plataforma=!this.galeria && apoio(x,z,this.tempo)
       const base=plataforma && plataforma.y<=y+.06 ? plataforma.y : this.piso(x,z)??0
-      this.apice=Math.max(this.apice,y)
+      this.apice=Math.max(this.apice,this.yAntes,y)
       const progresso=Math.sqrt(Math.min(1,(this.apice-y)/Math.max(.05,this.apice-base)))
       this.fracaoSalto=Math.max(.5,Math.min(this.fracaoSalto+dt*3,.5+.5*progresso))
     }
@@ -412,6 +438,7 @@ export class Travessia extends Movimento {
       }
       this.repique=false
       if(!this.noChao){
+        if(this.cair(this.apice-solo))return
         this.carga=this.impacto=-this.vy
         if(!this.galeria)this.agil.aterrar(this,this.impacto)
       }

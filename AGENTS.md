@@ -1,6 +1,6 @@
 # Estúdio de jogos 3D para navegador
 
-Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção: o Grok faz iPhone e iPad da Bússola das Marés, no ramo `grok-ios` (`GROK.md`). Regras comuns a Claude, Codex, Copilot e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
+Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção: o Grok faz iPhone e iPad da Bússola das Marés, no ramo `grok-ios` (`GROK.md`). Regras comuns a Claude, Codex e Antigravity. Responder em português do Brasil. Skills iguais em `.claude/skills` e `.agents/skills`: ao mudar uma, copiar para a outra.
 
 ## Como trabalhar
 1. **Fazer só o que foi pedido.** Uma ideia ou defeito fora do pedido vira uma sugestão de uma linha no fim, não trabalho feito.
@@ -29,7 +29,7 @@ A secção de Godot vale só para os dois últimos.
 ## Jogo de navegador
 Comandos em `jogos/navegador`:
 - `npm ci` uma vez em cada pasta nova.
-- `npm run dev`: `/` é a bancada do herói, `/mundo.html` é o mapa, `/veiculos.html` são os veículos. A porta depende da pasta: `E:/Jogos` 5180, claude 5181, codex 5182, copilot 5183, antigravity 5184.
+- `npm run dev`: `/` é a bancada do herói, `/mundo.html` é o mapa, `/veiculos.html` são os veículos. A porta depende da pasta: `E:/Jogos` 5180, claude 5181, codex 5182, antigravity 5184.
 - `npm test`; um ficheiro: `npx vitest run testes/controlo.test.js`; um teste: acrescentar `-t "parte do nome"`.
 - `npm run build`: compila as duas páginas para `dist`.
 
@@ -70,15 +70,14 @@ Mapa medido nas 8 regiões a 1920×905: 108 a 164 quadros por segundo no PC do D
 - Só os testes: `sh ferramentas/godot.sh --headless --path jogos/base3d --script res://testes/correr.gd`
 
 ## Trabalho em equipa
-Quatro agentes no jogo de navegador, cada um na sua área (lista de ficheiros no `CONTRATO.md`):
+Três agentes no jogo de navegador, cada um na sua área (lista de ficheiros no `CONTRATO.md`):
 | Agente | Área | Ramo | Pasta | Prefixo do commit |
 |---|---|---|---|---|
 | Claude | Personagem, integração e verificação final | `claude` | `E:/Jogos/_agentes/claude` | `personagem` |
 | Codex | Cenário, mapa, sistemas, testes e efeitos sonoros (som desde 2026-12-24) | `codex` | `E:/Jogos/_agentes/codex` | `mapa` |
-| Copilot (app do GitHub) | Sem área; o som passou ao Codex | `copilot` | `E:/Jogos/_agentes/copilot` | `som` |
 | Antigravity (agy) | Veículos | `antigravity` | `E:/Jogos/_agentes/antigravity` | `veiculos` |
 
-- **Só existem cinco ramos: `main` e um por agente.** Não criar outros. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.
+- **Ramos fixos: `main`, um por agente, `bussola-das-mares` (o jogo atual, Godot) e `grok-ios`.** Não criar outros. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.
 - Cada agente trabalha só na sua pasta, no seu ramo e nos seus ficheiros (`CONTRATO.md`). Não trocar de ramo, não entrar na pasta de outro e não usar `git stash` (é partilhado por todas as pastas).
 - Antes de começar: `git fetch` e `git merge origin/main`. Commits pequenos, sempre que algo fica pronto, e `git push origin <ramo>`.
 - Entregar: PR do ramo para `main` com `npm test` e `npm run build` a passar. Abrir também a página que mudou: os testes não veem erros de shader nem de imagem.

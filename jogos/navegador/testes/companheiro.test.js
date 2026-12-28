@@ -21,7 +21,7 @@ function andar(p, n, e, ver) {
 test('fica ao lado, segue, para perto e senta', () => {
   const p = partir()
   expect(longe(p)).toBeGreaterThan(.6)
-  andar(p, 60, { x: 0, z: 1 }); expect(p.c.estado).toBe('andar')
+  andar(p, 60, { x: 0, z: .45 }); expect(p.c.estado).toBe('andar')
   andar(p, 60, { x: 0, z: 1, correr: true }); expect(p.c.estado).toBe('correr')
   andar(p, 240, {})
   expect(longe(p)).toBeGreaterThan(.55); expect(longe(p)).toBeLessThan(1.9)
@@ -83,4 +83,15 @@ test('sobe à pedra que se move e fica em cima dela', () => {
   expect(p.c.bordo).toBe(p.m.plataforma); expect(p.c.pos.y).toBeCloseTo(pedra.y, 1)
   let pior = 0
   andar(p, 300, {}, () => { pior = Math.max(pior, longe(p)) }); expect(pior).toBeLessThan(1.6)
+})
+
+test('a raposa acompanha o trote e a corrida na ponte do Moinho',()=>{
+  const p=partir()
+  let maximo=0
+  for(const correr of [false,true]){
+    andar(p,115,{aPe:true,z:1,correr},()=>{maximo=Math.max(maximo,longe(p))})
+    expect(p.m.velocidade).toBeCloseTo(correr?p.m.correr:p.m.andar)
+  }
+  expect(p.m.pos.z).toBeLessThan(-18)
+  expect(maximo).toBeLessThan(3)
 })

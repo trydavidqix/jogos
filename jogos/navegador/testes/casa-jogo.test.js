@@ -34,7 +34,7 @@ describe('andar na casa', () => {
   })
   it('a andar para na borda do deck; a saltar desce', () => {
     const j = criar(), de = { x: 1.9, y: 3.13, z: 8.74 }; j.mov.colocar(de); andar(j, 1.5, { x: -1, z: 0 }); expect(j.mov.pos.y).toBeGreaterThan(2.7)
-    j.mov.colocar(de); andar(j, 1, { x: -1, z: 0, saltar: true }); andar(j, 1.5); expect(j.mov.pos.y).toBeLessThan(1.6)
+    j.mov.colocar(de); j.passo(1/60, { x: -1, saltar: true }); andar(j, 1, { x: -1, segurarSalto: true }); andar(j, 1.5); expect(j.mov.pos.y).toBeLessThan(1.6)
   })
   it('todos os lugares de itens são alcançáveis a pé', () => {
     const S = .16, y0 = chao.piso(INICIO.x, INICIO.z), q = [[0, 0, y0]], v = new Set(), falta = new Set(LUGARES.map((_, i) => i)), m = criar().mov

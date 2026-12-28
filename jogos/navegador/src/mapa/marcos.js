@@ -78,6 +78,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer,dados){
   const premios=[...mundo.luzes,...mundo.segredos]
   const id=i=>i<3?'cristal'+i:'segredo'+(i-3)
   premios.forEach((p,i)=>{if(f.tem(id(i)))p.m.visible=false})
+  const objetivo={texto:'',feito:0,total:8}
   let acao,anterior='',ate=0
   function usar(){
     if(!acao)return false
@@ -121,7 +122,11 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer,dados){
       seta.style.transform='rotate('+(Math.atan2(dx,-dz)+az)+'rad)'
       d='   ·   '+Math.round(hypot(dx,dz))+' m'
     }
-    if(rota.textContent!==texto+d)rota.textContent=texto+d
+    objetivo.texto=texto+d
+    objetivo.x=destino?.x
+    objetivo.z=destino?.z
+    objetivo.feito=f.selos
+    if(rota.textContent!==objetivo.texto)rota.textContent=objetivo.texto
     if(hud.hidden!==mapa)hud.hidden=mapa
     if(diario.hidden===mapa)diario.hidden=!mapa
     if(mapa){
@@ -162,7 +167,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer,dados){
       return 'Caça às lanternas   ·   Toque a luz dourada   '+f.lanterna+'/3'+(f.lanterna?'   ·   '+Math.ceil(f.ateLanterna-t)+' s':'')
     if(!f.tem('prova2')&&Math.abs(p.x-24)<3&&p.z> -11&&p.z<5)return 'Travessia flutuante   ·   Salte nas cinco pedras   '+f.saltos+'/5'
     if(!f.tem('prova3')&&Math.abs(p.x)<7&&p.z< -28&&p.z>(voo?-52:-37))return voo?
-      'Corrida aérea   ·   '+f.aereo+'/3'+(f.aereo?'   ·   '+Math.ceil(f.ateVoo-t)+' s':''):'G   ·   Voe pelos três aros em direção ao farol'
+      'Corrida aérea   ·   '+f.aereo+'/3'+(f.aereo?'   ·   '+Math.ceil(f.ateVoo-t)+' s':''):'Salte da borda e abra a asa na queda'
   }
   function enquadrar(lente){
     if(fim.hidden)return
@@ -173,7 +178,7 @@ export function criarMarcos(cena,mundo,mov,seguimento,dizer,dados){
     lente.lookAt(farol.x,farol.y+4.4,farol.z)
     lente.updateMatrixWorld()
   }
-  return {fase:f,passo,usar,enquadrar,get acao(){return acao}}
+  return {fase:f,objetivo,passo,usar,enquadrar,get acao(){return acao}}
 }
 
 // Somente os desenhos da frente entram no DOM. O verso fica para outra etapa.
