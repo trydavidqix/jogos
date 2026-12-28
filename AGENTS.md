@@ -9,6 +9,7 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 4. **Mostrar, não relatar.** Em mudanças visuais, imagens do resultado e um resumo curto: o que mudou, o que foi testado e o que falta. Nunca dizer que passou um teste que não correu.
 5. **"Pronto" tem prova, "aprovado" só o David diz.** Antes de lhe mostrar: abrir a foto grande e de perto, procurar o defeito, comparar com a versão anterior. Teste com modelo emprestado conta como "falta o modelo". Ver o defeito e entregar na mesma é o pior erro.
 6. **Bússola, tudo no Colab:** Godot, Blender, testes e fotos correm na fila da nuvem, nunca no PC do David. No PC só o jogo aberto para ele. Depois de mexer em cenário, colisão ou água, correr `testes/auditoria.gd` em cada lugar (vila, quarto, farol, torre, cidade) e olhar o lugar no modo dev (`mundo/dev.tscn`). Medidas: menino 1,25 m, mesa até 0,76, assento até 0,45, porta até 2,15.
+7. **Bússola, como se entrega** (lições de 2026-12-28): os critérios ficam escritos antes de começar (`ACEITE.txt`) e só eles decidem; o defeito apontado é um exemplo, conserta-se a causa e prova-se em casos ao acaso com semente escrita; a primeira revisão lista tudo de uma vez; a peça que passa entra sem esperar pelas outras; prova-se sobre a base atual, com os ficheiros que vão ser entregues.
 7. **Falhou duas vezes do mesmo jeito:** trocar de método ou ferramenta.
 
 ## Projetos
@@ -17,11 +18,11 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 - `jogos/base3d`: modelo Godot, em pausa. Guardar.
 - `jogos/ilhas-do-sopro`: jogo Godot em pausa (`DESIGN.md`). Guardar.
 
-A secção de Godot vale só para os dois últimos.
+A secção de Godot (mais abaixo) vale só para `base3d` e `ilhas-do-sopro`; a Bússola segue a regra 6 e a 7.
 
 ## Stack
 - Three.js + Vite, JavaScript em módulos ES.
-- Godot 4.8 com GDScript só nos dois projetos em pausa.
+- Godot 4.8 com GDScript na Bússola e nos dois projetos Godot em pausa.
 - Blender 5.3 para tudo o que é orgânico, texturado, com rig ou animação. MCP `blender`: abrir o Blender primeiro; só um agente ligado de cada vez.
 - Sculta (`ferramentas/bin/sculta.exe`) para peças geométricas simples: pilares, tubos, engrenagens, blockout. Não faz rig, animação nem bake.
 - Poly Haven (CC0) para céu, materiais e modelos, via `ferramentas/assets.json`.

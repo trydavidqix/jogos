@@ -13,6 +13,11 @@ description: Regras comuns da equipe de qualidade da Bússola das Marés, com gr
 5. Defeito que só acontece às vezes também conta: dizer em quantas de quantas tentativas.
 6. Peça emprestada, modelo provisório ou gente a faltar é defeito, nunca "passou".
 7. Não reprovar por gosto. Aspeto aprovado pelo dono não é defeito.
+8. Primeira volta: varrer tudo e listar todos os defeitos. Voltas seguintes: fechar as fichas abertas e olhar o que a mudança tocou; defeito novo só barra se for G1, G2 ou criado pela mudança.
+9. A ficha descreve a classe ("para em qualquer ponto a menos de 1 m da rota"), não um só ângulo. O caso concreto é o exemplo.
+10. Só conta o que o jogo toca: poses, distâncias e lugares a que um jogador chega. O resto fica escrito como G4.
+11. Erro de texto ou número num relatório corrige-se e anota-se. Não barra, salvo se esconder um defeito.
+12. Suspeitar primeiro do teste: falha nova confirma-se na versão anterior antes de virar ficha.
 
 ## Gravidade
 | Nível | O que é | Efeito |
@@ -33,13 +38,13 @@ Na dúvida entre dois níveis, o mais grave.
 - **Fecha quando:** o teste exato que tem de passar.
 
 ## Nuvem
-Godot, Blender e fotos só na nuvem: `nuvem/<id>/` na tua pasta, com `trabalho.sh` e o ficheiro vazio `PRONTO` por último; volta `saida/` e `FEITO.txt`. O jogo e os teus scripts vão dentro dessa pasta. No trabalho existem `$SAIDA` e `$GODOT`.
-- Importar primeiro: `timeout 380 "$GODOT" --headless --path . --import`.
-- Fotos: `xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --audio-driver Dummy --fixed-fps 60 --path . --script res://prova.gd -- "$SAIDA"`.
-- No fim, procurar no registo `SCRIPT ERROR`, `SHADER ERROR`, `Shader compilation failed`, `Parse Error`. Código 0 com um destes é falha.
-- Dois trabalhos ao mesmo tempo no máximo. Partes que não dependem umas das outras vão em paralelo.
+Godot, Blender e fotos só na nuvem, com uma ordem: `python -I -X utf8 ../prova.py <a tua pasta> <id> --com <versão em teste>`. Clona a base do GitHub, põe por cima os ficheiros da versão em teste, corre as suítes e compara com a base. Ler só `nuvem/<id>/saida/RESULTADO.txt`.
+- `--suites vila,barco` ou `nenhuma`. Testes teus: `--extra <pasta>` com os scripts e um `extra.sh`, que recebe `$GODOT` e `$SAIDA`. Placa de vídeo: `--fotos`.
+- Nunca enviar o jogo inteiro nem contar com ficheiros deixados numa máquina: ela fecha sozinha.
+- Fotos em `extra.sh`: `xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --audio-driver Dummy --fixed-fps 60 --path . --script res://prova.gd -- "$SAIDA"`.
+- Procurar nos registos `SCRIPT ERROR`, `SHADER ERROR`, `Shader compilation failed`, `Parse Error`. Código 0 com um destes é falha.
+- Dois trabalhos ao mesmo tempo no máximo, 25 minutos cada. Partida longa divide-se por sementes.
 - `--fixed-fps` mede lógica, nunca velocidade.
-- Teste sem imagem (partida longa, tecla ao acaso, suítes, registos, fugas): em vez de `PRONTO`, o ficheiro vazio `PRONTO_KAGGLE`. Outra fila, até 2 h por trabalho, 4 processadores, sem placa de vídeo; `--headless` sempre. Fotos e velocidade ficam em `PRONTO`. Nunca os dois ficheiros na mesma pasta.
 
 ## Medidas do jogo
 Menino 1,25 m; adultos 1,47 a 1,72; mesa até 0,76; assento até 0,45; porta 1,95 a 2,15; degrau 0,16 a 0,20. Meta: 60 quadros a 1080p.
