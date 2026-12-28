@@ -101,7 +101,7 @@ Um ramo por área. Tudo chega ao `main` por pull request, com os testes passando
 | `main` | A versão junta, pronta para jogar |
 | `claude` | Personagem e integração |
 | `codex` | Cenário e mapa |
-| `copilot` | Efeitos sonoros |
+| `bussola-das-mares` | Bússola das Marés, o jogo atual (Godot) |
 | `antigravity` | Veículos |
 
 | Documento | Para quê |
