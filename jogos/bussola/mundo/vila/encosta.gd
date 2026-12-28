@@ -16,7 +16,7 @@ func montar(cena) -> void:
 	rng.seed=417
 	var topo:=Vector3(24,vla.relevo(24,-28),-28)
 	preload("res://mundo/kit/vila_kit.gd").farol(cena,topo)
-	vla.caixa(topo+Y*4,Vector3(2.56,8,2.56))
+	vla.caixa(topo+Y*4,Vector3(3.02,8,3.02))
 	var n_casa:=0
 	for q:Array in [[-18,-20,.4,.87],[-6.3,-22,-.44,.74],[-1.3,-19,.23,.99],[5,-15,-.38,.833],[10.9,-18,.32,.72],[16.4,-12,.22,.924],[21,-8,-.39,.718],[-14,-28,.15,.861],[-24,-14,1.3,.892],[1.5,-28,-.43,.93],[9,-27,.13,.915],[13.3,-29,-.26,.804]]:
 		var y:float=vla.altura(q[0],q[1])
@@ -31,8 +31,8 @@ func montar(cena) -> void:
 		local(pos,q[2])
 		caixa(-Y*.62,Vector3(corpo.x*e_casa*.98,1.3,corpo.y*e_casa*.98),"9c8271",.05)
 		volta()
-		vla.caixa(pos+Y,Vector3(4.14*q[3],4,3.71*q[3]))
-		vla.solido.get_child(-1).rotation.y=q[2]
+		_caixa_da_parede(casa_nova,pos)
+		vla.solido.get_child(-1).rotation.y=casa_nova.rotation.y
 	juntar(cena,"AlicercesCasario",120)
 	pedreiras()
 	jardim()
@@ -384,3 +384,27 @@ func falesia() -> void:
 		var base:float=vla.relevo(x,z)
 		if base<3: continue
 		moita(Vector3(x,base+2.693,z),3.88,2.656)
+
+## Caixa no tamanho da parede visível, na faixa em que o menino bate.
+func _caixa_da_parede(casa:Node3D,pos:Vector3) -> void:
+	var lod:=casa.get_node("LOD0") as MeshInstance3D
+	var mn:=Vector3(INF,INF,INF)
+	var mx:=Vector3(-INF,-INF,-INF)
+	var achou:=false
+	if lod and lod.mesh:
+		for s in lod.mesh.get_surface_count():
+			var arr:Array=lod.mesh.surface_get_arrays(s)
+			for v:Vector3 in arr[Mesh.ARRAY_VERTEX]:
+				if v.y<0.15 or v.y>1.7: continue
+				mn=mn.min(v)
+				mx=mx.max(v)
+				achou=true
+	if not achou:
+		vla.caixa(pos+Y,Vector3(4,4,4))
+		return
+	var e:float=casa.scale.x
+	var meio:=(mn+mx)*0.5
+	var giro:=casa.global_transform.basis.orthonormalized()
+	var centro:Vector3=casa.global_position+giro*Vector3(meio.x*e,0,meio.z*e)
+	vla.caixa(Vector3(centro.x,pos.y+1.0,centro.z),Vector3((mx.x-mn.x)*e,4,(mx.z-mn.z)*e))
+
