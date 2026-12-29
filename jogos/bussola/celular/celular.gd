@@ -1,5 +1,5 @@
 extends Node
-## Liga os controles de toque só no celular. O PC não mostra esta camada.
+## Liga toque, avisos e o perfil leve só no celular. O PC não mostra esta camada.
 
 
 func _ready() -> void:
@@ -8,6 +8,12 @@ func _ready() -> void:
 	var toque: CanvasLayer = preload("res://celular/toque.gd").new()
 	toque.name = "Toque"
 	add_child(toque)
+	var avisos: Node = preload("res://celular/avisos.gd").new()
+	avisos.name = "Avisos"
+	add_child(avisos)
+	var peso: Node = preload("res://celular/peso.gd").new()
+	peso.name = "Peso"
+	add_child(peso)
 
 
 static func no_celular() -> bool:
