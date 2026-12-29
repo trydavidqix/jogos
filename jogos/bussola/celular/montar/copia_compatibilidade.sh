@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Cópia de teste: Compatibility só aqui. O project.godot do repositório não muda.
+set -euo pipefail
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=comum.sh
+source "$AQUI/comum.sh"
+
+ORIGEM="${1:?projeto já importado}"
+DESTINO="${2:?pasta da cópia}"
+CENA="${3:-}" # vazio = cena principal do jogo
+
+rm -rf "$DESTINO"
+mkdir -p "$DESTINO"
+rsync -a --delete \
+	--exclude 'celular/montar/saida/' \
+	"$ORIGEM/" "$DESTINO/"
+
+python3 - "$DESTINO/project.godot" "$CENA" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+cena = sys.argv[2]
+texto = p.read_text()
+texto = texto.replace('renderer/rendering_method="forward_plus"', 'renderer/rendering_method="gl_compatibility"')
+texto = texto.replace('renderer/rendering_method.mobile="mobile"', 'renderer/rendering_method.mobile="gl_compatibility"')
+if 'gl_compatibility' not in texto:
+    raise SystemExit("não consegui pôr gl_compatibility na cópia de teste")
+if cena:
+    import re
+    texto2, n = re.subn(r'run/main_scene="[^"]+"', f'run/main_scene="{cena}"', texto, count=1)
+    if n != 1:
+        raise SystemExit("não achei run/main_scene na cópia de teste")
+    texto = texto2
+p.write_text(texto)
+PY
+
+# O repositório não pode ter mudado.
+grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot" \
+	|| morrer "o project.godot do repositório foi alterado; a troca Compatibility só pode viver na cópia."
+grep -q 'renderer/rendering_method="forward_plus"' "$PROJ/project.godot" \
+	|| morrer "o project.godot do repositório perdeu Forward+ no PC."
+
+injetar_team_placeholder "$DESTINO/export_presets.cfg"
+log "Cópia Compatibility em $DESTINO (cena=${CENA:-principal})"
