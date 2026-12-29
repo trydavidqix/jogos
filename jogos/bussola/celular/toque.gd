@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Alavanca, câmera e botões. Manda as mesmas ações que jogador/entradas.gd já lê.
 
 const EntradasScript := preload("res://jogador/entradas.gd")
+const Avisos := preload("res://celular/avisos.gd")
 const RAIO := 92.0
 const ZONA := 0.16
 
@@ -47,7 +48,7 @@ func _ready() -> void:
 	_dica_pular.text = "Segure para pular"
 	_dica_pular.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dica_pular.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dica_pular.add_theme_font_size_override(&"font_size", 22)
+	_dica_pular.add_theme_font_size_override(&"font_size", _fonte(22))
 	_dica_pular.add_theme_color_override(&"font_color", Color(1, 0.97, 0.9, 0.9))
 	_raiz.add_child(_dica_pular)
 	_esconder_toque_antigo()
@@ -368,6 +369,11 @@ func _margens() -> Vector4:
 	return Vector4(esquerda, cima, direita, baixo)
 
 
+func _fonte(base: int) -> int:
+	var alvo: Node = _raiz if _raiz != null else self
+	return Avisos.tamanho_fonte(base, alvo)
+
+
 func _lado_botao() -> float:
 	var vista := _raiz.size
 	var janela := Vector2(DisplayServer.window_get_size())
@@ -420,8 +426,15 @@ func _posicionar() -> void:
 		caderno.position = Vector2(direita - caderno.size.x, m.y)
 		_arredondar(caderno, lado)
 	if _dica_pular.visible:
-		_dica_pular.position = Vector2(_raiz.size.x - m.z - 280.0, _raiz.size.y - m.w - lado - 52.0)
-		_dica_pular.size = Vector2(260.0, 36.0)
+		var fonte := _fonte(22)
+		_dica_pular.add_theme_font_size_override(&"font_size", fonte)
+		var largura := maxf(260.0, float(fonte) * 12.0)
+		_dica_pular.position = Vector2(_raiz.size.x - m.z - largura - 20.0, _raiz.size.y - m.w - lado - float(fonte) - 28.0)
+		_dica_pular.size = Vector2(largura, float(fonte) + 14.0)
+	for nome: String in _botoes:
+		var rotulo := (_botoes[nome] as Panel).get_node_or_null("Rotulo") as Label
+		if rotulo != null:
+			rotulo.add_theme_font_size_override(&"font_size", _fonte(22))
 	_alavanca.queue_redraw()
 
 
@@ -437,7 +450,7 @@ func _criar_botao(rotulo: String) -> Panel:
 	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texto.set_anchors_preset(Control.PRESET_FULL_RECT)
 	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texto.add_theme_font_size_override(&"font_size", 22)
+	texto.add_theme_font_size_override(&"font_size", _fonte(22))
 	texto.add_theme_color_override(&"font_color", Color(1, 0.97, 0.9))
 	painel.add_child(texto)
 	_raiz.add_child(painel)

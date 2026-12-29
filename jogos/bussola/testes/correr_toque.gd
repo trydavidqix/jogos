@@ -2,11 +2,15 @@ extends SceneTree
 ## Joga do acordar até o fim da oficina só com toques simulados, sem teclado.
 ##   godot --headless --fixed-fps 60 --path jogos/bussola --script res://testes/correr_toque.gd -- toque
 
+const SEMENTE := 7
+const VOLTAS := 6
+
 var falhas := 0
 var contas := 0
 var p: Node
 var toque: Node
 var volta_n := 0
+var _passo_aviso := 0
 
 
 func ver(ok: bool, msg: String) -> void:
@@ -158,6 +162,9 @@ func andar_rota(pontos: Array[Vector2], etiqueta: String, tolerancia := 0.55, li
 		empurrar_para(fila[0])
 		await physics_frame
 		k += 1
+		_passo_aviso += 1
+		if _passo_aviso % 45 == 0:
+			conferir_avisos(etiqueta)
 		if k % 60 == 0:
 			if m.global_position.distance_to(ultimo) < 0.12:
 				parado += 60
@@ -252,6 +259,7 @@ func pescar() -> void:
 	if not await esperar(func() -> bool: return l.fase == &"pronto", "pesca pronto", 900):
 		return
 	ver(toque.botao_visivel("Voltar"), "Voltar aparece na pesca")
+	conferir_avisos("pesca pronta")
 	segurar_botao("Agir", true)
 	if not await esperar(func() -> bool: return l.fase == &"carrega", "carrega", 120):
 		segurar_botao("Agir", false)
@@ -293,6 +301,7 @@ func festa() -> void:
 	if p.festa == null:
 		return
 	ver(p.festa.modo == "sala", "entrou na taverna com Agir")
+	conferir_avisos("taverna sala")
 	for i in 280:
 		var local: Vector3 = p.festa.sala.to_local(p.festa.palco.menino.global_position)
 		if local.z < -2.7 or p.festa.pista() == "cozinhar":
@@ -342,12 +351,13 @@ func oficina_ate_o_fim() -> void:
 	var v: Node = p.volta
 	await esperar(func() -> bool: return v.modo == "casa" or v.modo == "encontro", "encontro", 200)
 	await esperar(func() -> bool: return v.modo == "casa", "vamos para casa", 1600)
-	var o: Vector3 = p.vila.origem_quarto
-	await andar_rota([Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6), Vector2(o.x, o.z - 4.3)], "casa", 0.5, 2400, func() -> bool: return p.vila.dentro)
-	await andar_rota([Vector2(o.x, o.z - 4.3)], "porta_casa", 0.45, 700, func() -> bool: return p.vila.dentro)
+	await andar_rota([Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6)], "casa", 0.55, 2400)
+	await _entrar_em_casa("porta_casa")
 	await esperar(func() -> bool: return p.vila.dentro, "entrou em casa", 400)
 	ver(p.vila.dentro, "voltou para casa")
+	conferir_avisos("casa")
 	await esperar(func() -> bool: return v.modo == "quarto" and not v._falando, "hora de arrumar", 800)
+	var o: Vector3 = p.vila.origem_quarto
 	for i in [2, 4, 3, 1, 0]:
 		var c := Vector2(o.x + v.montes[i].position.x, o.z + v.montes[i].position.z)
 		await andar_rota([c], "monte%d" % i, 0.95, 800)
@@ -373,6 +383,7 @@ func oficina_ate_o_fim() -> void:
 	await apertar_botao("Agir")
 	await esperar(func() -> bool: return p.oficina.modo == &"sala", "dentro da oficina", 500)
 	ver(p.oficina.modo == &"sala", "entrou na oficina")
+	conferir_avisos("oficina sala")
 	await esperar(func() -> bool: return v.modo == "busca" and not v._falando, "busca", 900)
 	for id: StringName in [&"achado_mico", &"achado_menino"]:
 		var marca: Vector3 = p.oficina.get_node(NodePath(id)).global_position
@@ -389,24 +400,41 @@ func oficina_ate_o_fim() -> void:
 		await apertar_botao("Voltar")
 		await quadros(20)
 	ver(p.oficina.modo == &"fora", "saiu da oficina com toque")
-	await andar_rota([Vector2(9.4, 2.4), Vector2(3.0, 3.4), Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6), Vector2(o.x, o.z - 4.3)], "regresso", 0.55, 2800, func() -> bool: return p.vila.dentro)
-	for i in 900:
-		if p.vila.dentro:
-			break
-		empurrar_para(Vector2(o.x, o.z - 4.6))
-		await physics_frame
+	conferir_avisos("oficina")
+	await andar_rota([Vector2(9.4, 2.4), Vector2(3.0, 3.4), Vector2(-3.4, 3.2), Vector2(-7, .8), Vector2(-7, -9.6)], "regresso", 0.55, 2800, func() -> bool: return p.vila.dentro)
+	await _entrar_em_casa("porta_regresso")
 	await soltar_alavanca()
 	await esperar(func() -> bool: return p.vila.dentro and (v.modo == "fim" or v.modo == "noite"), "fim da oficina", 1600)
 	await esperar(func() -> bool: return v.modo == "fim", "boa noite", 800)
 	ver(p.vila.dentro and v.modo == "fim", "fim da oficina, em casa")
 
 
-const PROIBIDO := ["Aperte Q", "Aperte LB", "W ou seta", "Esc para pular", "Esc ou Start", "Esc ou Options"]
+const PROIBIDO := ["Aperte Q", "Aperte LB", "W ou seta", "Esc para pular", "Esc ou Start", "Esc ou Options", "Espaço", "Shift"]
+
+
+func _entrar_em_casa(etiqueta: String) -> void:
+	# A porta fica em PORTA (-10,45), nao no centro do quarto (-12).
+	# A rota antiga apontava para dentro da casa e prendia na ombreira.
+	var porta: float = p.vila.PORTA
+	# (-9, -12.6) e o ponto em que a mamae espera. O jogador entra pela porta.
+	await andar_rota([
+		Vector2(-8.6, -11.4), Vector2(porta, -12.6), Vector2(porta, -14.4),
+	], etiqueta, 0.55, 1800, func() -> bool: return p.vila.dentro)
+	for i in 900:
+		if p.vila.dentro:
+			break
+		empurrar_para(Vector2(porta, -15.6))
+		await physics_frame
+		if i % 45 == 0:
+			conferir_avisos(etiqueta)
+	await soltar_alavanca()
 
 
 func _textos(no: Node, acc: Array[String]) -> void:
-	if no is Label and (no as Label).text != "":
+	if no is Label and (no as Label).visible and (no as Label).text != "":
 		acc.append((no as Label).text)
+	elif no is RichTextLabel and (no as RichTextLabel).text != "":
+		acc.append((no as RichTextLabel).text)
 	if no.get("meio") is String:
 		acc.append("meio=" + str(no.meio))
 	for f: Node in no.get_children():
@@ -422,6 +450,12 @@ func conferir_avisos(onde: String) -> void:
 				ver(false, "%s ainda mostra tecla '%s' em '%s'" % [onde, pivo, t])
 		if t.begins_with("meio=") and t.substr(5) in ["F", "Q", "C", "Esc"]:
 			ver(false, "%s convite ainda usa %s" % [onde, t])
+	var pular := 0
+	for t: String in acc:
+		if t == "Segure para pular":
+			pular += 1
+	if onde == "abertura":
+		ver(pular == 1, "abertura mostra um so Segure para pular (%d)" % pular)
 
 
 func uma_volta() -> void:
@@ -439,10 +473,13 @@ func uma_volta() -> void:
 	await sair_do_quarto()
 	conferir_avisos("vila")
 	await seguir_papai()
+	conferir_avisos("taverna fora")
 	await ir_ao_pier()
 	conferir_avisos("pier")
 	await pescar()
+	conferir_avisos("pesca")
 	await festa()
+	conferir_avisos("taverna")
 	conferir_avisos("depois da festa")
 	await oficina_ate_o_fim()
 	conferir_avisos("fim")
@@ -458,9 +495,11 @@ func _initialize() -> void:
 func _rodar() -> void:
 	var args := OS.get_cmdline_user_args()
 	ver(args.has("toque"), "o teste corre em modo toque")
-	for n in 3:
+	seed(SEMENTE)
+	print("SEMENTE %d" % SEMENTE)
+	for n in VOLTAS:
 		volta_n = n + 1
-		print("VOLTA %d/3" % volta_n)
+		print("VOLTA %d/%d" % [volta_n, VOLTAS])
 		var antes := falhas
 		await uma_volta()
 		if falhas > antes:

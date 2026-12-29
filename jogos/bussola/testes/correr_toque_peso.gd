@@ -80,5 +80,13 @@ func _rodar() -> void:
 			t += 1
 	await _espera(40)
 	_print_cena("oficina", await _media(30))
+	var peso := root.get_node_or_null("Celular/Peso")
+	if peso != null:
+		var amostras: Array[int] = []
+		for i in 30:
+			await process_frame
+			amostras.append(int(peso.tempo_us))
+		amostras.sort()
+		print("PESO_US mediana=%d max=%d" % [amostras[15], amostras[29]])
 	print("TESTES toque_peso ok")
 	quit()
