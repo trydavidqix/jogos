@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Troca a fatia de simulador do xcframework exportado pela .a arm64 compilada.
+# O Godot 4.8 renomeia libgodot.ios.release.xcframework para <projeto>.xcframework.
 set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=comum.sh
@@ -40,36 +41,45 @@ juntar_fatia() {
 		|| morrer "a fatia $fatia não define _main em arm64"
 }
 
-# O export copia os xcframeworks para dentro do projeto.
-GODOT_XCF="$(find "$XCODE_DIR" -name 'libgodot.ios.release.xcframework' -type d | head -1)"
-CAM_XCF="$(find "$XCODE_DIR" -name 'libgodot_camera.ios.release.xcframework' -type d | head -1)"
-[[ -n "$GODOT_XCF" ]] || morrer "o projeto exportado não tem libgodot.ios.release.xcframework"
+juntar_fatia_camera() {
+	local fatia="$1"
+	[[ -f "$fatia" ]] || return 0
+	local tmp oficial_arch
+	tmp="$(mktemp -d)"
+	oficial_arch="$(lipo -archs "$fatia" | tr -d '\n')"
+	log "Fatia câmara oficial: $oficial_arch"
+	if [[ "$oficial_arch" == *x86_64* ]]; then
+		if lipo -info "$fatia" | grep -q "Non-fat"; then
+			cp "$fatia" "$tmp/x86_64.a"
+		else
+			lipo -thin x86_64 "$fatia" -output "$tmp/x86_64.a"
+		fi
+		lipo -create "$CAM" "$tmp/x86_64.a" -output "$tmp/fat.a"
+	else
+		cp "$CAM" "$tmp/fat.a"
+	fi
+	cp "$tmp/fat.a" "$fatia"
+	rm -rf "$tmp"
+	lipo -info "$fatia"
+	[[ "$(lipo -archs "$fatia")" == *arm64* ]] || morrer "câmara do simulador sem arm64"
+}
 
-FATIA="$GODOT_XCF/ios-arm64_x86_64-simulator/libgodot.a"
+log "xcframeworks em $XCODE_DIR:"
+find "$XCODE_DIR" -name '*.xcframework' -type d | tee "$SAIDA/logs/sim-xcframeworks.txt" >&2 || true
+
+# Release export: Bussola.xcframework. Debug ou templates crus: libgodot.ios.*.xcframework.
+FATIA="$(find "$XCODE_DIR" -path '*/ios-arm64_x86_64-simulator/libgodot.a' -type f | head -1)"
+if [[ -z "$FATIA" ]]; then
+	FATIA="$(find "$XCODE_DIR" -path '*simulator*/libgodot.a' -type f | grep -v MoltenVK | head -1)"
+fi
+[[ -n "$FATIA" ]] || morrer "não achei a fatia de simulador de libgodot.a em $XCODE_DIR"
 juntar_fatia "$FATIA" "$LIB"
 
-if [[ -n "$CAM_XCF" && -f "$CAM" ]]; then
-	FATIA_CAM="$CAM_XCF/ios-arm64_x86_64-simulator/libgodot_camera.a"
-	if [[ -f "$FATIA_CAM" ]]; then
-		# A câmara pode não exportar _main; só juntamos arm64.
-		tmp="$(mktemp -d)"
-		oficial_arch="$(lipo -archs "$FATIA_CAM" | tr -d '\n')"
-		log "Fatia câmara oficial: $oficial_arch"
-		if [[ "$oficial_arch" == *x86_64* ]]; then
-			if lipo -info "$FATIA_CAM" | grep -q "Non-fat"; then
-				cp "$FATIA_CAM" "$tmp/x86_64.a"
-			else
-				lipo -thin x86_64 "$FATIA_CAM" -output "$tmp/x86_64.a"
-			fi
-			lipo -create "$CAM" "$tmp/x86_64.a" -output "$tmp/fat.a"
-		else
-			cp "$CAM" "$tmp/fat.a"
-		fi
-		cp "$tmp/fat.a" "$FATIA_CAM"
-		rm -rf "$tmp"
-		lipo -info "$FATIA_CAM"
-		[[ "$(lipo -archs "$FATIA_CAM")" == *arm64* ]] || morrer "câmara do simulador sem arm64"
+if [[ -f "$CAM" ]]; then
+	FATIA_CAM="$(find "$XCODE_DIR" -path '*/ios-arm64_x86_64-simulator/libgodot_camera.a' -type f | head -1)"
+	if [[ -n "$FATIA_CAM" ]]; then
+		juntar_fatia_camera "$FATIA_CAM"
 	fi
 fi
 
-log "xcframework do simulador montado em $GODOT_XCF"
+log "xcframework do simulador montado: $FATIA"

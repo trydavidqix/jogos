@@ -38,11 +38,14 @@ montar_app() {
 	bin="$(binario_do_app "$app")"
 	lipo -info "$bin" | tee "$SAIDA/logs/sim-lipo-$etiqueta.txt" >&2
 	python3 "$AQUI/provar_binario.py" --sdk iphonesimulator "$bin" | tee "$SAIDA/logs/sim-simbolos-$etiqueta.txt" >&2
-	printf '%s\n' "$app"
+	APP_MONTADO="$app"
 }
 
-APP_ABERTURA="$(montar_app abertura "")"
-APP_VILA="$(montar_app vila "res://mundo/porto.tscn")"
+# Sem $(): no bash 3.2 do Mac, set -e não vale dentro de $(montar_app).
+montar_app abertura ""
+APP_ABERTURA="$APP_MONTADO"
+montar_app vila "res://mundo/porto.tscn"
+APP_VILA="$APP_MONTADO"
 
 # iPhone e iPad presentes na imagem macos-26.
 bash "$AQUI/correr_simulador.sh" iphone "iPhone 17" "$APP_ABERTURA" "$APP_VILA"
