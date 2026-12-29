@@ -8,8 +8,9 @@ export function criarArticulacao(heroi,rapidez=14){
   const atual=new Vector3(),alvo=new Vector3()
   function junta(nome){
     const osso=heroi.ossos(nome)
-    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:/^(coxa|perna|pe)/.test(nome)?19:rapidez
-    lista.push({osso,antes:new Quaternion(),anterior:new Quaternion(),limite})
+    const perna=/^(coxa|perna|pe[DE])/.test(nome)
+    const limite=/^(tronco|peito|pescoco)/.test(nome)?9:perna?19:rapidez
+    lista.push({osso,antes:new Quaternion(),anterior:new Quaternion(),perna,limite})
     return osso
   }
   const coluna={tronco:junta('tronco'),peito:junta('peito'),pescoco:junta('pescoco')}
@@ -61,10 +62,11 @@ export function criarArticulacao(heroi,rapidez=14){
       return atual.y
     },
     // A troca de pose nunca teletransporta os membros, seja qual for o FPS.
-    limitar(dt){
+    limitar(dt, pesApoiados=false){
       for(const elo of lista){
         const q=elo.osso.quaternion
-        if(anterior){
+        // O apoio já foi resolvido no chão. Filtrar de novo arrasta os pés.
+        if(anterior && !(pesApoiados && elo.perna)){
           const distancia=elo.anterior.angleTo(q),limite=elo.limite*dt
           if(distancia>limite)q.slerp(elo.anterior,1-limite/distancia)
         }

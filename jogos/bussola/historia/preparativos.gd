@@ -82,7 +82,7 @@ func objetivo() -> void:
 			elif not espiou: tela.objetivo("Espie o barco grande atrás da carga do cais")
 			elif not serve: tela.objetivo("Chegue perto do barco grande")
 			else: tela.objetivo(outro)
-		"socorro": tela.objetivo(outro if mico else "Corra até o mico, no mercado")
+		"socorro": tela.objetivo(outro if mico else "Corra até o Caju, no mercado")
 		"junta":
 			if mico: tela.objetivo(outro)
 			elif not espiou: tela.objetivo("Espie o barco grande atrás da carga do cais")

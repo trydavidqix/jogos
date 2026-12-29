@@ -88,7 +88,7 @@ function quadro(dt,desenhar=true){
   }
   cenario.restaurar()
   const e=entradas.ler()
-  e.subir=pressionadas.has('Space');e.descer=pressionadas.has('KeyC')
+  e.subir=pressionadas.has('Space')||e.segurarSalto;e.descer=pressionadas.has('KeyC')||e.deslizar
   e.agir=e.pescar;e.repor=repor
   e.golpe=toque??teclas.findIndex(k=>pressionadas.has(k))
   toque=null;repor=false

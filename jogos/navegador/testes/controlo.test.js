@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ligarEntradas, Movimento } from '../src/heroi/controlo.js'
+import { A_PE, ligarEntradas, Movimento } from '../src/heroi/controlo.js'
 
 const neutra = { x: 0, z: 0, correr: false, deslizar: false, saltar: false, segurarSalto: false, acenar: false, pescar: false }
 
@@ -170,18 +170,18 @@ describe('Movimento', () => {
     for (let i = 0; i < passos; i++) mov.passo(0.01, entrada, camera)
   }
 
-  it('acelera, anda a 1,3 m/s, corre a 3,2 m/s e desacelera até parar', () => {
+  it('acelera, atinge as velocidades a pé e desacelera até parar', () => {
     expect(mov.estado).toBe('parado')
     avancar(1, { z: 1 })
     expect(mov.velocidade).toBeGreaterThan(0)
-    expect(mov.velocidade).toBeLessThan(1.3)
+    expect(mov.velocidade).toBeLessThan(A_PE.andar)
     avancar(30, { z: 1 })
-    expect(mov.velocidade).toBeCloseTo(1.3)
+    expect(mov.velocidade).toBeCloseTo(A_PE.andar)
     expect(mov.estado).toBe('andar')
     expect(mov.pos.z).toBeLessThan(0)
     expect(Math.abs(mov.angulo)).toBeCloseTo(Math.PI)
     avancar(30, { x: 1, z: 1, correr: true })
-    expect(mov.velocidade).toBeCloseTo(3.2)
+    expect(mov.velocidade).toBeCloseTo(A_PE.correr)
     expect(mov.estado).toBe('correr')
     avancar(1)
     expect(mov.velocidade).toBeGreaterThan(0)
@@ -194,7 +194,7 @@ describe('Movimento', () => {
     avancar(30, { z: 0.5 }, Math.PI / 2)
     expect(mov.pos.x).toBeLessThan(0)
     expect(mov.pos.z).toBeCloseTo(0)
-    expect(mov.velocidade).toBeCloseTo(0.65)
+    expect(mov.velocidade).toBeCloseTo(mov.andar / 2)
     avancar(30, { x: 1 }, Math.PI / 2)
     expect(mov.pos.z).toBeLessThan(0)
   })
@@ -276,7 +276,7 @@ describe('Movimento', () => {
     expect(mov.derrapa).toBe(true)
     expect(mov.acelera).toBeLessThan(0)
     avancar(15)
-    expect((mov.pos.x - x) / correr).toBeCloseTo(0.085, 2)
+    expect((mov.pos.x - x) / correr).toBeCloseTo(0.055, 2)
     expect(mov.derrapa).toBe(false)
     expect(mov.velocidade).toBe(0)
     const parado = { ...mov.pos }

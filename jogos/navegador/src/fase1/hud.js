@@ -30,12 +30,12 @@ function dica(j,id,d) {
   if (j.terminada || j.modo==='escalar') return ''
   if (j.modo==='planar') return 'WASD  Guiar a asa     ·     Espaço  Fechar'
   if (j.modo==='agua') return 'Espaço  Pular para uma pedra'
-  if (!m.noChao) return 'Espaço  Abrir a asa'
+  if (!m.noChao) return m.podePlanar ? 'Espaço  Abrir a asa' : ''
   if (id==='raposa') return j.parado>.1 ? 'Espere só mais um pouquinho…' :
     Math.hypot(m.pos.x-ALDEIA.x,m.pos.z-ALDEIA.z)<10 ? 'Solte as teclas de andar' : 'WASD  Andar     ·     Shift  Correr'
   if (id==='pedras' && d<7) return 'Espaço  Pular de pedra em pedra'
   if (id==='raizes' && Math.hypot(m.pos.x-RAIZES.x,m.pos.z-RAIZES.z)<6) return 'Ande contra as raízes para subir'
-  if (Math.hypot(m.pos.x-MIRANTE.x,m.pos.z-MIRANTE.z)<4) return 'Espaço  Saltar     ·     No ar, aperte de novo'
+  if (Math.hypot(m.pos.x-MIRANTE.x,m.pos.z-MIRANTE.z)<4) return 'Corra e salte da borda'
   return ''
 }
 

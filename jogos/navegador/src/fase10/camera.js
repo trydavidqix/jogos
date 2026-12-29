@@ -1,3 +1,4 @@
+import { orbitar } from '../sistemas/comando.js'
 import * as T from 'three'
 import {curso,nivel,leito,mergulho,faixa,limitar} from './plano.js'
 export function posicao(j){
@@ -47,6 +48,7 @@ export function criarCamera(){
       if(modo==='fim'){a.set(.12,1.98,-54.8);o.set(1.42,2.24,-47.98)}
       const k=corte||modo==='fim'?1:1-Math.exp(-dt*9)
       anterior=modo
+      orbitar(o,a,p,j,modo)
       cam.position.lerp(o,k);olha.lerp(a,k)
       cam.fov+=(fov-cam.fov)*k
       cam.updateProjectionMatrix();cam.lookAt(olha);cam.rotateZ(bank);cam.updateMatrixWorld()

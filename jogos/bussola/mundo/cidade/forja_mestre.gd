@@ -1,6 +1,7 @@
 class_name ForjaMestre
 extends Node3D
 ## Interior da ferraria da cidade: porta a +Z, fornalha ao fundo, e um caminho de caixotes e vigas ate a janela alta.
+const Objetos := preload("res://mundo/kit/objetos.gd")
 const Ferros := preload("ferros_cidade.gd")
 const L := 5.0          ## meia largura
 const F := 4.2          ## meio fundo
@@ -52,13 +53,20 @@ func _parede(p: Vector3, giro: float, larg: float, vaos: Array) -> void:
 	o.caixa(Vector3(0, H - .1, .07), Vector3(larg, .22, .2), o.ESC, .02); o.volta()
 
 
+## Fecha o vão entre o contrapiso e a base das paredes, por onde o céu aparecia nas juntas das lajes.
+func _soleira() -> void:
+	for s: float in [-1.0, 1.0]:
+		o.caixa(Vector3(0, -.09, s * (F + .15)), Vector3(L * 2 + .56, .22, .26), "4a3a34")
+		o.caixa(Vector3(s * (L + .15), -.09, 0), Vector3(.26, .22, F * 2 + .56), "4a3a34")
+
+
 func _casa() -> void:
 	o.camada = 8
 	for i in 13:  # lajes
 		var x := -L
 		while x < L - .02:
 			var w := minf(o.rng.randf_range(.55, 1.05), L - x); o.caixa(Vector3(x + w * .5, -.06, -F + (i + .5) * F * 2 / 13), Vector3(w - .02, .12, F * 2 / 13 - .02), o.sorte(PEDRA), .016); x += w
-	o.camada = -1; o.caixa(Vector3(0, -.14, 0), Vector3(L * 2, .1, F * 2), "4a3a34"); _bloco(Vector3(0, -.25, 0), Vector3(L * 2 + 1, .5, F * 2 + 1))
+	o.camada = -1; o.caixa(Vector3(0, -.14, 0), Vector3(L * 2, .1, F * 2), "4a3a34"); _soleira(); _bloco(Vector3(0, -.25, 0), Vector3(L * 2 + 1, .5, F * 2 + 1))
 	# frente: porta e duas janelas, a de baixo para a rua e a alta por onde o mico espreita
 	_parede(Vector3(0, 0, F), PI, L * 2, [[-2.15, -.45, 0.0, 2.45], [2.35, 3.65, 1.1, 2.3], [1.45, 2.55, 3.4, 4.5]])
 	_parede(Vector3(0, 0, -F), 0.0, L * 2, []); _parede(Vector3(-L, 0, 0), PI * .5, F * 2, []); _parede(Vector3(L, 0, 0), -PI * .5, F * 2, [])
@@ -92,29 +100,57 @@ func _vigas() -> void:
 	for x: float in [.9, -3.9]: o.caixa(Vector3(x, (VIGA_Y + CUME) * .5 - .3, -.55), Vector3(.16, CUME - VIGA_Y - .9, .16), o.ESC, .012)
 	for i in 4: o.corrente(Vector3(-.4 + i * .42, VIGA_Y - .26, -.55), 4 + (i * 3) % 5, .07)
 	for i in 3: o.argola(Vector3(2.0 + i * .5, VIGA_Y - .5, 2.35), .16 + .03 * i, .022, "b87a3c")
-	for q: Array in CAIXOTES: _caixote(q[0], q[1]); _bloco(q[0], q[1])
+	# O topo das três pilhas coincide com os marcadores de salto do mico.
+	for i in CAIXOTES.size():
+		var c: Vector3 = CAIXOTES[i][0]
+		var total: Vector3 = CAIXOTES[i][1]
+		var h := total.y / (i + 1)
+		for j in i + 1:
+			Objetos.peca(self, "caixote", Vector3(c.x, j * h, c.z), h, PI * (j % 2))
+		var tam := Objetos.malha("caixote").get_aabb().size * Objetos.escala("caixote", h)
+		_bloco(c, Vector3(tam.x, total.y, tam.z))
 	o.juntar(self, "Vigas")
 
 
-func _caixote(c: Vector3, t: Vector3) -> void:
-	var n := maxi(2, roundi(t.y / .3)); o.caixa(c, t - Vector3.ONE * .06, "4c2f20")
-	for i in n:
-		var y := c.y - t.y * .5 + t.y * (i + .5) / n; var h := t.y / n - .02; var cor: Variant = o.sorte(["b07a45", "a06c3a", "bd8750"])
-		for s: float in [-1.0, 1.0]: o.caixa(Vector3(c.x, y, c.z + s * (t.z * .5 - .02)), Vector3(t.x, h, .04), cor, .008); o.caixa(Vector3(c.x + s * (t.x * .5 - .02), y, c.z), Vector3(.04, h, t.z - .08), cor, .008)
-	for i in 4: o.caixa(Vector3(c.x, c.y + t.y * .5 - .02, c.z - t.z * .5 + t.z * (i + .5) / 4), Vector3(t.x, .04, t.z / 4 - .012), o.sorte(["c08a52", "b57e48"]), .008)
-	for a: float in [-1.0, 1.0]: for b: float in [-1.0, 1.0]: o.caixa(Vector3(c.x + a * (t.x * .5 - .04), c.y - .02, c.z + b * (t.z * .5 - .04)), Vector3(.1, t.y - .06, .1), o.P, .01)
+## Assenta cada utensílio pelo ponto mais baixo depois de deitá-lo.
+func _assentar(inicio: int, tampo: float) -> void:
+	var pontos: PackedVector3Array = o.v
+	var baixo := INF
+	for i in range(inicio, pontos.size()):
+		baixo = minf(baixo, pontos[i].y)
+	for i in range(inicio, pontos.size()):
+		pontos[i].y += tampo - baixo
+
+
+func _bancada() -> void:
+	const ALTURA := .75
+	Objetos.solido(self, "bancada", Vector3(2.7, 0, -3.08), ALTURA)
+	# Plano das tábuas, 10,66 mm abaixo dos rebites no modelo de origem.
+	var tampo := .88399 * Objetos.escala("bancada", ALTURA)
+	var inicio: int = o.v.size()
+	o.tenaz(Vector3(2.24, 0, -2.92), 1.70, true)
+	_assentar(inicio, tampo)
+	inicio = o.v.size()
+	o.martelo(Vector3(3.39, 0, -2.99), -1.32, .75, true)
+	_assentar(inicio, tampo)
+	o.vaso(Vector3(3.36, tampo, -3.24), .4)
+	inicio = o.v.size()
+	o.local(Vector3(2.4, 0, -3.28), Basis(Vector3.BACK, -.038) * Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, -PI * .5))
+	o.lamina(Vector3.ZERO, .08)
+	o.volta()
+	_assentar(inicio, tampo)
 
 
 func _oficio() -> void:
 	var forja: Object = load("res://mundo/vila/forja.gd").new(); forja.local(Vector3.ZERO); forja.fornalha(self); _bloco(Vector3(-2.82, 1.4, -2.9), Vector3(2.7, 2.8, 2.2))
-	o.bigorna(Vector3(-.95, 0, -.55)); _bloco(Vector3(-1.05, .56, -.55), Vector3(1.1, 1.12, .8)); o.fole(); _bloco(Vector3(-.6, .9, -2.6), Vector3(1.3, 1.8, 1.0))
-	# bancada do aprendiz
-	for j in 6: o.caixa(Vector3(2.75, .92, -3.55 + j * .2), Vector3(3.1, .09, .195), o.sorte(TABUA), .012)
-	for x: float in [1.35, 4.15]: for z: float in [-3.5, -2.6]: o.caixa(Vector3(x, .44, z), Vector3(.14, .88, .14), o.ESC, .012)
-	o.caixa(Vector3(2.75, .3, -3.05), Vector3(2.8, .07, .9), o.MEL, .01); _bloco(Vector3(2.75, .48, -3.05), Vector3(3.1, .96, 1.15))
-	o.tenaz(Vector3(1.7, 1.0, -2.95), 1.9, true); o.martelo(Vector3(2.3, 1.02, -2.75), .4, .9, true); o.vaso(Vector3(3.9, .97, -3.3), .5)
-	o.local(Vector3(3.2, 1.0, -2.95), Basis(Vector3.RIGHT, -PI * .5)); o.lamina(Vector3.ZERO, .08); o.volta()
-	for i in 4: o.barril(Vector3(-4.3 + (i % 2) * .15, 0, .6 + i * .82), .78 + .07 * (i % 3)); _bloco(Vector3(-4.3, .5, .6 + i * .82), Vector3(.85, 1.0, .8))
+	Objetos.solido(self, "bigorna", Vector3(-.95, 0, -.55), .71, -.133)
+	o.fole()
+	_bloco(Vector3(-.6, .9, -2.6), Vector3(1.3, 1.8, 1.0))
+	_bancada()
+	Objetos.solido(self, "rebolo", Vector3(4.11, 0, -3.04), .88, -.16)
+	for i in 4:
+		var pos := Vector3(-4.3 + (i % 2) * .15, 0, .6 + i * .82)
+		Objetos.solido(self, "barril", pos, .66 + .04 * (i % 3), .61 * i)
 	# painel de ferramentas ao fundo
 	for h: float in [1.75, 2.45]: o.caixa(Vector3(2.75, h, -F + .1), Vector3(3.2, .13, .1), o.ESC, .015)
 	for i in 8:

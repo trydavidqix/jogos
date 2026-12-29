@@ -66,10 +66,13 @@ func comecar() -> void:
 func _ilha(p: Vector3) -> Vector3: return ilha.global_transform * p
 
 
+var _suporte_lanterna: Node3D
+
 func _acende() -> void:
 	lanterna = load("res://navegar/lanterna.gd").new(); lanterna.alcance_luz = 7.5; add_child(lanterna)
 	if lanterna._suporte_mesh: lanterna._suporte_mesh.hide()
-	_braco = PoseAlvo.new(); _braco.alvo = SOB; _braco.peso = .85; _corpo(vila.menino).esqueleto.add_child(_braco)
+	_suporte_lanterna = OssosBussola.suporte(_corpo(vila.menino).esqueleto,"D")
+	_braco = PoseAlvo.new(); _braco.alvo = SOB; _braco.objeto = "lanterna"; _braco.peso = .85; _corpo(vila.menino).esqueleto.add_child(_braco)
 
 
 func _corpo(q: Node) -> ModeloPersonagem: return q.find_children("*", "ModeloPersonagem", true, false)[0]
@@ -78,8 +81,9 @@ func _corpo(q: Node) -> ModeloPersonagem: return q.find_children("*", "ModeloPer
 func _process(_dt: float) -> void:
 	if _luz: _luz.visible = _plano.current and modo in ["navio", "sobe"]
 	if lanterna == null: return
-	var e := _corpo(vila.menino).esqueleto; var i := e.find_bone(&"dedosD")
-	if i >= 0: lanterna.global_position = (e.global_transform * e.get_bone_global_pose(i)).origin
+	if is_instance_valid(_suporte_lanterna) and _braco.peso>0.:
+		lanterna.global_position = _suporte_lanterna.global_position - Vector3.UP*.004
+		lanterna.global_basis = _corpo(vila.menino).esqueleto.global_basis.orthonormalized()
 	lanterna.visible = vila.menino.visible and modo != "fim"
 
 
@@ -96,7 +100,7 @@ func objetivo() -> void:
 		"navio": tela.objetivo("Investigue o barco quebrado: %d de 3" % vistas.size())
 		"rasto": tela.objetivo("Siga o rastro até o farol")
 		"torre": tela.objetivo("Procure pistas no farol")
-		"sobe": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba até o brilho, lá no alto")
+		"sobe": tela.objetivo("Aperte %s para ser o Caju" % troca if dupla.atual() == &"menino" else "Suba até o brilho, lá no alto")
 		"sai": tela.objetivo("Volte para fora")
 		"barco": tela.objetivo("Volte para o barco do vovô")
 		_: tela.objetivo("")
@@ -170,7 +174,7 @@ func _investiga(c: String) -> void:
 		"brasao":
 			_mostra(m + Vector3(-1.1, .7, 3.0), m); await _fala("Você", "Este desenho... É o brasão do livro!", 3.0); await _fala("Mico", "Então eles passaram por aqui.", 2.6)
 		"manchas":
-			_mostra(m + Vector3(.7, 1.5, -.9), m); await _fala("Mico", "Isso é... sangue?", 2.4); await _fala("Você", "Não dá para saber de quem é.", 2.8)
+			_mostra(m + Vector3(.7, 1.5, -.9), m); await _fala("Mico", "Isso é... óleo de lanterna?", 2.6); await _fala("Você", "Derrubaram uma lanterna. Teve briga aqui!", 2.8)
 		"arca":
 			_mostra(m + Vector3(-.3, .95, 1.05), m + Vector3(0, -.1, 0)); await _fala("Você", "Espadas... e um machado de ferreiro.", 2.8)
 			var marca := navio.get_node("MarcaDoPai") as Node3D; _mostra(marca.global_position + Vector3(-.03, .28, .17), marca.global_position, 1.1, 34.0)
@@ -223,7 +227,7 @@ func _pega() -> void:
 	_poe(vila.menino, torre.global_position + Vector3(.4, .05, 1.9), 0.0); _poe(vila.mico, torre.global_position + Vector3(1.15, .05, 2.05), -.4); vila.mico.set_physics_process(false); vila.menino.set_physics_process(false)
 	var peito: Vector3 = vila.menino.global_position + Vector3(0, .98, 0)
 	medalhao = pecas.medalhao(); add_child(medalhao); medalhao.scale = Vector3.ONE * .085; medalhao.global_position = peito + Vector3(.02, -.13, .34); medalhao.rotation = Vector3(-.5, .1, 0)
-	var maos := PoseAlvo.new(); maos.alvo = {&"bracoE": Vector3(.25, -.6, .75), &"antebracoE": Vector3(-.35, .45, .8), &"bracoD": Vector3(-.25, -.6, .75), &"antebracoD": Vector3(.35, .45, .8)}; maos.peso = 1.0; maos.cabeca = Vector3(.3, 0, 0); _corpo(vila.menino).esqueleto.add_child(maos); _braco.peso = 0.0; lanterna.top_level = true
+	var maos := PoseAlvo.new(); maos.alvo = {&"bracoE": Vector3(.25, -.6, .75), &"antebracoE": Vector3(-.35, .45, .8), &"bracoD": Vector3(-.25, -.6, .75), &"antebracoD": Vector3(.35, .45, .8)}; maos.peso = 1.0; maos.segurar(medalhao,.085); maos.cabeca = Vector3(.3, 0, 0); _corpo(vila.menino).esqueleto.add_child(maos); _braco.peso = 0.0; lanterna.top_level = true
 	var luz := OmniLight3D.new(); luz.light_color = Color("ffd58a"); luz.light_energy = .7; luz.omni_range = 2.4; medalhao.add_child(luz); luz.position = Vector3(0, 4, 9)
 	_mostra(peito + Vector3(.75, .35, 1.75), peito + Vector3(.12, .12, .1), 0.0, 40.0); tela.escurece(0.0, .7)
 	await _fala("Você", "Um medalhão... Tem bichos desenhados.", 3.0); _mostra(peito + Vector3(.12, .34, 1.0), peito + Vector3(.02, -.03, .3), 1.4, 28.0); await get_tree().create_timer(1.8).timeout
@@ -252,7 +256,7 @@ func _dorme() -> void:
 		q.global_transform = b.global_transform * Transform3D(Basis(Vector3.UP, 0) * Basis(Vector3.RIGHT, PI * .5), Vector3(.24, .8, .16) if eu else Vector3(-.33, .8, .78)); eu = false; q.reset_physics_interpolation()
 	var cama := pecas.cama(); b.add_child(cama); cama.position = Vector3(0, .72, .9); lanterna.hide(); mar.rumo.lanterna.show()
 	_mostra(b.global_transform * Vector3(-1.55, 1.95, 2.45), b.global_transform * Vector3(.0, .82, 1.0), 0.0, 46.0); tela.escurece(0.0, 1.6)
-	await get_tree().create_timer(2.6).timeout; await _fala("Você", "Boa noite, mico.", 2.4); await _fala("Mico", "Boa noite. A gente vai achar ele.", 3.0)
+	await get_tree().create_timer(2.6).timeout; await _fala("Você", "Boa noite, Caju.", 2.4); await _fala("Mico", "Boa noite. A gente vai achar ele.", 3.0)
 	for q: CharacterBody3D in [vila.menino, vila.mico]: if _corpo(q).cara: _corpo(q).cara.expressao(&"piscar", .5)
 	await get_tree().create_timer(1.6).timeout
 	_mostra(b.global_transform * Vector3(-3.5, 3.4, -10.5), _ilha(Obra.TORRE_POS + Vector3(2, 6, 2)), 5.0, 58.0); await get_tree().create_timer(5.4).timeout

@@ -1,4 +1,5 @@
 import { pedirSom } from '../sistemas/contexto-som.js'
+import { ouvir } from '../trilha/trilha.js'
 import { criarMistura } from '../sistemas/mistura.js'
 const efeitos={
   nectar:'lanterna',correio:'../acoes/vehicle-start',corda:'roda-corrente',poca:'poca',carga:'madeira',recolher:'rolha',
@@ -32,6 +33,7 @@ export function criarSons(){
     else ctx?.resume()
   })
   return {atualizar(j,dt,viagem,congelado=false){
+    ouvir(j,congelado)
     if(!mix)return
     const p=viagem.p
     const teto=p.limite||p.calmo?-14:0

@@ -60,6 +60,9 @@ func face(pts:Array,c:Variant,guia:=O) -> void:
 		var q:=ponto/metade
 		bordas.append(Vector2(q.z,q.y) if lado==0 else (Vector2(q.x,q.z) if lado==1 else Vector2(q.x,q.y)))
 
+func _e_pedra(c:Variant) -> bool:
+	return (camada==1 or camada==8 or (c is String and tipo(c)==1)) and camada!=0
+
 func caixa(p:Vector3,t:Vector3,c:Variant,h:=0.0) -> void:
 	metade=(t*.5).max(Vector3.ONE*.0001)
 	var sentido:Vector3=origem.basis[t.abs().max_axis_index()]

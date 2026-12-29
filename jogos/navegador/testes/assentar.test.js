@@ -59,3 +59,20 @@ describe('último passo', () => {
     const b = boneco(), a = criarAssentar(b.modelo); a.comecar(); expect(a.ativo).toBe(false)
   })
 })
+
+it('a ponta no chão fica no mesmo ponto ao avançar e se solta no salto', () => {
+  const b = boneco()
+  for (const l of ['E','D']) {
+    const ponta = new THREE.Bone()
+    ponta.name = 'ponta'+l
+    b.osso('pe'+l).add(ponta)
+  }
+  const a = criarAssentar(b.modelo), inicio = b.onde('pontaE')
+  a.apoiar(1/60,true,1)
+  b.modelo.position.z += .035
+  a.apoiar(1/60,true,1)
+  expect(b.onde('pontaE').distanceTo(inicio)).toBeLessThan(.01)
+  a.repor()
+  a.apoiar(1/60,false,1)
+  expect(b.onde('pontaE').z-inicio.z).toBeCloseTo(.035)
+})

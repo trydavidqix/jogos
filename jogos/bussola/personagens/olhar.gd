@@ -234,7 +234,7 @@ func _vincular_piscar(esqueleto: Skeleton3D) -> void:
 
 func _encontrar_osso(esqueleto: Skeleton3D, nome: StringName, alternativas: Array) -> int:
 	if nome != &"":
-		var idx: int = esqueleto.find_bone(String(nome))
+		var idx: int = OssosBussola.id(esqueleto,nome)
 		if idx != -1:
 			return idx
 	var alvo_min: String = String(nome).to_lower()

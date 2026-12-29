@@ -8,7 +8,7 @@ const fixar = (a,b) => Math.min(b,Math.max(0,a))
 
 class Caminhada extends Movimento {
   constructor(j) {
-    super({raio:60, andar:1.9, correr:4.65, altura:1.17})
+    super({raio:60, altura:1.17}); this.limiteAereo=4.65
     this.j = j
     this.piso = piso
     this.colocar(INICIO)

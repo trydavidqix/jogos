@@ -21,13 +21,15 @@ func _ready() -> void:
 		var malha := n as MeshInstance3D
 		var base := malha.get_active_material(0) as BaseMaterial3D
 		var novo := ShaderMaterial.new()
-		var pintado:=malha.find_blend_shape_by_name(&"piscar")>=0 or malha.find_blend_shape_by_name(&"dobra_canelaE")>=0
+		var pintado:=OssosBussola.ual(esqueleto) or malha.find_blend_shape_by_name(&"piscar")>=0 or malha.find_blend_shape_by_name(&"dobra_canelaE")>=0
 		novo.shader = preload("res://personagens/pintura.gdshader") if pintado else SOMBREADO
 		novo.set_shader_parameter(&"mapa", base.albedo_texture)
 		novo.set_shader_parameter(&"palpebra", cor_palpebra)
 		malha.material_override = novo
 		if material == null or not String(malha.name).begins_with("acessorio"):
 			material = novo  # so o corpo pisca
+		if malha.find_blend_shape_by_name(&"Flexao_E")>=0:
+			preload("res://personagens/flexao_ual.gd").ligar(esqueleto,malha)
 		if malha.find_blend_shape_by_name(&"dobra_canelaE")>=0:
 			var dobras:=preload("res://personagens/dobras.gd").new()
 			esqueleto.add_child(dobras)
@@ -43,7 +45,7 @@ func _ready() -> void:
 	for n: Node in m.find_children("*", "AnimationPlayer", true, false):
 		var ap := n as AnimationPlayer
 		for nome: StringName in ap.get_animation_list():
-			ap.get_animation(nome).loop_mode = Animation.LOOP_NONE if nome in [&"saltar", &"pousar", &"acordar", &"pegar", &"comer"] else Animation.LOOP_LINEAR
+			ap.get_animation(nome).loop_mode = Animation.LOOP_NONE if (OssosBussola.ual(esqueleto) and nome in [&"rolar",&"salto_duplo",&"transpor",&"sentar"]) or nome in [&"saltar", &"pousar", &"acordar", &"pegar", &"comer"] else Animation.LOOP_LINEAR
 
 
 func _process(delta: float) -> void:
@@ -52,3 +54,20 @@ func _process(delta: float) -> void:
 	if _falta < -0.16:
 		_falta = randf_range(1.6, 5.0) if randf() > 0.15 else 0.12
 	material.set_shader_parameter(&"piscar", clampf(1.3 - absf(_falta + 0.08) / 0.055, 0.0, 1.0) if _falta < 0.0 else 0.0)
+
+## Apoio da bandeja no espaço das palmas depois da pose e do ajuste dos pés.
+func levar_bandeja(objeto: Node3D) -> void:
+	var e := OssosBussola.id(esqueleto,"maoE")
+	var d := OssosBussola.id(esqueleto,"maoD")
+	var pe := OssosBussola.palma(esqueleto,"E",.172,.0225)
+	var pd := OssosBussola.palma(esqueleto,"D",.172,.0225)
+	var seguir := func():
+		var a := esqueleto.get_bone_global_pose(e)*pe
+		var b := esqueleto.get_bone_global_pose(d)*pd
+		objeto.global_position = esqueleto.to_global((a+b)*.5)
+	seguir.call()
+	esqueleto.skeleton_updated.connect(seguir)
+	var soltar := func():
+		if is_instance_valid(esqueleto) and esqueleto.skeleton_updated.is_connected(seguir):
+			esqueleto.skeleton_updated.disconnect(seguir)
+	objeto.tree_exiting.connect(soltar,CONNECT_ONE_SHOT)

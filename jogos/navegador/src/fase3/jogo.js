@@ -18,8 +18,8 @@ export function tecto(x, z) {
 }
 
 class Corpo extends Movimento {
-  constructor(jogo, { andar = 1.7, correr = 4.2, colisores = [] }) {
-    super({ andar, correr, raio: Infinity, altura: 1.05 }); this.jogo = jogo
+  constructor(jogo, { andar,correr, colisores = [] }) {
+    super({ andar, correr, raio: Infinity, altura: 1.05 }); this.limiteAereo=4.2; this.jogo = jogo
     this.volumes = [{ x: CONCHA.x, z: CONCHA.z, r: 1.5, y0: -20, y1: -13.1 }, ...colisores].map((c) => ({ y0: -Infinity, y1: Infinity, ...c, co: cos(c.rot ?? 0), se: sin(c.rot ?? 0), alcance: (c.r ?? hypot(c.hx, c.hz)) + RAIO }))
     this.colocar(INICIO)
   }

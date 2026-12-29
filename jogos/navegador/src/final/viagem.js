@@ -240,6 +240,10 @@ export function retomar(v,d){
   j.escorrega=j.aviso=j.eco=0;j.largar=false
   j.errada=null
   j.mov.colocar(d.pos)
+  // Reabrir a meio do salto põe o menino no chão. Reavisar a onda próxima.
+  if(j.modo==='cais')for(const o of j.ondas){
+    if(Math.abs(o.z-d.pos.z)<2.5){o.fase='aviso';o.t=0}
+  }
   // Recomeçar o puxão, nunca exigir que F continue pressionada depois de uma recarga.
   Object.assign(j.rede,{feitos:[...d.feitos],i,fase:'livre',t:0,puxao:0,pulso:0,janela:false})
   if(d.pendente){

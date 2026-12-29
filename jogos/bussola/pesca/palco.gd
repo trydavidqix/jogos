@@ -184,6 +184,7 @@ func atualizar(dt: float, l: Lance) -> void:
 	var apoio := origem + descanso
 	var altura := .324+.017*sin(tempo*2.6)+1.39*tras-.38*solavanco+.85*vigor
 	var arco := .075+.05*tras+.35*solavanco+1.50*vigor
+	menino.eixo_cana = Basis(Vector3.UP,-.092+.077*pouso)*Basis(Vector3.RIGHT,-lerpf(altura,.035,pouso))*Vector3.BACK
 	v.inclinar(base.lerp(apoio,pouso), lerpf(altura,.035,pouso),-.092+.077*pouso,lerpf(arco,.019,pouso))
 	if com_avo: vg.inclinar(avo.pega,.236+avo.puxar*.49-.37*exibir,.39+.64*exibir,.16+.15*avo.puxar)
 	if com_avo: vg.estender(agua(origem+Vector3(2.69,0,8.17)) + Vector3.UP*.05,0,.32)

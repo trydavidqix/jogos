@@ -294,7 +294,7 @@ class Pele:
 	var ossos := []
 	func _init(modelo: Node, s: Skeleton3D):
 		for mc: MeshInstance3D in modelo.find_children("*","MeshInstance3D",true,false):
-			if mc.find_blend_shape_by_name("dobra_canelaE")<0: continue
+			if mc.find_blend_shape_by_name("dobra_canelaE")<0 and (not OssosBussola.ual(s) or mc.find_blend_shape_by_name("piscar")>=0): continue
 			var dados := mc.mesh.surface_get_arrays(0)
 			var pos: PackedVector3Array = dados[0]
 			var pesos: PackedFloat32Array = dados[Mesh.ARRAY_WEIGHTS]
@@ -306,6 +306,13 @@ class Pele:
 				for raiz in ["mao","dedos","indicador","medio","anelar","minimo","polegar","bico","pe"]:
 					if nome.begins_with(raiz) and nome.right(1) in ["E","D"]:
 						k = (2 if raiz in ["pe","bico"] else 0) + int(nome.ends_with("D"))
+				if OssosBussola.ual(s):
+					for l in ["E","D"]:
+						for base in ["mao","pe","bico"]:
+							if nome==OssosBussola.nome(s,base+l): k=(0 if base=="mao" else 2)+int(l=="D")
+						for dedo in OssosBussola.DEDOS:
+							for falange in [1,2,3]:
+								if nome==OssosBussola.nome(s,dedo+str(falange)+l): k=int(l=="D")
 				grupos.append(k)
 				ossos.append([s.find_bone(nome),mc.skin.get_bind_pose(i)])
 			for v in pos.size():

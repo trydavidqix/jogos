@@ -84,6 +84,7 @@ func _initialize() -> void:
 			await espera(func() -> bool: return not n._falando, "conversa " + veio)
 	ver(visto[0] == 1, "achou a marca uma vez"); ver(not (n.navio.find_child("Armas", true, false) as Node3D).visible, "armas guardadas")
 	ver(n.modo == "rasto", "rasto a vista"); await vai(Vector3(sobe.x, sobe.y + .6, sobe.z + .8), "sai do navio", .9)
+	await vai(Vector3(sobe.x, sobe.y + .6, sobe.z + 2.0), "contorna a quina do casco", .5)
 	await vai(n._ilha(Vector3(1.0, 1.0, 10.0)), "volta pela praia"); var alt := ["09-caminho", "10-subida"]
 	for q: Vector3 in n.Obra.CAMINHO_PONTOS.slice(0, 7): await vai(n._ilha(q), "caminho %s" % q, .7); i += 1; if i in [3, 6]: await foto(alt[i / 3 - 1])
 	await vai(n._marca(n.ilha, "porta") + Vector3(0, -.6, -.9), "porta do farol", .8); ver(n.pista() == "porta", "convite da porta"); await foto("11-porta"); await toca(&"agir")

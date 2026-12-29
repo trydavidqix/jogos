@@ -61,7 +61,7 @@ func objetivo() -> void:
 	var troca := Entradas.rotulo("LB") if convite.meio == Entradas.rotulo("X") else "Q"
 	match modo:
 		"fala": tela.objetivo("Fale com o mestre ferreiro")
-		"sobe": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba pelos caixotes e vigas até a janela alta")
+		"sobe": tela.objetivo("Aperte %s para ser o Caju" % troca if dupla.atual() == &"menino" else "Suba pelos caixotes e vigas até a janela alta")
 		"sai": tela.objetivo("Saia da ferraria")
 		"cais": tela.objetivo("Desça até a ponta do cais")
 		_: tela.objetivo("")
@@ -104,9 +104,10 @@ func _pergunta() -> void:
 	_poe(vila.menino, _marca(forja, "menino")); _poe(vila.mico, _marca(forja, "mico")); _vira(vila.menino, mestre.global_position); _vira(vila.mico, mestre.global_position); mestre.de_pe(_marca(forja, "mestre"), _marca(forja, "menino")); mestre.solta(.1)
 	var s := forja.global_position; _mostra(s + Vector3(3.3, 1.75, .75), s + Vector3(.5, 1.15, .0), 0.0, 44.0); tela.escurece(0.0, .5)
 	await _fala("Você", "Bom dia, mestre! Procuro o meu pai.", 2.6); await _diz(mestre, "Mestre ferreiro", "Bom dia, rapaz. E quem é o seu pai?", 2.8)
-	var mao := PoseAlvo.new(); mao.alvo = MOSTRA; _corpo(vila.menino).esqueleto.add_child(mao); create_tween().tween_property(mao, "peso", 1.0, .5); await get_tree().create_timer(.4).timeout
-	_peca = _placa(); var e := _corpo(vila.menino).esqueleto; var b := BoneAttachment3D.new(); b.bone_name = &"dedosD"; e.add_child(b); await get_tree().process_frame; await get_tree().process_frame; add_child(_peca)
-	var onde := b.global_position; var frente: Vector3 = (mestre.global_position - vila.menino.global_position).normalized(); _peca.global_transform = Transform3D(Basis.looking_at(-frente, Vector3.UP), onde + Vector3.UP * .09 + frente * .02)
+	var mao := PoseAlvo.new(); mao.alvo = MOSTRA; mao.objeto = "placa"; _corpo(vila.menino).esqueleto.add_child(mao); create_tween().tween_property(mao, "peso", 1.0, .5); await get_tree().create_timer(.4).timeout
+	_peca = _placa(); var e := _corpo(vila.menino).esqueleto; var b := OssosBussola.suporte(e,"D"); await get_tree().process_frame; await get_tree().process_frame; add_child(_peca)
+	_peca.reparent(b,true)
+	var onde := b.global_position; var frente: Vector3 = (mestre.global_position - vila.menino.global_position).normalized(); encaixar_placa(_peca,b,frente)
 	_mostra(onde - frente * .5 + Vector3(.28, .28, 0) , onde + Vector3.UP * .08, 1.2, 40.0); _peca.global_basis = Basis.looking_at(frente, Vector3.UP); await _fala("Você", "Você conhece esta marca? É do meu pai.", 3.2); mostrou_marca.emit()
 	_peca.global_basis = Basis.looking_at(-frente, Vector3.UP); var m := mestre.global_position; _mostra(m + frente * -1.7 + Vector3(.55, 1.5, 0), m + Vector3.UP * 1.42, 1.0, 36.0)
 	if mestre.corpo.cara: mestre.corpo.cara.expressao(&"surpresa", .8)
@@ -117,6 +118,9 @@ func _pergunta() -> void:
 	await _fala("Você", "Eu converso com ele. Você sobe e olha.", 2.8); mao.queue_free(); b.queue_free()
 	vila.mico.set_physics_process(true); modo = "sobe"; _solta_camera(); _conversa(false)
 
+
+func encaixar_placa(placa: Node3D, apoio: Node3D, frente: Vector3) -> void:
+	placa.global_transform = Transform3D(Basis.looking_at(-frente,Vector3.UP),apoio.global_position+Vector3.UP*.062+frente*.011)
 
 func _placa() -> Node3D:
 	var n := Node3D.new(); pecas.caixa(Vector3.ZERO, Vector3(.15, .15, .022), "8b6a48", .012); pecas.juntar(n, "Tabua")
@@ -168,7 +172,7 @@ func _sai_da_ferraria() -> void:
 	await _diz(aprendiz, "Aprendiz", "Falavam da Ilha dos Sonhos. Talvez ele esteja lá.", 3.8); soube_do_pai.emit()
 	var p: Vector3 = vila.menino.global_position; _vira(vila.menino, vila.mico.global_position); var k: Vector3 = (vila.mico.global_position - p).normalized(); _mostra(p + k * 2.3 + Vector3.UP * 1.45, p + k * .2 + Vector3.UP * .9, .8, 42.0); var feliz := PoseAlvo.new(); feliz.alvo = VIVA; _corpo(vila.menino).esqueleto.add_child(feliz); create_tween().tween_property(feliz, "peso", 1.0, .35)
 	if _corpo(vila.menino).cara: _corpo(vila.menino).cara.expressao(&"alegre", 1.0)
-	await _fala("Você", "Mico! O papai está vivo!", 2.6); create_tween().tween_property(feliz, "peso", 0.0, .5); await _diz(aprendiz, "Aprendiz", "Eu não sei onde fica. Tomem cuidado!", 2.8); aprendiz.solta(); await _fala("Você", "Obrigado! De verdade!", 2.0); feliz.queue_free()
+	await _fala("Você", "Caju! O papai está vivo!", 2.6); create_tween().tween_property(feliz, "peso", 0.0, .5); await _diz(aprendiz, "Aprendiz", "Eu não sei onde fica. Tomem cuidado!", 2.8); aprendiz.solta(); await _fala("Você", "Obrigado! De verdade!", 2.0); feliz.queue_free()
 	await tela.escurece(1.0, .4).finished; aprendiz.hide(); vila.mico.set_physics_process(true); chegada._firme = vila.menino.global_position; vila.camera._guinada = 0.0; vila.camera.teletransportar(); _solta_camera(); dupla.set_physics_process(true); dupla.ativa = true; modo = "cais"; tela.escurece(0.0, .5); _conversa(false)
 
 

@@ -4,7 +4,7 @@ import {INICIO, ARENA, ARCO, limitar, distancia, aneis, faíscas, curso, nivel, 
 
 class Passos extends Movimento {
   constructor(){
-    super({raio:240,andar:2.35,correr:5.35,altura:1.29})
+    super({raio:240,altura:1.29}); this.limiteAereo=5.35
     this.colocar(INICIO)
   }
   colocar({x,z,y=0}){

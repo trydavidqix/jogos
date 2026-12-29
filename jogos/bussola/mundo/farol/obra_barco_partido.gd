@@ -373,7 +373,7 @@ func _construir_vela_rasgada(pai: Node3D) -> Vector3:
 	return pos_br
 
 func _construir_manchas(casco_pivo: Node3D) -> void:
-	# Duas manchas escuras secas pequenas e discretas sobre as tabuas do conves (8 mm acima para zero z-fighting).
+	# Duas manchas de oleo escuro pequenas e discretas sobre as tabuas do conves (8 mm acima para zero z-fighting).
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var manchas_def: Array = [
@@ -385,19 +385,35 @@ func _construir_manchas(casco_pivo: Node3D) -> void:
 		var rx: float = float(md[1])
 		var rz: float = float(md[2])
 		var fase: float = float(md[3])
-		var segs: int = 10
-		var borda: Array = []
-		for i: int in range(segs):
-			var a: float = TAU * float(i) / float(segs)
-			var k: float = 1.0 + 0.22 * sin(a * 3.0 + fase) + 0.14 * cos(a * 5.0 - fase)
-			borda.append(c + Vector3(cos(a) * rx * k, 0.0, sin(a) * rz * k))
-		for i: int in range(segs):
-			var j: int = (i + 1) % segs
-			_tri(st, c, borda[i] as Vector3, borda[j] as Vector3, Y, Y, Y, Y, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+		# Poca arredondada: miolo cheio e borda que some, com pingos em volta.
+		var pocas: Array = [[c, rx, rz]]
+		for g: int in range(4):
+			var ag: float = fase * 2.0 + float(g) * 1.7
+			var rg: float = 0.016 + 0.007 * float(g % 3)
+			pocas.append([c + Vector3(cos(ag) * (rx + 0.05 + 0.02 * float(g)), 0.0, sin(ag) * (rz + 0.05)), rg, rg])
+		for pc: Array in pocas:
+			var cp: Vector3 = pc[0] as Vector3
+			var aneis: Array = []
+			for q: float in [0.0, 0.80, 1.0]:
+				var anel: Array = []
+				for i: int in range(33):
+					var a: float = TAU * float(i % 32) / 32.0
+					var k: float = q * (1.0 + 0.10 * sin(a * 2.0 + fase) + 0.06 * cos(a * 3.0 - fase))
+					anel.append(cp + Vector3(cos(a) * float(pc[1]) * k, 0.0, sin(a) * float(pc[2]) * k))
+				aneis.append(anel)
+			for i: int in range(32):
+				for t: Array in [[0, i, 1, i, 1, i + 1], [1, i, 2, i, 2, i + 1], [1, i, 2, i + 1, 1, i + 1]]:
+					for v: int in range(3):
+						st.set_color(Color(1.0, 1.0, 1.0, 0.0 if int(t[v * 2]) == 2 else 0.88))
+						st.set_normal(Y)
+						st.add_vertex(aneis[int(t[v * 2])][int(t[v * 2 + 1])] as Vector3)
 	var mat_m := StandardMaterial3D.new()
-	mat_m.albedo_color = Color("2d1413")
-	mat_m.roughness = 0.96
-	mat_m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat_m.albedo_color = Color("23262a")
+	mat_m.vertex_color_use_as_albedo = true
+	mat_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat_m.roughness = 0.18
+	mat_m.metallic_specular = 0.7
 	var m := MeshInstance3D.new()
 	m.name = "Manchas"
 	m.mesh = st.commit()
