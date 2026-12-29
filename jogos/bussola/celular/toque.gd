@@ -5,6 +5,11 @@ const EntradasScript := preload("res://jogador/entradas.gd")
 const Avisos := preload("res://celular/avisos.gd")
 const RAIO := 92.0
 const ZONA := 0.16
+const FONTE_BOTAO := 17.0
+const FONTE_BOTAO_MIN := 13.0
+const ALVO_MIN := 44.0
+const FOLGA_TEXTO := 0.10
+const NOMES_CIRCULO := ["Pular", "Correr", "Agir", "Trocar"]
 
 var _entradas: Node
 var _raiz: Control
@@ -28,6 +33,8 @@ var _busca := 0.0
 
 func _ready() -> void:
 	layer = 30
+	# Depois de avisos.gd (80), para o nome caber no círculo sem voltar a 17.
+	process_priority = 100
 	EntradasScript.garantir_acoes()
 	_garantir_entradas()
 	_raiz = Control.new()
@@ -374,23 +381,125 @@ func _fonte(base: int) -> int:
 	return Avisos.tamanho_fonte(base, alvo)
 
 
-func _lado_botao() -> float:
+func _px_por_ponto() -> float:
 	var vista := _raiz.size
+	# Foto em SubViewport no tamanho do aparelho: 3 px/pt no iPhone largo, 2 no iPad.
+	if vista.x >= 2300.0 and vista.y >= 1000.0:
+		return 3.0 if vista.x / maxf(vista.y, 1.0) > 1.8 else 2.0
+	if vista.x >= 2400.0 or vista.y >= 1800.0:
+		return 3.0 if vista.x / maxf(vista.y, 1.0) > 1.8 else 2.0
+	# iPhone 1334x750: 2 px por ponto.
+	if vista.x >= 1300.0 and vista.x < 1600.0 and vista.y >= 700.0 and vista.y < 900.0:
+		return 2.0
 	var janela := Vector2(DisplayServer.window_get_size())
 	if janela.x < 200.0 or janela.y < 200.0:
 		janela = vista
-	var pontos := 52.0
-	var escala_tela := maxf(DisplayServer.screen_get_scale(), 1.0)
-	var vista_por_ponto := (vista.y / maxf(janela.y, 1.0)) * escala_tela
-	return maxf(88.0, pontos * vista_por_ponto)
+	var escala := maxf(DisplayServer.screen_get_scale(), 1.0)
+	return escala * (vista.y / maxf(janela.y, 1.0))
+
+
+func _fonte_px(pontos: float) -> int:
+	return maxi(1, int(round(pontos * _px_por_ponto())))
+
+
+func _rotulo_de(nome: String) -> Label:
+	return (_botoes[nome] as Panel).get_node_or_null("Rotulo") as Label
+
+
+func _largura_texto(rotulo: Label, fonte_px: int) -> float:
+	if rotulo == null:
+		return 0.0
+	var fonte: Font = rotulo.get_theme_font(&"font")
+	if fonte == null:
+		fonte = ThemeDB.fallback_font
+	if fonte == null:
+		return float(fonte_px) * float(rotulo.text.length()) * 0.6
+	return fonte.get_string_size(rotulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fonte_px).x
+
+
+func _lado_minimo_nome(nome: String, fonte_px: int) -> float:
+	var rotulo := _rotulo_de(nome)
+	var texto := _largura_texto(rotulo, fonte_px)
+	# 10% de folga de cada lado: o nome ocupa no máximo 80% da largura.
+	return texto / (1.0 - 2.0 * FOLGA_TEXTO)
+
+
+func _lado_botao() -> float:
+	return maxf(ALVO_MIN * _px_por_ponto(), 88.0)
+
+
+func _cabe_na_area(lado: float, folga: float, fonte_px: int) -> bool:
+	var m := _margens()
+	var vista := _raiz.size
+	if lado < ALVO_MIN * _px_por_ponto() - 0.5:
+		return false
+	if m.y + lado > vista.y - m.w + 0.5:
+		return false
+	var ordem := 0
+	for nome: String in NOMES_CIRCULO:
+		if (_botoes[nome] as Panel).visible:
+			ordem += 1
+	if ordem > 0:
+		var largura := float(ordem) * lado + float(maxi(ordem - 1, 0)) * folga
+		var livre := vista.x - m.x - m.z - (RAIO * 2.0 + 24.0)
+		if largura > livre + 0.5:
+			return false
+		if m.w + lado * 1.18 > vista.y - m.y + 0.5:
+			return false
+	if (_botoes["PularCena"] as Panel).visible:
+		var w := maxf(lado * 1.7, _lado_minimo_nome("PularCena", fonte_px))
+		if w > vista.x - m.x - m.z + 0.5:
+			return false
+	if (_botoes["Voltar"] as Panel).visible:
+		var wv := maxf(lado * 1.45, _lado_minimo_nome("Voltar", fonte_px))
+		if m.x + wv > vista.x - m.z + 0.5:
+			return false
+	if (_botoes["Caderno"] as Panel).visible:
+		var wc := maxf(lado * 1.55, _lado_minimo_nome("Caderno", fonte_px))
+		if wc > vista.x - m.x - m.z + 0.5:
+			return false
+	return true
+
+
+func _escolher_medidas() -> Vector3:
+	# x = lado do círculo, y = folga entre botões, z = tamanho da letra em px.
+	var px := _px_por_ponto()
+	var fonte_pt := FONTE_BOTAO
+	while fonte_pt >= FONTE_BOTAO_MIN - 0.01:
+		var fonte_px := _fonte_px(fonte_pt)
+		var lado := maxf(ALVO_MIN * px, 52.0 * px)
+		for nome: String in _botoes:
+			if not (_botoes[nome] as Panel).visible:
+				continue
+			var precisa := _lado_minimo_nome(nome, fonte_px)
+			if nome in NOMES_CIRCULO:
+				lado = maxf(lado, precisa)
+			else:
+				# Pílula: a altura acompanha o círculo; a largura cresce à parte.
+				lado = maxf(lado, ALVO_MIN * px)
+		var folga := maxf(10.0 * px, lado * 0.12)
+		if _cabe_na_area(lado, folga, fonte_px):
+			return Vector3(lado, folga, float(fonte_px))
+		fonte_pt -= 1.0
+	var fonte_px_min := _fonte_px(FONTE_BOTAO_MIN)
+	var lado_min := maxf(ALVO_MIN * px, 52.0 * px)
+	for nome2: String in _botoes:
+		if not (_botoes[nome2] as Panel).visible:
+			continue
+		if nome2 in NOMES_CIRCULO:
+			lado_min = maxf(lado_min, _lado_minimo_nome(nome2, fonte_px_min))
+	var folga_min := maxf(6.0 * px, 8.0)
+	return Vector3(lado_min, folga_min, float(fonte_px_min))
 
 
 func _posicionar() -> void:
 	if _raiz.size.x < 2.0:
 		return
 	var m := _margens()
-	var lado := _lado_botao()
-	var folga := 16.0
+	var medidas := _escolher_medidas()
+	var lado := medidas.x
+	var folga := medidas.y
+	var fonte_px := int(medidas.z)
 	var base := _raiz.size.y - m.w
 	var direita := _raiz.size.x - m.z
 	var ordem: Array[String] = []
@@ -411,18 +520,18 @@ func _posicionar() -> void:
 		x -= folga
 	if (_botoes["PularCena"] as Panel).visible:
 		var pular: Panel = _botoes["PularCena"]
-		pular.size = Vector2(lado * 1.7, lado)
+		(_botoes["PularCena"] as Panel).get_node("Rotulo").text = "Pular"
+		pular.size = Vector2(maxf(lado * 1.7, _lado_minimo_nome("PularCena", fonte_px)), lado)
 		pular.position = Vector2(direita - pular.size.x, base - lado)
 		_arredondar(pular, lado)
-		(_botoes["PularCena"] as Panel).get_node("Rotulo").text = "Pular"
 	if (_botoes["Voltar"] as Panel).visible:
 		var voltar: Panel = _botoes["Voltar"]
-		voltar.size = Vector2(lado * 1.45, lado)
+		voltar.size = Vector2(maxf(lado * 1.45, _lado_minimo_nome("Voltar", fonte_px)), lado)
 		voltar.position = Vector2(m.x, m.y)
 		_arredondar(voltar, lado)
 	if (_botoes["Caderno"] as Panel).visible:
 		var caderno: Panel = _botoes["Caderno"]
-		caderno.size = Vector2(lado * 1.55, lado)
+		caderno.size = Vector2(maxf(lado * 1.55, _lado_minimo_nome("Caderno", fonte_px)), lado)
 		caderno.position = Vector2(direita - caderno.size.x, m.y)
 		_arredondar(caderno, lado)
 	if _dica_pular.visible:
@@ -431,10 +540,11 @@ func _posicionar() -> void:
 		var largura := maxf(260.0, float(fonte) * 12.0)
 		_dica_pular.position = Vector2(_raiz.size.x - m.z - largura - 20.0, _raiz.size.y - m.w - lado - float(fonte) - 28.0)
 		_dica_pular.size = Vector2(largura, float(fonte) + 14.0)
-	for nome: String in _botoes:
-		var rotulo := (_botoes[nome] as Panel).get_node_or_null("Rotulo") as Label
+	for nome_fonte: String in _botoes:
+		var rotulo := _rotulo_de(nome_fonte)
 		if rotulo != null:
-			rotulo.add_theme_font_size_override(&"font_size", _fonte(22))
+			rotulo.add_theme_font_size_override(&"font_size", fonte_px)
+			rotulo.clip_text = false
 	_alavanca.queue_redraw()
 
 
