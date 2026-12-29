@@ -121,7 +121,7 @@ function lerGamepad(pad, ant, idx) {
 }
 
 function lerEntradas() {
-  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected !== false) : []
+  const pads = controlesDaDupla()
   const g0 = lerGamepad(pads[0], padAnt[0], 0)
   const g1 = lerGamepad(pads[1], padAnt[1], 1)
 
@@ -313,7 +313,9 @@ function ajustar() {
 addEventListener('resize', ajustar)
 ajustar()
 
+import { comando, controlesDaDupla } from '../sistemas/comando.js'
 function quadro(dt = 1 / 60) {
+  if (comando(dt, fase)) return
   const [e1, e2] = lerEntradas()
   const eventos = fase.passo(dt, e1, e2)
   tocarEventos(eventos)

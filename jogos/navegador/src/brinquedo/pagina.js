@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 import * as T from 'three'
 import { carregarHeroi, VISUAL } from '../heroi/heroi.js'
 import { carregarRaposa } from '../companheiro/raposa.js'
@@ -73,6 +74,7 @@ tela.addEventListener('pointerdown',e=>{ if(e.button===0 && !guia.tela) golpe=tr
 addEventListener('blur',()=>{golpe=repor=false})
 let anterior=m.angulo,previo=0,triangulos=0,chamadas=0
 function quadro(dt){
+  if (comando(dt, jogo, guia)) return
   dt=T.MathUtils.clamp(dt,0,.05)
   guia.tempo(dt)
   conforto()

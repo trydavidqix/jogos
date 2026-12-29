@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 import * as T from 'three'
 import {criarLuz} from './luz.js'
 import {carregarMateriais,uni} from '../fase1/materiais.js'
@@ -72,6 +73,7 @@ r0.passo=(dt,mov,oculto)=>{
 }
 let anterior=m.angulo,previo=0,triangulos=0,chamadas=0,segura=0,olhar=0,pescou=0,acena=0
 function quadro(dt,desenhar=true){
+  if (comando(dt, jogo, viagem)) return
   dt=P.limitar(dt,0,.05)
   viagem.tempo(dt);conforto()
   if(viagem.tela&&triangulos){sons.atualizar(jogo,dt,true);return}

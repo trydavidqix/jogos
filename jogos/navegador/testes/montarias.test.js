@@ -156,6 +156,7 @@ it('voo atravessa a fenda, retoma no ar e pousa sem desmontar no vazio', () => {
   ir(j, -30, -25)
   montar(j, 'pterano')
   ir(j, -33, -24, 2)
+  ir(j, -35, -17, 1) // contorna a araucária em (-33,18; -17,33)
   ir(j, -32, 13, 2)
   ir(j, -52, 9, 2)
   j.passo(dt, { saltar: true })
@@ -238,10 +239,11 @@ it('o menino não atravessa a lagoa ou o vão e não descola do relevo', () => {
   }
   expect(j.mov.pos.x).toBeLessThan(20)
   ir(j, -52, 6)
-  andar(j, 3, { z: 1, correr: true })
+  // A mesma distância até a fenda. Com mais tempo ele contorna a borda.
+  andar(j, 12.6 / j.mov.correr, { z: 1, correr: true })
   expect(j.mov.pos.z).toBeGreaterThan(-2)
   j.passo(dt, { saltar: true })
-  andar(j, 2, { z: 1, correr: true })
+  andar(j, 8.4 / j.mov.correr, { z: 1, correr: true })
   expect(j.mov.pos.y).toBeCloseTo(piso(j.mov.pos.x, j.mov.pos.z))
   expect(j.mov.pos.z).toBeGreaterThan(-2)
 })

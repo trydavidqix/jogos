@@ -6,7 +6,7 @@ const Y = new Vector3(0, 1, 0)
 const NEUTRO = {}
 const { clamp, degToRad } = MathUtils
 const respostaX = 1 - Math.exp(-12 * PASSO)
-const respostaZ = 1 - Math.exp(-15 * PASSO)
+const respostaZ = 1 - Math.exp(-11 * PASSO)
 
 // Rigidez em s⁻² e amortecimento em s⁻¹ para uma partícula de massa unitária.
 function parametros(graus, rigidez, amortecimento) {
@@ -206,14 +206,15 @@ export function criarMolas(modelo, { intensidade = 1 } = {}) {
     for (let i = 0; i < passos; i++) {
       // Diferença para a média exponencial = aceleração filtrada, sem dividir por dt.
       estado.velocidadeMedia += (velocidade - estado.velocidadeMedia) * respostaX
-      corpo.inclinaX = clamp((velocidade - estado.velocidadeMedia) * 0.1 * ganho, -0.12, 0.12)
+      const alvo = clamp((velocidade - estado.velocidadeMedia) * .075 * ganho, -.12, .12)
+      corpo.inclinaX += (alvo - corpo.inclinaX) * respostaZ
       corpo.inclinaZ += (curva - corpo.inclinaZ) * respostaZ
       if (estado.impacto > 0) {
         corpo.achata = Math.min(0, corpo.achata)
-        estado.impulso = -Math.min(3.5, estado.impacto * 0.8 * ganho)
+        estado.impulso = -Math.min(3.5, estado.impacto * 0.7 * ganho)
         estado.impacto = 0
       }
-      estado.impulso += ((estica - corpo.achata) * 484 - estado.impulso * 15) * PASSO
+      estado.impulso += ((estica - corpo.achata) * 360 - estado.impulso * 17) * PASSO
       corpo.achata = clamp(corpo.achata + estado.impulso * PASSO, -0.10, 0.08)
     }
     return corpo

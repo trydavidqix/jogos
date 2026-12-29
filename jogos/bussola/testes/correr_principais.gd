@@ -1,4 +1,5 @@
 extends SceneTree
+# So o mico. O menino tem esqueleto proprio desde 27/12 e e medido, com limites mais apertados, em correr_ual.gd.
 # Pontos locais solidários à sola, amostrados depois de todos os modificadores.
 const OSSOS="raiz quadril coluna peito ombroD bracoD antebracoD maoD dedosD anelar1D anelar2D indicador1D indicador2D medio1D medio2D minimo1D minimo2D polegar1D polegar2D ombroE bracoE antebracoE maoE dedosE anelar1E anelar2E indicador1E indicador2E medio1E medio2E minimo1E minimo2E polegar1E polegar2E pescoco cabeca coxaD canelaD peD bicoD coxaE canelaE peE bicoE"
 const CLIPES="acenar acordar andar boiar cair comer conversar correr costas dancar escalar levar nadar nao parado pegar planar pousar saltar sentado sentar sim trotar"
@@ -16,14 +17,15 @@ func _initialize():
 	iniciar.call_deferred()
 
 func iniciar():
-	for id in ["menino","mico"]:
+	for id in ["mico"]:
 		var corpo:=CharacterBody3D.new()
 		root.add_child(corpo)
 		var m:=ModeloPersonagem.new()
 		m.name="Corpo"
 		m.modelo=load("res://personagens/"+id+".glb")
 		corpo.add_child(m)
-		preload("res://testes/identidade.gd").new().avaliar(id,m,ver)
+		if FileAccess.file_exists(OS.get_environment("BUSSOLA_PROVA")+"/"+id+".bin"): preload("res://testes/identidade.gd").new().avaliar(id,m,ver)
+		else: print("NAO MEDIDO identidade do ",id,": falta a malha aprovada em BUSSOLA_PROVA")
 		var s:=m.esqueleto
 		for osso in OSSOS.split(" "): ver(s.find_bone(osso)>=0,osso)
 		if id=="mico":

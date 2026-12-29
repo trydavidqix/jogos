@@ -134,6 +134,10 @@ func _rodar() -> void:
 		var p: Vector3 = rota[idx_p] as Vector3
 		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 0.32, 0.0), p - Vector3(0.0, 0.45, 0.0), 1)
 		var res: Dictionary = espaco.intersect_ray(q)
+		if res.is_empty():  # na corda inteira o mico vai agarrado de lado, sem chao por baixo
+			var agarra := PhysicsShapeQueryParameters3D.new(); var bola := SphereShape3D.new(); bola.radius = 0.35
+			agarra.shape = bola; agarra.transform.origin = p; agarra.collision_mask = 1
+			if not espaco.intersect_shape(agarra, 1).is_empty(): res = {"position": p}
 		if res.is_empty():
 			_falhar("Apoio do mico sem colisao no passo %d em %s" % [idx_p, str(p)])
 			continue

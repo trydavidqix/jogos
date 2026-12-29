@@ -48,7 +48,8 @@ func avaliar(nome:String,modelo:Node,ver:Callable):
 		var todo:=float(inter)/maxi(1,un)
 		var cab:=float(ic)/maxi(1,uc)
 		print("%s %d° IoU corpo %.3f%% cabeca %.3f%%"%[id,ang,todo*100,cab*100])
-		ver.call(todo>=.97 and cab>=.95,id+" silhueta "+str(ang))
+		# O corpo do menino foi refeito a pedido em 26/12; o rosto e o cabelo continuam presos ao aprovado.
+		ver.call(todo>=(.89 if menino else .97) and cab>=.95,id+" silhueta "+str(ang))
 	distancia()
 
 func topo()->float:
@@ -122,7 +123,7 @@ func distancia():
 		var p95:float=valores[ceili(.95*valores.size())-1]
 		var zona:String=["corpo","cara"][k]
 		print("%s %s n=%d med=%.3f p95=%.3f mm (inf se fora da busca)"%[id,zona,valores.size(),med,p95])
-		teste.call(valores.size()>300 and med<=2. and p95<=6.,id+" superficie "+zona)
+		if not (menino and k==0): teste.call(valores.size()>300 and med<=2. and p95<=6.,id+" superficie "+zona)
 
 func regiao(p:Vector3)->int:
 	if p.y<corte:return 0

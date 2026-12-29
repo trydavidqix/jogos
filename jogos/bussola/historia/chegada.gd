@@ -44,7 +44,7 @@ func comecar() -> void:
 	mar.viu_a_luz.connect(func() -> void: viu_a_cidade.emit()); mar.chegou.connect(_atraca)
 	_dia_claro()
 	mar.retoma(PARTIDA, _la("atracar")); await get_tree().create_timer(.5).timeout; tela.escurece(0.0, 1.4)
-	await _fala("Mico", "E agora, para onde a gente vai?", 2.4); await _fala("Você", "A agulha do vovô ainda aponta para lá.", 2.8); await _fala("Mico", "Então vamos atrás do seu pai!", 2.4)
+	await _fala("Mico", "E agora, para onde a gente vai?", 2.4); await _fala("Você", "A agulha do papai ainda aponta para lá.", 2.8); await _fala("Mico", "Então vamos atrás do seu pai!", 2.4)
 	_falando = false; mar.rumo.dicas_ligadas = true; mar.objetivo()
 
 
@@ -77,12 +77,18 @@ func _pessoa(modelo: String, lugar: String) -> Morador:
 	var f: Array = GENTE[modelo]; var m := Morador.new(); m.name = "Pessoa_" + lugar; var forma := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = f[0]; c.height = f[1]; forma.shape = c; forma.position.y = f[1] * .5; m.add_child(forma)
 	preload("res://mundo/jogo.gd").veste(m, glb, f[2], .7, 1.85); var no := cidade.get_node(lugar) as Node3D
 	m.transform = Transform3D(Basis.IDENTITY, no.global_position + Vector3.UP * .06); add_child(m)
-	var e := _corpo(m).esqueleto; var perna: float = e.get_bone_global_rest(e.find_bone(&"coxaE")).origin.y / Animador.PERNA_MOLDE; var a: Node = m.get_node("Animador"); a.passada_andar = Animador.PASSOS[&"andar"] * perna; a.passada_correr = Animador.PASSOS[&"correr"] * perna
+	var e := _corpo(m).esqueleto; var perna: float = e.get_bone_global_rest(OssosBussola.id(e,&"coxaE")).origin.y / Animador.PERNA_MOLDE; var a: Node = m.get_node("Animador"); a.passada_andar = Animador.PASSOS[&"andar"] * perna; a.passada_correr = Animador.PASSOS[&"correr"] * perna
+	if OssosBussola.ual(e):
+		a.passada_andar = Animador.PASSOS_UAL[&"andar"]
+		a.passada_correr = Animador.PASSOS_UAL[&"correr"]
 	var olha := -no.global_basis.z; m.angulo_frente = atan2(-olha.x, -olha.z); m.corpo.rotation.y = m.angulo_frente; m.distancia_olhar = 3.4; m.distancia_acenar = 0.0; vila.camera.braco.add_excluded_object(m.get_rid()); return m
 
 
 func _senta(m: Morador) -> void:
-	var banco := pecas.caixote(Vector3(.62, .4, .5)); m.add_child(banco); banco.position = Vector3(0, .34, .12); m.set_physics_process(false); m.position.y -= .4; banco.rotation.y = m.angulo_frente
+	# A banqueta tem o mesmo topo do caixote anterior, incluindo as tábuas da tampa.
+	m.set_physics_process(false)
+	m.position.y -= .4
+	preload("res://mundo/kit/objetos.gd").peca(m, "banqueta", Vector3(0, .34, .12), .422, m.angulo_frente)
 	var p := PoseAlvo.new(); p.alvo = mar.SENTADO.merged({&"bracoE": Vector3(.2, -.75, .7), &"antebracoE": Vector3(-.25, -.05, 1), &"bracoD": Vector3(-.2, -.75, .7), &"antebracoD": Vector3(.25, -.05, 1)}, true); p.peso = 1.0; _corpo(m).esqueleto.add_child(p)
 
 

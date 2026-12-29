@@ -3,7 +3,7 @@ extends "res://mundo/vila/pintor.gd"
 const BRONZE := "c98a3a"
 const BRONZE_ESC := "7a4a22"
 const BRONZE_LUZ := "f0c068"
-const GOTA := "5a1f1c"
+const GOTA := "20252b"
 
 
 ## Marca pessoal do pai: martelo sobre uma onda. Deitada em XZ, um metro de lado.
@@ -56,7 +56,7 @@ func _bicho(i: int, c := BRONZE_LUZ) -> void:
 			face([Vector3(-.01, .08, .02), Vector3(-.05, .13, .02), Vector3(.05, .07, .02)], c, Z)
 
 
-## Gotas secas, discretas, de ponto em ponto. "chao" devolve a altura em cada sitio.
+## Gotas de oleo escuro, discretas, de ponto em ponto. "chao" devolve a altura em cada sitio.
 func rasto(pontos: Array, chao: Callable) -> Node3D:
 	var n := Node3D.new(); n.name = "Rasto"
 	for q in pontos.size() - 1:
@@ -65,9 +65,10 @@ func rasto(pontos: Array, chao: Callable) -> Node3D:
 			var m := a.lerp(b, (i + rng.randf_range(.1, .7)) / float(k)) + Vector2(rng.randf_range(-.22, .22), rng.randf_range(-.22, .22))
 			for g in rng.randi_range(1, 3):
 				var c := m + Vector2(rng.randf_range(-.16, .16), rng.randf_range(-.16, .16)) * g; var r := rng.randf_range(.03, .085); var borda := []
-				for j in 9: var t := TAU * j / 9; var p := c + Vector2(sin(t), cos(t)) * r * rng.randf_range(.75, 1.2); borda.append(Vector3(p.x, chao.call(p) + .022, p.y))
+				var giro := rng.randf() * TAU
+				for j in 18: var t := TAU * j / 18; var p := c + Vector2(sin(t), cos(t)) * r * (1.0 + .14 * sin(t * 2.0 + giro)); borda.append(Vector3(p.x, chao.call(p) + .022, p.y))
 				var meio := Vector3(c.x, chao.call(c) + .026, c.y)
-				for j in 9: face([meio, borda[j], borda[(j + 1) % 9]], GOTA, Y)
+				for j in 18: face([meio, borda[j], borda[(j + 1) % 18]], GOTA, Y)
 	juntar(n, "Peca", 0.0, false); return n
 
 

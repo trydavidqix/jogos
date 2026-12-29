@@ -100,6 +100,11 @@ func _segura_medalhao() -> void:
 
 ## O corpo olha para -Z; `onde` conta com +Z para a frente dele
 func _leva_medalhao(q: Node3D, onde: Vector3) -> void:
+	var postura: PoseAlvo = manha._poses[q]
+	if OssosBussola.ual(postura.get_skeleton()):
+		postura.segurar(medalhao,.068)
+		_luz.global_position = medalhao.global_position
+		return
 	medalhao.global_transform = q.global_transform * Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -.45).scaled(Vector3.ONE * .068), Vector3(-onde.x, onde.y, -onde.z)); _luz.global_position = medalhao.global_position
 
 
@@ -204,7 +209,7 @@ func _volta() -> void:
 	_falando = true; objetivo(); peixe.set_physics_process(false); modo = "sobe"; await _clarao().finished
 	peixe.hide(); recife.hide(); recife.process_mode = Node.PROCESS_MODE_DISABLED; _sol_de_cima(true); vila.exterior.show(); mar.farol.show(); barco.show(); vila.get_node("Mar").show(); vila.mico.show(); vila.menino.show(); camera.set_physics_process(false); _plano.environment = null
 	manha._poses[vila.menino].alvo = mar.SENTADO.merged(manha.TRABALHA, true); manha._poe(vila.menino, Vector3(-.12, .06, 1.02)); manha._poe(vila.mico, Vector3(-.1, .62, -.72), PI); manha._mostra(Vector3(-2.3, 1.75, -1.1), Vector3(-.1, .9, .35), 0.0, 44.0); _clarao(0.0, 1.0)
-	await _fala("Mico", "Você sumiu! E voltou todo molhado!", 2.8); await _fala("Você", "Mico, eu virei um peixe de verdade!", 2.8); await _fala("Mico", "E eu perdi isso?", 2.2); modo = "fim"; objetivo(); voltou.emit()
+	await _fala("Mico", "Você sumiu! E voltou todo molhado!", 2.8); await _fala("Você", "Caju, eu virei um peixe de verdade!", 2.8); await _fala("Mico", "E eu perdi isso?", 2.2); modo = "fim"; objetivo(); voltou.emit()
 
 
 ## --- brilho ---

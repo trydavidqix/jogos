@@ -1,3 +1,4 @@
+import { comando } from '../sistemas/comando.js'
 // Página da casa do Porto das Velas: luz, casa, itens, regras, herói e raposa num só ciclo.
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -151,6 +152,7 @@ const fazer = (n) => { gesto = n; resta = heroi.duracao(n); quieto = 0 }, sorrir
 const DICAS = { bau: 'Abrir o baú', bancada: 'Melhorar a arma', fogao: 'Cozinhar', cama: 'Dormir', agua: 'Pescar' }
 
 function quadro(dt, desenhar = true) {
+  if (comando(dt, jogo, passeio, paineis.aberto)) return
   dt = min(dt, .05); passeio.tempo(dt); conforto(); document.body.classList.toggle('com-ecra', !!paineis.aberto); document.body.classList.toggle('calmo', !!pref.calmo); if (passeio.tela && paineis.aberto) paineis.fechar()
   document.getElementById('hud').hidden = seta.hidden = !!passeio.tela; congelado = !!passeio.tela && triangulos > 0; if (congelado) { sons.congelar(passeio.som, passeio.tela === 'lago'); passeio.som = ''; return }
   tempo += dt; let e = entradas.ler(); if (paineis.aberto) e = nada; else if (ecra) { if (ecra === 'bau' && Object.values(mochila.bau).some((n) => n > 0)) jogo.guardou(); ecra = ''; largar(); tela.focus() } if (voltar) { e.voltar = true; voltar = false }

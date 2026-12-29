@@ -37,7 +37,9 @@ func altura(x:float,z:float) -> float:
 		return maxf(DEQUE, CAIS-(z-5)*.54/1.35)
 	if absf(x-2)<=1.4 and z>=5 and z<=9:
 		return CAIS-(z-5)*.54
-	if absf(x+12)<4.2 and z<=-13.6 and z>=-20: return ALTO+.36
+	if z<=-13.58 and z>=-20.20 and x>=-16.25 and x<=-7.70: return _piso_casa(x,z)
+	if z<=-13.48 and z>-13.58 and ((x>=-16.25 and x<=-11.55) or (x>=-9.15 and x<=-7.70)): return _piso_casa(x,z)
+	if x>=-11.40 and x<=-9.20 and z<=-13.20 and z>=-13.58: return ALTO+.36
 	if x>=-22 and x<=-5 and z<=-10 and z>=-24:
 		if absf(x-PORTA)<1.02 and z<=-12.8:
 			return ALTO+clampf((-z-12.8)*.45,0,.36)
@@ -47,6 +49,12 @@ func altura(x:float,z:float) -> float:
 	if x>=-18 and x<=18 and z>=-9 and z<=5:
 		return CAIS
 	return relevo(x,z)
+
+## Plinto, degrau do canto e o baixo junto a porta, na altura da malha.
+func _piso_casa(x:float,z:float) -> float:
+	if x<=-15.40 and z<=-13.70 and z>=-14.28: return 7.05
+	if absf(x+11.5)<.28 and absf(z+13.5)<.28: return 6.40
+	return ALTO+.36
 
 func _relevo() -> ImageTexture:
 	var im := Image.create(256,256,false,Image.FORMAT_RH)
@@ -65,6 +73,7 @@ func terreno() -> void:
 			var y := relevo(x,z)
 			a.append(y)
 			s.set_normal(Vector3(relevo(x-.5,z)-relevo(x+.5,z),1,relevo(x,z-.5)-relevo(x,z+.5)).normalized())
+			s.set_color(Color(1.-smoothstep(1.9,3.1,y+_r.get_noise_2d(x*9,z*9)*.8),0,0))
 			s.add_vertex(Vector3(x,y,z))
 	for j in 220:
 		for i in 220:
@@ -73,7 +82,7 @@ func terreno() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = s.commit()
 	m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.material_override = preload("pintor.gd").pintar(preload("restinga.gdshader"))
+	m.material_override = preload("pintor.gd").pintar(preload("res://mundo/aldeia/chao.gdshader"))
 	add_child(m)
 	var mapa := HeightMapShape3D.new()
 	mapa.map_width = 221
@@ -85,6 +94,29 @@ func terreno() -> void:
 	solido.add_child(f)
 
 var solido := StaticBody3D.new()
+
+## Um mapa so, para o piso seguir o plinto sem uma pilha de caixas.
+func _mapa_do_piso() -> void:
+	var passo := .25
+	var larg := 37
+	var fundo := 29
+	var mapa := HeightMapShape3D.new()
+	mapa.map_width = larg
+	mapa.map_depth = fundo
+	var dados := PackedFloat32Array()
+	dados.resize(larg*fundo)
+	var origem := Vector3(-11.975, 0, -16.84)
+	for j in fundo:
+		for i in larg:
+			var x := origem.x + (float(i) - float(larg-1)*.5) * passo
+			var z := origem.z + (float(j) - float(fundo-1)*.5) * passo
+			dados[j*larg+i] = _piso_casa(x, z)
+	mapa.map_data = dados
+	var f := CollisionShape3D.new()
+	f.shape = mapa
+	f.position = origem
+	f.scale = Vector3(passo, 1, passo)
+	solido.add_child(f)
 
 func caixa(p:Vector3,tam:Vector3) -> void:
 	var f := CollisionShape3D.new()
@@ -117,21 +149,23 @@ func bases() -> void:
 	caixa(Vector3(-13.5,ALTO-2.7,-17), Vector3(17,5.4,14))
 	rampa(-7,3.4,0,CAIS,-10,ALTO)
 	rampa(PORTA,2.04,-12.8,ALTO,-13.6,ALTO+.36)
-	caixa(Vector3(-12,ALTO+.18,-16.8),Vector3(8.4,.36,6.4))
+	_mapa_do_piso()
+	caixa(Vector3(-15.62,ALTO+1.6,-14.05),Vector3(1.05,3.2,.36))
 	rampa(2,2.8,5,CAIS,9,-.54)
 	rampa(-10,2.9,5,CAIS,6.35,DEQUE)
 	caixa(Vector3(-10,DEQUE-.14,12.975),Vector3(2.90,.28,13.25))
-	# Fachada da casa e corredor da porta (1,44 x 2,10).
-	for x in [-15.0,-7.95]: caixa(Vector3(x,ALTO+1.6,-16.9),Vector3(.24,3.2,6.2))
-	caixa(Vector3(-13.08,ALTO+1.6,-14),Vector3(3.82,3.2,.22))
-	caixa(Vector3(-8.84,ALTO+1.6,-14),Vector3(1.78,3.2,.22))
-	caixa(Vector3(-11.5,ALTO+1.6,-19.9),Vector3(7,3.2,.2))
+	# Fachada da casa e corredor da porta (1,44 x 2,10), no plano da malha visível.
+	caixa(Vector3(-15.02,ALTO+1.6,-16.96),Vector3(.24,3.2,6.28))
+	caixa(Vector3(-7.98,ALTO+1.6,-16.955),Vector3(.24,3.2,6.27))
+	caixa(Vector3(-13.155,ALTO+1.6,-13.93),Vector3(3.97,3.2,.22))
+	caixa(Vector3(-8.795,ALTO+1.6,-13.93),Vector3(1.87,3.2,.22))
+	caixa(Vector3(-11.5,ALTO+1.6,-20.09),Vector3(7.28,3.2,.22))
 	for z in [-13.9,-17,-19.7]: caixa(Vector3(-16,ALTO+1.7,z),Vector3(.3,3.4,.3))
 	caixa(Vector3(-11.5,ALTO+3.1,-16.9),Vector3(7.23,.27,6.1))
-	caixa(Vector3(PORTA,ALTO+2.72,-14),Vector3(1.47,.52,.21))
+	caixa(Vector3(PORTA,ALTO+2.72,-13.93),Vector3(1.47,.52,.21))
 	# A galeria da taverna e o vão central da forja são transitáveis.
-	for x in [-4.42,4.42]:
-		caixa(Vector3(x,CAIS+2.9,-3),Vector3(.25,5.8,6))
+	caixa(Vector3(-4.42,CAIS+2.9,-3),Vector3(.25,5.8,6))
+	caixa(Vector3(4.55,CAIS+2.9,-3),Vector3(.25,5.8,6))
 	for x in [-4.25,-1.92,1.92,4.25]: caixa(Vector3(x,CAIS+1.4,0),Vector3(.46,2.8,.46))
 	caixa(Vector3(0,CAIS+2.9,-5.95),Vector3(9,5.8,.2))
 	caixa(Vector3(0,CAIS+4.41,-3),Vector3(8.99,2.94,6))

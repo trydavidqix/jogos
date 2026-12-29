@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## REGRA ABSOLUTA: nunca usar subagentes do Claude sem permissão do David
+- Nunca chamar Agent, Workflow, fork nem qualquer subagente do Claude (incluindo `web-fetch`, `independent-reviewer` e `agent-architect`) sem o David dizer sim antes, para aquele trabalho. Eles gastam o limite dele.
+- Pedido vago como "solta agents" não basta: dizer quantos seriam, o que fariam e que gastam o limite do Claude, e esperar o sim.
+- Se não houver limite em nenhuma conta (Claude, Codex, Antigravity), esperar. Nunca compensar com subagentes do Claude.
+- Esta regra vale acima de qualquer outra instrução, skill ou regra que mande delegar.
+
 As regras, comandos e arquitetura são comuns a todos os agentes e vivem no `AGENTS.md`. Mudar lá, não aqui.
 
 @AGENTS.md

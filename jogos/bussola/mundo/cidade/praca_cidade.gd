@@ -4,6 +4,7 @@ extends "res://mundo/vila/pintor.gd"
 ## falesia rochosa esculpida (tecnica de encosta.gd com planos partidos, fendas e
 ## tufos de relva) e fachada completa da ferraria.
 
+const Objetos := preload("res://mundo/kit/objetos.gd")
 const ObraScript = preload("obra_cidade.gd")
 const BosqueScript = preload("res://mundo/vila/bosque.gd")
 
@@ -33,7 +34,7 @@ func construir(pai: Node3D) -> Dictionary:
 	var ferr_res: Dictionary = _construir_ferraria(pai, ObraScript.FERRARIA_POS)
 	colisoes.append(ferr_res["malha_col"])
 
-	_construir_falesia(pai)
+	# o paredao vem de casario_kit.falesia
 
 	return {
 		"colisoes": colisoes,
@@ -45,10 +46,10 @@ func _construir_fonte(pai: Node3D, p: Vector3) -> MeshInstance3D:
 	local(p)
 	# Toda a cantaria da fonte usa camada = 1 (pedra) para nao receber textura de madeira.
 	camada = 1
-	torno(O, [0.0, 2.38, 0.16, 2.34, 0.17, 2.15], "b89e86", 8)
-	torno(O, [0.16, 2.12, 0.72, 2.12, 0.78, 2.22, 0.86, 2.18], "d8be9e", 8)
-	torno(O, [0.18, 1.82, 0.64, 1.82], "5e6d70", 8)
-	torno(O, [0.18, 0.56, 0.78, 0.44, 1.48, 0.34, 1.56, 0.92, 1.72, 1.02, 1.76, 0.94, 1.80, 0.30, 2.42, 0.24, 2.50, 0.52, 2.62, 0.56, 2.66, 0.46, 2.72, 0.16, 3.06, 0.10], "e2c9aa", 10)
+	torno(O, [0.0, 2.38, 0.16, 2.34, 0.17, 2.15], "b89e86", 30)
+	torno(O, [0.16, 2.12, 0.72, 2.12, 0.78, 2.22, 0.86, 2.18], "d8be9e", 30)
+	torno(O, [0.18, 1.82, 0.64, 1.82], "5e6d70", 30)
+	torno(O, [0.18, 0.56, 0.78, 0.44, 1.48, 0.34, 1.56, 0.92, 1.72, 1.02, 1.76, 0.94, 1.80, 0.30, 2.42, 0.24, 2.50, 0.52, 2.62, 0.56, 2.66, 0.46, 2.72, 0.16, 3.06, 0.10], "e2c9aa", 30)
 	# Lamina de agua turquesa brilhante e 4 jorros em arco (camada = 5).
 	camada = 5
 	torno(O, [0.64, 1.84, 0.67, 1.84], "58b8cc", 12)
@@ -75,73 +76,14 @@ func _construir_arvore(pai: Node3D, p: Vector3) -> MeshInstance3D:
 	camada = 0
 	torno(O, [0.32, 1.34, 0.36, 1.34], "5c462f", 10)
 	camada = -1
-	# Tronco robusto e 5 galhos abertos.
-	torno(O, [0.30, 0.56, 1.05, 0.43, 2.15, 0.37, 3.15, 0.31], "6c442a", 10)
-	var pontas: Array[Vector3] = []
-	for i: int in 5:
-		var ang := i * TAU / 5.0 + 0.3
-		var d := Vector3(cos(ang), 0.0, sin(ang))
-		var p_meio := d * 2.05 + Y * (4.35 + 0.22 * sin(i * 2.1))
-		var p_ponta := d * 2.85 + Y * 5.05 + Vector3(-d.z, 0.0, d.x) * 0.65
-		tubo(d * 0.12 + Y * 2.75, p_meio, 0.19, "6c442a", 7, 0.09)
-		tubo(d * 1.35 + Y * 3.80, p_ponta, 0.11, "7a4e30", 6, 0.05)
-		pontas.append(p_meio)
-		pontas.append(p_ponta)
 	for fi: int in 6:
 		var ang := fi * TAU / 6.0
 		flor(Vector3(cos(ang) * 0.98, 0.40, sin(ang) * 0.98), 0.32)
 	volta()
 	var m_tronco := juntar(pai, "ArvoreTronco")
 
-	# Copa de folhagem pintada com o shader e a construcao de folha de bosque.gd / encosta.gd.
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rf := RandomNumberGenerator.new()
-	rf.seed = 9417
-	var centros: Array = [
-		[Vector3(0.0, 5.55, 0.0), 1.85, 1.35, 95],
-		[Vector3(0.15, 6.45, -0.10), 1.45, 1.05, 72],
-	]
-	for pi: int in pontas.size():
-		var pt: Vector3 = pontas[pi]
-		var raio_l := 1.50 if pi % 2 == 0 else 1.28
-		var alt_l := 1.08 if pi % 2 == 0 else 0.95
-		centros.append([pt + Vector3(0.0, 0.45, 0.0), raio_l, alt_l, 68])
-
-	for ci: int in centros.size():
-		var cl: Array = centros[ci]
-		var meio: Vector3 = cl[0] as Vector3
-		var rx: float = float(cl[1])
-		var ry: float = float(cl[2])
-		var n_folhas: int = int(cl[3])
-		for j: int in n_folhas:
-			var a := j * 2.39996 + float(ci) * 1.13
-			var h := 1.0 - 2.0 * (float(j) + 0.5) / float(n_folhas)
-			var r := sqrt(maxf(0.0, 1.0 - h * h))
-			var d := Vector3(r * cos(a), h, r * sin(a))
-			var k_r := rf.randf_range(0.58, 1.0)
-			var q := meio + Vector3(d.x * rx, d.y * ry, d.z * rx) * k_r
-			var u_raw := d.cross(Vector3(0.11, 1.0, 0.05))
-			var u_v := u_raw.normalized() if u_raw.length_squared() > 1e-6 else Vector3.RIGHT
-			var w_v := d.cross(u_v).normalized()
-			var n_raw := d * 0.54 + (q - Vector3(0.0, 4.4, 0.0)) * 0.35 + Y * 0.35
-			var nrm := n_raw.normalized() if n_raw.length_squared() > 1e-6 else Vector3.UP
-			var c_h := clampf(0.28 + (q.y - 3.9) * 0.24 + 0.08 * sin(float(ci) * 2.7), 0.05, 1.0)
-			var cor_f := Color(c_h, rf.randf(), 0.0)
-			var tam := rf.randf_range(0.28, 0.46)
-			for uv: Vector2 in [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]:
-				s.set_normal(nrm)
-				s.set_color(cor_f)
-				s.set_uv(uv)
-				s.add_vertex(p + q + (u_v * (2.0 * uv.x - 1.0) + w_v * (2.0 * uv.y - 1.0)) * tam)
-
-	var m_copa := s.commit()
-	m_copa.surface_set_material(0, _bosque.copa(false, false))
-	var inst_copa := MeshInstance3D.new()
-	inst_copa.name = "ArvoreCopa"
-	inst_copa.mesh = m_copa
-	inst_copa.visibility_range_end = 160.0
-	pai.add_child(inst_copa)
+	# Amendoeira larga da vegetacao comum, com vento e folhas a cair.
+	preload("res://mundo/vegetacao/arvoredo.gd").new().arvore(pai, 1, 1, p + Y * 0.30, 1.35, 0.8, func(_x: float, _z: float) -> float: return p.y)
 	return m_tronco
 
 func _construir_enquadramento(pai: Node3D) -> MeshInstance3D:
@@ -168,28 +110,7 @@ func _construir_enquadramento(pai: Node3D) -> MeshInstance3D:
 	caixa(Vector3(0.0, 2.30, -0.36), Vector3(20.8, 0.20, 0.86), "e0c8a8", 0.022)
 	camada = -1
 	fundacao(Vector3(0.0, 0.0, 0.04), 20.6, 0.95, 3)
-	caixa(Vector3(1.5, 0.48, 0.42), Vector3(2.4, 0.12, 0.48), MEL, 0.016)
-	for sx: float in [-0.95, 0.95]:
-		caixa(Vector3(1.5 + sx, 0.24, 0.42), Vector3(0.18, 0.46, 0.44), P, 0.015)
-	volta()
-
-	# Casa mercantil fechando o lado leste da praca (reboco camada = 0).
-	local(Vector3(34.8, y0, -61.5), -PI * 0.5)
-	camada = 0
-	caixa(Vector3(0.0, 2.85, -3.1), Vector3(14.0, 5.9, 6.2), CAL)
-	camada = -1
-	fundacao(Vector3(0.0, 0.0, 0.04), 14.0, 0.95, 3)
-	caixa(Vector3(0.0, 2.95, 0.18), Vector3(14.2, 0.22, 0.48), ESC, 0.02)
-	for jx: float in [-4.5, -1.5, 1.5, 4.5]:
-		janela(Vector3(jx, 4.35, 0.04), AZ, 0.92)
-		if absf(jx) > 2.0:
-			janela(Vector3(jx, 1.65, 0.04), AZ, 0.90)
-	local(Vector3(0.0, 0.02, 0.07))
-	batente(AZ)
-	porta(P)
-	volta()
-	telhado(Vector3(0.0, 5.88, -3.1), 14.8, 6.9, 2.25, 0.50, 2.6)
-	chamine(Vector3(-4.2, 5.8, -4.6), 3.1, 0.82, CAL)
+	Objetos.solido(pai, "banco", origem * Vector3(1.5, 0, .49), .435, PI * .5)
 	volta()
 
 	return juntar(pai, "PracaMuros")
@@ -322,21 +243,14 @@ func _construir_ferraria(pai: Node3D, p: Vector3) -> Dictionary:
 	camada = -1
 	volta()
 
-	_bigorna_cepo(Vector3(-3.35, 0.0, 1.85))
-	local(Vector3(3.40, 0.0, 1.72))
-	barril(O, 0.94)
+	Objetos.solido(pai, "bigorna", p + Vector3(-3.35, 0, 1.85), .71, .35)
+	Objetos.solido(pai, "barril", p + Vector3(4.32, 0, 1.92), .68, -.25)
+	Objetos.solido(pai, "barril", p + Vector3(3.85, 0, .88), .74, .41)
+	Objetos.solido(pai, "balde", p + Vector3(3.57, 0, 1.85), .38)
 	camada = 5
-	tubo(Y * 0.90, Y * 0.92, 0.28, "3e7f96", 12)
+	tubo(Vector3(3.57, .278, 1.85), Vector3(3.57, .28, 1.85), .179, "3e7f96", 16)
 	camada = -1
-	volta()
-	barril(Vector3(4.32, 0.0, 1.92), 0.88)
-	barril(Vector3(3.85, 0.0, 0.88), 0.96)
-	for i: int in 3:
-		var mp := Vector3(2.35 + i * 0.22, 0.0, 2.52)
-		tubo(mp, mp + Vector3(0.04, 0.88, -0.08), 0.028, MEL, 6)
-		camada = 5
-		caixa(mp + Vector3(0.04, 0.86, -0.08), Vector3(0.24, 0.10, 0.10), FERRO, 0.015)
-		camada = -1
+	Objetos.solido(pai, "rebolo", p + Vector3(2.74, 0, 1.53), .86, -.34)
 	lampiao(Vector3(-1.35, 2.45, 0.10))
 	lampiao(Vector3(1.35, 2.45, 0.10))
 	volta()
@@ -358,21 +272,6 @@ func _construir_ferraria(pai: Node3D, p: Vector3) -> Dictionary:
 		"fumaca_mm": mmi_f.multimesh if mmi_f != null else null,
 		"chamine_topo": topo_cham,
 	}
-
-func _bigorna_cepo(pos: Vector3) -> void:
-	local(pos, 0.35)
-	torno(O, [0.0, 0.46, 0.56, 0.39, 0.62, 0.40], MEL, 12)
-	for i: int in 10:
-		var d := Vector3(cos(i * TAU / 10.0), 0.0, sin(i * TAU / 10.0))
-		tubo(d * 0.44, d * 0.38 + Y * 0.58, 0.024, P, 4)
-	camada = 5
-	caixa(Y * 0.68, Vector3(0.66, 0.12, 0.40), FERRO, 0.022)
-	faixa(anel(0.28, 0.17, 0.73, 0.026), anel(0.15, 0.11, 0.88, 0.018), FERRO)
-	faixa(anel(0.15, 0.11, 0.88, 0.018), anel(0.36, 0.16, 1.03, 0.02), "504757")
-	caixa(Y * 1.08, Vector3(0.86, 0.13, 0.36), "736770", 0.024)
-	tubo(Vector3(-0.42, 1.04, 0.0), Vector3(-0.92, 1.11, 0.0), 0.125, "605764", 8, 0.016)
-	camada = -1
-	volta()
 
 func _chamine_pedra(pos: Vector3, alt: float) -> void:
 	local(pos)

@@ -100,11 +100,11 @@ func objetivo() -> void:
 		"livro": tela.objetivo("Abra o livro de brasões")
 		"janela": tela.objetivo("Vá até a janela do quarto")
 		"rua", "porta": tela.objetivo("Vá até a taverna da vovó, sem fazer barulho")
-		"subir": tela.objetivo("Aperte %s para ser o mico" % troca if dupla.atual() == &"menino" else "Suba pela rede até a varanda")
+		"subir": tela.objetivo("Aperte %s para ser o Caju" % troca if dupla.atual() == &"menino" else "Suba pela rede até a varanda")
 		"equipar":
 			var faltam_altas := ALTAS.any(func(c: StringName) -> bool: return not levadas.has(c)); var baixas := COISAS.size() - ALTAS.size(); var feitas := 0
 			for c: StringName in levadas: if c not in ALTAS: feitas += 1
-			if feitas == baixas and faltam_altas and dupla.atual() == &"menino": tela.objetivo("O resto está no alto. Aperte %s para ser o mico" % troca)
+			if feitas == baixas and faltam_altas and dupla.atual() == &"menino": tela.objetivo("O resto está no alto. Aperte %s para ser o Caju" % troca)
 			else: tela.objetivo("Pegue as coisas da viagem: %d de %d" % [levadas.size(), COISAS.size()])
 		"saida": tela.objetivo("Tudo pronto! Saiam pela porta")
 		"pier": tela.objetivo("Vá até o barco do vovô, no píer")

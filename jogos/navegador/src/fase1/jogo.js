@@ -1,4 +1,4 @@
-import { Movimento } from '../heroi/controlo.js'
+import { Movimento, quedaPrevista, QUEDA_PERIGOSA } from '../heroi/controlo.js'
 import { ALDEIA, ARGOLAS, CRISTAL, GIGANTES, INICIO, LIMITE, MAR, MIRANTE, PALCO,
   PEDRAS, RAIZES, VENTO, agua, altura, suave } from './plano.js'
 
@@ -32,8 +32,9 @@ function volumes(extras) {
 }
 
 class Caminhada extends Movimento {
-  constructor(jogo,{andar=1.7,correr=4.2,colisores=[]}) {
+  constructor(jogo,{andar,correr,colisores=[]}) {
     super({andar,correr,raio:Infinity,altura:1.16})
+    this.limiteAereo=4.2
     this.jogo=jogo
     this.volumes=volumes(colisores)
     this.colocar(INICIO)
@@ -72,17 +73,19 @@ class Caminhada extends Movimento {
     return false
   }
 
+  get podePlanar() {
+    return !this.asa && quedaPrevista(this)>=QUEDA_PERIGOSA
+  }
+
   passo(dt,e,az) {
-    const abrir=e.saltar && !this.noChao && !this.subida && this.coyote<=0
+    if(this.noChao)this.limiteAereo=e.correr?4.2:2.35
+    const abrir=(e.saltar || e.planar) && (this.asa || this.podePlanar)
     if (abrir) {
       this.asa=!this.asa
       this.saltoPendente=0
       if (this.asa) {
         this.decolou=this.decolou || (!this.lancou && noMirante(this.pos))
-        if (this.decolou && !this.lancou) {
-          this.vy=6.1
-          this.sustentacao=1.35
-        } else this.vy=min(this.vy,0)
+        this.vy=max(-1.6,this.vy)
         this.lancou=true
       }
       this.jogo.emitir(this.asa?'asa':'fechar')
@@ -105,8 +108,9 @@ class Caminhada extends Movimento {
     const p=this.fisica
     if (this.subida) return
     if (this.asa) {
-      this.sustentacao=max(0,(this.sustentacao??0)-dt)
-      let vertical=(p.z<VENTO[0].z?-.84:-1.64)+5.6*suave(0,1.35,this.sustentacao)
+      // A corrente do mirante está à frente da borda. A asa apenas freia a queda.
+      const vento=this.decolou ? suave(-45,-43,p.z)*(1-suave(-40,-37,p.z)) : 0
+      let vertical=(p.z<VENTO[0].z?-.84:-1.64)+vento*5.2
       for (const v of VENTO) {
         const d=dist(p,v)
         if (d>=v.r) continue
@@ -244,7 +248,7 @@ class Caminhada extends Movimento {
         this.vx=sin(direcao)*1.6
         this.vz=cos(direcao)*1.6
       }
-      const ritmo = !this.noChao ? min(this.correr,alvo*1.38) : this.molhado ? alvo*.54 : alvo
+      const ritmo = !this.noChao ? min(this.correr,alvo*1.38) : this.molhado ? min(alvo*.54,alvo>this.andar?2.26:.92) : alvo
       super.mover(dt,ritmo,direcao)
       this.ajudarPedra(dt)
     }

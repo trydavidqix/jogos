@@ -31,7 +31,7 @@ const marcos = ['aviao', 'cozinha', 'praia', 'pa', 'nascente', 'roda'], seta = '
 const FASE = {
   save: SAVE, titulo: 'Enseada da Lua', ajudas: AJUDA, achados,
   desenhos: ['trilha', 'caixa', 'folha', 'gota', 'lua'], passoDe: (id) => ({ moinho: 0, aviao: 1, mirante: 2, farol: 4 })[id] ?? 3,
-  direcoes: { moinho: 'Pela trilha, até a porta', aviao: 'Segure F • Mire na traça', mirante: 'Espaço, e outra vez no ar', pa: 'F • Perto da pá', nascente: 'Segure F • Comece na água', concha: 'Segure F • Da água até a concha', farol: 'F • Perto do farol' },
+  direcoes: { moinho: 'Pela trilha, até a porta', aviao: 'Segure F • Mire na traça', mirante: 'Espaço de novo na queda', pa: 'F • Perto da pá', nascente: 'Segure F • Comece na água', concha: 'Segure F • Da água até a concha', farol: 'F • Perto do farol' },
   pistas: { moinho: 'Para onde vai a trilha?', aviao: 'Qual traça está travando o trem?', mirante: 'O que a asa faz no ar?', pa: 'O que dá para usar nesta areia?', nascente: 'De onde a água pode sair?', concha: 'Onde foi que a água parou?', farol: 'O que falta brilhar?' },
   juntos: { moinho: seta, aviao: 'As traças vão mais devagar. Vamos!', pa: seta, nascente: 'A pá ficou maior. Cave comigo!', concha: 'A pá ficou maior. Cave comigo!', farol: seta },
   elogios: { cozinha: 'Você salvou o trem!', roda: 'A água chegou em todas as conchas!', farol: 'O farol viu você!' },

@@ -90,6 +90,16 @@ Cenário e texturas da bancada e do herói (`public/heroi/tecidos`) feitos por c
 
 - [Infernal Magma Hound](https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46), de Yury Misiyuk, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Brasa, o cão de lava; malha reduzida.
 
+## Trilha sonora do jogo de navegador
+
+Músicas de **Komiku**, em domínio público (CC0 1.0), baixadas do archive.org em 2026-12-25 com o acordo do David. Cortadas em até 2:30, niveladas e comprimidas em Opus para `jogos/navegador/public/musica/`.
+
+- [It's time for adventure](https://archive.org/details/Komikuitstimeforadventure): `abertura` (Fouler l'horizon), `vila` (Le Grand Village), `mar` (Barque sur le lac), `piratas` (Pirates libertaires), `reino` (La Citadelle), `deserto` (Un désert), `vitoria-curta` (Trop la win).
+- [Volume 2](https://archive.org/details/Komiku-ItsTimeForAdventureVol2): `gelo` (Frozen Jungle), `luta` (Battle Theme), `fuga` (Fight, run, breath deeply), `chefe` (This one is tough), `final` (Victory).
+- [Volume 3](https://archive.org/details/Komiku01ChildhoodScene): `mapa` (Big person, tiny cities), `noite` (Childhood scene).
+- [A tale is never forgotten](https://archive.org/details/komiku-a-tale-is-never-forgotten): `floresta` (Walk in the forest).
+- [Incredible Kart Game](https://archive.org/details/komiku-incredible-kart-game): `kart` (Rock'n Roll Circuit).
+
 ## Povoamento do Mar de Âmbar
 
 Modelos do Sketchfab sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As adaptações em `jogos/navegador/public/mapa/acervo` usam recortes de malha, texturas reduzidas, novas proporções e ajustes de cor.
@@ -155,7 +165,9 @@ Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do pr
 Modelos e texturas originais, gerados por código. Sons por código ou do acervo creditado acima. Usam a luz, os desenhos, o menino e a raposa já existentes do jogo. Sem outros ficheiros de terceiros.
 
 ## Bússola das Marés: movimentos dos personagens
-Universal Animation Library 1 e 2 (versões Standard), de Quaternius, CC0: https://quaternius.itch.io/universal-animation-library e https://quaternius.itch.io/universal-animation-library-2. Adaptadas ao esqueleto original dos nossos personagens; os modelos do pacote não são usados.
+Universal Animation Library 1 e 2 (versões Standard), de Quaternius, CC0: https://quaternius.itch.io/universal-animation-library e https://quaternius.itch.io/universal-animation-library-2. O menino usa o esqueleto de 65 ossos deste pacote, ajustado às medidas dele, e animações do pacote; os outros personagens usam o nosso esqueleto com animações adaptadas. Os modelos do pacote não são usados.
+
+A passada de andar do menino foi ajustada com o walk_fit, de syrma0001-ui, licença MIT: https://github.com/syrma0001-ui/walk_fit. O programa não vai no jogo.
 
 ## Bússola das Marés: arte do porto
 
@@ -195,3 +207,7 @@ Quaternius, Ultimate Stylized Nature, [CC0 1.0 Universal](https://creativecommon
 A trama do tecido, as manchas e pinceladas adicionais, o relevo da costa, o céu, o mar, o vento, as samambaias, as trepadeiras, as conchas e a iluminação foram desenvolvidos em código para esta vila. As referências de direção de arte ficam fora dos recursos do jogo. As imagens comparativas são material de análise interna.
 
 Mapas e etapas de conversão documentados em `prova/pintura.md`, `prova/flora.md` e `prova/seixos.md`, na pasta de trabalho.
+
+### Objetos da feira e da ferraria da cidade
+
+Quaternius, Fantasy Props MegaKit (edição Standard), [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/): https://quaternius.com. Dezoito peças em `jogos/bussola/mundo/kit/objetos/`, adaptadas em escala, apoio, cores e textura compartilhada.

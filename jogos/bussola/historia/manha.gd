@@ -70,7 +70,7 @@ func comecar() -> void:
 	_poe(vila.menino, Vector3(-.36, .42, 1.12), .5); _poe(vila.mico, Vector3(-.3, .84, .42), .9); _poses[vila.menino].alvo = DEITADO
 	modo = "acorda"; await get_tree().create_timer(1.8).timeout; tela.diz("", "")
 	_mostra(Vector3(-2.7, 1.75, -1.0), Vector3(-.2, 1.05, .8), 0.0, 46.0); tela.escurece(0.0, 1.8); historia.relogio.hora(historia.porto, .45, 26.0)
-	await get_tree().create_timer(1.4).timeout; _pose(vila.menino, DEITADO.merged(ESTICA, true), .8); _cara(&"alegre"); await _fala("Você", "Aaaah! Bom dia, mico!", 2.6)
+	await get_tree().create_timer(1.4).timeout; _pose(vila.menino, DEITADO.merged(ESTICA, true), .8); _cara(&"alegre"); await _fala("Você", "Aaaah! Bom dia, Caju!", 2.6)
 	_pose(vila.menino, DEITADO, .6); await _fala("Mico", "Bom dia! Olha o sol!", 2.4)
 	_pose(vila.menino, DEITADO.merged(BARRIGA, true), .5); _mostra(Vector3(-1.9, 1.5, -.5), Vector3(-.3, 1.05, .8), 1.4, 40.0)
 	await _fala("Mico", "Que barulho foi esse?", 2.4); await _fala("Você", "Minha barriga! Estou com fome.", 2.6); await _fala("Mico", "Eu também! E agora?", 2.2)
@@ -214,7 +214,7 @@ func _cara(qual: StringName) -> void:
 func _pose(q: CharacterBody3D, nova: Dictionary, t := .5) -> void:
 	var p: PoseAlvo = _poses[q]; var velha := p.alvo.duplicate(); var e := _corpo(q).esqueleto
 	for osso: StringName in nova:
-		if not velha.has(osso): var i := e.find_bone(osso); var f := e.find_bone(PoseAlvo.FILHO[osso]); velha[osso] = (e.get_bone_global_pose(f).origin - e.get_bone_global_pose(i).origin).normalized()
+		if not velha.has(osso): var i := OssosBussola.id(e,osso); var f := OssosBussola.id(e,PoseAlvo.FILHO[osso]); velha[osso] = (e.get_bone_global_pose(f).origin - e.get_bone_global_pose(i).origin).normalized()
 	create_tween().set_trans(Tween.TRANS_SINE).tween_method(func(k: float) -> void:
 		var a := {}
 		for osso: StringName in nova: a[osso] = (velha[osso] as Vector3).normalized().slerp((nova[osso] as Vector3).normalized(), k)

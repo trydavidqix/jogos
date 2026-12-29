@@ -16,7 +16,7 @@ export class VooFalcao extends Voo{
   livre=0             // altura acima do mar ou do chão
   batendo=0           // 0..1, força do bater das asas
   ligar(m,de=null){
-    if(!super.ligar(m))return false
+    if(!super.decolar(m))return false
     this.velocidade=max(5.5,de?.velocidade??m.velocidade)
     this.subida=de?.subida??5
     this.rumo=de?.rumo??m.angulo

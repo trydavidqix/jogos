@@ -150,8 +150,18 @@ func construir() -> void:
 	preload("mercado.gd").new().montar(self)
 	preload("cais.gd").new().construir(self)
 	preload("forja.gd").new().construir(self,Vector3(11,CAIS,0))
-	preload("taverna.gd").new().construir(self,Vector3(0,CAIS,0))
-	porta=preload("casa.gd").new().construir(exterior,CASA)
+	const Kit:=preload("res://mundo/kit/vila_kit.gd")
+	Kit.taverna(self,Vector3(0,CAIS,0))
+	# Luz rebatida na madeira atrás do balcão.
+	var reflexo:=OmniLight3D.new()
+	reflexo.position=Vector3(-.57,CAIS+2.1,-2.62)
+	reflexo.light_color=Color("ffcc8f")
+	reflexo.light_energy=.78
+	reflexo.omni_range=4.62
+	reflexo.omni_attenuation=.66
+	add_child(reflexo)
+	Kit.casa(exterior,CASA)
+	porta=Kit.porta(exterior,CASA)
 
 func _physics_process(_dt:float) -> void:
 	var p := menino.position
