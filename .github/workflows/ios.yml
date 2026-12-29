@@ -1,0 +1,67 @@
+# Monta o .ipa arm64 e abre o jogo nos simuladores de iPhone e iPad.
+# Só neste ramo de trabalho e à mão. Sem segredos. Permissões só de leitura.
+name: iOS
+on:
+  push:
+    branches: [cursor/ios-montar-abrir-ee68]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BUSSOLA_IOS_CACHE: ${{ github.workspace }}/.cache-bussola-ios
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
+        with:
+          path: .cache-bussola-ios
+          key: ios-editor-${{ runner.os }}-4.8-stable
+      - name: Montar o IPA
+        run: bash jogos/bussola/celular/montar/ipa.sh
+      - name: Segunda corrida limpa do IPA
+        run: |
+          rm -rf jogos/bussola/celular/montar/saida/ipa-trabalho
+          rm -f jogos/bussola/celular/montar/saida/Bussola-das-Mares-iphoneos-arm64.ipa
+          bash jogos/bussola/celular/montar/ipa.sh
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: bussola-ipa-arm64
+          path: |
+            jogos/bussola/celular/montar/saida/Bussola-das-Mares-iphoneos-arm64.ipa
+            jogos/bussola/celular/montar/saida/logs/ipa-*.txt
+            jogos/bussola/celular/montar/saida/logs/ipa-*.log
+            jogos/bussola/celular/montar/saida/logs/godot-versao.txt
+          retention-days: 14
+          if-no-files-found: error
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            .cache-bussola-ios
+          key: ios-sim-${{ runner.os }}-4.8-stable-${{ hashFiles('jogos/bussola/celular/montar/compilar_simulador.sh') }}
+      - name: Compilar, abrir e fotografar
+        run: bash jogos/bussola/celular/montar/simulador.sh
+      - name: Segunda corrida limpa do simulador
+        run: |
+          rm -rf jogos/bussola/celular/montar/saida/sim-trabalho
+          rm -rf jogos/bussola/celular/montar/saida/fotos
+          bash jogos/bussola/celular/montar/simulador.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: bussola-simulador
+          path: |
+            jogos/bussola/celular/montar/saida/fotos
+            jogos/bussola/celular/montar/saida/logs
+          retention-days: 14
+          if-no-files-found: warn
