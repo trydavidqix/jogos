@@ -54,7 +54,7 @@ log "Binário: $BIN"
 	file "$BIN"
 } | tee "$SAIDA/logs/ipa-lipo-otool.txt"
 
-python3 "$AQUI/provar_binario.py" "$BIN" | tee "$SAIDA/logs/ipa-simbolos.txt"
+python3 "$AQUI/provar_binario.py" --sdk iphoneos "$BIN" | tee "$SAIDA/logs/ipa-simbolos.txt"
 
 PACOTE="$TRABALHO/pacote"
 rm -rf "$PACOTE"
@@ -72,7 +72,7 @@ mkdir -p "$PROVA"
 unzip -q "$IPA" -d "$PROVA"
 APP_IPA="$(find "$PROVA/Payload" -name '*.app' -type d | head -1)"
 BIN_IPA="$(binario_do_app "$APP_IPA")"
-python3 "$AQUI/provar_binario.py" "$BIN_IPA" | tee -a "$SAIDA/logs/ipa-simbolos.txt"
+python3 "$AQUI/provar_binario.py" --sdk iphoneos "$BIN_IPA" | tee -a "$SAIDA/logs/ipa-simbolos.txt"
 
 if grep -E "SCRIPT ERROR" "$SAIDA/logs/ipa-exportar.log" "$SAIDA/logs/ipa-importar.log"; then
 	morrer "a exportação ou a importação registou SCRIPT ERROR"

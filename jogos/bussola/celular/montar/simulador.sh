@@ -37,7 +37,7 @@ montar_app() {
 	local bin
 	bin="$(binario_do_app "$app")"
 	lipo -info "$bin" | tee "$SAIDA/logs/sim-lipo-$etiqueta.txt" >&2
-	python3 "$AQUI/provar_binario.py" "$bin" | tee "$SAIDA/logs/sim-simbolos-$etiqueta.txt" >&2
+	python3 "$AQUI/provar_binario.py" --sdk iphonesimulator "$bin" | tee "$SAIDA/logs/sim-simbolos-$etiqueta.txt" >&2
 	printf '%s\n' "$app"
 }
 

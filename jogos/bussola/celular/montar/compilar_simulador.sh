@@ -29,13 +29,15 @@ if [[ ! -f "$FONTE/SConstruct" ]]; then
 	rm -rf "$CACHE/fonte-tmp"
 fi
 
-python3 -m pip install --user 'scons>=4.4' >/dev/null
-export PATH="$HOME/Library/Python/3.14/bin:$HOME/Library/Python/3.13/bin:$HOME/Library/Python/3.12/bin:$HOME/.local/bin:$PATH"
-command -v scons >/dev/null || python3 -m SCons --version >/dev/null || morrer "SCons não instalou."
-SCONS=(scons)
-if ! command -v scons >/dev/null; then
-	SCONS=(python3 -m SCons)
+# O Python do Mac das Actions recusa pip no sistema (PEP 668). Venv no cache.
+VENV="$CACHE/venv-scons"
+if [[ ! -x "$VENV/bin/scons" ]]; then
+	python3 -m venv "$VENV"
+	"$VENV/bin/pip" install -q 'scons>=4.4'
 fi
+export PATH="$VENV/bin:$PATH"
+command -v scons >/dev/null || morrer "SCons não instalou no venv."
+SCONS=(scons)
 
 (
 	cd "$FONTE"
