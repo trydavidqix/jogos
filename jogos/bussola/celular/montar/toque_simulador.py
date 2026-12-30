@@ -105,11 +105,14 @@ def escape() -> None:
 
 def rodar() -> None:
     ativar()
-    # Device > Rotate Left no Simulator (inglês) ou equivalente.
+    # Device > Orientation / Rotate no Simulator (inglês) ou equivalente.
     tentativas = [
+        'tell application "System Events" to tell process "Simulator" to click menu item "Landscape Left" of menu 1 of menu item "Orientation" of menu "Device" of menu bar 1',
+        'tell application "System Events" to tell process "Simulator" to click menu item "Landscape Right" of menu 1 of menu item "Orientation" of menu "Device" of menu bar 1',
         'tell application "System Events" to tell process "Simulator" to click menu item "Rotate Left" of menu "Device" of menu bar 1',
         'tell application "System Events" to tell process "Simulator" to click menu item "Rodar para a esquerda" of menu "Dispositivo" of menu bar 1',
         'tell application "System Events" to keystroke (ASCII character 28) using command down',
+        'tell application "System Events" to key code 123 using command down',
     ]
     ultimo = None
     for script in tentativas:

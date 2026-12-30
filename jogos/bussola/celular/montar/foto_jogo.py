@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Diz se a foto do simulador ainda é o arranque do Godot ou já é o jogo.
+"""Classifica a foto do simulador: ecrã inicial, arranque do Godot, mínimo ou jogo.
 
-O arranque é cinzento, com poucas cores. O jogo tem muitas cores e muda
-em relação à primeira foto. No iPad, uma faixa no meio com barras não
-conta como ecrã cheio.
+O ecrã inicial tem dezenas de milhares de cores. O arranque do Godot é
+cinzento, com poucas centenas de cores. O mínimo é um quadrado magenta.
+No iPad, uma faixa no meio com barras não conta como ecrã cheio.
+A foto de prova tem de estar na horizontal (largura > altura).
 """
 from __future__ import annotations
 
@@ -12,10 +13,14 @@ import sys
 import zlib
 from pathlib import Path
 
-CORES_JOGO = 4000
-DIFF_MEDIA = 8.0
-DIFF_FRACAO = 0.04
+CORES_ARRANQUE_MAX = 1200
+LUMA_ARRANQUE_MAX = 90.0
+CORES_JOGO_MIN = 2000
+DIFF_CASA_MEDIA = 12.0
+DIFF_CASA_FRACAO = 0.08
 PREENCHE_MIN = 0.45
+MAGENTA_MIN = 0.04
+AMOSTRA = 3
 
 
 def _paeth(a: int, b: int, c: int) -> int:
@@ -95,18 +100,21 @@ def estatisticas(caminho: Path) -> dict:
 	cores: set[tuple[int, int, int]] = set()
 	soma = [0, 0, 0]
 	n = 0
-	for y in range(0, altura, 2):
-		for x in range(0, largura, 2):
+	magenta = 0
+	for y in range(0, altura, AMOSTRA):
+		for x in range(0, largura, AMOSTRA):
 			r, g, b = _pixel(linhas, bpp, x, y)
 			cores.add((r, g, b))
 			soma[0] += r
 			soma[1] += g
 			soma[2] += b
 			n += 1
+			if r > 180 and b > 180 and g < 80:
+				magenta += 1
 	linhas_desenho = 0
-	for y in range(altura):
+	for y in range(0, altura, 2):
 		mn, mx = 255, 0
-		for x in range(0, largura, 4):
+		for x in range(0, largura, 8):
 			r, g, b = _pixel(linhas, bpp, x, y)
 			luma = (r + g + b) // 3
 			mn = min(mn, luma)
@@ -114,15 +122,17 @@ def estatisticas(caminho: Path) -> dict:
 		if mx - mn > 12:
 			linhas_desenho += 1
 	colunas_desenho = 0
-	for x in range(largura):
+	for x in range(0, largura, 2):
 		mn, mx = 255, 0
-		for y in range(0, altura, 4):
+		for y in range(0, altura, 8):
 			r, g, b = _pixel(linhas, bpp, x, y)
 			luma = (r + g + b) // 3
 			mn = min(mn, luma)
 			mx = max(mx, luma)
 		if mx - mn > 12:
 			colunas_desenho += 1
+	amostra_y = max((altura + 1) // 2, 1)
+	amostra_x = max((largura + 1) // 2, 1)
 	return {
 		"w": largura,
 		"h": altura,
@@ -130,20 +140,22 @@ def estatisticas(caminho: Path) -> dict:
 		"linhas": linhas,
 		"cores": len(cores),
 		"media": (soma[0] / n, soma[1] / n, soma[2] / n),
-		"preenche_y": linhas_desenho / max(altura, 1),
-		"preenche_x": colunas_desenho / max(largura, 1),
+		"luma": (soma[0] + soma[1] + soma[2]) / (3.0 * n),
+		"preenche_y": linhas_desenho / amostra_y,
+		"preenche_x": colunas_desenho / amostra_x,
+		"magenta": magenta / max(n, 1),
+		"bytes": caminho.stat().st_size,
 	}
 
 
 def diferenca(a: dict, b: dict) -> tuple[float, float]:
 	if a["w"] != b["w"] or a["h"] != b["h"]:
 		return 255.0, 1.0
-	bpp = min(a["bpp"], b["bpp"])
 	soma = 0
 	mudou = 0
 	n = 0
-	for y in range(0, a["h"], 3):
-		for x in range(0, a["w"], 3):
+	for y in range(0, a["h"], 4):
+		for x in range(0, a["w"], 4):
 			pa = _pixel(a["linhas"], a["bpp"], x, y)
 			pb = _pixel(b["linhas"], b["bpp"], x, y)
 			d = abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) + abs(pa[2] - pb[2])
@@ -154,63 +166,108 @@ def diferenca(a: dict, b: dict) -> tuple[float, float]:
 	return soma / max(n, 1) / 3.0, mudou / max(n, 1)
 
 
-def muitas_cores(st: dict) -> bool:
-	return st["cores"] >= CORES_JOGO
+def e_horizontal(st: dict) -> bool:
+	return st["w"] > st["h"]
 
 
-def saiu_do_arranque(primeira: dict, atual: dict) -> bool:
-	if not muitas_cores(atual):
+def e_arranque(st: dict) -> bool:
+	return st["cores"] <= CORES_ARRANQUE_MAX and st["luma"] <= LUMA_ARRANQUE_MAX
+
+
+def e_casa(st: dict, casa: dict | None) -> bool:
+	if casa is None:
 		return False
-	if muitas_cores(primeira):
-		return True
-	media, fracao = diferenca(primeira, atual)
-	return media >= DIFF_MEDIA or fracao >= DIFF_FRACAO
+	media, fracao = diferenca(casa, st)
+	return media < DIFF_CASA_MEDIA and fracao < DIFF_CASA_FRACAO
 
 
 def e_faixa(st: dict) -> bool:
-	# Faixa: o desenho não chega a metade da largura ou da altura.
 	return st["preenche_y"] < PREENCHE_MIN or st["preenche_x"] < PREENCHE_MIN
+
+
+def e_minimo(st: dict, casa: dict | None) -> bool:
+	if e_arranque(st) or e_casa(st, casa):
+		return False
+	return st["magenta"] >= MAGENTA_MIN
+
+
+def e_jogo(st: dict, casa: dict | None) -> bool:
+	if e_arranque(st) or e_casa(st, casa):
+		return False
+	return st["cores"] >= CORES_JOGO_MIN
 
 
 def resumo(st: dict) -> str:
 	m = st["media"]
 	return (
 		f"{st['w']}x{st['h']} cores={st['cores']} "
-		f"media=({m[0]:.1f},{m[1]:.1f},{m[2]:.1f}) "
-		f"preenche_x={st['preenche_x']:.2f} preenche_y={st['preenche_y']:.2f}"
+		f"media=({m[0]:.1f},{m[1]:.1f},{m[2]:.1f}) luma={st['luma']:.1f} "
+		f"preenche_x={st['preenche_x']:.2f} preenche_y={st['preenche_y']:.2f} "
+		f"magenta={st['magenta']:.3f} bytes={st['bytes']}"
 	)
+
+
+def _casa_arg(args: list[str], indice: int) -> dict | None:
+	if len(args) > indice:
+		return estatisticas(Path(args[indice]))
+	return None
 
 
 def main() -> int:
 	args = sys.argv[1:]
 	if len(args) < 2:
 		print(
-			"uso: foto_jogo.py estado|jogo|faixa <foto.png>\n"
-			"     foto_jogo.py saiu <primeira.png> <atual.png>",
+			"uso: foto_jogo.py estado|arranque|horizontal|jogo|minimo|faixa <foto.png> [casa.png]\n"
+			"     foto_jogo.py casa <foto.png> <casa.png>",
 			file=sys.stderr,
 		)
 		return 2
 	cmd = args[0]
-	if cmd == "saiu":
-		if len(args) != 3:
-			print("uso: foto_jogo.py saiu <primeira.png> <atual.png>", file=sys.stderr)
-			return 2
-		primeira = estatisticas(Path(args[1]))
-		atual = estatisticas(Path(args[2]))
-		media, fracao = diferenca(primeira, atual)
-		print(
-			f"primeira {resumo(primeira)} | atual {resumo(atual)} | "
-			f"diff_media={media:.2f} diff_frac={fracao:.3f}"
-		)
-		return 0 if saiu_do_arranque(primeira, atual) else 1
 	foto = estatisticas(Path(args[1]))
 	print(resumo(foto))
 	if cmd == "estado":
 		return 0
+	if cmd == "horizontal":
+		return 0 if e_horizontal(foto) else 1
+	if cmd == "arranque":
+		return 0 if e_arranque(foto) else 1
+	casa = _casa_arg(args, 2)
+	if cmd == "casa":
+		if casa is None:
+			print("uso: foto_jogo.py casa <foto.png> <casa.png>", file=sys.stderr)
+			return 2
+		return 0 if e_casa(foto, casa) else 1
 	if cmd == "jogo":
-		return 0 if muitas_cores(foto) else 1
+		if casa is None:
+			print("uso: foto_jogo.py jogo <foto.png> <casa.png>", file=sys.stderr)
+			return 2
+		if e_jogo(foto, casa) and e_horizontal(foto):
+			return 0
+		if e_casa(foto, casa):
+			print("ainda é o ecrã inicial", file=sys.stderr)
+		elif e_arranque(foto):
+			print("ainda é o arranque do Godot", file=sys.stderr)
+		elif not e_horizontal(foto):
+			print("a foto não está na horizontal", file=sys.stderr)
+		else:
+			print("a foto não mostra o jogo", file=sys.stderr)
+		return 1
+	if cmd == "minimo":
+		if casa is None:
+			print("uso: foto_jogo.py minimo <foto.png> <casa.png>", file=sys.stderr)
+			return 2
+		if e_minimo(foto, casa) and e_horizontal(foto):
+			return 0
+		if e_casa(foto, casa):
+			print("ainda é o ecrã inicial", file=sys.stderr)
+		elif e_arranque(foto):
+			print("ainda é o arranque do Godot", file=sys.stderr)
+		elif not e_horizontal(foto):
+			print("a foto não está na horizontal", file=sys.stderr)
+		else:
+			print("a foto não mostra o quadrado mínimo", file=sys.stderr)
+		return 1
 	if cmd == "faixa":
-		# 0 = ecrã cheio; 1 = faixa ou barras grandes
 		return 1 if e_faixa(foto) else 0
 	print("comando desconhecido", file=sys.stderr)
 	return 2

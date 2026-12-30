@@ -30,8 +30,15 @@ if cena:
     if n != 1:
         raise SystemExit("não achei run/main_scene na cópia de teste")
     texto = texto2
+if "ProvaIos=" not in texto:
+    if "[autoload]" not in texto:
+        raise SystemExit("não achei [autoload] na cópia de teste")
+    texto = texto.replace("[autoload]\n", '[autoload]\n\nProvaIos="*res://celular/prova_ios.gd"\n', 1)
+if "file_logging/enable_file_logging" not in texto:
+    texto += "\n[debug]\n\nfile_logging/enable_file_logging=true\n"
 p.write_text(texto)
 PY
+cp "$AQUI/prova_ios.gd" "$DESTINO/celular/prova_ios.gd"
 
 # O repositório não pode ter mudado.
 grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot" \

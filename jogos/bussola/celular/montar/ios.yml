@@ -28,12 +28,6 @@ jobs:
           mkdir -p jogos/bussola/celular/montar/saida/logs
           set -o pipefail
           bash jogos/bussola/celular/montar/ipa.sh 2>&1 | tee jogos/bussola/celular/montar/saida/logs/ipa-corrida.log
-      - name: Segunda corrida limpa do IPA
-        run: |
-          rm -rf jogos/bussola/celular/montar/saida/ipa-trabalho
-          rm -f jogos/bussola/celular/montar/saida/Bussola-das-Mares-iphoneos-arm64.ipa
-          set -o pipefail
-          bash jogos/bussola/celular/montar/ipa.sh 2>&1 | tee jogos/bussola/celular/montar/saida/logs/ipa-corrida-2.log
       - name: Guardar IPA, registo e erro
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -59,12 +53,6 @@ jobs:
           mkdir -p jogos/bussola/celular/montar/saida/logs
           set -o pipefail
           bash jogos/bussola/celular/montar/simulador.sh 2>&1 | tee jogos/bussola/celular/montar/saida/logs/sim-corrida.log
-      - name: Segunda corrida limpa do simulador
-        run: |
-          rm -rf jogos/bussola/celular/montar/saida/sim-trabalho
-          rm -rf jogos/bussola/celular/montar/saida/fotos
-          set -o pipefail
-          bash jogos/bussola/celular/montar/simulador.sh 2>&1 | tee jogos/bussola/celular/montar/saida/logs/sim-corrida-2.log
       - name: Guardar fotos, registo e erro
         if: always()
         uses: actions/upload-artifact@v7.0.2

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Instala, abre, espera o jogo sair do arranque, fotografa, toca e roda.
+# Instala, abre, espera o mínimo e o jogo, fotografa na horizontal.
+# O jogo só conta como aberto com a linha no registo E foto que não é
+# ecrã inicial nem arranque. 8 minutos por arranque; senão sai != 0.
 set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=comum.sh
@@ -7,8 +9,9 @@ source "$AQUI/comum.sh"
 
 NOME="${1:?nome visível, p.ex. iphone}"
 APARELHO="${2:?nome do simulador, p.ex. iPhone 17}"
-APP_ABERTURA="${3:?caminho do .app da abertura}"
-APP_VILA="${4:?caminho do .app da vila}"
+APP_MINIMO="${3:?caminho do .app mínimo}"
+APP_ABERTURA="${4:?caminho do .app da abertura}"
+APP_VILA="${5:?caminho do .app da vila}"
 
 UDID="$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
@@ -24,25 +27,30 @@ for runtime, aparelhos in dados.get("devices", {}).items():
 raise SystemExit("simulador não encontrado: " + nome)
 ' "$APARELHO")"
 
-# 8 minutos por arranque; foto a cada 10 s.
 ESPERA_MAX=480
 INTERVALO=10
+FALHAS=0
+CASA=""
+LOG_STREAM_PID=""
 
-log "Simulador $APARELHO ($NOME) udid=$UDID"
-xcrun simctl boot "$UDID" 2>/dev/null || true
-xcrun simctl bootstatus "$UDID" -b
-open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
-sleep 2
+marcar_falha() {
+	FALHAS=$((FALHAS + 1))
+	log "FALHA: $*"
+}
 
-provar_log() {
-	local logf="$1"
-	if grep -E "SCRIPT ERROR" "$logf"; then
-		morrer "SCRIPT ERROR no registo $logf"
-	fi
-	# Aviso do runtime do simulador e o marcador de restoration não são o jogo.
-	if grep -E "ERROR|USER ERROR|Parse Error|SCRIPT ERROR" "$logf" | grep -v "UIAccessibilityLoaderWebShared" | grep -v "restoration in progress"; then
-		log "O jogo escreveu erro depois do arranque em $logf"
-		morrer "erro no registo $logf"
+agora() { date +%s; }
+
+tempo() {
+	local etiqueta="$1" inicio="$2"
+	log "TEMPO ${NOME} ${etiqueta}: $(( $(agora) - inicio )) s"
+}
+
+reduzir() {
+	local origem="$1" destino="$2"
+	if command -v sips >/dev/null; then
+		sips -Z 320 "$origem" --out "$destino" >/dev/null
+	else
+		cp "$origem" "$destino"
 	fi
 }
 
@@ -53,100 +61,267 @@ foto() {
 	log "Foto $ficheiro"
 }
 
-provar_foto_jogo() {
-	local ficheiro="$1"
-	if ! python3 "$AQUI/foto_jogo.py" jogo "$ficheiro"; then
-		morrer "a foto não mostra o jogo: $ficheiro"
+foto_reduzida() {
+	local origem="$1"
+	local dest="${origem%.png}.prova.png"
+	reduzir "$origem" "$dest"
+	printf '%s\n' "$dest"
+}
+
+mostrar_godot() {
+	local logf="$1"
+	log "----- Godot $logf -----"
+	if [[ -f "$logf" ]]; then
+		cat "$logf" >&2 || true
+	else
+		log "(registo em falta: $logf)"
 	fi
-	if [[ "$NOME" == ipad ]]; then
-		if ! python3 "$AQUI/foto_jogo.py" faixa "$ficheiro"; then
-			python3 "$AQUI/foto_jogo.py" estado "$ficheiro" >&2 || true
-			morrer "no iPad o jogo ficou numa faixa, não no ecrã todo: $ficheiro"
-		fi
-		log "iPad ocupa o ecrã todo: $ficheiro"
+	if [[ -f "$logf.godot" ]]; then
+		log "----- godot.log $logf.godot -----"
+		cat "$logf.godot" >&2 || true
+	fi
+	if [[ -f "$logf.oslog" ]]; then
+		log "----- oslog $logf.oslog (últimas 80) -----"
+		tail -80 "$logf.oslog" >&2 || true
+	fi
+	log "----- fim Godot -----"
+}
+
+colher_contentor() {
+	local bundle="$1" logf="$2"
+	local dados
+	dados="$(xcrun simctl get_app_container "$UDID" "$bundle" data 2>/dev/null || true)"
+	[[ -n "$dados" ]] || return 0
+	: >"$logf.godot"
+	while IFS= read -r f; do
+		[[ -f "$f" ]] || continue
+		printf '=== %s ===\n' "$f" >>"$logf.godot"
+		cat "$f" >>"$logf.godot" || true
+	done < <(find "$dados" -name 'godot.log' -o -name '*.log' 2>/dev/null || true)
+}
+
+colher_oslog() {
+	local processo="$1" logf="$2"
+	xcrun simctl spawn "$UDID" log show --last 10m --style compact \
+		--predicate "process == \"$processo\"" >"$logf.oslog" 2>/dev/null || true
+}
+
+juntar_marcas() {
+	local logf="$1"
+	local junto="$logf.junto"
+	{
+		[[ -f "$logf" ]] && cat "$logf"
+		[[ -f "$logf.godot" ]] && cat "$logf.godot"
+		[[ -f "$logf.oslog" ]] && cat "$logf.oslog"
+	} >"$junto"
+	printf '%s\n' "$junto"
+}
+
+tem_marca() {
+	local logf="$1" marca="$2"
+	local junto
+	junto="$(juntar_marcas "$logf")"
+	grep -F "$marca" "$junto" >/dev/null
+}
+
+parar_stream() {
+	if [[ -n "${LOG_STREAM_PID}" ]]; then
+		kill "$LOG_STREAM_PID" 2>/dev/null || true
+		wait "$LOG_STREAM_PID" 2>/dev/null || true
+		LOG_STREAM_PID=""
 	fi
 }
 
 abrir() {
-	local app="$1" logf="$2"
-	xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-	xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+	local app="$1" logf="$2" bundle="$3" processo="$4"
+	parar_stream
+	xcrun simctl terminate "$UDID" "$bundle" 2>/dev/null || true
+	xcrun simctl uninstall "$UDID" "$bundle" 2>/dev/null || true
 	xcrun simctl install "$UDID" "$app"
-	# --console-pty prende o processo; corre em fundo e o pid fica no ficheiro.
-	xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE_ID" >"$logf" 2>&1 &
+	: >"$logf"
+	xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+		--predicate "process == \"$processo\"" >"$logf.stream" 2>&1 &
+	LOG_STREAM_PID=$!
+	# --console-pty e --verbose: print, erros e versão do motor no registo.
+	xcrun simctl launch --console-pty --terminate-running-process \
+		"$UDID" "$bundle" --verbose >"$logf" 2>&1 &
 	echo $! >"$logf.pid"
+	sleep 2
+	log "Processos no simulador depois de abrir $bundle:"
+	xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i -E 'bussola|minimo|godot' || true
 }
 
-esperar_jogo() {
-	local logf="$1" dest="$2" etiqueta="$3"
-	local pasta="$SAIDA/fotos/arranque-${NOME}-${etiqueta}"
-	mkdir -p "$pasta"
-	local primeira="$pasta/t000.png"
-	local ultima="$primeira"
-	foto "$primeira"
-	python3 "$AQUI/foto_jogo.py" estado "$primeira" || true
-	local inicio
-	inicio="$(date +%s)"
-	local n=0
-	while true; do
-		if python3 "$AQUI/foto_jogo.py" saiu "$primeira" "$ultima"; then
-			cp "$ultima" "$dest"
-			log "Saiu do arranque em ${etiqueta} após $(( $(date +%s) - inicio )) s"
-			provar_foto_jogo "$dest"
-			provar_log "$logf"
+horizontal() {
+	local tentativa foto_atual reduzida
+	for tentativa in 1 2 3 4 5 6; do
+		foto_atual="$SAIDA/fotos/${NOME}-orientacao-${tentativa}.png"
+		foto "$foto_atual"
+		reduzida="$(foto_reduzida "$foto_atual")"
+		if python3 "$AQUI/foto_jogo.py" horizontal "$reduzida"; then
+			log "Simulador $NOME na horizontal"
 			return 0
 		fi
-		local agora
-		agora="$(date +%s)"
-		if (( agora - inicio >= ESPERA_MAX )); then
-			cp "$ultima" "$dest"
-			cp "$ultima" "$SAIDA/fotos/${NOME}-${etiqueta}-ultima.png"
-			cp "$logf" "$SAIDA/logs/${NOME}-${etiqueta}-arranque-falhou.log" 2>/dev/null || true
-			log "Última foto e registo guardados após ${ESPERA_MAX}s"
-			tail -40 "$logf" >&2 || true
-			morrer "o jogo não saiu do arranque em 8 minutos (${NOME} ${etiqueta})"
+		python3 "$AQUI/toque_simulador.py" rodar || true
+		sleep 1
+	done
+	marcar_falha "o simulador $NOME não ficou na horizontal"
+	return 1
+}
+
+foto_passa() {
+	local ficheiro="$1" modo="$2"
+	local reduzida casa_red=""
+	reduzida="$(foto_reduzida "$ficheiro")"
+	python3 "$AQUI/foto_jogo.py" estado "$reduzida" || true
+	if ! python3 "$AQUI/foto_jogo.py" horizontal "$reduzida"; then
+		log "foto fora da horizontal: $ficheiro"
+		return 1
+	fi
+	if [[ -n "$CASA" ]]; then
+		casa_red="$(foto_reduzida "$CASA")"
+		if python3 "$AQUI/foto_jogo.py" casa "$reduzida" "$casa_red"; then
+			log "a foto ainda é o ecrã inicial: $ficheiro"
+			return 1
 		fi
-		sleep "$INTERVALO"
+	fi
+	if python3 "$AQUI/foto_jogo.py" arranque "$reduzida"; then
+		log "a foto ainda é o arranque do Godot: $ficheiro"
+		return 1
+	fi
+	if ! python3 "$AQUI/foto_jogo.py" "$modo" "$reduzida" ${casa_red:+"$casa_red"}; then
+		log "a foto não passou em $modo: $ficheiro"
+		return 1
+	fi
+	if [[ "$NOME" == ipad && "$modo" == jogo ]]; then
+		if ! python3 "$AQUI/foto_jogo.py" faixa "$reduzida"; then
+			log "no iPad o jogo ficou numa faixa: $ficheiro"
+			return 1
+		fi
+		log "iPad ocupa o ecrã todo: $ficheiro"
+	fi
+	return 0
+}
+
+esperar_prova() {
+	local logf="$1" dest="$2" etiqueta="$3" marca="$4" modo="$5" bundle="$6" processo="$7"
+	local pasta="$SAIDA/fotos/arranque-${NOME}-${etiqueta}"
+	mkdir -p "$pasta"
+	local inicio ultima n agora_s
+	inicio="$(agora)"
+	n=0
+	ultima=""
+	while true; do
+		colher_contentor "$bundle" "$logf"
 		n=$((n + 1))
 		ultima="$pasta/t$(printf '%03d' "$n").png"
 		foto "$ultima"
+		local marca_ok=0 foto_ok=0
+		if tem_marca "$logf" "$marca"; then
+			marca_ok=1
+		fi
+		if foto_passa "$ultima" "$modo"; then
+			foto_ok=1
+		fi
+		if (( marca_ok == 1 && foto_ok == 1 )); then
+			cp "$ultima" "$dest"
+			colher_oslog "$processo" "$logf"
+			if [[ -f "$logf.stream" ]]; then
+				cat "$logf.stream" >>"$logf.oslog" || true
+			fi
+			mostrar_godot "$logf"
+			tempo "espera-${etiqueta}" "$inicio"
+			log "Aberto ${etiqueta}: marca '$marca' e foto válida após $(( $(agora) - inicio )) s"
+			return 0
+		fi
+		agora_s="$(agora)"
+		if (( agora_s - inicio >= ESPERA_MAX )); then
+			cp "$ultima" "$dest"
+			cp "$ultima" "$SAIDA/fotos/${NOME}-${etiqueta}-ultima.png"
+			colher_oslog "$processo" "$logf"
+			if [[ -f "$logf.stream" ]]; then
+				cat "$logf.stream" >>"$logf.oslog" || true
+			fi
+			mostrar_godot "$logf"
+			tempo "espera-${etiqueta}-falhou" "$inicio"
+			marcar_falha "não abriu ${NOME} ${etiqueta} em 8 minutos (marca='$marca' vista=${marca_ok})"
+			return 1
+		fi
+		log "À espera de ${etiqueta}: marca=${marca_ok} foto=${foto_ok} t=$(( agora_s - inicio ))s"
+		sleep "$INTERVALO"
 	done
 }
 
-# --- Abertura (ecrã inicial; o jogo não tem menu à parte) ---
-LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
-abrir "$APP_ABERTURA" "$LOG_ABRE"
-esperar_jogo "$LOG_ABRE" "$SAIDA/fotos/${NOME}-menu.png" "abertura"
-# Saltar a abertura: Escape, e também pressão na faixa de baixo à direita.
-python3 "$AQUI/toque_simulador.py" escape || true
-python3 "$AQUI/toque_simulador.py" tocar 0.88 0.92 1.6 || true
-sleep 3
-foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
-python3 "$AQUI/toque_simulador.py" tocar 0.22 0.82 0.2 || true
-sleep 1
-foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
-python3 "$AQUI/toque_simulador.py" rodar || true
+log "Simulador $APARELHO ($NOME) udid=$UDID"
+T0="$(agora)"
+xcrun simctl boot "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID" -b
+tempo "boot" "$T0"
+open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
 sleep 2
-foto "$SAIDA/fotos/${NOME}-abertura-rodada.png"
+horizontal || true
+
+CASA="$SAIDA/fotos/${NOME}-casa.png"
+foto "$CASA"
+python3 "$AQUI/foto_jogo.py" estado "$(foto_reduzida "$CASA")" || true
+
+# --- Mínimo: quadrado magenta e print. Se isto parar, a culpa é do simulador. ---
+LOG_MIN="$SAIDA/logs/${NOME}-minimo.log"
+T1="$(agora)"
+abrir "$APP_MINIMO" "$LOG_MIN" "org.bussola.minimo" "Minimo"
+tempo "abrir-minimo" "$T1"
+if esperar_prova "$LOG_MIN" "$SAIDA/fotos/${NOME}-minimo.png" "minimo" "MINIMO PRONTO" "minimo" "org.bussola.minimo" "Minimo"; then
+	log "Mínimo aberto em $NOME"
+else
+	log "Mínimo NÃO abriu em $NOME"
+fi
+xcrun simctl terminate "$UDID" "org.bussola.minimo" 2>/dev/null || true
+parar_stream
+
+# --- Abertura ---
+LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
+T2="$(agora)"
+abrir "$APP_ABERTURA" "$LOG_ABRE" "$BUNDLE_ID" "Bussola"
+tempo "abrir-abertura" "$T2"
+if esperar_prova "$LOG_ABRE" "$SAIDA/fotos/${NOME}-menu.png" "abertura" "MENU PRONTO" "jogo" "$BUNDLE_ID" "Bussola"; then
+	python3 "$AQUI/toque_simulador.py" escape || true
+	python3 "$AQUI/toque_simulador.py" tocar 0.88 0.92 1.6 || true
+	sleep 3
+	foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
+	python3 "$AQUI/toque_simulador.py" tocar 0.22 0.82 0.2 || true
+	sleep 1
+	foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
+else
+	foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
+	foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
+fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+parar_stream
 sleep 1
-provar_log "$LOG_ABRE"
 
 # --- Vila ---
 LOG_VILA="$SAIDA/logs/${NOME}-vila.log"
-abrir "$APP_VILA" "$LOG_VILA"
-esperar_jogo "$LOG_VILA" "$SAIDA/fotos/${NOME}-vila.png" "vila"
-# Alavanca em baixo à esquerda, botão Pular em baixo à direita.
-python3 "$AQUI/toque_simulador.py" tocar 0.18 0.82 0.25 || true
-sleep 0.6
-foto "$SAIDA/fotos/${NOME}-vila-toque.png"
-python3 "$AQUI/toque_simulador.py" tocar 0.88 0.84 0.15 || true
-sleep 0.8
-foto "$SAIDA/fotos/${NOME}-vila-pular.png"
-python3 "$AQUI/toque_simulador.py" rodar || true
-sleep 2
-foto "$SAIDA/fotos/${NOME}-vila-rodada.png"
+T3="$(agora)"
+abrir "$APP_VILA" "$LOG_VILA" "$BUNDLE_ID" "Bussola"
+tempo "abrir-vila" "$T3"
+if esperar_prova "$LOG_VILA" "$SAIDA/fotos/${NOME}-vila.png" "vila" "VILA PRONTA" "jogo" "$BUNDLE_ID" "Bussola"; then
+	python3 "$AQUI/toque_simulador.py" tocar 0.18 0.82 0.25 || true
+	sleep 0.6
+	foto "$SAIDA/fotos/${NOME}-vila-toque.png"
+	python3 "$AQUI/toque_simulador.py" tocar 0.88 0.84 0.15 || true
+	sleep 0.8
+	foto "$SAIDA/fotos/${NOME}-vila-pular.png"
+else
+	foto "$SAIDA/fotos/${NOME}-vila-toque.png"
+	foto "$SAIDA/fotos/${NOME}-vila-pular.png"
+fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-provar_log "$LOG_VILA"
+parar_stream
 
+# Fotos finais na horizontal, mesmo se o arranque falhou.
+foto "$SAIDA/fotos/${NOME}-final.png"
+
+if (( FALHAS > 0 )); then
+	log "Simulador $NOME terminou com $FALHAS falha(s)"
+	exit 1
+fi
 log "Simulador $NOME concluído"

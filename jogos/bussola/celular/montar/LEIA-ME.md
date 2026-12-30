@@ -11,7 +11,7 @@ bash simulador.sh
 
 `ipa.sh` gera `saida/Bussola-das-Mares-iphoneos-arm64.ipa`, sem assinatura, arm64, renderizador Mobile.
 
-`simulador.sh` compila o Godot 4.8-stable para o simulador arm64, abre o jogo em Compatibility no iPhone e no iPad simulados e grava fotos e registos em `saida/`. Depois de abrir, fotografa de 10 em 10 s até a imagem sair do arranque do Godot, no máximo 8 minutos; se a foto não mostrar o jogo, o comando falha.
+`simulador.sh` compila o Godot 4.8-stable para o simulador arm64, abre primeiro um projeto mínimo (quadrado magenta e o print `MINIMO PRONTO`) e depois o jogo em Compatibility no iPhone e no iPad simulados, na horizontal. Grava fotos e registos em `saida/`. O jogo só conta como aberto quando o próprio jogo escreve `MENU PRONTO` ou `VILA PRONTA` e a foto não é o ecrã inicial nem o arranque do Godot. A espera máxima é 8 minutos; senão o comando falha.
 
 A troca para Compatibility vive só na cópia de teste. O `project.godot` do repositório não muda. Team ID, perfis e chaves ficam fora do Git.
 
