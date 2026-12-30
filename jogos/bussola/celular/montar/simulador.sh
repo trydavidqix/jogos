@@ -62,5 +62,15 @@ done
 grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot"
 grep -q 'renderer/rendering_method="forward_plus"' "$PROJ/project.godot"
 
+# A foto da abertura e da vila tem de mostrar o jogo, não o arranque cinzento.
+for foto in iphone-menu.png iphone-vila.png ipad-menu.png ipad-vila.png; do
+	caminho="$SAIDA/fotos/$foto"
+	[[ -s "$caminho" ]] || morrer "foto em falta: $caminho"
+	python3 "$AQUI/foto_jogo.py" jogo "$caminho" || morrer "a foto não mostra o jogo: $foto"
+done
+for foto in ipad-menu.png ipad-vila.png; do
+	python3 "$AQUI/foto_jogo.py" faixa "$SAIDA/fotos/$foto" || morrer "no iPad o jogo ficou numa faixa: $foto"
+done
+
 log "Simuladores concluídos. Fotos em $SAIDA/fotos"
 ls -la "$SAIDA/fotos"
