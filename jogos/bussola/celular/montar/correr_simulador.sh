@@ -103,7 +103,7 @@ colher_contentor() {
 colher_oslog() {
 	local processo="$1" logf="$2"
 	xcrun simctl spawn "$UDID" log show --last 10m --style compact \
-		--predicate "process == \"$processo\"" >"$logf.oslog" 2>/dev/null || true
+		--predicate "process == \"Bussola\" OR process == \"$processo\"" >"$logf.oslog" 2>/dev/null || true
 }
 
 juntar_marcas() {
@@ -139,8 +139,9 @@ abrir() {
 	xcrun simctl uninstall "$UDID" "$bundle" 2>/dev/null || true
 	xcrun simctl install "$UDID" "$app"
 	: >"$logf"
+	# O mínimo e o jogo aparecem os dois como processo Bussola no simulador.
 	xcrun simctl spawn "$UDID" log stream --level debug --style compact \
-		--predicate "process == \"$processo\"" >"$logf.stream" 2>&1 &
+		--predicate "process == \"Bussola\" OR process == \"$processo\"" >"$logf.stream" 2>&1 &
 	LOG_STREAM_PID=$!
 	# --console-pty e --verbose: print, erros e versão do motor no registo.
 	xcrun simctl launch --console-pty --terminate-running-process \
@@ -161,8 +162,10 @@ horizontal() {
 			log "Simulador $NOME na horizontal"
 			return 0
 		fi
-		python3 "$AQUI/toque_simulador.py" rodar || true
-		sleep 1
+		if ! python3 "$AQUI/toque_simulador.py" rodar; then
+			log "rodar falhou na tentativa $tentativa"
+		fi
+		sleep 2
 	done
 	marcar_falha "o simulador $NOME não ficou na horizontal"
 	return 1
@@ -267,9 +270,9 @@ python3 "$AQUI/foto_jogo.py" estado "$(foto_reduzida "$CASA")" || true
 # --- Mínimo: quadrado magenta e print. Se isto parar, a culpa é do simulador. ---
 LOG_MIN="$SAIDA/logs/${NOME}-minimo.log"
 T1="$(agora)"
-abrir "$APP_MINIMO" "$LOG_MIN" "org.bussola.minimo" "Minimo"
+abrir "$APP_MINIMO" "$LOG_MIN" "org.bussola.minimo" "Bussola"
 tempo "abrir-minimo" "$T1"
-if esperar_prova "$LOG_MIN" "$SAIDA/fotos/${NOME}-minimo.png" "minimo" "MINIMO PRONTO" "minimo" "org.bussola.minimo" "Minimo"; then
+if esperar_prova "$LOG_MIN" "$SAIDA/fotos/${NOME}-minimo.png" "minimo" "MINIMO PRONTO" "minimo" "org.bussola.minimo" "Bussola"; then
 	log "Mínimo aberto em $NOME"
 else
 	log "Mínimo NÃO abriu em $NOME"

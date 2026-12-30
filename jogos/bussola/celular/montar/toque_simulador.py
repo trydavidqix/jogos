@@ -121,6 +121,17 @@ def rodar() -> None:
             return
         except subprocess.CalledProcessError as erro:
             ultimo = erro
+            print(f"rodar falhou: {erro}", file=sys.stderr)
+    # Sem menu: Cmd-Left no Simulator, via System Events.
+    try:
+        ativar()
+        osa(
+            'tell application "System Events" to tell process "Simulator" '
+            "to key code 123 using command down"
+        )
+        return
+    except subprocess.CalledProcessError as erro:
+        ultimo = erro
     raise SystemExit(f"não consegui rodar o simulador: {ultimo}")
 
 
