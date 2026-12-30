@@ -36,6 +36,14 @@ if "ProvaIos=" not in texto:
     texto = texto.replace("[autoload]\n", '[autoload]\n\nProvaIos="*res://celular/prova_ios.gd"\n', 1)
 if "file_logging/enable_file_logging" not in texto:
     texto += "\n[debug]\n\nfile_logging/enable_file_logging=true\n"
+# Só na cópia: o simulador usa Compatibility e o primeiro quadro da vila
+# não chegou ao ecrã com sombra 4096 e MSAA.
+if "anti_aliasing/quality/msaa_3d" in texto:
+    texto = texto.replace("anti_aliasing/quality/msaa_3d=2", "anti_aliasing/quality/msaa_3d=0")
+if "lights_and_shadows/directional_shadow/size=4096" in texto:
+    texto = texto.replace("lights_and_shadows/directional_shadow/size=4096", "lights_and_shadows/directional_shadow/size=512")
+if "lights_and_shadows/directional_shadow/size.mobile=2048" in texto:
+    texto = texto.replace("lights_and_shadows/directional_shadow/size.mobile=2048", "lights_and_shadows/directional_shadow/size.mobile=512")
 # Só na cópia: o arranque cinzento do Godot tapa o primeiro quadro no simulador.
 if "boot_splash/show_image" not in texto:
     texto = texto.replace(

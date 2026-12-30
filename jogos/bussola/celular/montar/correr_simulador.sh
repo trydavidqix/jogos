@@ -114,6 +114,7 @@ juntar_marcas() {
 		[[ -f "$logf" ]] && cat "$logf"
 		[[ -f "$logf.godot" ]] && cat "$logf.godot"
 		[[ -f "$logf.oslog" ]] && cat "$logf.oslog"
+		[[ -f "$logf.stream" ]] && cat "$logf.stream"
 	} >"$junto"
 	printf '%s\n' "$junto"
 }
@@ -189,7 +190,8 @@ foto_passa() {
 			return 1
 		fi
 	fi
-	if python3 "$AQUI/foto_jogo.py" arranque "$reduzida"; then
+	# A cena 3D de prova é cinzenta: o cubo azul é que a separa do arranque.
+	if [[ "$modo" != cena ]] && python3 "$AQUI/foto_jogo.py" arranque "$reduzida"; then
 		log "a foto ainda é o arranque do Godot: $ficheiro"
 		return 1
 	fi

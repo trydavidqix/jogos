@@ -20,6 +20,8 @@ DIFF_CASA_MEDIA = 12.0
 DIFF_CASA_FRACAO = 0.08
 PREENCHE_MIN = 0.45
 MAGENTA_MIN = 0.04
+AZUL_MIN = 0.01
+VERDE_MIN = 0.50
 AMOSTRA = 3
 
 
@@ -101,6 +103,8 @@ def estatisticas(caminho: Path) -> dict:
 	soma = [0, 0, 0]
 	n = 0
 	magenta = 0
+	azul = 0
+	verde = 0
 	for y in range(0, altura, AMOSTRA):
 		for x in range(0, largura, AMOSTRA):
 			r, g, b = _pixel(linhas, bpp, x, y)
@@ -111,6 +115,10 @@ def estatisticas(caminho: Path) -> dict:
 			n += 1
 			if r > 180 and b > 180 and g < 80:
 				magenta += 1
+			if b > 140 and b > r + 40 and b > g + 20:
+				azul += 1
+			if g > 200 and r < 40 and b < 40:
+				verde += 1
 	linhas_desenho = 0
 	for y in range(0, altura, 2):
 		mn, mx = 255, 0
@@ -144,6 +152,8 @@ def estatisticas(caminho: Path) -> dict:
 		"preenche_y": linhas_desenho / amostra_y,
 		"preenche_x": colunas_desenho / amostra_x,
 		"magenta": magenta / max(n, 1),
+		"azul": azul / max(n, 1),
+		"verde": verde / max(n, 1),
 		"bytes": caminho.stat().st_size,
 	}
 
@@ -171,6 +181,9 @@ def e_horizontal(st: dict) -> bool:
 
 
 def e_arranque(st: dict) -> bool:
+	# O fundo verde da cópia de teste é o arranque, mesmo com a barra de estado.
+	if st["verde"] >= VERDE_MIN:
+		return True
 	return st["cores"] <= CORES_ARRANQUE_MAX and st["luma"] <= LUMA_ARRANQUE_MAX
 
 
@@ -198,8 +211,10 @@ def e_jogo(st: dict, casa: dict | None) -> bool:
 
 
 def e_cena(st: dict, casa: dict | None) -> bool:
-	# A cena 3D de prova pode ter poucas cores; o que importa é sair do arranque.
-	return not e_arranque(st) and not e_casa(st, casa)
+	# A cena 3D de prova é cinzenta e escura; o cubo azul é que a distingue do arranque.
+	if e_casa(st, casa):
+		return False
+	return st["azul"] >= AZUL_MIN
 
 
 def resumo(st: dict) -> str:
@@ -208,7 +223,7 @@ def resumo(st: dict) -> str:
 		f"{st['w']}x{st['h']} cores={st['cores']} "
 		f"media=({m[0]:.1f},{m[1]:.1f},{m[2]:.1f}) luma={st['luma']:.1f} "
 		f"preenche_x={st['preenche_x']:.2f} preenche_y={st['preenche_y']:.2f} "
-		f"magenta={st['magenta']:.3f} bytes={st['bytes']}"
+		f"magenta={st['magenta']:.3f} azul={st['azul']:.3f} verde={st['verde']:.3f} bytes={st['bytes']}"
 	)
 
 
