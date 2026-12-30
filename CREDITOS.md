@@ -163,3 +163,6 @@ Praça, cais, farol, lanternas, enigmas, ondas e efeitos sonoros originais do pr
 
 ## Luta de Legumes, ilha-maquete, A Minha Ilha, O Reino e Caminho de Brinquedo
 Modelos e texturas originais, gerados por código. Sons por código ou do acervo creditado acima. Usam a luz, os desenhos, o menino e a raposa já existentes do jogo. Sem outros ficheiros de terceiros.
+
+## Skills dos agentes
+design-principles, project-goals e empirical-research, de frankchu91/elemental-agent-skills (commit 0f5c49a), licença MIT, guardada em cada pasta. Não entram no jogo.
