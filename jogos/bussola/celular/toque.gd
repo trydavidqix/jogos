@@ -339,10 +339,23 @@ func _atualizar_visibilidade() -> void:
 	_mostrar("Caderno", _pode_caderno)
 	_mostrar("PularCena", abertura)
 	_dica_pular.visible = abertura
+	# process_priority 100 corre depois de avisos.gd (80). Na segunda abertura a
+	# dica ainda estava escondida quando os avisos procuraram o duplicado.
+	if abertura:
+		_esconder_pular_da_cena(get_tree().root)
 	if not _raiz.visible:
 		_soltar_tudo()
 	elif not _alavanca.visible:
 		_soltar_movimento()
+
+
+func _esconder_pular_da_cena(no: Node) -> void:
+	if no is Label and no != _dica_pular:
+		var rotulo := no as Label
+		if rotulo.text == "Segure para pular" or rotulo.text.ends_with("para pular"):
+			rotulo.visible = false
+	for filho: Node in no.get_children():
+		_esconder_pular_da_cena(filho)
 
 
 func _mostrar(nome: String, visivel: bool) -> void:
