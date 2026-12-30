@@ -197,6 +197,11 @@ def e_jogo(st: dict, casa: dict | None) -> bool:
 	return st["cores"] >= CORES_JOGO_MIN
 
 
+def e_cena(st: dict, casa: dict | None) -> bool:
+	# A cena 3D de prova pode ter poucas cores; o que importa é sair do arranque.
+	return not e_arranque(st) and not e_casa(st, casa)
+
+
 def resumo(st: dict) -> str:
 	m = st["media"]
 	return (
@@ -262,6 +267,19 @@ def main() -> int:
 			print("ainda é o arranque do Godot", file=sys.stderr)
 		else:
 			print("a foto não mostra o quadrado mínimo", file=sys.stderr)
+		return 1
+	if cmd == "cena":
+		if casa is None:
+			print("uso: foto_jogo.py cena <foto.png> <casa.png>", file=sys.stderr)
+			return 2
+		if e_cena(foto, casa):
+			return 0
+		if e_casa(foto, casa):
+			print("ainda é o ecrã inicial", file=sys.stderr)
+		elif e_arranque(foto):
+			print("ainda é o arranque do Godot", file=sys.stderr)
+		else:
+			print("a foto não mostra a cena de prova", file=sys.stderr)
 		return 1
 	if cmd == "faixa":
 		return 1 if e_faixa(foto) else 0

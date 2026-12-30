@@ -46,6 +46,8 @@ if "boot_splash/show_image" not in texto:
 p.write_text(texto)
 PY
 cp "$AQUI/prova_ios.gd" "$DESTINO/celular/prova_ios.gd"
+cp "$AQUI/prova_meio.gd" "$DESTINO/celular/prova_meio.gd"
+cp "$AQUI/prova_meio.tscn" "$DESTINO/celular/prova_meio.tscn"
 
 # O repositório não pode ter mudado.
 grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot" \

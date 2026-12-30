@@ -95,6 +95,8 @@ montar_minimo() {
 # Sem $(): no bash 3.2 do Mac, set -e não vale dentro de $(montar_app).
 montar_minimo
 APP_MINIMO="$APP_MONTADO"
+montar_app meio "res://celular/prova_meio.tscn"
+APP_MEIO="$APP_MONTADO"
 montar_app abertura ""
 APP_ABERTURA="$APP_MONTADO"
 montar_app vila "res://mundo/porto.tscn"
@@ -102,12 +104,12 @@ APP_VILA="$APP_MONTADO"
 
 FALHOU=0
 T="$(agora)"
-if ! bash "$AQUI/correr_simulador.sh" iphone "iPhone 17" "$APP_MINIMO" "$APP_ABERTURA" "$APP_VILA"; then
+if ! bash "$AQUI/correr_simulador.sh" iphone "iPhone 17" "$APP_MINIMO" "$APP_MEIO" "$APP_ABERTURA" "$APP_VILA"; then
 	FALHOU=1
 fi
 tempo "iphone" "$T"
 T="$(agora)"
-if ! bash "$AQUI/correr_simulador.sh" ipad "iPad (A16)" "$APP_MINIMO" "$APP_ABERTURA" "$APP_VILA"; then
+if ! bash "$AQUI/correr_simulador.sh" ipad "iPad (A16)" "$APP_MINIMO" "$APP_MEIO" "$APP_ABERTURA" "$APP_VILA"; then
 	FALHOU=1
 fi
 tempo "ipad" "$T"
@@ -127,7 +129,7 @@ grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot"
 grep -q 'renderer/rendering_method="forward_plus"' "$PROJ/project.godot"
 
 # A foto da abertura e da vila tem de mostrar o jogo na horizontal.
-for foto in iphone-menu.png iphone-vila.png ipad-menu.png ipad-vila.png iphone-minimo.png ipad-minimo.png; do
+for foto in iphone-menu.png iphone-vila.png ipad-menu.png ipad-vila.png iphone-minimo.png ipad-minimo.png iphone-meio.png ipad-meio.png; do
 	caminho="$SAIDA/fotos/$foto"
 	if [[ ! -s "$caminho" ]]; then
 		log "foto em falta: $foto"

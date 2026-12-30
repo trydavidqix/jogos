@@ -22,6 +22,8 @@ func _esperar_cena() -> void:
 			print("MENU PRONTO")
 		elif caminho.ends_with("porto.tscn"):
 			print("VILA PRONTA")
+		elif caminho.ends_with("prova_meio.tscn"):
+			print("MEIO CENA")
 		else:
 			print("CENA PRONTA ", caminho)
 		return

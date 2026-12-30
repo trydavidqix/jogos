@@ -10,8 +10,9 @@ source "$AQUI/comum.sh"
 NOME="${1:?nome visível, p.ex. iphone}"
 APARELHO="${2:?nome do simulador, p.ex. iPhone 17}"
 APP_MINIMO="${3:?caminho do .app mínimo}"
-APP_ABERTURA="${4:?caminho do .app da abertura}"
-APP_VILA="${5:?caminho do .app da vila}"
+APP_MEIO="${4:?caminho do .app da cena 3D de prova}"
+APP_ABERTURA="${5:?caminho do .app da abertura}"
+APP_VILA="${6:?caminho do .app da vila}"
 
 UDID="$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
@@ -97,7 +98,7 @@ colher_contentor() {
 		[[ -f "$f" ]] || continue
 		printf '=== %s ===\n' "$f" >>"$logf.godot"
 		cat "$f" >>"$logf.godot" || true
-	done < <(find "$dados" \( -name 'godot.log' -o -name '*.log' -o -name 'minimo_pronto.txt' \) 2>/dev/null || true)
+	done < <(find "$dados" \( -name 'godot.log' -o -name '*.log' -o -name 'minimo_pronto.txt' -o -name 'meio_pronto.txt' \) 2>/dev/null || true)
 }
 
 colher_oslog() {
@@ -279,6 +280,19 @@ else
 	log "Mínimo NÃO abriu em $NOME"
 fi
 xcrun simctl terminate "$UDID" "org.bussola.minimo" 2>/dev/null || true
+parar_stream
+
+# --- Metade: cena 3D mínima no projeto do jogo, sem a vila. ---
+LOG_MEIO="$SAIDA/logs/${NOME}-meio.log"
+TMEIO="$(agora)"
+abrir "$APP_MEIO" "$LOG_MEIO" "$BUNDLE_ID" "Bussola"
+tempo "abrir-meio" "$TMEIO"
+if esperar_prova "$LOG_MEIO" "$SAIDA/fotos/${NOME}-meio.png" "meio" "MEIO PRONTO" "cena" "$BUNDLE_ID" "Bussola"; then
+	log "Cena 3D de prova aberta em $NOME"
+else
+	log "Cena 3D de prova NÃO abriu em $NOME"
+fi
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
 # --- Abertura ---
