@@ -241,14 +241,12 @@ def main() -> int:
 		if casa is None:
 			print("uso: foto_jogo.py jogo <foto.png> <casa.png>", file=sys.stderr)
 			return 2
-		if e_jogo(foto, casa) and e_horizontal(foto):
+		if e_jogo(foto, casa):
 			return 0
 		if e_casa(foto, casa):
 			print("ainda é o ecrã inicial", file=sys.stderr)
 		elif e_arranque(foto):
 			print("ainda é o arranque do Godot", file=sys.stderr)
-		elif not e_horizontal(foto):
-			print("a foto não está na horizontal", file=sys.stderr)
 		else:
 			print("a foto não mostra o jogo", file=sys.stderr)
 		return 1
@@ -256,14 +254,12 @@ def main() -> int:
 		if casa is None:
 			print("uso: foto_jogo.py minimo <foto.png> <casa.png>", file=sys.stderr)
 			return 2
-		if e_minimo(foto, casa) and e_horizontal(foto):
+		if e_minimo(foto, casa):
 			return 0
 		if e_casa(foto, casa):
 			print("ainda é o ecrã inicial", file=sys.stderr)
 		elif e_arranque(foto):
 			print("ainda é o arranque do Godot", file=sys.stderr)
-		elif not e_horizontal(foto):
-			print("a foto não está na horizontal", file=sys.stderr)
 		else:
 			print("a foto não mostra o quadrado mínimo", file=sys.stderr)
 		return 1

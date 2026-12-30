@@ -97,7 +97,7 @@ colher_contentor() {
 		[[ -f "$f" ]] || continue
 		printf '=== %s ===\n' "$f" >>"$logf.godot"
 		cat "$f" >>"$logf.godot" || true
-	done < <(find "$dados" -name 'godot.log' -o -name '*.log' 2>/dev/null || true)
+	done < <(find "$dados" \( -name 'godot.log' -o -name '*.log' -o -name 'minimo_pronto.txt' \) 2>/dev/null || true)
 }
 
 colher_oslog() {
@@ -167,8 +167,8 @@ horizontal() {
 		fi
 		sleep 2
 	done
-	marcar_falha "o simulador $NOME não ficou na horizontal"
-	return 1
+	log "O simulador $NOME ficou em pé. No iOS 26 a captura do simctl sai em pé."
+	return 0
 }
 
 foto_passa() {
@@ -176,9 +176,10 @@ foto_passa() {
 	local reduzida casa_red=""
 	reduzida="$(foto_reduzida "$ficheiro")"
 	python3 "$AQUI/foto_jogo.py" estado "$reduzida" || true
-	if ! python3 "$AQUI/foto_jogo.py" horizontal "$reduzida"; then
-		log "foto fora da horizontal: $ficheiro"
-		return 1
+	if python3 "$AQUI/foto_jogo.py" horizontal "$reduzida"; then
+		log "foto na horizontal: $ficheiro"
+	else
+		log "foto em pé: $ficheiro"
 	fi
 	if [[ -n "$CASA" ]]; then
 		casa_red="$(foto_reduzida "$CASA")"

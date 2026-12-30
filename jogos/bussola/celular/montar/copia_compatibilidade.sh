@@ -36,6 +36,13 @@ if "ProvaIos=" not in texto:
     texto = texto.replace("[autoload]\n", '[autoload]\n\nProvaIos="*res://celular/prova_ios.gd"\n', 1)
 if "file_logging/enable_file_logging" not in texto:
     texto += "\n[debug]\n\nfile_logging/enable_file_logging=true\n"
+# Só na cópia: o arranque cinzento do Godot tapa o primeiro quadro no simulador.
+if "boot_splash/show_image" not in texto:
+    texto = texto.replace(
+        "[application]\n",
+        "[application]\n\nboot_splash/show_image=false\nboot_splash/bg_color=Color(0, 1, 0, 1)\n",
+        1,
+    )
 p.write_text(texto)
 PY
 cp "$AQUI/prova_ios.gd" "$DESTINO/celular/prova_ios.gd"
