@@ -192,6 +192,21 @@ func esperar(cond: Callable, etiqueta: String, limite := 900) -> bool:
 	return false
 
 
+func _abertura_parada_nao_repete_procura() -> void:
+	# A abertura fica parada; a camada de toque continua a correr.
+	var modo := p.process_mode
+	p.process_mode = Node.PROCESS_MODE_DISABLED
+	await process_frame
+	await process_frame
+	var buscas := int(toque.get("buscas_pular_cena"))
+	await quadros(60)
+	var depois := int(toque.get("buscas_pular_cena"))
+	ver(depois == buscas, "abertura parada: 60 quadros nao repetem a procura (%d -> %d)" % [buscas, depois])
+	p.process_mode = modo
+	await process_frame
+	conferir_avisos("abertura")
+
+
 func pular_abertura() -> void:
 	await quadros(20)
 	ver(p.em_cena, "comeca na abertura")
@@ -468,6 +483,7 @@ func uma_volta() -> void:
 	if toque == null:
 		return
 	conferir_avisos("abertura")
+	await _abertura_parada_nao_repete_procura()
 	await pular_abertura()
 	conferir_avisos("quarto")
 	await sair_do_quarto()

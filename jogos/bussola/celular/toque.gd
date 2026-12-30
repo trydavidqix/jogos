@@ -29,6 +29,10 @@ var _no_barco := false
 var _pode_voltar := false
 var _pode_caderno := false
 var _busca := 0.0
+var _pular_cena: Label
+var _cena_pular: Node
+var _ouve_pular := false
+var buscas_pular_cena := 0
 
 
 func _ready() -> void:
@@ -62,6 +66,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_desligar_ouve_pular()
 	_soltar_tudo()
 
 
@@ -342,11 +347,64 @@ func _atualizar_visibilidade() -> void:
 	# process_priority 100 corre depois de avisos.gd (80). Na segunda abertura a
 	# dica ainda estava escondida quando os avisos procuraram o duplicado.
 	if abertura:
-		_esconder_pular_da_cena(get_tree().root)
+		_ligar_ouve_pular()
+		_esconder_pular_guardado()
+	else:
+		_desligar_ouve_pular()
 	if not _raiz.visible:
 		_soltar_tudo()
 	elif not _alavanca.visible:
 		_soltar_movimento()
+
+
+func _ligar_ouve_pular() -> void:
+	if _ouve_pular:
+		return
+	var arvore := get_tree()
+	if arvore != null and not arvore.node_added.is_connected(_ao_no_pular):
+		arvore.node_added.connect(_ao_no_pular)
+	_ouve_pular = true
+
+
+func _desligar_ouve_pular() -> void:
+	if _ouve_pular:
+		var arvore := get_tree()
+		if arvore != null and arvore.node_added.is_connected(_ao_no_pular):
+			arvore.node_added.disconnect(_ao_no_pular)
+	_ouve_pular = false
+	_pular_cena = null
+	_cena_pular = null
+
+
+func _ao_no_pular(no: Node) -> void:
+	if _pular_cena != null and is_instance_valid(_pular_cena):
+		if no is Label and no != _dica_pular:
+			var rotulo := no as Label
+			if rotulo.text == "Segure para pular" or rotulo.text.ends_with("para pular"):
+				rotulo.visible = false
+				_pular_cena = rotulo
+		return
+	_pular_cena = null
+
+
+func _esconder_pular_guardado() -> void:
+	var cena := get_tree().current_scene
+	var precisa := (
+		_pular_cena == null
+		or not is_instance_valid(_pular_cena)
+		or cena != _cena_pular
+	)
+	if precisa:
+		_procurar_pular_da_cena()
+		_cena_pular = cena
+	if _pular_cena != null and is_instance_valid(_pular_cena):
+		_pular_cena.visible = false
+
+
+func _procurar_pular_da_cena() -> void:
+	buscas_pular_cena += 1
+	_pular_cena = null
+	_esconder_pular_da_cena(get_tree().root)
 
 
 func _esconder_pular_da_cena(no: Node) -> void:
@@ -354,6 +412,7 @@ func _esconder_pular_da_cena(no: Node) -> void:
 		var rotulo := no as Label
 		if rotulo.text == "Segure para pular" or rotulo.text.ends_with("para pular"):
 			rotulo.visible = false
+			_pular_cena = rotulo
 	for filho: Node in no.get_children():
 		_esconder_pular_da_cena(filho)
 
