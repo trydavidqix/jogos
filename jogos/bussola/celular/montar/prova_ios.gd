@@ -50,7 +50,7 @@ func _process(_dt: float) -> void:
 		var cena := get_tree().current_scene
 		if cena != null:
 			var caminho := str(cena.scene_file_path)
-			if caminho.ends_with("porto.tscn") or caminho.ends_with("abertura.tscn"):
+			if caminho.ends_with("porto.tscn"):
 				_esconder_visiveis(cena)
 	if _indice >= 0 and _indice < GRUPOS.size():
 		_quadros_no_grupo += 1
@@ -87,7 +87,6 @@ func _esperar_cena() -> void:
 		_marcar("PROVA IOS: cena=" + caminho)
 		if caminho.ends_with("abertura.tscn"):
 			_marcar("MENU PRONTO")
-			_vila = true
 		elif caminho.ends_with("porto.tscn"):
 			_marcar("VILA PRONTA")
 			_vila = true

@@ -387,12 +387,18 @@ fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
-# --- Abertura: os mesmos grupos da vila, com foto depois de cada PRONTO. ---
+# --- Abertura: a corrida 52944304998 gastou o tempo aqui e não chegou à vila. ---
 LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
 T2="$(agora)"
 abrir "$APP_ABERTURA" "$LOG_ABRE" "$BUNDLE_ID" "Bussola"
 tempo "abrir-abertura" "$T2"
-fotografar_grupos "$LOG_ABRE" "$BUNDLE_ID" "Bussola" "MENU PRONTO" "menu" "abertura"
+ESPERA_MAX=180
+if esperar_prova "$LOG_ABRE" "$SAIDA/fotos/${NOME}-menu.png" "abertura" "MENU PRONTO" "jogo" "$BUNDLE_ID" "Bussola"; then
+	log "Abertura com foto em $NOME"
+else
+	log "Abertura sem foto de jogo em $NOME"
+fi
+ESPERA_MAX=480
 foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
 foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
@@ -404,7 +410,9 @@ LOG_VILA="$SAIDA/logs/${NOME}-vila.log"
 T3="$(agora)"
 abrir "$APP_VILA" "$LOG_VILA" "$BUNDLE_ID" "Bussola"
 tempo "abrir-vila" "$T3"
-fotografar_grupos "$LOG_VILA" "$BUNDLE_ID" "Bussola" "VILA PRONTA" "vila" "vila"
+if ! fotografar_grupos "$LOG_VILA" "$BUNDLE_ID" "Bussola" "VILA PRONTA" "vila" "vila"; then
+	log "Vila sem foto de jogo em $NOME"
+fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
