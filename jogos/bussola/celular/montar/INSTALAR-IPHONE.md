@@ -24,7 +24,7 @@ O Godot e a Apple pedem macOS com Xcode para assinar e instalar.
 4. Em alternativa, se já tiver um `.ipa` **assinado** para aquele aparelho: Xcode → Window → Devices and Simulators → o iPhone → Installed Apps → + → o `.ipa`.
 5. No iPhone, abra **Bússola das Marés**. Na primeira vez pode ser preciso confiar no programador em Definições → Geral → VPN e gestão de dispositivos.
 
-A foto da vila no aparelho real ainda não foi medida. O simulador deste ramo não a substitui.
+A foto da vila é **só em iPhone real**. O simulador deste ramo prova o arranque, não a vila.
 
 ## O que exige conta Apple paga
 
