@@ -125,7 +125,7 @@ func _abrir_vista(no: Node) -> void:
 		_abrir_vista(filho)
 
 
-func _esconder_visiveis(no: Node) -> void
+func _esconder_visiveis(no: Node) -> void:
 	if no is VisualInstance3D:
 		if not _visiveis.has(no):
 			_visiveis[no] = (no as VisualInstance3D).visible
