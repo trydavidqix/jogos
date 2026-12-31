@@ -18,13 +18,24 @@ var _quadros_no_grupo := 0
 var _visiveis: Dictionary = {}
 var _sombras: Dictionary = {}
 var _ceu_guardado: Array = []
+var _prova: PackedStringArray = []
+
+
+func _marcar(texto: String) -> void:
+	print(texto)
+	_prova.append(texto)
+	var f := FileAccess.open("user://prova.txt", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string("\n".join(_prova) + "\n")
+	f.close()
 
 
 func _ready() -> void:
 	var versao: Dictionary = Engine.get_version_info()
-	print("PROVA IOS: motor ", versao.get("string", versao))
-	print("PROVA IOS: os=", OS.get_name(), " ", OS.get_version())
-	print("PROVA IOS: renderer=", ProjectSettings.get_setting("rendering/renderer/rendering_method"))
+	_marcar("PROVA IOS: motor " + str(versao.get("string", versao)))
+	_marcar("PROVA IOS: os=" + OS.get_name() + " " + OS.get_version())
+	_marcar("PROVA IOS: renderer=" + str(ProjectSettings.get_setting("rendering/renderer/rendering_method")))
 	RenderingServer.frame_post_draw.connect(_ao_desenhar)
 	_esperar_cena()
 
@@ -33,12 +44,14 @@ func _process(_dt: float) -> void:
 	_quadros += 1
 	_gravar_ciclo()
 	if _quadros == 1 or _quadros % 30 == 0:
-		print("PROVA IOS: processo ", _quadros)
-	# Esconde cedo: o primeiro desenho da vila completa não pode chegar antes do grupo vazio.
+		_marcar("PROVA IOS: processo " + str(_quadros))
+	# Esconde cedo: o primeiro desenho da cena completa não pode chegar antes do grupo vazio.
 	if not _cena_pronta:
 		var cena := get_tree().current_scene
-		if cena != null and str(cena.scene_file_path).ends_with("porto.tscn"):
-			_esconder_visiveis(cena)
+		if cena != null:
+			var caminho := str(cena.scene_file_path)
+			if caminho.ends_with("porto.tscn") or caminho.ends_with("abertura.tscn"):
+				_esconder_visiveis(cena)
 	if _indice >= 0 and _indice < GRUPOS.size():
 		_quadros_no_grupo += 1
 		var passou := Time.get_ticks_msec() - _inicio_grupo_ms
@@ -50,7 +63,7 @@ func _ao_desenhar() -> void:
 	if _desenhou:
 		return
 	_desenhou = true
-	print("PROVA IOS: desenhou")
+	_marcar("PROVA IOS: desenhou")
 
 
 func _gravar_ciclo() -> void:
@@ -71,16 +84,17 @@ func _esperar_cena() -> void:
 		if cena == null or not cena.is_node_ready():
 			continue
 		var caminho := str(cena.scene_file_path)
-		print("PROVA IOS: cena=", caminho)
+		_marcar("PROVA IOS: cena=" + caminho)
 		if caminho.ends_with("abertura.tscn"):
-			print("MENU PRONTO")
+			_marcar("MENU PRONTO")
+			_vila = true
 		elif caminho.ends_with("porto.tscn"):
-			print("VILA PRONTA")
+			_marcar("VILA PRONTA")
 			_vila = true
 		elif caminho.ends_with("prova_meio.tscn"):
-			print("MEIO CENA")
+			_marcar("MEIO CENA")
 		else:
-			print("CENA PRONTA ", caminho)
+			_marcar("CENA PRONTA " + caminho)
 		_cena_pronta = true
 		if _vila:
 			_preparar_vila()
@@ -92,7 +106,7 @@ func _esperar_cena() -> void:
 func _preparar_vila() -> void:
 	_catalogar(get_tree().root)
 	_guardar_ceu(get_tree().root)
-	print("PROVA IOS: catalogo visiveis=", _visiveis.size(), " luzes=", _sombras.size())
+	_marcar("PROVA IOS: catalogo visiveis=" + str(_visiveis.size()) + " luzes=" + str(_sombras.size()))
 
 
 func _esconder_visiveis(no: Node) -> void:
@@ -140,18 +154,18 @@ func _abrir_grupo(i: int) -> void:
 	_quadros_no_grupo = 0
 	_inicio_grupo_ms = Time.get_ticks_msec()
 	_aplicar_ate(GRUPOS[i])
-	print("PROVA IOS: GRUPO ", GRUPOS[i], " INICIO t=", _inicio_grupo_ms, " ciclo=", _quadros)
+	_marcar("PROVA IOS: GRUPO " + GRUPOS[i] + " INICIO t=" + str(_inicio_grupo_ms) + " ciclo=" + str(_quadros))
 
 
 func _fechar_grupo(passou_ms: int) -> void:
 	var nome := GRUPOS[_indice]
-	print(
-		"PROVA IOS: GRUPO ", nome, " PRONTO ms=", passou_ms,
-		" ciclo=", _quadros, " desenhou=", _desenhou
+	_marcar(
+		"PROVA IOS: GRUPO " + nome + " PRONTO ms=" + str(passou_ms)
+		+ " ciclo=" + str(_quadros) + " desenhou=" + str(_desenhou)
 	)
 	if _indice + 1 >= GRUPOS.size():
 		_indice = GRUPOS.size()
-		print("PROVA IOS: GRUPOS FIM ciclo=", _quadros)
+		_marcar("PROVA IOS: GRUPOS FIM ciclo=" + str(_quadros))
 		return
 	_abrir_grupo(_indice + 1)
 

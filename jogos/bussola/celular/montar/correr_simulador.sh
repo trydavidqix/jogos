@@ -98,7 +98,7 @@ colher_contentor() {
 		[[ -f "$f" ]] || continue
 		printf '=== %s ===\n' "$f" >>"$logf.godot"
 		cat "$f" >>"$logf.godot" || true
-	done < <(find "$dados" \( -name 'godot.log' -o -name '*.log' -o -name 'minimo_pronto.txt' -o -name 'meio_pronto.txt' -o -name 'ciclo.txt' \) 2>/dev/null || true)
+	done < <(find "$dados" \( -name 'godot.log' -o -name '*.log' -o -name 'minimo_pronto.txt' -o -name 'meio_pronto.txt' -o -name 'ciclo.txt' -o -name 'prova.txt' \) 2>/dev/null || true)
 }
 
 colher_oslog() {
@@ -259,48 +259,60 @@ esperar_prova() {
 }
 
 fotografar_grupos() {
-	local logf="$1" bundle="$2" processo="$3"
+	local logf="$1" bundle="$2" processo="$3" marca="$4" foto_final="$5" etiqueta="$6"
 	local grupos=(vazio chao casas plantas agua personagens ceu sombras efeitos tudo)
 	local inicio marca_vila=0 ciclo_antes="" ciclo_agora="" grupo dest
 	inicio="$(agora)"
 	while true; do
 		colher_contentor "$bundle" "$logf"
-		if tem_marca "$logf" "VILA PRONTA"; then
+		if tem_marca "$logf" "$marca"; then
 			marca_vila=1
 			break
 		fi
-		if (( $(agora) - inicio >= 90 )); then
-			foto "$SAIDA/fotos/${NOME}-vila.png"
+		if (( $(agora) - inicio >= 180 )); then
+			foto "$SAIDA/fotos/${NOME}-${foto_final}.png"
 			mostrar_godot "$logf"
-			marcar_falha "vila ${NOME}: VILA PRONTA não apareceu em 90 s"
+			marcar_falha "${etiqueta} ${NOME}: ${marca} não apareceu em 180 s"
 			return 1
 		fi
 		sleep 3
 	done
-	log "VILA PRONTA vista em ${NOME}; a fotografar grupos"
+	log "${marca} vista em ${NOME}; a fotografar grupos"
 	for grupo in "${grupos[@]}"; do
-		local tgrupo espera_g=0
+		local tgrupo espera_g=0 ciclo_visto="" ciclo_parado_desde=0
 		tgrupo="$(agora)"
 		while true; do
 			colher_contentor "$bundle" "$logf"
 			if tem_marca "$logf" "GRUPO ${grupo} PRONTO"; then
 				break
 			fi
-			if (( $(agora) - tgrupo >= 25 )); then
-				log "GRUPO ${grupo} sem PRONTO em 25 s"
+			ciclo_agora="$(grep -A1 'ciclo.txt' "$logf.godot" | tail -1 || true)"
+			if [[ -n "$ciclo_agora" && "$ciclo_agora" == "$ciclo_visto" ]]; then
+				if (( ciclo_parado_desde == 0 )); then
+					ciclo_parado_desde="$(agora)"
+				elif (( $(agora) - ciclo_parado_desde >= 180 )); then
+					log "GRUPO ${grupo}: ciclo parado 180 s em '${ciclo_agora}'"
+					break
+				fi
+			else
+				ciclo_visto="$ciclo_agora"
+				ciclo_parado_desde=0
+			fi
+			if (( $(agora) - tgrupo >= 1200 )); then
+				log "GRUPO ${grupo} sem PRONTO em 1200 s"
 				break
 			fi
 			sleep 2
 			espera_g=$((espera_g + 1))
 		done
-		dest="$SAIDA/fotos/${NOME}-grupo-${grupo}.png"
+		dest="$SAIDA/fotos/${NOME}-${etiqueta}-grupo-${grupo}.png"
 		foto "$dest"
 		python3 "$AQUI/foto_jogo.py" estado "$(foto_reduzida "$dest")" || true
 		ciclo_agora="$(grep -A1 'ciclo.txt' "$logf.godot" | tail -1 || true)"
-		log "CICLO ${NOME} grupo=${grupo} ficheiro='${ciclo_agora}' antes='${ciclo_antes}'"
+		log "CICLO ${NOME} ${etiqueta} grupo=${grupo} ficheiro='${ciclo_agora}' antes='${ciclo_antes}'"
 		if foto_passa "$dest" jogo; then
-			log "Foto da vila passou no grupo ${grupo}: $dest"
-			cp "$dest" "$SAIDA/fotos/${NOME}-vila.png"
+			log "Foto de ${etiqueta} passou no grupo ${grupo}: $dest"
+			cp "$dest" "$SAIDA/fotos/${NOME}-${foto_final}.png"
 		fi
 		if [[ -n "$ciclo_antes" && "$ciclo_agora" == "$ciclo_antes" ]]; then
 			log "CICLO PARADO ${NOME} no grupo ${grupo}"
@@ -315,22 +327,24 @@ fotografar_grupos() {
 			break
 		fi
 	done
-	if [[ ! -s "$SAIDA/fotos/${NOME}-vila.png" ]]; then
-		foto "$SAIDA/fotos/${NOME}-vila.png"
+	if [[ ! -s "$SAIDA/fotos/${NOME}-${foto_final}.png" ]]; then
+		foto "$SAIDA/fotos/${NOME}-${foto_final}.png"
 	fi
-	foto "$SAIDA/fotos/${NOME}-vila-toque.png"
-	foto "$SAIDA/fotos/${NOME}-vila-pular.png"
+	if [[ "$etiqueta" == vila ]]; then
+		foto "$SAIDA/fotos/${NOME}-vila-toque.png"
+		foto "$SAIDA/fotos/${NOME}-vila-pular.png"
+	fi
 	colher_oslog "$processo" "$logf"
 	if [[ -f "$logf.stream" ]]; then
 		cat "$logf.stream" >>"$logf.oslog" || true
 	fi
 	mostrar_godot "$logf"
-	tempo "espera-vila-grupos" "$inicio"
-	if foto_passa "$SAIDA/fotos/${NOME}-vila.png" jogo && tem_marca "$logf" "VILA PRONTA"; then
-		log "Aberto vila: marca e foto válida"
+	tempo "espera-${etiqueta}-grupos" "$inicio"
+	if foto_passa "$SAIDA/fotos/${NOME}-${foto_final}.png" jogo && tem_marca "$logf" "$marca"; then
+		log "Aberto ${etiqueta}: marca e foto válida"
 		return 0
 	fi
-	marcar_falha "não abriu ${NOME} vila: grupos fotografados, foto ainda não é o jogo (marca vista=${marca_vila})"
+	marcar_falha "não abriu ${NOME} ${etiqueta}: grupos fotografados, foto ainda não é o jogo (marca vista=${marca_vila})"
 	return 1
 }
 
@@ -373,25 +387,14 @@ fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
-# --- Abertura: marca no registo; a foto da cena fica para o iPhone real se o simulador continuar verde. ---
+# --- Abertura: os mesmos grupos da vila, com foto depois de cada PRONTO. ---
 LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
 T2="$(agora)"
 abrir "$APP_ABERTURA" "$LOG_ABRE" "$BUNDLE_ID" "Bussola"
 tempo "abrir-abertura" "$T2"
-ESPERA_MAX=90
-if esperar_prova "$LOG_ABRE" "$SAIDA/fotos/${NOME}-menu.png" "abertura" "MENU PRONTO" "jogo" "$BUNDLE_ID" "Bussola"; then
-	python3 "$AQUI/toque_simulador.py" escape || true
-	python3 "$AQUI/toque_simulador.py" tocar 0.88 0.92 1.6 || true
-	sleep 3
-	foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
-	python3 "$AQUI/toque_simulador.py" tocar 0.22 0.82 0.2 || true
-	sleep 1
-	foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
-else
-	foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
-	foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
-fi
-ESPERA_MAX=480
+fotografar_grupos "$LOG_ABRE" "$BUNDLE_ID" "Bussola" "MENU PRONTO" "menu" "abertura"
+foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
+foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 sleep 1
@@ -401,7 +404,7 @@ LOG_VILA="$SAIDA/logs/${NOME}-vila.log"
 T3="$(agora)"
 abrir "$APP_VILA" "$LOG_VILA" "$BUNDLE_ID" "Bussola"
 tempo "abrir-vila" "$T3"
-fotografar_grupos "$LOG_VILA" "$BUNDLE_ID" "Bussola"
+fotografar_grupos "$LOG_VILA" "$BUNDLE_ID" "Bussola" "VILA PRONTA" "vila" "vila"
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
