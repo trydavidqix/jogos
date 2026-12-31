@@ -97,24 +97,22 @@ montar_minimo
 APP_MINIMO="$APP_MONTADO"
 montar_app meio "res://celular/prova_meio.tscn"
 APP_MEIO="$APP_MONTADO"
-montar_app abertura ""
-APP_ABERTURA="$APP_MONTADO"
-montar_app vila "res://mundo/porto.tscn"
-APP_VILA="$APP_MONTADO"
+# A foto da vila e da abertura ficou só para iPhone real. O simulador
+# prova o arranque e um registo sem SCRIPT ERROR.
 
 FALHOU=0
 T="$(agora)"
-if ! bash "$AQUI/correr_simulador.sh" iphone "iPhone 17" "$APP_MINIMO" "$APP_MEIO" "$APP_ABERTURA" "$APP_VILA"; then
+if ! bash "$AQUI/correr_simulador.sh" iphone "iPhone 17" "$APP_MINIMO" "$APP_MEIO"; then
 	FALHOU=1
 fi
 tempo "iphone" "$T"
 T="$(agora)"
-if ! bash "$AQUI/correr_simulador.sh" ipad "iPad (A16)" "$APP_MINIMO" "$APP_MEIO" "$APP_ABERTURA" "$APP_VILA"; then
+if ! bash "$AQUI/correr_simulador.sh" ipad "iPad (A16)" "$APP_MINIMO" "$APP_MEIO"; then
 	FALHOU=1
 fi
 tempo "ipad" "$T"
 
-for logf in "$SAIDA"/logs/iphone-*.log "$SAIDA"/logs/ipad-*.log "$SAIDA"/logs/sim-importar.log "$SAIDA"/logs/sim-importar-minimo.log; do
+for logf in "$SAIDA"/logs/iphone-*.log "$SAIDA"/logs/ipad-*.log "$SAIDA"/logs/iphone-*.log.godot "$SAIDA"/logs/ipad-*.log.godot "$SAIDA"/logs/sim-importar.log "$SAIDA"/logs/sim-importar-minimo.log; do
 	[[ -f "$logf" ]] || continue
 	log "===== $logf ====="
 	cat "$logf" >&2 || true
@@ -128,8 +126,9 @@ done
 grep -q 'rendering_method.mobile="mobile"' "$PROJ/project.godot"
 grep -q 'renderer/rendering_method="forward_plus"' "$PROJ/project.godot"
 
-# A foto da abertura e da vila tem de mostrar o jogo na horizontal.
-for foto in iphone-menu.png iphone-vila.png ipad-menu.png ipad-vila.png iphone-minimo.png ipad-minimo.png iphone-meio.png ipad-meio.png; do
+# Foto da vila: só em iPhone real. Aqui só o mínimo e o cubo.
+log "FOTO DA VILA: só em iPhone real"
+for foto in iphone-minimo.png ipad-minimo.png iphone-meio.png ipad-meio.png; do
 	caminho="$SAIDA/fotos/$foto"
 	if [[ ! -s "$caminho" ]]; then
 		log "foto em falta: $foto"
