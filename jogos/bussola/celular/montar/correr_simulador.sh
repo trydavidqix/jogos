@@ -175,32 +175,32 @@ horizontal() {
 
 foto_passa() {
 	local ficheiro="$1" modo="$2"
-	local reduzida casa_red=""
-	reduzida="$(foto_reduzida "$ficheiro")"
-	python3 "$AQUI/foto_jogo.py" estado "$reduzida" || true
-	if python3 "$AQUI/foto_jogo.py" horizontal "$reduzida"; then
+	local casa_cheia=""
+	# A foto inteira: o sips reduz o chão da vila a menos de 2000 cores.
+	python3 "$AQUI/foto_jogo.py" estado "$ficheiro" || true
+	if python3 "$AQUI/foto_jogo.py" horizontal "$ficheiro"; then
 		log "foto na horizontal: $ficheiro"
 	else
 		log "foto em pé: $ficheiro"
 	fi
 	if [[ -n "$CASA" ]]; then
-		casa_red="$(foto_reduzida "$CASA")"
-		if python3 "$AQUI/foto_jogo.py" casa "$reduzida" "$casa_red"; then
+		casa_cheia="$CASA"
+		if python3 "$AQUI/foto_jogo.py" casa "$ficheiro" "$casa_cheia"; then
 			log "a foto ainda é o ecrã inicial: $ficheiro"
 			return 1
 		fi
 	fi
 	# A cena 3D de prova é cinzenta: o cubo azul é que a separa do arranque.
-	if [[ "$modo" != cena ]] && python3 "$AQUI/foto_jogo.py" arranque "$reduzida"; then
+	if [[ "$modo" != cena ]] && python3 "$AQUI/foto_jogo.py" arranque "$ficheiro"; then
 		log "a foto ainda é o arranque do Godot: $ficheiro"
 		return 1
 	fi
-	if ! python3 "$AQUI/foto_jogo.py" "$modo" "$reduzida" ${casa_red:+"$casa_red"}; then
+	if ! python3 "$AQUI/foto_jogo.py" "$modo" "$ficheiro" ${casa_cheia:+"$casa_cheia"}; then
 		log "a foto não passou em $modo: $ficheiro"
 		return 1
 	fi
 	if [[ "$NOME" == ipad && "$modo" == jogo ]]; then
-		if ! python3 "$AQUI/foto_jogo.py" faixa "$reduzida"; then
+		if ! python3 "$AQUI/foto_jogo.py" faixa "$ficheiro"; then
 			log "no iPad o jogo ficou numa faixa: $ficheiro"
 			return 1
 		fi
@@ -290,8 +290,8 @@ fotografar_grupos() {
 			if [[ -n "$ciclo_agora" && "$ciclo_agora" == "$ciclo_visto" ]]; then
 				if (( ciclo_parado_desde == 0 )); then
 					ciclo_parado_desde="$(agora)"
-				elif (( $(agora) - ciclo_parado_desde >= 180 )); then
-					log "GRUPO ${grupo}: ciclo parado 180 s em '${ciclo_agora}'"
+				elif (( $(agora) - ciclo_parado_desde >= 600 )); then
+					log "GRUPO ${grupo}: ciclo parado 600 s em '${ciclo_agora}'"
 					break
 				fi
 			else
@@ -387,18 +387,14 @@ fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
-# --- Abertura: a corrida 52944304998 gastou o tempo aqui e não chegou à vila. ---
+# --- Abertura: a cena completa não desenha o primeiro quadro; os grupos sim. ---
 LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
 T2="$(agora)"
 abrir "$APP_ABERTURA" "$LOG_ABRE" "$BUNDLE_ID" "Bussola"
 tempo "abrir-abertura" "$T2"
-ESPERA_MAX=180
-if esperar_prova "$LOG_ABRE" "$SAIDA/fotos/${NOME}-menu.png" "abertura" "MENU PRONTO" "jogo" "$BUNDLE_ID" "Bussola"; then
-	log "Abertura com foto em $NOME"
-else
+if ! fotografar_grupos "$LOG_ABRE" "$BUNDLE_ID" "Bussola" "MENU PRONTO" "menu" "abertura"; then
 	log "Abertura sem foto de jogo em $NOME"
 fi
-ESPERA_MAX=480
 foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
 foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true

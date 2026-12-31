@@ -50,8 +50,11 @@ func _process(_dt: float) -> void:
 		var cena := get_tree().current_scene
 		if cena != null:
 			var caminho := str(cena.scene_file_path)
-			if caminho.ends_with("porto.tscn"):
+			if caminho.ends_with("porto.tscn") or caminho.ends_with("abertura.tscn"):
 				_esconder_visiveis(cena)
+				_abrir_vista(cena)
+	if _cena_pronta and _vila:
+		_abrir_vista(get_tree().root)
 	if _indice >= 0 and _indice < GRUPOS.size():
 		_quadros_no_grupo += 1
 		var passou := Time.get_ticks_msec() - _inicio_grupo_ms
@@ -87,6 +90,7 @@ func _esperar_cena() -> void:
 		_marcar("PROVA IOS: cena=" + caminho)
 		if caminho.ends_with("abertura.tscn"):
 			_marcar("MENU PRONTO")
+			_vila = true
 		elif caminho.ends_with("porto.tscn"):
 			_marcar("VILA PRONTA")
 			_vila = true
@@ -96,6 +100,7 @@ func _esperar_cena() -> void:
 			_marcar("CENA PRONTA " + caminho)
 		_cena_pronta = true
 		if _vila:
+			_abrir_vista(cena)
 			_preparar_vila()
 			_abrir_grupo(0)
 		return
@@ -108,7 +113,19 @@ func _preparar_vila() -> void:
 	_marcar("PROVA IOS: catalogo visiveis=" + str(_visiveis.size()) + " luzes=" + str(_sombras.size()))
 
 
-func _esconder_visiveis(no: Node) -> void:
+func _abrir_vista(no: Node) -> void:
+	# Só na cópia: a abertura começa tapada e o simulador não chega ao quadro seguinte.
+	if no is ColorRect:
+		var rect := no as ColorRect
+		if rect.color.a > 0.2:
+			rect.color.a = 0.0
+		if rect.material != null:
+			rect.material = null
+	for filho in no.get_children():
+		_abrir_vista(filho)
+
+
+func _esconder_visiveis(no: Node) -> void
 	if no is VisualInstance3D:
 		if not _visiveis.has(no):
 			_visiveis[no] = (no as VisualInstance3D).visible

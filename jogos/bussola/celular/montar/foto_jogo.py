@@ -5,6 +5,7 @@ O ecrã inicial tem dezenas de milhares de cores. O arranque do Godot é
 cinzento, com poucas centenas de cores. O mínimo é um quadrado magenta.
 No iPad, uma faixa no meio com barras não conta como ecrã cheio.
 A foto de prova tem de estar na horizontal (largura > altura).
+A contagem de cores corre na foto inteira: reduzir a 320 px junta tons do chão.
 """
 from __future__ import annotations
 
