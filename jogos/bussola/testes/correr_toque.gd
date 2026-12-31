@@ -5,6 +5,9 @@ extends SceneTree
 const SEMENTE := 7
 const VOLTAS := 6
 
+var semente := SEMENTE
+var voltas := VOLTAS
+
 var falhas := 0
 var contas := 0
 var p: Node
@@ -511,11 +514,16 @@ func _initialize() -> void:
 func _rodar() -> void:
 	var args := OS.get_cmdline_user_args()
 	ver(args.has("toque"), "o teste corre em modo toque")
-	seed(SEMENTE)
-	print("SEMENTE %d" % SEMENTE)
-	for n in VOLTAS:
+	for a: String in args:
+		if a.begins_with("semente="):
+			semente = int(a.substr(8))
+		elif a.begins_with("voltas="):
+			voltas = int(a.substr(7))
+	seed(semente)
+	print("SEMENTE %d" % semente)
+	for n in voltas:
 		volta_n = n + 1
-		print("VOLTA %d/%d" % [volta_n, VOLTAS])
+		print("VOLTA %d/%d" % [volta_n, voltas])
 		var antes := falhas
 		await uma_volta()
 		if falhas > antes:

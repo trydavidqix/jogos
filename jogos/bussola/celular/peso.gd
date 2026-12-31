@@ -54,6 +54,8 @@ func _base_leve() -> void:
 	if sol != null:
 		sol.directional_shadow_max_distance = minf(sol.directional_shadow_max_distance, 42.0)
 		sol.shadow_blur = minf(sol.shadow_blur, 0.6)
+	# 1024 no atlas direcional custava ~33 MB no quarto. 512 cabe no celular.
+	RenderingServer.directional_shadow_atlas_set_size(512, true)
 
 
 func _achar_sol(no: Node) -> DirectionalLight3D:
