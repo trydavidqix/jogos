@@ -41,7 +41,7 @@ func _guardar(o:Object,campos:Array) -> void:
 func _pintar(objeto:GeometryInstance3D,shader:Shader) -> ShaderMaterial:
 	var m:=ShaderMaterial.new()
 	m.shader=shader
-	if objeto.name!=&"Mar": m.set_shader_parameter("tintas",preload("res://mundo/vila/pintura/tintas.res"))
+	if objeto.name!=&"Mar": m.set_shader_parameter("tintas",preload("res://mundo/vila/pintura/atlas.gd").obter())
 	_materiais[objeto]=objeto.material_override
 	objeto.material_override=m
 	return m

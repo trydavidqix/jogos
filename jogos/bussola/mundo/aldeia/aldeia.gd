@@ -2,7 +2,6 @@ extends Node3D
 ## Amostra: prado ondulado, casas de reboco grosso e serras ao fundo. Formas primeiro, detalhe depois.
 const Pintor:=preload("res://mundo/vila/pintor.gd")
 const Oficina:=preload("res://mundo/vila/oficina.gd")
-const TINTAS:=preload("res://mundo/vila/pintura/tintas.res")
 const Y:=Vector3.UP
 const LADO:=74.0
 ## x, z, giro, largura, fundo, parede, tipo

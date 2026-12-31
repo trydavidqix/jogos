@@ -47,7 +47,7 @@ func _garantir_construido() -> void:
 ## Pedras e corais esculpidos (testes/assar_recife.gd) e a pintura do porto vista debaixo de agua
 func _vestir() -> void:
 	if has_meta(&"cru"): return
-	var fundo := ShaderMaterial.new(); fundo.shader = preload("fundo.gdshader"); fundo.set_shader_parameter("tintas", preload("res://mundo/vila/pintura/tintas.res")); var coral: ShaderMaterial = fundo.duplicate(); coral.set_shader_parameter("coral", 1.0)
+	var fundo := ShaderMaterial.new(); fundo.shader = preload("fundo.gdshader"); fundo.set_shader_parameter("tintas", preload("res://mundo/vila/pintura/atlas.gd").obter()); var coral: ShaderMaterial = fundo.duplicate(); coral.set_shader_parameter("coral", 1.0)
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name).to_lower(); var f := "res://mundo/recife/formas/%s.res" % n
 		var mt := m.get_active_material(0) as ShaderMaterial

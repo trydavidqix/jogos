@@ -55,7 +55,7 @@ func _tintas() -> void:
 		var casca := ShaderMaterial.new()
 		casca.shader=load(RAIZ+"casca.gdshader")
 		casca.set_shader_parameter("casca", ImageTexture.create_from_image(preload("res://mundo/vila/casca.res") if tipo==0 else preload("res://mundo/vila/fibra.res")))
-		casca.set_shader_parameter("tintas",preload("res://mundo/vila/pintura/tintas.res"))
+		casca.set_shader_parameter("tintas",preload("res://mundo/vila/pintura/atlas.gd").obter())
 		casca.set_shader_parameter("palma",tipo==1)
 		_casca.append(casca)
 

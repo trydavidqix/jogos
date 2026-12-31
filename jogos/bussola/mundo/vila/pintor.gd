@@ -1,7 +1,7 @@
 extends "res://mundo/vila/oficina.gd"
 ## Acabamento exclusivo dos edifícios, cais e encosta.
 # O alfa é o índice inteiro da camada, sem afetar a cor linear do vitral.
-const TINTAS=preload("pintura/tintas.res")
+const Atlas:=preload("pintura/atlas.gd")
 const PISO:=["dcbb98","f1d4ae","eac59d","d7b093","d1b195","e2be97","f3cd9c","b29079","b9987d","b69477","d0af8d"]
 var bordas:=PackedVector2Array()
 var metade:=Vector3.ZERO
@@ -11,7 +11,7 @@ var camada:=-1
 static func pintar(shader:Shader) -> ShaderMaterial:
 	var m:=ShaderMaterial.new()
 	m.shader=shader
-	m.set_shader_parameter("tintas",TINTAS)
+	m.set_shader_parameter("tintas",Atlas.obter())
 	return m
 
 func tipo(c:String) -> int:

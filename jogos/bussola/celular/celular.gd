@@ -14,6 +14,9 @@ func _ready() -> void:
 	var peso: Node = preload("res://celular/peso.gd").new()
 	peso.name = "Peso"
 	add_child(peso)
+	var malhas: Node = preload("res://celular/malhas.gd").new()
+	malhas.name = "Malhas"
+	add_child(malhas)
 
 
 static func no_celular() -> bool:
