@@ -11,6 +11,8 @@ NOME="${1:?nome visível, p.ex. iphone}"
 APARELHO="${2:?nome do simulador, p.ex. iPhone 17}"
 APP_MINIMO="${3:?caminho do .app mínimo}"
 APP_MEIO="${4:?caminho do .app da cena 3D de prova}"
+APP_ABERTURA="${5:?caminho do .app da abertura}"
+APP_VILA="${6:?caminho do .app da vila}"
 
 UDID="$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
@@ -256,6 +258,96 @@ esperar_prova() {
 	done
 }
 
+fotografar_grupos() {
+	local logf="$1" bundle="$2" processo="$3" marca="$4" foto_final="$5" etiqueta="$6"
+	local grupos=(vazio chao casas plantas agua personagens ceu sombras efeitos tudo)
+	local inicio marca_vila=0 ciclo_antes="" ciclo_agora="" grupo dest
+	inicio="$(agora)"
+	while true; do
+		colher_contentor "$bundle" "$logf"
+		if tem_marca "$logf" "$marca"; then
+			marca_vila=1
+			break
+		fi
+		if (( $(agora) - inicio >= 180 )); then
+			foto "$SAIDA/fotos/${NOME}-${foto_final}.png"
+			mostrar_godot "$logf"
+			marcar_falha "${etiqueta} ${NOME}: ${marca} não apareceu em 180 s"
+			return 1
+		fi
+		sleep 3
+	done
+	log "${marca} vista em ${NOME}; a fotografar grupos"
+	for grupo in "${grupos[@]}"; do
+		local tgrupo espera_g=0 ciclo_visto="" ciclo_parado_desde=0
+		tgrupo="$(agora)"
+		while true; do
+			colher_contentor "$bundle" "$logf"
+			if tem_marca "$logf" "GRUPO ${grupo} PRONTO"; then
+				break
+			fi
+			ciclo_agora="$(grep -A1 'ciclo.txt' "$logf.godot" | tail -1 || true)"
+			if [[ -n "$ciclo_agora" && "$ciclo_agora" == "$ciclo_visto" ]]; then
+				if (( ciclo_parado_desde == 0 )); then
+					ciclo_parado_desde="$(agora)"
+				elif (( $(agora) - ciclo_parado_desde >= 600 )); then
+					log "GRUPO ${grupo}: ciclo parado 600 s em '${ciclo_agora}'"
+					break
+				fi
+			else
+				ciclo_visto="$ciclo_agora"
+				ciclo_parado_desde=0
+			fi
+			if (( $(agora) - tgrupo >= 1200 )); then
+				log "GRUPO ${grupo} sem PRONTO em 1200 s"
+				break
+			fi
+			sleep 2
+			espera_g=$((espera_g + 1))
+		done
+		dest="$SAIDA/fotos/${NOME}-${etiqueta}-grupo-${grupo}.png"
+		foto "$dest"
+		python3 "$AQUI/foto_jogo.py" estado "$(foto_reduzida "$dest")" || true
+		ciclo_agora="$(grep -A1 'ciclo.txt' "$logf.godot" | tail -1 || true)"
+		log "CICLO ${NOME} ${etiqueta} grupo=${grupo} ficheiro='${ciclo_agora}' antes='${ciclo_antes}'"
+		if foto_passa "$dest" jogo; then
+			log "Foto de ${etiqueta} passou no grupo ${grupo}: $dest"
+			cp "$dest" "$SAIDA/fotos/${NOME}-${foto_final}.png"
+		fi
+		if [[ -n "$ciclo_antes" && "$ciclo_agora" == "$ciclo_antes" ]]; then
+			log "CICLO PARADO ${NOME} no grupo ${grupo}"
+			print_ciclo_parado=1
+		fi
+		ciclo_antes="$ciclo_agora"
+		if tem_marca "$logf" "GRUPOS FIM"; then
+			break
+		fi
+		if ! tem_marca "$logf" "GRUPO ${grupo} PRONTO"; then
+			log "A parar grupos: o ciclo não fechou ${grupo}"
+			break
+		fi
+	done
+	if [[ ! -s "$SAIDA/fotos/${NOME}-${foto_final}.png" ]]; then
+		foto "$SAIDA/fotos/${NOME}-${foto_final}.png"
+	fi
+	if [[ "$etiqueta" == vila ]]; then
+		foto "$SAIDA/fotos/${NOME}-vila-toque.png"
+		foto "$SAIDA/fotos/${NOME}-vila-pular.png"
+	fi
+	colher_oslog "$processo" "$logf"
+	if [[ -f "$logf.stream" ]]; then
+		cat "$logf.stream" >>"$logf.oslog" || true
+	fi
+	mostrar_godot "$logf"
+	tempo "espera-${etiqueta}-grupos" "$inicio"
+	if foto_passa "$SAIDA/fotos/${NOME}-${foto_final}.png" jogo && tem_marca "$logf" "$marca"; then
+		log "Aberto ${etiqueta}: marca e foto válida"
+		return 0
+	fi
+	marcar_falha "não abriu ${NOME} ${etiqueta}: grupos fotografados, foto ainda não é o jogo (marca vista=${marca_vila})"
+	return 1
+}
+
 log "Simulador $APARELHO ($NOME) udid=$UDID"
 T0="$(agora)"
 xcrun simctl boot "$UDID" 2>/dev/null || true
@@ -295,8 +387,30 @@ fi
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 parar_stream
 
-# A foto da abertura e da vila não é critério deste fluxo.
-log "FOTO DA VILA: só em iPhone real"
+# --- Abertura: a cena completa não desenha o primeiro quadro; os grupos sim. ---
+LOG_ABRE="$SAIDA/logs/${NOME}-abertura.log"
+T2="$(agora)"
+abrir "$APP_ABERTURA" "$LOG_ABRE" "$BUNDLE_ID" "Bussola"
+tempo "abrir-abertura" "$T2"
+if ! fotografar_grupos "$LOG_ABRE" "$BUNDLE_ID" "Bussola" "MENU PRONTO" "menu" "abertura"; then
+	log "Abertura sem foto de jogo em $NOME"
+fi
+foto "$SAIDA/fotos/${NOME}-depois-de-saltar.png"
+foto "$SAIDA/fotos/${NOME}-toque-abertura.png"
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+parar_stream
+sleep 1
+
+# --- Vila: uma corrida liga os grupos e fotografa cada um. ---
+LOG_VILA="$SAIDA/logs/${NOME}-vila.log"
+T3="$(agora)"
+abrir "$APP_VILA" "$LOG_VILA" "$BUNDLE_ID" "Bussola"
+tempo "abrir-vila" "$T3"
+if ! fotografar_grupos "$LOG_VILA" "$BUNDLE_ID" "Bussola" "VILA PRONTA" "vila" "vila"; then
+	log "Vila sem foto de jogo em $NOME"
+fi
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+parar_stream
 
 # Fotos finais na horizontal, mesmo se o arranque falhou.
 foto "$SAIDA/fotos/${NOME}-final.png"
