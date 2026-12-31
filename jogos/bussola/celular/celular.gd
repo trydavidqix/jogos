@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 static func no_celular() -> bool:
-	if OS.get_name() == "iOS":
+	if OS.get_name() == "iOS" or OS.get_name() == "Android":
 		return true
 	if DisplayServer.is_touchscreen_available():
 		return true

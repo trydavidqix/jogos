@@ -4,8 +4,13 @@ _agentes/
 .godot/
 build/
 **/android/
+# Guião e notas da exportação Android (não é o modelo Gradle do Godot).
+!jogos/bussola/celular/android/
+!jogos/bussola/celular/android/**
 *.keystore
 *.jks
+jogos/bussola/celular/android/saida/
+
 *.p12
 *.p8
 .env
