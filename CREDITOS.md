@@ -6,12 +6,7 @@ Só o código do projeto está sob a [licença MIT](LICENSE). Os recursos desta 
 
 - Efeitos de pesca e gameplay em `jogos/navegador/public/audio`, incluindo `movement-footstep.mp3`: gerados com ElevenLabs CLI no plano Free (elevenlabs.io), só para uso não comercial. `fish-reward.mp3` foi gerado via CLI em sessão anterior e aprovado pelo usuário. [Termos de publicação](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
 - Sons `weapon-*`, `element-*`, `vehicle-*` e `movement-dash`, `-slide`, `-roll`, `-climb` e `-vault`: feitos por síntese em `jogos/navegador/ferramentas/sons.py`, originais do projeto.
-- Céu, texturas e modelos de `jogos/base3d/arte`: [Poly Haven](https://polyhaven.com), CC0. Lista exata em `ferramentas/assets.json`.
 - Skills: [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0), [blender-skills](https://github.com/arjun988/blender-skills) (MIT; nomes com prefixo `blender-`), [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT; `character-rigging`, `asset-qa`, `texture-baking`, `stylized-npr`, `facial-shapekeys`, `hair-grooming`), [sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0). Licenças das duas primeiras em `licencas/`.
-- Motor: [Godot](https://godotengine.org/license), MIT. Incluir o aviso de licença no ecrã de créditos do jogo.
-
-## Ilhas do Sopro
-Tudo original e feito aqui, sem recursos de terceiros: modelos (`ferramentas/gerar_arte.py`), mapa (`ferramentas/gerar_mundo.gd`), música e sons (`ferramentas/gerar_sons.py`).
 
 ## Jogo de navegador
 Efeitos originais de virar bicho no mapa em `jogos/navegador/public/mapa/sons/forma-*.mp3` gerados com OpenAI Sound. Edição, níveis e ciclo de vento com JavaScript e FFmpeg.

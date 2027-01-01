@@ -10,17 +10,12 @@ Só navegador de PC, por agora: não criar nada para iOS nem Android. Exceção:
 
 ## Projetos
 - `jogos/navegador`: **o jogo em curso**, para PC no navegador (Three.js + Vite). Projeto pessoal; tudo original, outros jogos só como inspiração.
-- `jogos/base3d`: modelo Godot, em pausa. Guardar.
-- `jogos/ilhas-do-sopro`: jogo Godot em pausa (`DESIGN.md`). Guardar.
-
-A secção de Godot vale só para os dois últimos.
 
 ## Stack
 - Three.js + Vite, JavaScript em módulos ES.
-- Godot 4.8 com GDScript só nos dois projetos em pausa.
 - Blender 5.3 para tudo o que é orgânico, texturado, com rig ou animação. MCP `blender`: abrir o Blender primeiro; só um agente ligado de cada vez.
 - Sculta (`ferramentas/bin/sculta.exe`) para peças geométricas simples: pilares, tubos, engrenagens, blockout. Não faz rig, animação nem bake.
-- Poly Haven (CC0) para céu, materiais e modelos, via `ferramentas/assets.json`.
+- Poly Haven (CC0) para céu, materiais e modelos.
 
 ## Jogo de navegador
 Comandos em `jogos/navegador`:
@@ -61,10 +56,6 @@ Medido em 2026-12-23. São tetos para não piorar; subir só com acordo do David
 
 Mapa medido nas 8 regiões a 1920×905: 108 a 164 quadros por segundo no PC do David. Meta mínima: 60. Em mudanças pesadas, medir antes e depois com o separador visível.
 
-## Godot (projetos em pausa; Git Bash, na raiz)
-- Verificar tudo: `sh ferramentas/verificar.sh jogos/base3d` (importação, testes, capturas e orçamentos; registos em `_downloads/verificar/`)
-- Só os testes: `sh ferramentas/godot.sh --headless --path jogos/base3d --script res://testes/correr.gd`
-
 ## Trabalho em equipa
 Três agentes no jogo de navegador, cada um na sua área (lista de ficheiros no `CONTRATO.md`):
 | Agente | Área | Ramo | Pasta | Prefixo do commit |
@@ -73,11 +64,11 @@ Três agentes no jogo de navegador, cada um na sua área (lista de ficheiros no 
 | Codex | Cenário, mapa, sistemas, testes e efeitos sonoros (som desde 2026-12-24) | `codex` | `E:/Jogos/_agentes/codex` | `mapa` |
 | Antigravity (agy) | Veículos | `antigravity` | `E:/Jogos/_agentes/antigravity` | `veiculos` |
 
-- **Ramos fixos: `main`, um por agente, `bussola-das-mares` (o jogo atual, Godot) e `grok-ios`.** Não criar outros. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.
+- **No GitHub só existe a `main`, e este repositório só tem o jogo de navegador.** Um ramo de trabalho é curto: abre o PR, junta e apaga-se. Os ramos dos agentes ficam só no PC. `E:/Jogos` fica em `main`, para o David jogar a versão junta: ninguém edita lá.
 - Cada agente trabalha só na sua pasta, no seu ramo e nos seus ficheiros (`CONTRATO.md`). Não trocar de ramo, não entrar na pasta de outro e não usar `git stash` (é partilhado por todas as pastas).
-- Antes de começar: `git fetch` e `git merge origin/main`. Commits pequenos, sempre que algo fica pronto, e `git push origin <ramo>`.
+- Antes de começar: `git fetch` e `git merge origin/main`. Commits pequenos, sempre que algo fica pronto.
 - Entregar: PR do ramo para `main` com `npm test` e `npm run build` a passar. Abrir também a página que mudou: os testes não veem erros de shader nem de imagem.
-- Só o Claude ou o David juntam PR em `main`, com "Create a merge commit", sem apagar o ramo. Nunca `push --force`.
+- Só o Claude ou o David juntam PR em `main`, com "Create a merge commit", e apagam o ramo a seguir. Nunca `push --force`.
 - `_downloads/` (fontes do herói e intermédios) existe só em `E:/Jogos/_downloads` e não vai para o Git.
 - Máximos: 1 ligação ao MCP do Blender, 2 gerações do herói ao mesmo tempo, 4 agentes em paralelo.
 
